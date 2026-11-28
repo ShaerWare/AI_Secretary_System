@@ -43,6 +43,7 @@ Service classes extracted from the former monolithic `db/integration.py` into pe
 | `modules/telephony/` | `service.py` | `GSMService` |
 | `modules/google/` | `service.py`, `models.py` | `GoogleOAuthService` |
 | `modules/search/` | `service.py` | `WebSearchService` (DuckDuckGo via `ddgs`/`duckduckgo_search`, optional import) |
+| `modules/workroom/` | `service.py`, `models.py` | `WorkroomService` — staff projects/chats/branches in a Telegram bot ([workroom](workroom.md)) |
 
 **Import pattern**: `from modules.chat.service import chat_service` (direct, preferred) or `from db.integration import async_chat_manager` (backward-compatible alias). Domain `__init__.py` files do NOT re-export services (see Known Issues #9).
 
@@ -84,5 +85,6 @@ All 28 routers live in domain modules. Files under `app/routers/` are 1–3 line
 | `modules/speech/` | `router_voices.py` | Voice selection + test (`/admin/voices`, `/admin/voice`, `/admin/voice/test`) |
 | `modules/llm/` | `router_models.py` | HuggingFace model management (`/admin/models/*`) |
 | `modules/monitoring/` | `router_logs.py` | Log viewing + streaming (`/admin/logs/*`) |
+| `modules/workroom/` | `router.py` | Staff workroom (`/admin/workroom/*`; `bot/{id}/*` internal bot session only) |
 
 These routers import domain services directly (`from modules.monitoring.service import audit_service`) instead of through the facade. GPU-only routers (`router_voices.py`, `router_models.py`, `router_finetune.py`) are conditionally registered when `DEPLOYMENT_MODE != "cloud"`.
