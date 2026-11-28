@@ -88,6 +88,12 @@ from modules.procurement.models import ProductOffer
 from modules.sales.models import PaymentLog
 from modules.speech.models import TTSPreset
 from modules.telephony.models import GSMCallLog, GSMSMSLog
+from modules.workroom.models import (
+    WorkMessageLink,
+    WorkProject,
+    WorkProjectChat,
+    WorkUserState,
+)
 
 
 __all__ = [
@@ -168,6 +174,11 @@ __all__ = [
     # telephony
     "GSMCallLog",
     "GSMSMSLog",
+    # workroom
+    "WorkProject",
+    "WorkProjectChat",
+    "WorkUserState",
+    "WorkMessageLink",
     # kanban
     "KanbanProject",
     "KanbanTask",

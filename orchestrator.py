@@ -88,6 +88,7 @@ from modules.kp.router import webhook_router as kp_webhook_router  # noqa: E402
 from modules.monitoring.router_logs import router as logs_router  # noqa: E402
 from modules.outbound.router import router as outbound_router  # noqa: E402
 from modules.procurement.router import router as procurement_router  # noqa: E402
+from modules.workroom.router import router as workroom_router  # noqa: E402
 
 
 # Always-available routers (all deployment modes)
@@ -130,6 +131,7 @@ app.include_router(procurement_router)
 app.include_router(outbound_router)
 app.include_router(kp_router)
 app.include_router(clients_router)
+app.include_router(workroom_router)
 app.include_router(kp_webhook_router)
 app.include_router(widget_public_router)
 

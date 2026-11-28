@@ -20,6 +20,7 @@ from .messages import router as messages_router
 from .news import router as news_router
 from .sales import get_sales_router
 from .tz import router as tz_router
+from .workroom import router as workroom_router
 
 
 logger = logging.getLogger(__name__)
@@ -93,6 +94,9 @@ def get_main_router(skip_sales: bool = False) -> Router:
     main_router = Router()
     # КП buttons/replies from the managers' chat — before the funnel's FSM text input
     main_router.include_router(kp_router)
+    # Staff workroom (projects/chats) — only while system_config.workroom switches
+    # it on for this bot; then it answers everything below, sales funnel included.
+    main_router.include_router(workroom_router)
     if skip_sales:
         # Simple /start handler, no sales funnel
         main_router.include_router(_make_simple_start_router())
