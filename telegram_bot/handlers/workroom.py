@@ -463,9 +463,9 @@ async def on_callback(cb: CallbackQuery) -> None:
             await _on_access(cb, parts)
             return
         if not await _me(bot, chat_id, user):
-            await cb.answer()
+            await _ack(cb)
             return
-        await cb.answer()
+        await _ack(cb)
         if action == "pl":
             await _projects_list(bot, chat_id, user, archived=parts[2] == "1")
         elif action == "p":
@@ -533,20 +533,34 @@ async def on_callback(cb: CallbackQuery) -> None:
         await bot.send_message(chat_id, "⚠️ Не получилось, попробуйте ещё раз.")
 
 
+async def _ack(cb: CallbackQuery, text: Optional[str] = None, alert: bool = False) -> None:
+    """Answer a button press, best effort.
+
+    Telegram accepts the answer only for a few seconds. On prod the first request
+    after an idle spell can hang on the network for ~20 s (tg_session.py), so the
+    answer arrives too late and raises "query is too old". The press itself has
+    already done its work by then — losing the toast must not abort the handler.
+    """
+    try:
+        await cb.answer(text, show_alert=alert)
+    except Exception as e:
+        logger.warning("workroom: callback answer failed: %s", e)
+
+
 async def _on_access(cb: CallbackQuery, parts: list[str]) -> None:
     target = int(parts[2])
     name = _applicants.get(target, "")
     if parts[1] == "deny":
-        await cb.answer("Отказано")
+        await _ack(cb, "Отказано")
         await cb.message.edit_reply_markup(reply_markup=None)
         return
     admin = len(parts) > 3 and parts[3] == "1"
     try:
         await wc.call("/staff", cb.from_user.id, target_id=target, name=name, admin=admin)
     except WorkroomApiError as e:
-        await cb.answer(e.detail, show_alert=True)
+        await _ack(cb, e.detail, alert=True)
         return
-    await cb.answer("Доступ выдан")
+    await _ack(cb, "Доступ выдан")
     await cb.message.edit_text(
         f"✅ {_esc(name or target)} добавлен" + (" администратором" if admin else ""),
         parse_mode="HTML",
