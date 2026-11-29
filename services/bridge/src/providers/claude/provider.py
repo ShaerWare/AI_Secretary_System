@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any, AsyncIterator
 
 from ...config import get_settings
-from ...utils.content import extract_content
+from ...utils.content import extract_content, split_native_images
 from ...utils.subprocess import create_subprocess
 from ..base import BaseProvider
 
@@ -308,9 +308,15 @@ class ClaudeProvider(BaseProvider):
         system_prompt_file: str | None = None,
         stream: bool = False,
         session_id: str | None = None,
+        stream_input: bool = False,
         **kwargs: Any,
     ) -> list[str]:
-        """Build CLI command with correct Claude Code parameters."""
+        """Build CLI command with correct Claude Code parameters.
+
+        ``stream_input`` sends the prompt as a stream-json user message, which is
+        how images reach the model as images; the CLI then requires stream-json
+        output as well, so the non-stream path reads the final ``result`` event.
+        """
         cmd = [self.cli_path]
 
         # Non-interactive print mode (required for scripting)
@@ -335,7 +341,9 @@ class ClaudeProvider(BaseProvider):
                 cmd.extend(["--system-prompt", system_prompt])
 
         # Output format for streaming
-        if stream:
+        if stream_input:
+            cmd.extend(["--input-format", "stream-json"])
+        if stream or stream_input:
             cmd.extend(["--output-format", "stream-json"])
             cmd.append("--verbose")  # Required for stream-json with -p
         else:
@@ -386,9 +394,27 @@ class ClaudeProvider(BaseProvider):
         """
         # When resuming a session, CLI already has context - only send new messages
         resume_session = session_id is not None
+        messages, images = self._take_images(messages)
         system_prompt, user_prompt = self._format_messages(
             messages, thinking, resume_session=resume_session
         )
+        stdin_payload = user_prompt
+        if images:
+            # The model sees the photos only as image blocks of a stream-json
+            # user message; a file path in the text is useless without tools.
+            stdin_payload = (
+                json.dumps(
+                    {
+                        "type": "user",
+                        "message": {
+                            "role": "user",
+                            "content": [{"type": "text", "text": user_prompt}, *images],
+                        },
+                    },
+                    ensure_ascii=False,
+                )
+                + "\n"
+            )
 
         # Spill oversized system prompts into a temp file to dodge the exec
         # argv limit (MAX_ARG_STRLEN ~= 128 KiB). Attached context files +
@@ -414,27 +440,52 @@ class ClaudeProvider(BaseProvider):
             system_prompt_file=system_prompt_file,
             stream=stream,
             session_id=session_id,
+            stream_input=bool(images),
             **kwargs,
         )
 
         logger.debug(
-            f"Running command: {' '.join(cmd)} (prompt via stdin, {len(user_prompt)} chars)"
+            f"Running command: {' '.join(cmd)} (prompt via stdin, {len(user_prompt)} chars, "
+            f"{len(images)} image(s))"
         )
 
         if stream:
-            return self._stream_complete(cmd, model, user_prompt, system_prompt_file)
+            return self._stream_complete(cmd, model, stdin_payload, system_prompt_file)
         else:
             try:
-                return await self._sync_complete(cmd, model, user_prompt)
+                return await self._sync_complete(
+                    cmd, model, stdin_payload, stream_json=bool(images)
+                )
             finally:
                 if system_prompt_file:
                     Path(system_prompt_file).unlink(missing_ok=True)
+
+    @staticmethod
+    def _take_images(
+        messages: list[dict[str, Any]],
+    ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+        """Split native images off the last user message (the current turn).
+
+        Earlier turns are already answered — the assistant's own words about
+        those photos are in the history, re-sending the pixels only costs tokens.
+        """
+        for i in range(len(messages) - 1, -1, -1):
+            if messages[i].get("role") != "user":
+                continue
+            rest, images = split_native_images(messages[i].get("content"))
+            if not images:
+                return messages, []
+            messages = list(messages)
+            messages[i] = {**messages[i], "content": rest}
+            return messages, images
+        return messages, []
 
     async def _sync_complete(
         self,
         cmd: list[str],
         model: str,
         prompt: str,
+        stream_json: bool = False,
     ) -> dict[str, Any]:
         """Non-streaming completion."""
         try:
@@ -460,6 +511,13 @@ class ClaudeProvider(BaseProvider):
                 raise RuntimeError(f"Claude CLI failed: {error_msg}")
 
             output = stdout.decode().strip()
+            if stream_json:
+                # stream-json: the final "result" event carries what plain json
+                # output would have printed.
+                for line in reversed(output.splitlines()):
+                    if '"type":"result"' in line.replace(" ", ""):
+                        output = line.strip()
+                        break
 
             # Parse JSON output
             try:

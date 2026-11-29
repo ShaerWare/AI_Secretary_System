@@ -11,6 +11,46 @@ from .subprocess import get_sandbox_dir
 
 logger = logging.getLogger(__name__)
 
+# Image types the model takes natively as content blocks (Anthropic Messages API).
+NATIVE_IMAGE_TYPES = ("image/jpeg", "image/png", "image/gif", "image/webp")
+# The API rejects a single image above 5 MB (base64 payload).
+MAX_NATIVE_IMAGE_B64 = 5 * 1024 * 1024
+
+
+def split_native_images(
+    content: str | list[dict[str, Any]] | None,
+) -> tuple[str | list[dict[str, Any]] | None, list[dict[str, Any]]]:
+    """Pull base64 images out of a message so they reach the model as images.
+
+    The CLI runs without tools in chat mode, so an image saved to the sandbox and
+    referenced by path (``extract_content``) is never actually seen. Images the
+    model accepts natively are returned as Anthropic ``image`` blocks instead; all
+    other parts stay in the content untouched.
+    """
+    if not isinstance(content, list):
+        return content, []
+    rest: list[dict[str, Any]] = []
+    images: list[dict[str, Any]] = []
+    for part in content:
+        url = ""
+        if isinstance(part, dict) and part.get("type") == "image_url":
+            url = (part.get("image_url") or {}).get("url", "")
+        if url.startswith("data:") and "," in url:
+            header, b64_data = url.split(",", 1)
+            mime = header[5:].split(";")[0].lower()
+            if mime == "image/jpg":
+                mime = "image/jpeg"
+            if mime in NATIVE_IMAGE_TYPES and len(b64_data) <= MAX_NATIVE_IMAGE_B64:
+                images.append(
+                    {
+                        "type": "image",
+                        "source": {"type": "base64", "media_type": mime, "data": b64_data},
+                    }
+                )
+                continue
+        rest.append(part)
+    return rest, images
+
 
 def extract_content(content: str | list[dict[str, Any]]) -> str:
     """

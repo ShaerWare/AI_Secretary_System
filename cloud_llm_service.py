@@ -1150,7 +1150,14 @@ class CloudLLMService:
         # Check FAQ for single-message requests
         user_messages = [m for m in messages if m.get("role") == "user"]
         if len(user_messages) == 1:
-            faq_response = self._check_faq(user_messages[0]["content"])
+            content = user_messages[0]["content"]
+            if isinstance(content, list):  # text + images (vision turn)
+                content = " ".join(
+                    p.get("text", "")
+                    for p in content
+                    if isinstance(p, dict) and p.get("type") == "text"
+                )
+            faq_response = self._check_faq(content or "")
             if faq_response:
                 if stream:
 
