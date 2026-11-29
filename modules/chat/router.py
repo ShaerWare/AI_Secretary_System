@@ -798,6 +798,7 @@ async def admin_send_chat_message(
             session_data=session,
             rag_mode=rag_mode,
             collection_ids=collection_ids,
+            extra_data=extra_data_json_ns,
         )
         return {"message": user_msg, "response": assistant_msg}
     except Exception as e:

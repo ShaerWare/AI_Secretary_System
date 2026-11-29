@@ -739,6 +739,81 @@ def _get_context_window(llm_service) -> int:
     return get_context_window(_get_model_name(llm_service))
 
 
+# Providers that take OpenAI-style ``image_url`` parts and show them to a vision
+# model. OpenRouter is left out on purpose: its free chains are mostly text-only
+# models that answer 400 — enable it per provider with ``"supports_vision": true``.
+VISION_PROVIDER_TYPES = frozenset({"claude_bridge", "claude", "openai"})
+VISION_MAX_IMAGES = 8
+# Long edge the model actually uses (larger photos are downscaled by the API anyway);
+# sending less keeps tokens and the bridge's stdin small.
+VISION_MAX_SIDE = 1568
+VISION_EXTENSIONS = frozenset({".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp"})
+
+
+def _supports_vision(llm_service) -> bool:
+    provider = getattr(llm_service, "provider", None)
+    if provider is None:
+        return False
+    runtime = getattr(provider, "runtime_params", None) or {}
+    if "supports_vision" in runtime:
+        return bool(runtime["supports_vision"])
+    return getattr(provider, "provider_type", None) in VISION_PROVIDER_TYPES
+
+
+def _image_data_url(path) -> str | None:
+    """Downscaled JPEG of a chat image as a data URL (runs in a worker thread)."""
+    import base64
+    import io
+
+    from PIL import Image
+
+    try:
+        with Image.open(path) as img:
+            img.thumbnail((VISION_MAX_SIDE, VISION_MAX_SIDE))
+            if img.mode != "RGB":
+                img = img.convert("RGB")
+            buf = io.BytesIO()
+            img.save(buf, format="JPEG", quality=85)
+    except Exception as e:
+        logger.warning(f"Vision: cannot read image {path}: {e}")
+        return None
+    return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
+async def _attach_images(
+    messages: list[dict], session_id: str, metadata: dict | None, llm_service
+) -> list[dict]:
+    """Give the current turn its photos as images, not only as OCR text.
+
+    OCR catches labels but not the picture itself — a switchboard, a wiring
+    diagram or a burnt terminal has almost no text. Only the last user message
+    gets pixels: earlier photos were already answered, and the assistant's own
+    description of them stays in the history.
+    """
+    images = (metadata or {}).get("images") or []
+    if not images or not _supports_vision(llm_service):
+        return messages
+    from modules.chat.image_service import get_image_path
+
+    parts: list[dict] = []
+    for meta in images[:VISION_MAX_IMAGES]:
+        path = get_image_path(session_id, meta.get("filename") or "")
+        if not path or path.suffix.lower() not in VISION_EXTENSIONS:
+            continue
+        url = await asyncio.to_thread(_image_data_url, path)
+        if url:
+            parts.append({"type": "image_url", "image_url": {"url": url}})
+    if not parts:
+        return messages
+    for i in range(len(messages) - 1, -1, -1):
+        if messages[i].get("role") == "user":
+            text = messages[i].get("content") or ""
+            out = list(messages)
+            out[i] = {**messages[i], "content": [{"type": "text", "text": text}, *parts]}
+            return out
+    return messages
+
+
 def _is_claude_provider(llm_service) -> bool:
     """True if llm_service is a Claude provider (claude / claude_bridge)."""
     ptype = getattr(llm_service, "provider_type", None)
@@ -947,6 +1022,13 @@ class ChatServiceImpl:
 
         context_window = _get_context_window(llm)
         messages, _ = trim_messages(messages, context_window)
+        metadata = None
+        if extra_data:
+            try:
+                metadata = json.loads(extra_data)
+            except (TypeError, ValueError):
+                metadata = None
+        messages = await _attach_images(messages, session_id, metadata, llm)
 
         # Generate
         if use_agentic or use_web_search:
@@ -1086,6 +1168,9 @@ class ChatServiceImpl:
         messages, was_trimmed = trim_messages(messages, context_window)
         if was_trimmed:
             logger.info(f"Trimmed context for session {session_id}")
+        # Token accounting below stays on the text-only list.
+        text_messages = messages
+        messages = await _attach_images(messages, session_id, (user_msg or {}).get("metadata"), llm)
 
         # Echo user message
         if user_msg:
@@ -1168,7 +1253,7 @@ class ChatServiceImpl:
             )
 
             # Token usage
-            all_msgs = messages + [{"role": "assistant", "content": response_text}]
+            all_msgs = text_messages + [{"role": "assistant", "content": response_text}]
             tokens = count_message_tokens(all_msgs, model)
             percent = round(tokens / context_window * 100, 1) if context_window else 0
             token_usage = {

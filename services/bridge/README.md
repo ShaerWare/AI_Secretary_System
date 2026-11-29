@@ -60,6 +60,7 @@ The bridge runs the official CLIs exactly as you would in a terminal, under what
 - **OpenAI-Compatible API** - Drop-in replacement for OpenAI endpoints
 - **Streaming Support** - Real-time responses via Server-Sent Events
 - **Function Calling** - Full OpenAI-compatible tools/functions API
+- **Vision** - Base64 `image_url` parts reach Claude as real images, even in `chat` mode
 
 ### Advanced
 - **Multi-Turn Conversations** - Session management with `conversation_id`
@@ -217,6 +218,19 @@ curl http://localhost:8000/v1/chat/completions \
     "conversation_id": "conv-abc123def456"
   }'
 ```
+
+### Images (Vision)
+
+Send images as OpenAI `image_url` parts with a base64 data URL:
+
+```json
+{"role": "user", "content": [
+  {"type": "text", "text": "What is on this nameplate?"},
+  {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,..."}}
+]}
+```
+
+For Claude, JPEG/PNG/GIF/WebP images (up to 5 MB base64) of the **last user message** are passed to the CLI as native image blocks (`--input-format stream-json`), so the model sees them without any tool access. Other attachments (PDF, Office, video) are saved to the sandbox and referenced by path, which needs a permission level with file reading.
 
 ### Function Calling (Tools)
 
