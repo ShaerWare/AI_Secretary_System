@@ -436,6 +436,34 @@ async def _check_session_owner_or_admin(session_id: str, user: User) -> dict:
     return session_data
 
 
+_INTERNAL_BOT_USERS = ("__internal_bot__",)
+
+
+async def _workroom_gate(session_id: str, user: User) -> Optional[dict]:
+    """Workroom project of a chat, or ``None`` for an ordinary chat.
+
+    Project chats have no owner, so the generic checks let any account of the
+    workspace in. Here only linked staff who may see the project pass (plus
+    chat managers and the bot processes); everyone else gets 404.
+    """
+    from modules.workroom.service import WorkroomError, workroom_service
+
+    try:
+        return await workroom_service.web_session(session_id, user.id)
+    except WorkroomError:
+        if user.username in _INTERNAL_BOT_USERS or user_has_level(user, "chat", "manage"):
+            p = await workroom_service.session_project(session_id)
+            if p:
+                return {
+                    "bot_id": p["bot_id"],
+                    "project_id": p["id"],
+                    "project_name": p["name"],
+                    "staff_name": "",
+                }
+            return None
+        raise HTTPException(status_code=404, detail="Session not found")
+
+
 async def _check_write_access(session_id: str, user: User) -> dict:
     """Check that user has write access to session. Returns session data."""
     ws_id = user.workspace_id
@@ -450,7 +478,10 @@ async def _check_write_access(session_id: str, user: User) -> dict:
     session_data = await chat_service.get_session(session_id, owner_id=user.id, workspace_id=ws_id)
     if session_data:
         owner_id = session_data.get("owner_id")
-        if owner_id == user.id or owner_id is None:
+        if owner_id is None:
+            await _workroom_gate(session_id, user)
+            return session_data
+        if owner_id == user.id:
             return session_data
         # Session found via share — check write permission
         perm = await chat_share_service.get_user_permission(session_id, user.id)
@@ -673,8 +704,17 @@ async def admin_get_chat_session(
 
     # Share info
     session_owner_id = session.get("owner_id")
+    workroom = await _workroom_gate(session_id, user) if session_owner_id is None else None
+    session["workroom"] = (
+        {k: workroom[k] for k in ("bot_id", "project_id", "project_name")} if workroom else None
+    )
     is_owner = user_has_level(user, "chat", "manage") or session_owner_id == user.id
-    if is_owner:
+    if workroom and not is_owner:
+        # A linked staff member writes to every chat of a project they see.
+        session["is_shared_with_me"] = False
+        session["share_permission"] = "write"
+        session["share_count"] = 0
+    elif is_owner:
         session["is_shared_with_me"] = False
         session["share_permission"] = "owner"
         shares = await chat_share_service.get_shares(session_id)
@@ -817,6 +857,24 @@ async def admin_stream_chat_message(
     """Отправить сообщение и получить streaming ответ"""
     container = get_container()
     session = await _check_write_access(session_id, user)
+
+    # A workroom project chat written from the panel or the app answers as it
+    # does in the bot: the bot's LLM and the project's prompt, whatever the
+    # client sent. The bot process sends both itself.
+    if session.get("owner_id") is None and user.username not in _INTERNAL_BOT_USERS:
+        workroom = await _workroom_gate(session_id, user)
+        if workroom:
+            from modules.workroom.service import workroom_service
+
+            turn = await workroom_service.turn_settings(
+                session_id, workroom.get("staff_name") or user.username
+            )
+            if turn:
+                msg_request.llm_override = LLMOverrideConfig(
+                    llm_backend=turn["llm_backend"], system_prompt=turn["system_prompt"]
+                )
+                msg_request.widget_instance_id = None
+                msg_request.mobile_instance_id = None
 
     # Per-instance rate limiting for telegram bot sessions
     if session.get("source") == "telegram_bot" and session.get("source_id"):
@@ -1227,6 +1285,8 @@ async def _get_branch_visible_ids(session_id: str, user: User) -> tuple[dict, Op
     session_data = await chat_service.get_session(session_id, owner_id=owner_id, workspace_id=ws_id)
     if not session_data:
         raise HTTPException(status_code=404, detail="Session not found")
+    if session_data.get("owner_id") is None:
+        await _workroom_gate(session_id, user)
 
     # All users with session access see the full branch tree
     return session_data, None

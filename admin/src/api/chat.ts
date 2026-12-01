@@ -1,4 +1,5 @@
 import { api, createSSE, getAuthHeaders } from './client'
+import type { WorkroomSessionInfo } from './workroom'
 
 export interface ChatImage {
   id: string
@@ -95,6 +96,8 @@ export interface ChatSession {
   is_shared_with_me?: boolean
   share_permission?: string
   share_count?: number
+  /** Set when the chat belongs to a workroom project (prompt and LLM forced by the server). */
+  workroom?: WorkroomSessionInfo | null
 }
 
 export interface ChatSessionSummary {

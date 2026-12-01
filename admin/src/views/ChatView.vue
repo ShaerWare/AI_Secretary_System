@@ -29,6 +29,7 @@ import BranchTree from '@/components/BranchTree.vue'
 import ChatShareDialog from '@/components/ChatShareDialog.vue'
 import ArtifactPanel, { type Artifact } from '@/components/ArtifactPanel.vue'
 import CcOrchestraPanel from '@/components/CcOrchestraPanel.vue'
+import WorkroomProjects from '@/components/chat/WorkroomProjects.vue'
 import { useConfirmStore } from '@/stores/confirm'
 import { useToastStore } from '@/stores/toast'
 import { useAuthStore } from '@/stores/auth'
@@ -726,6 +727,9 @@ const sessions = computed(() => {
   return allSessions.value
 })
 const currentSession = computed(() => sessionData.value?.session)
+// Workroom project chat: the server forces the project's prompt and the bot's LLM.
+const workroomInfo = computed(() => currentSession.value?.workroom ?? null)
+const isWorkroomChat = computed(() => !!workroomInfo.value)
 const messages = computed(() => currentSession.value?.messages || [])
 const branchTree = computed(() => branchData.value?.branches || [])
 const siblingInfo = computed(() => currentSession.value?.sibling_info || {})
@@ -2616,6 +2620,12 @@ watch(() => cc.isProcessing.value, (processing, wasProcesing) => {
 
       <!-- Sessions List -->
       <div class="flex-1 overflow-y-auto">
+        <!-- Workroom projects (staff Telegram bot) -->
+        <WorkroomProjects
+          :current-session-id="currentSessionId"
+          :active-workroom="workroomInfo"
+          @open-session="selectSession"
+        />
         <!-- Standalone CC sessions (no parent chat) -->
         <template v-if="standaloneCcSessions.length">
           <div class="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-green-500/70 bg-green-500/5 border-b border-border/50">
@@ -2884,7 +2894,7 @@ class="w-4 h-4 rounded border flex items-center justify-center shrink-0"
         </button>
 
         <!-- LLM dropdown (non-CC, admin only) -->
-        <div v-if="!cc.isActive.value && !isChatOnly" class="zen-llm-anchor relative shrink-0">
+        <div v-if="!cc.isActive.value && !isChatOnly && !isWorkroomChat" class="zen-llm-anchor relative shrink-0">
           <button
             :class="[
               'w-8 h-8 rounded-lg flex items-center justify-center transition-colors',
@@ -2926,7 +2936,7 @@ class="w-4 h-4 rounded border flex items-center justify-center shrink-0"
         </div>
 
         <!-- RAG collections dropdown (non-CC, admin only) -->
-        <div v-if="!cc.isActive.value && !isChatOnly && knowledgeCollections.length" class="relative shrink-0">
+        <div v-if="!cc.isActive.value && !isChatOnly && !isWorkroomChat && knowledgeCollections.length" class="relative shrink-0">
           <button
             :class="[
               'w-8 h-8 rounded-lg flex items-center justify-center transition-colors',
@@ -3418,8 +3428,13 @@ class="w-4 h-4 rounded border flex items-center justify-center shrink-0"
           <div class="hidden sm:flex items-center gap-3 text-xs text-muted-foreground">
             <span>
               {{ messages.length }} messages
-              <span v-if="currentSession.system_prompt" class="ml-1 text-primary">(custom prompt)</span>
+              <span v-if="currentSession.system_prompt && !isWorkroomChat" class="ml-1 text-primary">(custom prompt)</span>
             </span>
+            <span
+              v-if="workroomInfo"
+              class="px-1.5 py-0.5 rounded bg-primary/10 text-primary truncate max-w-[200px]"
+              :title="t('workroomProjects.chatBadgeTitle')"
+            >📁 {{ workroomInfo.project_name }}</span>
             <template v-if="tokenUsage">
               <span class="flex items-center gap-1.5">
                 {{ formatTokens(tokenUsage.tokens) }} / {{ formatTokens(tokenUsage.context_window) }}
@@ -3543,7 +3558,7 @@ class="w-4 h-4 rounded border flex items-center justify-center shrink-0"
             <Terminal class="w-4 h-4" />
           </button>
           <!-- LLM provider selector (admin only, hidden in Claude Code mode) -->
-          <div v-if="!cc.isActive.value && !isChatOnly" class="flex items-center gap-1">
+          <div v-if="!cc.isActive.value && !isChatOnly && !isWorkroomChat" class="flex items-center gap-1">
             <Brain class="w-4 h-4 text-muted-foreground" />
             <select
               v-model="selectedLlmBackend"
@@ -3557,7 +3572,7 @@ class="w-4 h-4 rounded border flex items-center justify-center shrink-0"
             </select>
           </div>
           <!-- RAG collections dropdown -->
-          <div v-if="!cc.isActive.value && knowledgeCollections.length" class="relative">
+          <div v-if="!cc.isActive.value && !isWorkroomChat && knowledgeCollections.length" class="relative">
             <button
               :class="[
                 'p-2 rounded-lg transition-colors',
@@ -4671,7 +4686,10 @@ class="w-4 h-4 rounded border flex items-center justify-center shrink-0"
         <!-- Panel content (scrollable, fills remaining height; pb-16 keeps buttons above widget icon) -->
         <div class="flex-1 overflow-y-auto p-3 pb-16 flex flex-col">
           <!-- Session Prompt Tab -->
-          <div v-if="settingsTab === 'session'" class="flex flex-col flex-1 gap-3">
+          <div v-if="settingsTab === 'session' && workroomInfo" class="rounded-lg border border-border p-3 text-xs text-muted-foreground">
+            {{ t('workroomProjects.settingsNote', { name: workroomInfo.project_name }) }}
+          </div>
+          <div v-else-if="settingsTab === 'session'" class="flex flex-col flex-1 gap-3">
             <!-- Persona: live link to an LLM preset (prompt + generation params) -->
             <div class="rounded-lg border border-border p-3 space-y-2">
               <div class="flex items-center gap-2">

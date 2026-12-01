@@ -73,7 +73,7 @@ HELP = (
     "Прежнее продолжение сохраняется отдельной веткой.\n"
     "• <b>Файлы и фото</b>: присылайте PDF, DOCX, XLSX, TXT, фото (до 20 МБ). "
     "Подпись к файлу станет вопросом.\n\n"
-    "Команды: /projects /chats /new /project /instructions /staff /cancel"
+    "Команды: /projects /chats /new /project /instructions /staff /link /cancel"
 )
 
 # user id → (kind, arg) awaiting typed input (project name, instructions…)
@@ -439,6 +439,29 @@ async def cmd_staff(message: Message) -> None:
         "а вам приходит кнопка «Пустить»."
     )
     await message.answer(text, parse_mode="HTML", reply_markup=_kb(rows) if rows else None)
+
+
+@router.message(Command("link"))
+async def cmd_link(message: Message) -> None:
+    """``/link CODE`` — tie a panel/app account to this staff member."""
+    user = message.from_user
+    if not user or not await _me(message.bot, message.chat.id, user):
+        return
+    parts = (message.text or "").split()
+    if len(parts) < 2:
+        await message.answer(
+            "Код берётся в приложении или веб-панели: «Проекты» → «Привязать Telegram». "
+            "Пришлите его так: <code>/link 123456</code>",
+            parse_mode="HTML",
+        )
+        return
+    data = await wc.call("/link", user.id, code=parts[1], user_name=_name(user))
+    await message.answer(
+        f"✅ Аккаунт <b>{_esc(data.get('username'))}</b> привязан. "
+        "Проекты и чаты теперь открываются и в приложении, и в веб-панели.",
+        parse_mode="HTML",
+        reply_markup=MENU,
+    )
 
 
 @router.message(F.text.startswith("/"))

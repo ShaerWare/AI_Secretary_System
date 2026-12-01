@@ -324,3 +324,103 @@ async def test_bot_turn_passes_reply_and_links_every_answer_part(monkeypatch):
         (700, "msg_a"),
         (701, "msg_a"),
     }
+
+
+# ─── panel / mobile accounts ───────────────────────────────────
+
+WEB_STAFF, WEB_OTHER = 7, 8  # users.id
+
+
+@pytest.fixture()
+def web(env, monkeypatch):
+    from modules.channels.telegram import service as tg_service
+    from modules.core import service as core_service
+
+    async def get_instance(bot_id, *a, **kw):
+        return {"id": bot_id, "name": "Сталкер", "admin_users": [ADMIN], "llm_backend": "cloud:x"}
+
+    async def get_by_id(user_id):
+        return {"id": user_id, "username": f"web{user_id}"}
+
+    async def username(self, bot_id):
+        return "stalker_bot"
+
+    monkeypatch.setattr(tg_service.bot_instance_service, "get_instance", get_instance)
+    monkeypatch.setattr(core_service.user_service, "get_by_id", get_by_id)
+
+    async def instance(self, bot_id):
+        return {**(await get_instance(bot_id)), "workspace_id": 1, "system_prompt": "SALES"}
+
+    monkeypatch.setattr(wr_module.WorkroomService, "_bot_username", username)
+    monkeypatch.setattr(wr_module.WorkroomService, "_bot_instance", instance)
+    return env
+
+
+async def _link(user_id=WEB_STAFF, tg_id=STAFF):
+    code = (await workroom_service.create_link_code(user_id, 1, BOT))["code"]
+    return await workroom_service.link_account(BOT, tg_id, code)
+
+
+async def test_link_code_is_sent_from_the_bot_and_used_once(web):
+    await _enable()
+    mine = await workroom_service.my_workrooms(WEB_STAFF, 1)
+    assert mine == {
+        "workrooms": [],
+        "available": [{"bot_id": BOT, "bot_name": "Сталкер", "bot_username": "stalker_bot"}],
+    }
+    # other workspace sees nothing
+    assert await workroom_service.my_workrooms(WEB_STAFF, 2) == {"workrooms": [], "available": []}
+
+    code = (await workroom_service.create_link_code(WEB_STAFF, 1, BOT))["code"]
+    with pytest.raises(WorkroomError):  # an outsider of the bot can't use it
+        await workroom_service.link_account(BOT, OUTSIDER, code)
+    assert (await workroom_service.link_account(BOT, STAFF, code))["username"] == "web7"
+    with pytest.raises(WorkroomError):  # one use only
+        await workroom_service.link_account(BOT, STAFF, code)
+
+    mine = await workroom_service.my_workrooms(WEB_STAFF, 1)
+    assert mine["available"] == [] and mine["workrooms"][0]["bot_id"] == BOT
+    # staff list edits keep the link
+    await workroom_service.add_staff(BOT, ADMIN, STAFF, "Иван")
+    assert (await workroom_service.my_workrooms(WEB_STAFF, 1))["workrooms"][0]["name"] == "Иван"
+
+
+async def test_admin_of_bot_links_without_being_in_staff_list(web):
+    await _enable()
+    await _link(WEB_OTHER, ADMIN)
+    assert (await workroom_service.my_workrooms(WEB_OTHER, 1))["workrooms"][0]["admin"] is True
+
+
+async def test_web_sees_the_same_projects_and_chats(web):
+    await _enable(staff=(STAFF, OUTSIDER))
+    await _link()
+    with pytest.raises(WorkroomError):  # not linked
+        await workroom_service.web_list_projects(BOT, WEB_OTHER)
+
+    # a chat started in the bot shows up on the web, and vice versa
+    bot_chat = await workroom_service.prepare(BOT, STAFF, "Иван")
+    projects = await workroom_service.web_list_projects(BOT, WEB_STAFF)
+    assert [p["name"] for p in projects] == ["Личное"] and projects[0]["is_owner"]
+    shared = await workroom_service.web_create_project(BOT, WEB_STAFF, "Тендер", "shared", "КП")
+    new = await workroom_service.web_new_chat(BOT, WEB_STAFF, shared["id"])
+    chats = await workroom_service.web_list_chats(BOT, WEB_STAFF, shared["id"])
+    assert [c["session_id"] for c in chats["chats"]] == [new["session_id"]]
+    assert chats["chats"][0]["is_mine"]
+    # creating a project on the web doesn't move the bot's active chat
+    again = await workroom_service.prepare(BOT, STAFF, "Иван")
+    assert again["session_id"] == bot_chat["session_id"]
+
+    # access per chat: own private project chat yes, someone else's private no
+    assert (await workroom_service.web_session(bot_chat["session_id"], WEB_STAFF))["project_name"]
+    other = await workroom_service.prepare(BOT, OUTSIDER, "Пётр")
+    with pytest.raises(WorkroomError):
+        await workroom_service.web_session(other["session_id"], WEB_STAFF)
+    with pytest.raises(WorkroomError):
+        await workroom_service.web_session(new["session_id"], WEB_OTHER)
+    assert await workroom_service.web_session("not-a-project-chat", WEB_STAFF) is None
+
+    # writing from the web: bot's LLM and the project's prompt with instructions
+    turn = await workroom_service.turn_settings(new["session_id"], "Иван")
+    assert turn["llm_backend"] == "cloud:x"
+    assert "Тендер" in turn["system_prompt"] and "КП" in turn["system_prompt"]
+    assert "SALES" not in turn["system_prompt"]

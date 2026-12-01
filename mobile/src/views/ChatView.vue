@@ -14,6 +14,7 @@ import {
 } from "@/api/chat";
 import { useAuthStore } from "@/stores/auth";
 import { useMobileConfigStore } from "@/stores/mobileConfig";
+import { useWorkroomStore } from "@/stores/workroom";
 import MessageBubble from "@/components/MessageBubble.vue";
 import ChatInput from "@/components/ChatInput.vue";
 import ContextFilesPanel from "@/components/ContextFilesPanel.vue";
@@ -23,7 +24,10 @@ const route = useRoute();
 const router = useRouter();
 const auth = useAuthStore();
 const mobileConfig = useMobileConfigStore();
+const workroomStore = useWorkroomStore();
 const isAdmin = computed(() => auth.isAdmin);
+// Workroom project this chat belongs to (null for ordinary chats).
+const workroom = computed(() => currentSession.value?.workroom || null);
 
 const sessionId = computed(() => route.params.id as string);
 const title = ref("Chat");
@@ -168,7 +172,10 @@ async function loadSession() {
     currentSession.value = data.session;
     // Keep the active assistant in sync with the opened session so new-chat /
     // streaming defaults resolve to the right instance.
-    mobileConfig.setActive(data.session.source_id || null);
+    // Workroom chats carry source_id "<bot_id>:<tg_user>", not an assistant id.
+    if (!data.session.workroom) {
+      mobileConfig.setActive(data.session.source_id || null);
+    }
     title.value = data.session.title || "Chat";
     messages.value = data.session.messages.filter(
       (m) => m.is_active !== false,
@@ -406,7 +413,11 @@ async function sendMessage(content: string) {
     {
       // Bind the request to THIS session's assistant so switching assistants
       // never leaks a different instance's LLM/RAG into the call.
-      mobile_instance_id: currentSession.value?.source_id || null,
+      // Workroom chats: the server forces the project's prompt/LLM, so send no
+      // assistant instance at all (null is dropped by streamMessage).
+      mobile_instance_id: currentSession.value?.workroom
+        ? null
+        : currentSession.value?.source_id || null,
       ...(imageIds.length ? { image_ids: imageIds } : {}),
     },
   );
@@ -1025,9 +1036,25 @@ watch(sessionId, async (newId, oldId) => {
   if (showBranches.value) await loadBranches();
 });
 
+function openProjects() {
+  closePanel();
+  router.push("/projects");
+}
+
+// Back from a workroom chat → that project's chat list.
+function backToProject() {
+  const w = workroom.value;
+  if (!w) return;
+  const target = `/projects/${encodeURIComponent(w.bot_id)}/${w.project_id}`;
+  const back = (window.history.state as { back?: string } | null)?.back;
+  if (back === target) router.back();
+  else router.replace(target);
+}
+
 onMounted(async () => {
   await loadSession();
   loadAvailableAssistants();
+  workroomStore.load();
   refreshPeriodUsage();
   const msg = route.query.msg as string | undefined;
   if (msg) {
@@ -1060,6 +1087,16 @@ onUnmounted(() => {
         class="shrink-0 flex items-center gap-2 px-3 py-2.5 border-b border-stone-800 bg-stone-950/95 backdrop-blur relative z-30"
       >
         <button
+          v-if="workroom"
+          class="w-8 h-8 -ml-1 rounded-lg text-stone-400 hover:text-white flex items-center justify-center transition-colors shrink-0"
+          title="К проекту"
+          @click="backToProject"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+        <button
           class="w-8 h-8 rounded-lg border border-amber-500 bg-amber-600 text-white hover:bg-amber-500 flex items-center justify-center transition-colors shrink-0"
           title="Новая ветка"
           @click="createNewBranch"
@@ -1074,9 +1111,14 @@ onUnmounted(() => {
           title="Переключить ассистента"
           @click="toggleAssistantSwitcher"
         >
-          <h1 class="text-sm font-medium text-white truncate">
-            {{ title }}
-          </h1>
+          <div class="min-w-0">
+            <h1 class="text-sm font-medium text-white truncate">
+              {{ title }}
+            </h1>
+            <p v-if="workroom" class="text-[11px] text-amber-400/80 truncate leading-tight">
+              📁 {{ workroom.project_name }}
+            </p>
+          </div>
           <svg
             xmlns="http://www.w3.org/2000/svg"
             width="14"
@@ -1174,6 +1216,15 @@ onUnmounted(() => {
                 v-if="isCreatingAssistant"
                 class="w-3 h-3 border-2 border-amber-400 border-t-transparent rounded-full animate-spin shrink-0"
               />
+            </button>
+            <button
+              v-if="workroomStore.hasAny"
+              class="w-full flex items-center gap-2 px-3 py-2.5 text-left hover:bg-stone-800 transition-colors border-b border-stone-800"
+              @click="openProjects"
+            >
+              <span class="text-sm shrink-0">📁</span>
+              <span class="text-sm flex-1 truncate text-stone-200">Проекты</span>
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-stone-500 shrink-0"><polyline points="9 18 15 12 9 6" /></svg>
             </button>
             <div v-if="!availableAssistants.length" class="px-3 py-3 text-sm text-stone-500">Других ассистентов пока нет</div>
             <button
@@ -1635,6 +1686,15 @@ onUnmounted(() => {
               v-if="isCreatingAssistant"
               class="w-3 h-3 border-2 border-amber-400 border-t-transparent rounded-full animate-spin shrink-0"
             />
+          </button>
+          <button
+            v-if="workroomStore.hasAny"
+            class="w-full flex items-center gap-2 px-3 py-2.5 text-left hover:bg-stone-800 transition-colors border-b border-stone-800"
+            @click="openProjects"
+          >
+            <span class="text-sm shrink-0">📁</span>
+            <span class="text-sm flex-1 truncate text-stone-200">Проекты</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-stone-500 shrink-0"><polyline points="9 18 15 12 9 6" /></svg>
           </button>
           <div v-if="!availableAssistants.length" class="px-3 py-3 text-sm text-stone-500">Других ассистентов пока нет</div>
           <div v-else class="flex-1 overflow-y-auto">
