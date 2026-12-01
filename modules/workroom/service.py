@@ -16,6 +16,8 @@ workroom bot is internal: anyone not on the list gets nothing but their own id.
 """
 
 import logging
+import secrets
+import time
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Optional
@@ -39,12 +41,17 @@ MAX_NAME = 200
 MAX_INSTRUCTIONS = 8000
 PROMPT_FILE = Path(__file__).resolve().parents[2] / "prompts" / "workroom.md"
 VISIBILITIES = ("shared", "private")
+LINK_CODE_TTL = 600  # seconds
 
 _FALLBACK_PROMPT = (
     "Ты — рабочий ассистент сотрудников компании. Отвечай по-русски, по делу, "
     "без выдуманных фактов, цен и наличия."
 )
 _prompt_cache: Optional[str] = None
+# code → (users.id, bot_id, expires_at). In memory: a code lives ten minutes
+# and the orchestrator is one process; a restart just asks for a new code.
+_link_codes: dict[str, tuple[int, str, float]] = {}
+_bot_usernames: dict[str, str] = {}
 
 
 class WorkroomError(Exception):
@@ -105,6 +112,8 @@ class WorkroomService:
                     "id": int(s["id"]),
                     "name": str(s.get("name") or "")[:100],
                     "admin": bool(s.get("admin")),
+                    # The panel/app account linked to this Telegram id (users.id).
+                    **({"user_id": int(s["user_id"])} if s.get("user_id") else {}),
                 }
                 for s in staff
                 if str(s.get("id", "")).lstrip("-").isdigit()
@@ -154,8 +163,9 @@ class WorkroomService:
         if not acc["admin"]:
             raise WorkroomError("Добавлять сотрудников может только администратор", 403)
         cfg = await self._bot_settings(bot_id)
+        old = next((s for s in cfg["staff"] if int(s["id"]) == tg_id), {})
         staff = [s for s in cfg["staff"] if int(s["id"]) != tg_id]
-        staff.append({"id": tg_id, "name": name, "admin": admin})
+        staff.append({**old, "id": tg_id, "name": name or old.get("name", ""), "admin": admin})
         return await self.update_bot_settings(bot_id, staff=staff)
 
     async def remove_staff(self, bot_id: str, actor_tg: int, tg_id: int) -> dict[str, Any]:
@@ -266,6 +276,7 @@ class WorkroomService:
         visibility: str = "shared",
         user_name: str = "",
         instructions: str = "",
+        set_state: bool = True,
     ) -> dict[str, Any]:
         await self._require_staff(bot_id, tg_id)
         if visibility not in VISIBILITIES:
@@ -283,9 +294,10 @@ class WorkroomService:
             )
             db.add(project)
             await db.flush()
-            state = await self._state(db, bot_id, tg_id)
-            state.project_id = project.id
-            state.session_id = None
+            if set_state:
+                state = await self._state(db, bot_id, tg_id)
+                state.project_id = project.id
+                state.session_id = None
             await db.commit()
             return project.to_dict()
 
@@ -638,6 +650,255 @@ class WorkroomService:
                 saved += 1
             await db.commit()
         return saved
+
+    # ─── panel / mobile accounts ────────────────────────────────
+    #
+    # A person in the workroom is a Telegram id. A panel or app account reaches
+    # the same projects through the staff entry it is linked to
+    # (``staff[].user_id``); everything below resolves the account to that
+    # Telegram id and reuses the bot's rules unchanged. The link is made from
+    # the bot itself (``/link CODE``), so the bot vouches for who is who.
+
+    async def _linked_staff(self, bot_id: str, user_id: int) -> Optional[dict[str, Any]]:
+        cfg = await self._bot_settings(bot_id)
+        if not cfg["enabled"]:
+            return None
+        return next((s for s in cfg["staff"] if s.get("user_id") == user_id), None)
+
+    async def _bot_username(self, bot_id: str) -> str:
+        if bot_id in _bot_usernames:
+            return _bot_usernames[bot_id]
+        from modules.channels.telegram.service import bot_instance_service
+
+        username = ""
+        try:
+            import httpx
+
+            inst = await bot_instance_service.get_instance_with_token(bot_id)
+            token = (inst or {}).get("bot_token")
+            if token:
+                async with httpx.AsyncClient(timeout=5) as client:
+                    resp = await client.get(f"https://api.telegram.org/bot{token}/getMe")
+                    username = (resp.json().get("result") or {}).get("username") or ""
+        except Exception:
+            logger.debug("getMe failed for bot %s", bot_id, exc_info=True)
+        if username:
+            _bot_usernames[bot_id] = username
+        return username
+
+    async def my_workrooms(self, user_id: int, workspace_id: int) -> dict[str, Any]:
+        from modules.channels.telegram.service import bot_instance_service
+
+        workrooms, available = [], []
+        for bot_id, cfg in (await self.get_settings())["bots"].items():
+            if not isinstance(cfg, dict) or not cfg.get("enabled"):
+                continue
+            inst = await bot_instance_service.get_instance(bot_id)
+            if not inst or (inst.get("workspace_id") or 1) != workspace_id:
+                continue
+            member = await self._linked_staff(bot_id, user_id)
+            if member:
+                acc = await self.access(bot_id, int(member["id"]))
+                workrooms.append(
+                    {
+                        "bot_id": bot_id,
+                        "bot_name": inst.get("name") or bot_id,
+                        "name": member.get("name") or "",
+                        "admin": acc["admin"],
+                    }
+                )
+            else:
+                available.append(
+                    {
+                        "bot_id": bot_id,
+                        "bot_name": inst.get("name") or bot_id,
+                        "bot_username": await self._bot_username(bot_id),
+                    }
+                )
+        return {"workrooms": workrooms, "available": available}
+
+    async def create_link_code(self, user_id: int, workspace_id: int, bot_id: str) -> dict:
+        mine = await self.my_workrooms(user_id, workspace_id)
+        target = next((b for b in mine["available"] if b["bot_id"] == bot_id), None)
+        if not target:
+            raise WorkroomError("Бот не найден или уже привязан", 404)
+        now = time.time()
+        for code, (_, _, exp) in list(_link_codes.items()):
+            if exp < now:
+                _link_codes.pop(code, None)
+        code = f"{secrets.randbelow(1_000_000):06d}"
+        while code in _link_codes:
+            code = f"{secrets.randbelow(1_000_000):06d}"
+        _link_codes[code] = (user_id, bot_id, now + LINK_CODE_TTL)
+        return {
+            "code": code,
+            "command": f"/link {code}",
+            "bot_username": target["bot_username"],
+            "expires_in": LINK_CODE_TTL,
+        }
+
+    async def link_account(self, bot_id: str, tg_id: int, code: str, user_name: str = "") -> dict:
+        """Called by the bot when a staff member sends ``/link CODE``."""
+        acc = await self._require_staff(bot_id, tg_id)
+        entry = _link_codes.get((code or "").strip())
+        if not entry or entry[1] != bot_id or entry[2] < time.time():
+            raise WorkroomError("Код не подошёл или истёк — получите новый в приложении", 404)
+        _link_codes.pop(code.strip(), None)
+        user_id = entry[0]
+        cfg = await self._bot_settings(bot_id)
+        staff = [
+            {k: v for k, v in s.items() if not (k == "user_id" and v == user_id)}
+            for s in cfg["staff"]
+        ]
+        member = next((s for s in staff if int(s["id"]) == tg_id), None)
+        if member is None:  # an admin of the bot instance who is not in the list
+            member = {"id": tg_id, "name": acc.get("name") or user_name, "admin": False}
+            staff.append(member)
+        member["user_id"] = user_id
+        await self.update_bot_settings(bot_id, staff=staff)
+        from modules.core.service import user_service
+
+        user = await user_service.get_by_id(user_id)
+        return {"linked": True, "username": (user or {}).get("username") or str(user_id)}
+
+    async def unlink_account(self, bot_id: str, user_id: int) -> None:
+        cfg = await self._bot_settings(bot_id)
+        staff = [
+            {k: v for k, v in s.items() if k != "user_id" or v != user_id} for s in cfg["staff"]
+        ]
+        await self.update_bot_settings(bot_id, staff=staff)
+
+    async def _as_staff(self, bot_id: str, user_id: int) -> tuple[int, dict[str, Any]]:
+        member = await self._linked_staff(bot_id, user_id)
+        if not member:
+            raise WorkroomError("Аккаунт не привязан к рабочему пространству этого бота", 403)
+        tg_id = int(member["id"])
+        acc = await self._require_staff(bot_id, tg_id)
+        return tg_id, acc
+
+    def _decorate(self, project: dict[str, Any], tg_id: int, acc: dict[str, Any]) -> dict:
+        is_owner = project["owner_tg_id"] == tg_id
+        return {**project, "is_owner": is_owner, "can_manage": is_owner or bool(acc["admin"])}
+
+    async def web_list_projects(self, bot_id: str, user_id: int, archived: bool = False) -> list:
+        tg_id, acc = await self._as_staff(bot_id, user_id)
+        return [
+            self._decorate(p, tg_id, acc) for p in await self.list_projects(bot_id, tg_id, archived)
+        ]
+
+    async def web_create_project(
+        self, bot_id: str, user_id: int, name: str, visibility: str, instructions: str
+    ) -> dict[str, Any]:
+        tg_id, acc = await self._as_staff(bot_id, user_id)
+        project = await self.create_project(
+            bot_id,
+            tg_id,
+            name,
+            visibility,
+            acc.get("name") or "",
+            instructions,
+            set_state=False,
+        )
+        return self._decorate({**project, "chat_count": 0}, tg_id, acc)
+
+    async def web_update_project(
+        self, bot_id: str, user_id: int, project_id: int, **fields: Any
+    ) -> dict[str, Any]:
+        tg_id, acc = await self._as_staff(bot_id, user_id)
+        return self._decorate(
+            await self.update_project(bot_id, tg_id, project_id, **fields), tg_id, acc
+        )
+
+    async def web_list_chats(
+        self, bot_id: str, user_id: int, project_id: int, offset: int = 0, limit: int = 30
+    ) -> dict[str, Any]:
+        tg_id, acc = await self._as_staff(bot_id, user_id)
+        data = await self.list_chats(
+            bot_id, tg_id, project_id, offset=max(0, offset), limit=max(1, min(limit, 100))
+        )
+        data["project"] = self._decorate(data["project"], tg_id, acc)
+        for chat in data["chats"]:
+            chat["is_mine"] = chat["author_tg_id"] == tg_id
+        return data
+
+    @retry_on_busy()
+    async def web_new_chat(self, bot_id: str, user_id: int, project_id: int) -> dict[str, Any]:
+        tg_id, acc = await self._as_staff(bot_id, user_id)
+        inst = await self._bot_instance(bot_id)
+        async with AsyncSessionLocal() as db:
+            project = await self._get_project(db, bot_id, project_id, tg_id)
+            if project.archived:
+                raise WorkroomError("Проект в архиве", 409)
+            # Same source/source_id as the bot's chats: the bot instance's RAG,
+            # persona and rate limit apply to the chat wherever it is written.
+            chat = await ChatRepository(db).create_session(
+                None,
+                None,
+                "telegram_bot",
+                f"{bot_id}:{tg_id}",
+                workspace_id=inst.get("workspace_id") or 1,
+            )
+            db.add(
+                WorkProjectChat(
+                    session_id=chat["id"],
+                    project_id=project.id,
+                    author_tg_id=tg_id,
+                    author_name=(acc.get("name") or "")[:200],
+                )
+            )
+            project.updated = datetime.utcnow()
+            project_dict = project.to_dict()
+            await db.commit()
+        return {"session_id": chat["id"], "project": self._decorate(project_dict, tg_id, acc)}
+
+    async def session_project(self, session_id: str) -> Optional[dict[str, Any]]:
+        """The project a chat session belongs to, or ``None`` for an ordinary chat."""
+        async with AsyncSessionLocal() as db:
+            link = await db.get(WorkProjectChat, session_id)
+            if not link:
+                return None
+            project = await db.get(WorkProject, link.project_id)
+            return project.to_dict() if project else None
+
+    async def web_session(self, session_id: str, user_id: int) -> Optional[dict[str, Any]]:
+        """Workroom info for a chat opened in the panel or the app.
+
+        ``None`` — not a workroom chat. Raises 404 when it is one, but this
+        account may not see it (unlinked, or someone else's private project).
+        """
+        project = await self.session_project(session_id)
+        if project is None:
+            return None
+        bot_id = project["bot_id"]
+        member = await self._linked_staff(bot_id, user_id)
+        if not member:
+            raise WorkroomError("Чат не найден", 404)
+        tg_id = int(member["id"])
+        await self._require_staff(bot_id, tg_id)
+        if project["visibility"] != "shared" and project["owner_tg_id"] != tg_id:
+            raise WorkroomError("Чат не найден", 404)
+        return {
+            "bot_id": bot_id,
+            "project_id": project["id"],
+            "project_name": project["name"],
+            "staff_name": member.get("name") or "",
+        }
+
+    async def turn_settings(self, session_id: str, writer_name: str) -> Optional[dict]:
+        """LLM backend and system prompt for a message written outside the bot.
+
+        The bot sends them itself; the panel and the app get them from here, so
+        a project chat answers the same wherever it is written.
+        """
+        project = await self.session_project(session_id)
+        if project is None:
+            return None
+        inst = await self._bot_instance(project["bot_id"])
+        cfg = await self._bot_settings(project["bot_id"])
+        return {
+            "llm_backend": inst.get("llm_backend") or "vllm",
+            "system_prompt": self.build_prompt(cfg["prompt"], project, writer_name),
+        }
 
 
 workroom_service = WorkroomService()
