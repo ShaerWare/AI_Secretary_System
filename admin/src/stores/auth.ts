@@ -19,6 +19,58 @@ export type DeploymentMode = 'full' | 'cloud' | 'local'
 
 const LEVEL_ORDER: Record<string, number> = { view: 1, edit: 2, manage: 3 }
 
+function errorText(e: unknown): string {
+  return e instanceof Error ? e.message : String(e)
+}
+
+// JWT segments are base64url; plain atob() rejects '-' and '_'.
+function decodeJwtPayload(jwt: string): Record<string, unknown> {
+  const part = jwt.split('.')[1]
+  if (!part) throw new Error('в ответе нет JWT')
+  const b64 = part.replace(/-/g, '+').replace(/_/g, '/')
+  return JSON.parse(atob(b64.padEnd(b64.length + ((4 - (b64.length % 4)) % 4), '=')))
+}
+
+function describeNetworkError(e: unknown): string {
+  if (typeof navigator !== 'undefined' && !navigator.onLine) {
+    return 'Нет подключения к интернету — браузер офлайн.'
+  }
+  return (
+    `Запрос не дошёл до сервера ${location.host} (${errorText(e)}). ` +
+    'Сервер ответа не получил: проверьте сеть, VPN/прокси и DNS; ' +
+    'если панель открылась из кэша PWA — обновите страницу с очисткой кэша.'
+  )
+}
+
+// Turn a non-2xx login response into the real reason. The body is not always JSON:
+// nginx answers 502/504 with an HTML page while the orchestrator restarts.
+async function describeHttpError(response: Response): Promise<string> {
+  const status = `HTTP ${response.status}${response.statusText ? ' ' + response.statusText : ''}`
+  let detail = ''
+  const body = await response.text().catch(() => '')
+  try {
+    const data = JSON.parse(body)
+    const d = data?.detail ?? data?.error ?? data?.message
+    detail = typeof d === 'string' ? d : d ? JSON.stringify(d) : ''
+  } catch {
+    // not JSON
+  }
+
+  if (response.status === 401) return detail || 'Неверный логин или пароль'
+  if (response.status === 429) {
+    return `Слишком много попыток входа, подождите минуту (${status}${detail ? ': ' + detail : ''})`
+  }
+  if (response.status === 502 || response.status === 503 || response.status === 504) {
+    return (
+      `Бэкенд не отвечает (${status}): nginx работает, но сервис за ним недоступен — ` +
+      'скорее всего перезапускается, попробуйте через пару минут.'
+    )
+  }
+  if (detail) return `${detail} (${status})`
+  if (response.status >= 500) return `Внутренняя ошибка сервера (${status}) — смотрите логи сервиса.`
+  return `Сервер отклонил вход (${status})`
+}
+
 export const useAuthStore = defineStore('auth', () => {
   const token = ref<string | null>(localStorage.getItem('admin_token'))
   const user = ref<User | null>(null)
@@ -141,29 +193,45 @@ export const useAuthStore = defineStore('auth', () => {
         return await loginAsDemo(username)
       }
 
-      const response = await fetch('/admin/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password })
-      })
-
-      if (!response.ok) {
-        const data = await response.json()
-        error.value = data.detail || 'Invalid credentials'
+      let response: Response
+      try {
+        response = await fetch('/admin/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        })
+      } catch (e) {
+        // The request never got an HTTP answer: no network, DNS, VPN/proxy, blocked by the
+        // browser. The page itself may still render from the PWA cache.
+        if (isDev || isDemo) {
+          console.warn('⚠️ Dev/Demo mode: Backend unavailable, using mock authentication')
+          return await loginAsDemo(username)
+        }
+        error.value = describeNetworkError(e)
         return false
       }
 
-      const data = await response.json()
-      token.value = data.access_token
-      localStorage.setItem('admin_token', data.access_token)
+      if (!response.ok) {
+        error.value = await describeHttpError(response)
+        return false
+      }
 
-      // Decode JWT payload
-      const payload = JSON.parse(atob(data.access_token.split('.')[1]))
+      let data: { access_token?: string }
+      let payload: Record<string, unknown>
+      try {
+        data = await response.json()
+        payload = decodeJwtPayload(data.access_token ?? '')
+      } catch (e) {
+        error.value = `Сервер ответил ${response.status}, но ответ не похож на токен входа: ${errorText(e)}`
+        return false
+      }
+      token.value = data.access_token ?? null
+      localStorage.setItem('admin_token', data.access_token ?? '')
       user.value = {
-        id: payload.user_id || 0,
-        username: payload.sub,
-        role: payload.role,
-        workspace_id: payload.workspace_id || 1,
+        id: (payload.user_id as number) || 0,
+        username: payload.sub as string,
+        role: payload.role as UserRole,
+        workspace_id: (payload.workspace_id as number) || 1,
       }
 
       // Fetch deployment mode and permissions from backend
@@ -175,13 +243,9 @@ export const useAuthStore = defineStore('auth', () => {
 
       return true
     } catch (e) {
-      // In dev mode, allow login without backend
-      if (isDev || isDemo) {
-        console.warn('⚠️ Dev/Demo mode: Backend unavailable, using mock authentication')
-        return await loginAsDemo(username)
-      }
-
-      error.value = 'Connection error - Backend not running'
+      // Anything left here is a bug on our side, not a dead backend — say what it was.
+      console.error('Login failed', e)
+      error.value = `Ошибка входа в самой панели: ${errorText(e)}`
       return false
     } finally {
       isLoading.value = false

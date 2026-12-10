@@ -4,12 +4,12 @@
 
 ## Server Deployment (Production)
 
-Server: `root@178.208.81.231` (Ubuntu 24.04, `DEPLOYMENT_MODE=cloud`, systemd service `ai-secretary`, not Docker Compose). RAM 7,8 GB without swap — run anything heavy under `systemd-run -p MemoryMax=…` or the OOM killer takes the orchestrator. The old server `155.212.231.7` is down.
+Server: `root@91.188.238.39` (hostname `p665914.kvmvps`; IP changed in 2026-12 from `178.208.81.231`) (Ubuntu 24.04, `DEPLOYMENT_MODE=cloud`, systemd service `ai-secretary`, not Docker Compose). RAM 7,8 GB without swap — run anything heavy under `systemd-run -p MemoryMax=…` or the OOM killer takes the orchestrator. The old server `155.212.231.7` is down.
 
 ```bash
-ssh root@178.208.81.231 "bash /opt/ai-secretary/deploy.sh"
+ssh root@91.188.238.39 "bash /opt/ai-secretary/deploy.sh"
 # then apply pending migrations by hand:
-ssh root@178.208.81.231 "cd /opt/ai-secretary && venv/bin/alembic upgrade head"
+ssh root@91.188.238.39 "cd /opt/ai-secretary && venv/bin/alembic upgrade head"
 ```
 
 `deploy.sh` (in the repo root, safe to re-run, flock-guarded, log in `/var/log/ai-secretary-deploy.log`): `git fetch` + `reset --hard origin/main` (warns about discarded local edits) → `pip install` of `requirements.txt` (cloud mode filters out TTS/whisper/vosk) and `services/bridge/requirements.txt` → admin build under `systemd-run MemoryMax=2500M` with `VITE_DEMO_MODE=` forced empty → checks `index.html` references `/admin/assets/` → `rsync` to `/var/www/admin-ai-sekretar24/` + service-worker cache bump → `systemctl restart ai-secretary` → waits for `/health` up to 300 s (RAG collections take ~2.5 min to load). Any failure before the restart aborts it, so the running version stays up. `DEPLOY_SKIP_ADMIN=1` for backend-only changes. **Do not** set `APPLY_CLOUD_PATCHES=1` / run `apply_patches.py` — it writes `VITE_BASE_PATH=/` and breaks the panel at `/admin/`.
