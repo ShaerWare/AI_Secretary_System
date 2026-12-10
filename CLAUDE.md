@@ -257,7 +257,7 @@ KP_TELEGRAM_CHAT_ID=
 
 ## Deployment
 
-Production: `ssh root@178.208.81.231 "bash /opt/ai-secretary/deploy.sh"`, then apply pending migrations by hand. Nginx serves the admin panel from `/var/www/admin-ai-sekretar24/`, not from `admin/dist/`. Full procedure, checklist and demo sites: [docs/arch/deployment.md](docs/arch/deployment.md).
+Production: `ssh root@91.188.238.39 "bash /opt/ai-secretary/deploy.sh"`, then apply pending migrations by hand. Nginx serves the admin panel from `/var/www/admin-ai-sekretar24/`, not from `admin/dist/`. Full procedure, checklist and demo sites: [docs/arch/deployment.md](docs/arch/deployment.md).
 
 ## Debugging Principles
 
@@ -273,7 +273,7 @@ Check in this order — **infrastructure first**, application logic last:
 
 This project is developed from two machines:
 - **local** — dev workstation with GPU (RTX 3060), full stack
-- **server** — production VPS (`root@178.208.81.231`; the old `155.212.231.7` is down), systemd service, cloud LLM only
+- **server** — production VPS (`root@91.188.238.39`, alias `ssh prod`; before 2026-12 it was `178.208.81.231`, the old `155.212.231.7` is down), systemd service, cloud LLM only
 
 Each machine identifies itself via `~/.claude/projects/.../memory/MEMORY.md` (`## Machine Role` section). **Check your machine role before git operations.**
 
