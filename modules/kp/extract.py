@@ -146,20 +146,25 @@ async def resolve_items(requests: list[dict]) -> tuple[list[dict], list[str]]:
     """[{query, qty}] → priced PIM items + flags for what could not be quoted."""
     from modules.procurement.pricing import price_offer
     from modules.procurement.rate_service import get_usd_kzt
-    from modules.procurement.service import offer_service
+    from modules.procurement.service import pick_exact
 
     rate_info = await get_usd_kzt()
     items: list[dict] = []
     flags: list[str] = []
     for req in requests:
         query, qty = req["query"], req["qty"]
-        matches = await offer_service.search(query, limit=1, with_supply=False)
-        if not matches or not matches[0].get("confident"):
+        offer, missing = await pick_exact(query, with_supply=False)
+        if offer is None or not offer.get("confident"):
             flags.append(
                 f"«{query}» × {qty}: точного совпадения в каталоге нет — подобрать вручную"
             )
             continue
-        offer = matches[0]
+        if missing:
+            flags.append(
+                f"«{query}» × {qty}: в каталоге только похожее — «{offer.get('name')}» "
+                f"(нет {', '.join(m.upper() for m in missing)}), подобрать вручную"
+            )
+            continue
         if offer["source"] == "supplier":
             pricing = await price_offer(offer, rate_info=rate_info)
             if not pricing.get("ok"):
