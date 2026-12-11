@@ -33,6 +33,8 @@ export interface KnowledgeCollection {
   slug: string
   description: string | null
   enabled: boolean
+  /** null = shared (every user sees it); set = private to that user (admins see all) */
+  owner_id: number | null
   document_count: number
   created: string | null
   updated: string | null
@@ -49,7 +51,10 @@ export const wikiRagApi = {
   getCollection: (id: number) =>
     api.get<{ collection: KnowledgeCollection }>(`/admin/wiki-rag/collections/${id}`),
 
-  updateCollection: (id: number, data: { name?: string; description?: string; enabled?: boolean }) =>
+  updateCollection: (
+    id: number,
+    data: { name?: string; description?: string; enabled?: boolean; owner_id?: number | null }
+  ) =>
     api.put<{ status: string; collection: KnowledgeCollection }>(`/admin/wiki-rag/collections/${id}`, data),
 
   deleteCollection: (id: number) =>

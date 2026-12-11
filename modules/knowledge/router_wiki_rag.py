@@ -11,6 +11,7 @@ from pydantic import BaseModel
 
 from app.dependencies import get_container
 from auth_manager import User, require_permission, workspace_context
+from modules.knowledge.access import CollectionScope, scope_for, visible_collection_ids
 from modules.knowledge.service import knowledge_collection_service, knowledge_doc_service
 from modules.monitoring.service import audit_service
 
@@ -42,15 +43,55 @@ class CollectionCreateRequest(BaseModel):
     slug: str | None = None
     description: str | None = None
     enabled: bool = True
+    # Wiki managers only: None = shared. Everyone else always creates a private one.
+    owner_id: int | None = None
 
 
 class CollectionUpdateRequest(BaseModel):
     name: str | None = None
     description: str | None = None
     enabled: bool | None = None
+    # Wiki managers only; send null to make the collection shared.
+    owner_id: int | None = None
 
 
 # ---- Helpers ----
+
+
+async def _collection_for(
+    collection_id: int, user: User, *, modify: bool = False
+) -> tuple[dict, CollectionScope]:
+    """Collection visible to ``user`` or 404; with ``modify``, 403 unless they may change it."""
+    _owner_id, ws_id = workspace_context(user, "wiki")
+    scope = await scope_for(user)
+    collection = await knowledge_collection_service.get_by_id(collection_id, workspace_id=ws_id)
+    if not collection or not scope.sees(collection.get("owner_id")):
+        raise HTTPException(status_code=404, detail="Коллекция не найдена")
+    if modify and not scope.can_modify(collection.get("owner_id")):
+        raise HTTPException(
+            status_code=403, detail="Общую коллекцию может менять только администратор"
+        )
+    return collection, scope
+
+
+async def _check_document_access(doc: dict, user: User, *, modify: bool = False) -> None:
+    """A document is visible/changeable exactly when its collection is.
+
+    Documents outside any collection live in the shared wiki-pages/ — managers only change them.
+    """
+    cid = doc.get("collection_id")
+    if cid is None:
+        if modify and not (await scope_for(user)).all:
+            raise HTTPException(
+                status_code=403, detail="Общую коллекцию может менять только администратор"
+            )
+        return
+    try:
+        await _collection_for(cid, user, modify=modify)
+    except HTTPException as e:
+        if e.status_code == 404:
+            raise HTTPException(status_code=404, detail="Документ не найден") from None
+        raise
 
 
 def _slugify(text: str) -> str:
@@ -181,10 +222,11 @@ async def _get_collection_dir(collection_id: int | None) -> Path:
 
 @router.get("/collections")
 async def list_collections(user: User = Depends(require_permission("wiki", "view"))):
-    """List all knowledge collections."""
+    """List knowledge collections the user can see (shared + own; managers see all)."""
     _owner_id, ws_id = workspace_context(user, "wiki")
+    scope = await scope_for(user)
     collections = await knowledge_collection_service.get_all(workspace_id=ws_id)
-    return {"collections": collections}
+    return {"collections": [c for c in collections if scope.sees(c.get("owner_id"))]}
 
 
 @router.post("/collections")
@@ -208,12 +250,16 @@ async def create_collection(
             status_code=409, detail=f"Коллекция с именем '{request.name}' уже существует"
         )
 
+    scope = await scope_for(user)
+    owner_id = request.owner_id if scope.all else user.id
+
     collection = await knowledge_collection_service.create(
         name=request.name,
         slug=slug,
         description=request.description,
         enabled=request.enabled,
         workspace_id=ws_id,
+        owner_id=owner_id,
     )
 
     await audit_service.log(
@@ -232,10 +278,7 @@ async def get_collection(
     collection_id: int, user: User = Depends(require_permission("wiki", "view"))
 ):
     """Get a single knowledge collection."""
-    _owner_id, ws_id = workspace_context(user, "wiki")
-    collection = await knowledge_collection_service.get_by_id(collection_id, workspace_id=ws_id)
-    if not collection:
-        raise HTTPException(status_code=404, detail="Коллекция не найдена")
+    collection, _scope = await _collection_for(collection_id, user)
     return {"collection": collection}
 
 
@@ -245,17 +288,23 @@ async def update_collection(
     request: CollectionUpdateRequest,
     user: User = Depends(require_permission("wiki", "edit")),
 ):
-    """Update a knowledge collection."""
-    _owner_id, ws_id = workspace_context(user, "wiki")
-    collection = await knowledge_collection_service.get_by_id(collection_id, workspace_id=ws_id)
-    if not collection:
-        raise HTTPException(status_code=404, detail="Коллекция не найдена")
+    """Update a knowledge collection. Only wiki managers may change its owner."""
+    _collection, scope = await _collection_for(collection_id, user, modify=True)
+
+    owner_kwargs = {}
+    if "owner_id" in request.model_fields_set:
+        if not scope.all:
+            raise HTTPException(
+                status_code=403, detail="Владельца коллекции меняет только администратор"
+            )
+        owner_kwargs["owner_id"] = request.owner_id
 
     updated = await knowledge_collection_service.update(
         collection_id,
         name=request.name,
         description=request.description,
         enabled=request.enabled,
+        **owner_kwargs,
     )
 
     await audit_service.log(
@@ -274,10 +323,7 @@ async def delete_collection(
     user: User = Depends(require_permission("wiki", "edit")),
 ):
     """Delete a knowledge collection. Cannot delete 'default'."""
-    _owner_id, ws_id = workspace_context(user, "wiki")
-    collection = await knowledge_collection_service.get_by_id(collection_id, workspace_id=ws_id)
-    if not collection:
-        raise HTTPException(status_code=404, detail="Коллекция не найдена")
+    collection, _scope = await _collection_for(collection_id, user, modify=True)
 
     if collection["slug"] == "default":
         raise HTTPException(status_code=400, detail="Нельзя удалить коллекцию по умолчанию")
@@ -404,20 +450,36 @@ async def wiki_rag_search(
     request: WikiSearchRequest,
     user: User = Depends(require_permission("wiki", "view")),
 ):
-    """Test search: query → scored results. Uses all available engines including vector search."""
+    """Test search: query → scored results. Uses all available engines including vector search.
+
+    Without ``collection_id`` a wiki manager searches the global index; anyone else searches
+    each collection they can see, results interleaved (scores aren't comparable across them).
+    """
     wiki_rag = _get_wiki_rag()
     if not wiki_rag:
         return {"results": [], "query": request.query}
 
-    # Use async search if vector search is available
-    if wiki_rag.vector_search_available:
-        results = await wiki_rag.search_async(
-            request.query, top_k=request.top_k, collection_id=request.collection_id
-        )
-    else:
-        results = wiki_rag.search(
-            request.query, top_k=request.top_k, collection_id=request.collection_id
-        )
+    async def _search(collection_id: Optional[int]) -> list[dict]:
+        if wiki_rag.vector_search_available:
+            return await wiki_rag.search_async(
+                request.query, top_k=request.top_k, collection_id=collection_id
+            )
+        return wiki_rag.search(request.query, top_k=request.top_k, collection_id=collection_id)
+
+    if request.collection_id is not None:
+        await _collection_for(request.collection_id, user)
+        return {"results": await _search(request.collection_id), "query": request.query}
+
+    scope = await scope_for(user)
+    if scope.all:
+        return {"results": await _search(None), "query": request.query}
+
+    per_collection = [await _search(cid) for cid in await visible_collection_ids(scope)]
+    results: list[dict] = []
+    for rank in range(request.top_k):
+        for hits in per_collection:
+            if rank < len(hits) and len(results) < request.top_k:
+                results.append(hits[rank])
     return {"results": results, "query": request.query}
 
 
@@ -431,9 +493,18 @@ async def list_documents(
     synced = await _sync_disk_to_db()
 
     if collection_id is not None:
+        await _collection_for(collection_id, user)
         documents = await knowledge_doc_service.get_by_collection(collection_id, workspace_id=ws_id)
     else:
         documents = await knowledge_doc_service.get_all(workspace_id=ws_id)
+        scope = await scope_for(user)
+        if not scope.all:
+            visible = set(await visible_collection_ids(scope, enabled_only=False))
+            documents = [
+                d
+                for d in documents
+                if d.get("collection_id") is None or d.get("collection_id") in visible
+            ]
 
     return {"documents": documents, "synced": synced}
 
@@ -464,6 +535,8 @@ async def upload_document(
     # Default to default collection if not specified
     if collection_id is None:
         collection_id = await _get_default_collection_id()
+    if collection_id is not None:
+        await _collection_for(collection_id, user, modify=True)
 
     # Read content
     content_bytes = await file.read()
@@ -527,6 +600,8 @@ async def bulk_upload_documents(
     """Upload multiple .md/.txt files at once. Reloads index only once at the end."""
     if collection_id is None:
         collection_id = await _get_default_collection_id()
+    if collection_id is not None:
+        await _collection_for(collection_id, user, modify=True)
 
     upload_dir = await _get_collection_dir(collection_id)
     upload_dir.mkdir(parents=True, exist_ok=True)
@@ -606,6 +681,7 @@ async def get_document(doc_id: int, user: User = Depends(require_permission("wik
     doc = await knowledge_doc_service.get_by_id(doc_id, workspace_id=ws_id)
     if not doc:
         raise HTTPException(status_code=404, detail="Документ не найден")
+    await _check_document_access(doc, user)
 
     # Read content preview from disk
     content_preview = ""
@@ -632,6 +708,7 @@ async def update_document(
     doc = await knowledge_doc_service.get_by_id(doc_id, workspace_id=ws_id)
     if not doc:
         raise HTTPException(status_code=404, detail="Документ не найден")
+    await _check_document_access(doc, user, modify=True)
 
     # Update file content if provided
     if request.content is not None:
@@ -680,6 +757,7 @@ async def delete_document(doc_id: int, user: User = Depends(require_permission("
     doc = await knowledge_doc_service.get_by_id(doc_id, workspace_id=ws_id)
     if not doc:
         raise HTTPException(status_code=404, detail="Документ не найден")
+    await _check_document_access(doc, user, modify=True)
 
     collection_id = doc.get("collection_id")
     doc_dir = await _get_collection_dir(collection_id)
