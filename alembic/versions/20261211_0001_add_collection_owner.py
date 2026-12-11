@@ -26,20 +26,31 @@ depends_on: Union[str, None] = None
 
 
 def upgrade() -> None:
-    with op.batch_alter_table("knowledge_collections") as batch:
-        batch.add_column(sa.Column("owner_id", sa.Integer(), nullable=True))
-        batch.create_index("ix_knowledge_collections_owner_id", ["owner_id"])
-        batch.create_foreign_key(
+    # Plain ADD COLUMN, no batch rebuild: older installs have
+    # ``base_dir DEFAULT "wiki-pages"`` (double-quoted → not a constant), which makes
+    # SQLite refuse the copy of the table that batch_alter_table does.
+    if op.get_bind().dialect.name == "sqlite":
+        op.execute(
+            "ALTER TABLE knowledge_collections ADD COLUMN owner_id INTEGER "
+            "REFERENCES users(id) ON DELETE SET NULL"
+        )
+    else:
+        op.add_column("knowledge_collections", sa.Column("owner_id", sa.Integer(), nullable=True))
+        op.create_foreign_key(
             "fk_knowledge_collections_owner_id_users",
+            "knowledge_collections",
             "users",
             ["owner_id"],
             ["id"],
             ondelete="SET NULL",
         )
+    op.create_index("ix_knowledge_collections_owner_id", "knowledge_collections", ["owner_id"])
 
 
 def downgrade() -> None:
-    with op.batch_alter_table("knowledge_collections") as batch:
-        batch.drop_constraint("fk_knowledge_collections_owner_id_users", type_="foreignkey")
-        batch.drop_index("ix_knowledge_collections_owner_id")
-        batch.drop_column("owner_id")
+    op.drop_index("ix_knowledge_collections_owner_id", table_name="knowledge_collections")
+    if op.get_bind().dialect.name != "sqlite":
+        op.drop_constraint(
+            "fk_knowledge_collections_owner_id_users", "knowledge_collections", type_="foreignkey"
+        )
+    op.drop_column("knowledge_collections", "owner_id")
