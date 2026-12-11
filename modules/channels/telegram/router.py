@@ -15,6 +15,7 @@ from auth_manager import User, require_permission, user_has_level, workspace_con
 from modules.admin.service import resource_share_service
 from modules.channels.telegram.service import bot_instance_service, telegram_session_service
 from modules.core.service import config_service
+from modules.knowledge.access import collection_ids_in, ensure_collections_visible
 from modules.monitoring.service import audit_service, payment_service
 from multi_bot_manager import multi_bot_manager
 
@@ -434,6 +435,7 @@ async def admin_create_bot_instance(
     owner_id, ws_id = workspace_context(user, "channels")
     # Convert request to dict, removing None values
     kwargs = {k: v for k, v in request.model_dump().items() if v is not None}
+    await ensure_collections_visible(user, collection_ids_in(kwargs))
     kwargs["owner_id"] = owner_id
     kwargs["workspace_id"] = ws_id
 
@@ -497,6 +499,7 @@ async def admin_update_bot_instance(
 
     # Convert request to dict, removing None values
     kwargs = {k: v for k, v in request.model_dump().items() if v is not None}
+    await ensure_collections_visible(user, collection_ids_in(kwargs))
 
     instance = await bot_instance_service.update_instance(instance_id, **kwargs)
 

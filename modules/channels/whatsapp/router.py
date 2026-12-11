@@ -17,6 +17,7 @@ from modules.channels.whatsapp.bridge import (
     resolve_bridge_url,
 )
 from modules.channels.whatsapp.service import whatsapp_instance_service
+from modules.knowledge.access import collection_ids_in, ensure_collections_visible
 from modules.monitoring.service import audit_service
 from whatsapp_manager import whatsapp_manager
 
@@ -189,6 +190,7 @@ async def create_whatsapp_instance(
     owner_id, ws_id = workspace_context(user, "channels")
     # Convert request to dict, removing None values
     kwargs = {k: v for k, v in request.model_dump().items() if v is not None}
+    await ensure_collections_visible(user, collection_ids_in(kwargs))
     kwargs["owner_id"] = owner_id
     kwargs["workspace_id"] = ws_id
 
@@ -252,6 +254,7 @@ async def update_whatsapp_instance(
 
     # Convert request to dict, removing None values
     kwargs = {k: v for k, v in request.model_dump().items() if v is not None}
+    await ensure_collections_visible(user, collection_ids_in(kwargs))
 
     instance = await whatsapp_instance_service.update_instance(instance_id, **kwargs)
 

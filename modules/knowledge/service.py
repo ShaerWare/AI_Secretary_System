@@ -1,7 +1,7 @@
 """Knowledge services."""
 
 import logging
-from typing import List, Optional
+from typing import Any, List, Optional
 
 from db.database import AsyncSessionLocal
 from db.repositories import (
@@ -244,8 +244,9 @@ class KnowledgeCollectionService:
         enabled: bool = True,
         base_dir: str = "wiki-pages",
         workspace_id: Optional[int] = None,
+        owner_id: Optional[int] = None,
     ) -> dict:
-        """Create a collection."""
+        """Create a collection. ``owner_id=None`` makes it shared."""
         async with AsyncSessionLocal() as session:
             repo = KnowledgeCollectionRepository(session)
             result = await repo.create_collection(
@@ -255,6 +256,7 @@ class KnowledgeCollectionService:
                 enabled=enabled,
                 base_dir=base_dir,
                 workspace_id=workspace_id,
+                owner_id=owner_id,
             )
             await session.commit()
             return result
@@ -266,11 +268,14 @@ class KnowledgeCollectionService:
         slug: Optional[str] = None,
         description: Optional[str] = None,
         enabled: Optional[bool] = None,
+        owner_id: Any = ...,
     ) -> Optional[dict]:
-        """Update collection metadata."""
+        """Update collection metadata. ``owner_id`` left as ``...`` is unchanged."""
         async with AsyncSessionLocal() as session:
             repo = KnowledgeCollectionRepository(session)
-            result = await repo.update_collection(collection_id, name, slug, description, enabled)
+            result = await repo.update_collection(
+                collection_id, name, slug, description, enabled, owner_id=owner_id
+            )
             await session.commit()
             return result
 

@@ -64,6 +64,7 @@ class KnowledgeCollectionRepository(BaseRepository[KnowledgeCollection]):
                 "description": col.description,
                 "enabled": col.enabled,
                 "base_dir": col.base_dir,
+                "owner_id": col.owner_id,
                 "document_count": doc_count,
                 "created": col.created.isoformat() if col.created else None,
                 "updated": col.updated.isoformat() if col.updated else None,
@@ -79,8 +80,9 @@ class KnowledgeCollectionRepository(BaseRepository[KnowledgeCollection]):
         enabled: bool = True,
         base_dir: str = "wiki-pages",
         workspace_id: Optional[int] = None,
+        owner_id: Optional[int] = None,
     ) -> dict:
-        """Create a new collection."""
+        """Create a new collection. ``owner_id=None`` makes it shared."""
         create_kwargs: dict[str, Any] = {}
         if workspace_id is not None:
             create_kwargs["workspace_id"] = workspace_id
@@ -91,6 +93,7 @@ class KnowledgeCollectionRepository(BaseRepository[KnowledgeCollection]):
             description=description,
             enabled=enabled,
             base_dir=base_dir,
+            owner_id=owner_id,
             **create_kwargs,
         )
         self.session.add(col)
@@ -106,11 +109,15 @@ class KnowledgeCollectionRepository(BaseRepository[KnowledgeCollection]):
         slug: Optional[str] = None,
         description: Optional[str] = None,
         enabled: Optional[bool] = None,
+        owner_id: Any = ...,
     ) -> Optional[dict]:
-        """Update collection metadata."""
+        """Update collection metadata. ``owner_id`` left as ``...`` is unchanged; None = shared."""
         col = await self.session.get(KnowledgeCollection, collection_id)
         if not col:
             return None
+
+        if owner_id is not ...:
+            col.owner_id = owner_id
 
         if name is not None:
             col.name = name
