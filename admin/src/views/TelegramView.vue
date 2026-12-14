@@ -361,6 +361,58 @@ const { data: collectionsData } = useQuery({
 })
 const knowledgeCollections = computed(() => collectionsData.value?.collections || [])
 
+// Inline knowledge-base editor on the AI tab (same choice as the edit dialog,
+// without opening it). The orchestrator reads the bot's rag config on every
+// message, so a save applies without restarting the bot.
+const ragDraftMode = ref<'all' | 'selected' | 'none'>('all')
+const ragDraftIds = ref<number[]>([])
+const ragSearch = ref('')
+
+function instanceRagIds(inst: BotInstance): number[] {
+  if (inst.knowledge_collection_ids?.length) return [...inst.knowledge_collection_ids]
+  return inst.knowledge_collection_id ? [inst.knowledge_collection_id] : []
+}
+
+function resetRagDraft() {
+  const inst = selectedInstance.value
+  if (!inst) return
+  const mode = inst.rag_mode === 'collection' ? 'selected' : inst.rag_mode
+  ragDraftMode.value = mode === 'selected' || mode === 'none' ? mode : 'all'
+  ragDraftIds.value = instanceRagIds(inst)
+  ragSearch.value = ''
+}
+
+watch(selectedInstance, resetRagDraft, { immediate: true })
+
+const ragDirty = computed(() => {
+  const inst = selectedInstance.value
+  if (!inst) return false
+  const savedMode = inst.rag_mode === 'collection' ? 'selected' : inst.rag_mode || 'all'
+  if (ragDraftMode.value !== savedMode) return true
+  if (ragDraftMode.value !== 'selected') return false
+  const saved = [...instanceRagIds(inst)].sort((a, b) => a - b).join(',')
+  return [...ragDraftIds.value].sort((a, b) => a - b).join(',') !== saved
+})
+
+const filteredRagCollections = computed(() => {
+  const q = ragSearch.value.trim().toLowerCase()
+  const list = knowledgeCollections.value.filter((c) => c.enabled)
+  return q ? list.filter((c) => c.name.toLowerCase().includes(q)) : list
+})
+
+const ragMutation = useMutation({
+  mutationFn: () =>
+    botInstancesApi.update(selectedInstanceId.value as string, {
+      rag_mode: ragDraftMode.value,
+      knowledge_collection_ids: ragDraftMode.value === 'selected' ? ragDraftIds.value : [],
+    }),
+  onSuccess: () => {
+    queryClient.invalidateQueries({ queryKey: ['bot-instances'] })
+    toast.success(t('telegram.saved'))
+  },
+  onError: () => toast.error(t('telegram.saveFailed')),
+})
+
 // Personas (LLM presets). Attaching one makes its prompt + generation params
 // the live source for this bot; its own system prompt still wins when set.
 const { data: presetsData } = useQuery({
@@ -1123,15 +1175,73 @@ watch(instances, (newInstances) => {
                 <h3 class="font-medium mb-2">{{ t('telegram.ttsVoice') }}</h3>
                 <p class="text-lg font-semibold">{{ selectedInstance.tts_voice }}</p>
               </div>
-              <div class="bg-card rounded-xl border border-border p-4">
-                <h3 class="font-medium mb-2">{{ t('telegram.ragMode') }}</h3>
-                <p class="text-lg font-semibold">
-                  {{ selectedInstance.rag_mode === 'none' ? t('telegram.ragModeNone') : selectedInstance.rag_mode === 'selected' || selectedInstance.rag_mode === 'collection' ? t('telegram.ragModeSelected') : t('telegram.ragModeAll') }}
-                </p>
-                <div v-if="(selectedInstance.rag_mode === 'selected' || selectedInstance.rag_mode === 'collection') && (selectedInstance.knowledge_collection_ids?.length || selectedInstance.knowledge_collection_id)" class="mt-1 flex flex-wrap gap-1">
-                  <span v-for="cid in (selectedInstance.knowledge_collection_ids?.length ? selectedInstance.knowledge_collection_ids : [selectedInstance.knowledge_collection_id].filter(Boolean))" :key="String(cid)" class="text-xs bg-secondary px-2 py-0.5 rounded-full">
-                    {{ knowledgeCollections.find(c => c.id === cid)?.name || `#${cid}` }}
-                  </span>
+              <div class="bg-card rounded-xl border border-border p-4 sm:col-span-2">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <h3 class="font-medium">{{ t('telegram.ragMode') }}</h3>
+                  <div class="flex rounded-lg bg-secondary p-0.5 text-sm">
+                    <button
+                      v-for="mode in (['all', 'selected', 'none'] as const)"
+                      :key="mode"
+                      type="button"
+                      :class="[
+                        'px-3 py-1 rounded-md transition-colors',
+                        ragDraftMode === mode ? 'bg-primary text-primary-foreground' : 'hover:bg-background/60',
+                      ]"
+                      @click="ragDraftMode = mode"
+                    >
+                      {{ mode === 'all' ? t('telegram.ragModeAll') : mode === 'selected' ? t('telegram.ragModeSelected') : t('telegram.ragModeNone') }}
+                    </button>
+                  </div>
+                </div>
+
+                <template v-if="ragDraftMode === 'selected'">
+                  <p class="text-xs text-muted-foreground mb-2">{{ t('telegram.ragHint') }}</p>
+                  <div class="flex items-center gap-2 mb-2">
+                    <input
+                      v-model="ragSearch"
+                      type="text"
+                      :placeholder="t('telegram.ragSearch')"
+                      class="flex-1 px-3 py-1.5 text-sm bg-secondary rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                    />
+                    <span class="text-xs text-muted-foreground whitespace-nowrap">
+                      {{ t('telegram.ragSelectedCount', { n: ragDraftIds.length }) }}
+                    </span>
+                  </div>
+                  <div class="max-h-72 overflow-y-auto rounded-lg border border-border divide-y divide-border">
+                    <label
+                      v-for="col in filteredRagCollections"
+                      :key="col.id"
+                      class="flex items-center gap-2 px-3 py-2 cursor-pointer hover:bg-secondary/50"
+                    >
+                      <input v-model="ragDraftIds" type="checkbox" :value="col.id" class="rounded border-border" />
+                      <span class="text-sm flex-1 min-w-0 truncate">{{ col.name }}</span>
+                      <span class="text-xs text-muted-foreground whitespace-nowrap">
+                        {{ t('telegram.ragDocs', { n: col.document_count }) }}
+                      </span>
+                    </label>
+                  </div>
+                  <p v-if="!ragDraftIds.length" class="text-xs text-amber-500 mt-2">
+                    {{ t('telegram.ragNoneSelected') }}
+                  </p>
+                </template>
+
+                <div v-if="ragDirty" class="flex justify-end gap-2 mt-3">
+                  <button
+                    type="button"
+                    class="px-3 py-1.5 text-sm rounded-lg bg-secondary hover:bg-secondary/80"
+                    @click="resetRagDraft"
+                  >
+                    {{ t('telegram.ragReset') }}
+                  </button>
+                  <button
+                    type="button"
+                    :disabled="ragMutation.isPending.value"
+                    class="flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                    @click="ragMutation.mutate()"
+                  >
+                    <Loader2 v-if="ragMutation.isPending.value" class="w-4 h-4 animate-spin" />
+                    {{ t('common.save') }}
+                  </button>
                 </div>
               </div>
             </div>
