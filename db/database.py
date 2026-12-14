@@ -12,12 +12,13 @@ from typing import Any, AsyncGenerator
 
 from sqlalchemy import event, text
 from sqlalchemy.ext.asyncio import (
+    AsyncEngine,
     AsyncSession,
     async_sessionmaker,
     create_async_engine,
 )
 from sqlalchemy.orm import DeclarativeBase
-from sqlalchemy.pool import StaticPool
+from sqlalchemy.pool import AsyncAdaptedQueuePool
 
 
 class Base(DeclarativeBase):
@@ -33,25 +34,46 @@ DB_DIR = Path(__file__).parent.parent / "data"
 DB_PATH = DB_DIR / "secretary.db"
 DATABASE_URL = f"sqlite+aiosqlite:///{DB_PATH}"
 
-# Create async engine
-engine = create_async_engine(
-    DATABASE_URL,
-    echo=False,  # Set to True for SQL query logging
-    connect_args={"check_same_thread": False},
-    poolclass=StaticPool,  # Use StaticPool for SQLite
-)
+# Pool sizing: one physical SQLite connection per concurrent session. WAL lets
+# readers run alongside one writer; concurrent writers wait on busy_timeout and
+# @retry_on_busy (db/retry.py).
+POOL_SIZE = 5
+POOL_MAX_OVERFLOW = 15
 
 
-# Set SQLite PRAGMAs on every new physical connection.
-# With StaticPool this fires exactly once (single persistent connection).
-@event.listens_for(engine.sync_engine, "connect")
 def _set_sqlite_pragmas(dbapi_conn: Any, connection_record: Any) -> None:
+    """PRAGMAs are per connection — set them on every new physical one."""
     cursor = dbapi_conn.cursor()
     cursor.execute("PRAGMA journal_mode=WAL")
     cursor.execute("PRAGMA foreign_keys=ON")
     cursor.execute("PRAGMA busy_timeout=5000")
     cursor.execute("PRAGMA synchronous=NORMAL")
     cursor.close()
+
+
+def make_engine(url: str) -> AsyncEngine:
+    """Async engine for a file-backed SQLite database.
+
+    Never StaticPool: it hands ONE connection to every session, so they share a
+    single transaction. Closing any session (even a read-only one) rolls back on
+    that shared connection, silently wiping another session's flushed-but-not-yet-
+    committed writes; its later commit() then commits nothing and raises no error.
+    That lost chat sessions under concurrent requests
+    (tests/unit/test_db_concurrent_sessions.py).
+    """
+    new_engine = create_async_engine(
+        url,
+        echo=False,  # Set to True for SQL query logging
+        connect_args={"check_same_thread": False},
+        poolclass=AsyncAdaptedQueuePool,
+        pool_size=POOL_SIZE,
+        max_overflow=POOL_MAX_OVERFLOW,
+    )
+    event.listen(new_engine.sync_engine, "connect", _set_sqlite_pragmas)
+    return new_engine
+
+
+engine = make_engine(DATABASE_URL)
 
 
 # Session factory
