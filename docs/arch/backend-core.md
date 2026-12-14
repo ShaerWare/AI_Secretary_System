@@ -16,4 +16,6 @@
 
 **Unit of Work**: Repositories only `flush()` — never `commit()`. Callers own transaction boundaries: service methods call `session.commit()`, `get_async_session()` auto-commits on success / rollbacks on exception.
 
+**Connection pool — never `StaticPool`** (`db/database.py:make_engine`): one physical SQLite connection per concurrent session (`AsyncAdaptedQueuePool`, 5 + 15 overflow), PRAGMAs set on each. `StaticPool` shared ONE connection — and so one transaction — between all sessions: any session closing (even a read) rolled back the shared connection and silently wiped another session's flushed-but-uncommitted writes, whose `commit()` then committed nothing (lost bot chat sessions → stream 404). WAL lets reads run beside one writer; concurrent writers wait on `busy_timeout=5000` + `@retry_on_busy`. Regression: `tests/unit/test_db_concurrent_sessions.py`. `StaticPool` stays correct only for in-memory test DBs (`tests/conftest.py`).
+
 **SQLITE_BUSY retry**: `db/retry.py` `@retry_on_busy()` — exponential backoff (3 retries, 0.1s base). Applied to write methods in domain service classes (16 methods across 5 services).
