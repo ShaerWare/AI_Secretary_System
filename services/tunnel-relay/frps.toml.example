@@ -1,0 +1,9 @@
+# Tunnel relay for AI Secretary (frps). install.sh writes this file for you.
+bindPort = 7000          # frpc on the secretary's machine connects here
+vhostHTTPSPort = 443     # HTTPS, routed by SNI, never decrypted
+vhostHTTPPort = 80       # Let's Encrypt HTTP-01 and the http→https redirect
+auth.method = "token"
+auth.token = "CHANGE_ME_to_a_long_random_string"
+transport.tls.force = true
+log.to = "console"
+log.level = "warn"

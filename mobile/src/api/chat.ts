@@ -2,6 +2,7 @@ import { api } from "./client";
 import { useSettingsStore } from "@/stores/settings";
 import { useAuthStore } from "@/stores/auth";
 import { useMobileConfigStore } from "@/stores/mobileConfig";
+import type { SessionWorkroom } from "./workroom";
 
 export interface ChatImage {
   id: string;
@@ -72,6 +73,11 @@ export interface ChatSession {
   created: string;
   updated: string;
   token_usage?: TokenUsage;
+  // Set when the session is a chat of a workroom project (staff Telegram bot).
+  // The server forces the project's prompt + LLM for such chats.
+  workroom?: SessionWorkroom | null;
+  is_shared_with_me?: boolean;
+  share_permission?: string;
 }
 
 export interface ChatSessionSummary {

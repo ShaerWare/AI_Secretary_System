@@ -130,6 +130,7 @@ class WhatsAppInstance(Base):
     def to_dict(self, include_token: bool = False) -> dict:
         result = {
             "id": self.id,
+            "owner_id": self.owner_id,
             "name": self.name,
             "description": self.description,
             "enabled": self.enabled,

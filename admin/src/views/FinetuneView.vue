@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useQuery, useMutation, useQueryClient } from '@tanstack/vue-query'
-import { finetuneApi, ttsFinetune, wikiRagApi, githubReposApi, rssFeedsApi, type TrainingConfig, type DatasetConfig, type VoiceSample, type WikiSearchResult, type KnowledgeCollection, type GitHubRepoProject, type GitHubProjectCreateData, type RSSFeed, type RSSFeedCreate } from '@/api'
+import { chatApi, finetuneApi, ttsFinetune, wikiRagApi, githubReposApi, rssFeedsApi, type TrainingConfig, type DatasetConfig, type VoiceSample, type WikiSearchResult, type KnowledgeCollection, type GitHubRepoProject, type GitHubProjectCreateData, type RSSFeed, type RSSFeedCreate } from '@/api'
 import {
   Sparkles,
   Upload,
@@ -38,6 +38,7 @@ import {
   FolderClosed,
   Rss,
   RefreshCcw,
+  Lock,
 } from 'lucide-vue-next'
 import { ref, computed, watch, onUnmounted } from 'vue'
 import { useAuthStore } from '@/stores/auth'
@@ -314,6 +315,36 @@ const createCollectionMutation = useMutation({
   },
 })
 
+// Shared (owner_id null) vs private collections — only wiki managers (admins) change the owner.
+const isWikiManager = computed(() => authStore.canManage('wiki'))
+
+function canModifyCollection(col: KnowledgeCollection): boolean {
+  return isWikiManager.value || (col.owner_id !== null && col.owner_id === authStore.user?.id)
+}
+
+const { data: ownerCandidates } = useQuery({
+  queryKey: ['wiki-rag-collection-owners'],
+  queryFn: () => chatApi.getShareableUsers(true),
+  enabled: computed(() => isWikiManager.value && activeTab.value === 'llm' && llmMode.value === 'cloud'),
+})
+
+function ownerLabel(ownerId: number | null): string {
+  if (ownerId === null) return 'Общая — видят все пользователи'
+  const u = ownerCandidates.value?.users.find(x => x.id === ownerId)
+  return `Личная — ${u ? u.display_name || u.username : `пользователь #${ownerId}`}`
+}
+
+const setCollectionOwnerMutation = useMutation({
+  mutationFn: ({ id, ownerId }: { id: number; ownerId: number | null }) =>
+    wikiRagApi.updateCollection(id, { owner_id: ownerId }),
+  onSuccess: () => refetchCollections(),
+})
+
+function onCollectionOwnerChange(id: number, event: Event) {
+  const value = (event.target as HTMLSelectElement).value
+  setCollectionOwnerMutation.mutate({ id, ownerId: value === '' ? null : Number(value) })
+}
+
 const deleteCollectionMutation = useMutation({
   mutationFn: (id: number) => wikiRagApi.deleteCollection(id),
   onSuccess: () => {
@@ -540,6 +571,9 @@ const wikiStats = computed(() => wikiStatsData.value?.stats)
 const wikiSourceFiles = computed(() => wikiStatsData.value?.source_files || [])
 const wikiDocuments = computed(() => wikiDocsData.value?.documents || [])
 const collections = computed(() => collectionsData.value?.collections || [])
+const selectedCollection = computed(
+  () => collections.value.find(c => c.id === selectedCollectionId.value) ?? null
+)
 
 // ============== TTS Computed ==============
 const ttsSamples = computed(() => ttsSamplesData.value?.samples || [])
@@ -1292,10 +1326,11 @@ v-if="!adapter.active" :disabled="deleteAdapterMutation.isPending.value" class="
                 :class="selectedCollectionId === col.id ? 'bg-primary text-primary-foreground' : 'bg-secondary hover:bg-secondary/80'"
                 @click="selectCollection(col.id)"
               >
+                <Lock v-if="col.owner_id !== null" class="w-3 h-3 opacity-70" :title="ownerLabel(col.owner_id)" />
                 {{ col.name }}
                 <span class="text-xs opacity-70">({{ col.document_count }})</span>
                 <button
-                  v-if="col.slug !== 'default'"
+                  v-if="col.slug !== 'default' && canModifyCollection(col)"
                   class="ml-1 opacity-0 group-hover:opacity-100 hover:text-red-500 transition-opacity"
                   @click.stop="confirmDeleteCollection(col)"
                 >
@@ -1702,6 +1737,23 @@ v-if="!adapter.active" :disabled="deleteAdapterMutation.isPending.value" class="
                 — {{ collections.find(c => c.id === selectedCollectionId)?.name }}
               </span>
             </h2>
+            <div v-if="selectedCollection" class="mt-2 flex items-center gap-2 text-sm">
+              <Lock v-if="selectedCollection.owner_id !== null" class="w-3.5 h-3.5 text-muted-foreground" />
+              <span class="text-muted-foreground">Доступ:</span>
+              <select
+                v-if="isWikiManager"
+                :value="selectedCollection.owner_id ?? ''"
+                :disabled="setCollectionOwnerMutation.isPending.value"
+                class="px-2 py-1 bg-background rounded-lg text-sm border border-border"
+                @change="onCollectionOwnerChange(selectedCollection.id, $event)"
+              >
+                <option value="">Общая — видят все пользователи</option>
+                <option v-for="u in ownerCandidates?.users || []" :key="u.id" :value="u.id">
+                  Личная — {{ u.display_name || u.username }}
+                </option>
+              </select>
+              <span v-else>{{ ownerLabel(selectedCollection.owner_id) }}</span>
+            </div>
             <p class="text-sm text-muted-foreground mt-1">
               Загрузка .md / .txt файлов в wiki-pages/ для индексации
             </p>

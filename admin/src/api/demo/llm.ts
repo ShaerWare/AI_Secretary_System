@@ -9,6 +9,7 @@ const providerTypes: Record<string, { name: string; default_base_url: string | n
   kimi: { name: 'Kimi / Moonshot', default_base_url: 'https://api.moonshot.cn/v1', default_models: ['kimi-k2', 'moonshot-v1-128k'], requires_base_url: false },
   openrouter: { name: 'OpenRouter', default_base_url: 'https://openrouter.ai/api/v1', default_models: ['google/gemini-2.0-flash-exp:free', 'meta-llama/llama-3.1-8b-instruct:free'], requires_base_url: false },
   claude_bridge: { name: 'Claude Bridge (Local CLI)', default_base_url: 'http://localhost:8787/v1', default_models: ['sonnet', 'opus', 'haiku'], requires_base_url: false },
+  llamacpp: { name: 'llama.cpp (Local)', default_base_url: 'http://127.0.0.1:8090/v1', default_models: ['qwen4'], requires_base_url: true },
 }
 
 const defaultProviders = [
@@ -101,7 +102,13 @@ export const llmRoutes: DemoRoute[] = [
       backend: 'vllm',
       model: 'Qwen2.5-7B-Instruct-AWQ',
       api_url: 'http://localhost:11434',
+      pinned: null,
     }),
+  },
+  {
+    method: 'DELETE',
+    pattern: /^\/admin\/llm\/backend\/pin$/,
+    handler: () => ({ status: 'ok', pinned: null, message: 'Automatic LLM switching' }),
   },
   {
     method: 'POST',

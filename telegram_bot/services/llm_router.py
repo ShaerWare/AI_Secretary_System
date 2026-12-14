@@ -88,8 +88,11 @@ class LLMRouter:
                     "No internal token in env (BOT_INTERNAL_TOKEN / WA_INTERNAL_TOKEN) — "
                     "orchestrator calls will be rejected"
                 )
+            # 600 s read timeout: a local model (llamacpp, vLLM) can spend minutes
+            # on a long system prompt before the first token; same budget as the
+            # llamacpp provider in cloud_llm_service.py.
             self._http_client = httpx.AsyncClient(
-                timeout=httpx.Timeout(120.0, connect=10.0), headers=headers
+                timeout=httpx.Timeout(600.0, connect=10.0), headers=headers
             )
         return self._http_client
 

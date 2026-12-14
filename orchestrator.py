@@ -88,6 +88,7 @@ from modules.kp.router import webhook_router as kp_webhook_router  # noqa: E402
 from modules.monitoring.router_logs import router as logs_router  # noqa: E402
 from modules.outbound.router import router as outbound_router  # noqa: E402
 from modules.procurement.router import router as procurement_router  # noqa: E402
+from modules.workroom.router import router as workroom_router  # noqa: E402
 
 
 # Always-available routers (all deployment modes)
@@ -130,6 +131,7 @@ app.include_router(procurement_router)
 app.include_router(outbound_router)
 app.include_router(kp_router)
 app.include_router(clients_router)
+app.include_router(workroom_router)
 app.include_router(kp_webhook_router)
 app.include_router(widget_public_router)
 
@@ -151,6 +153,9 @@ if DEPLOYMENT_MODE != "cloud":
     app.include_router(tts_finetune_router)
     app.include_router(voices_router)
     app.include_router(models_router)
+    from modules.network.router import router as network_access_router
+
+    app.include_router(network_access_router)
 
 # Task registry for background tasks
 from modules.core.tasks import TaskRegistry  # noqa: E402
@@ -271,6 +276,11 @@ async def startup_event():
         await auto_start_whatsapp()
         await auto_start_bridge()
 
+        # Internet access to a self-hosted install (Caddy + frpc), off by default
+        from modules.network.startup import init_network_access, network_access_watchdog
+
+        await init_network_access(DEPLOYMENT_MODE)
+
         # Register background tasks via TaskRegistry
         from modules.channels.startup import watch_bot_processes
         from modules.core.maintenance import cleanup_expired_sessions, periodic_vacuum
@@ -304,6 +314,9 @@ async def startup_event():
         task_registry.register("google-drive-sync", drive_rag_daily_sync)
         task_registry.register(
             "bot-process-watcher", watch_bot_processes, interval=30, initial_delay=15
+        )
+        task_registry.register(
+            "network-access-watchdog", network_access_watchdog, interval=30, initial_delay=30
         )
         from modules.kp.service import kp_service
         from modules.kp.tasks import INTERVAL as KP_TIMERS_INTERVAL

@@ -11,6 +11,7 @@ from modules.admin.service import resource_share_service
 from modules.channels.mobile.push_service import fcm_push_service
 from modules.channels.mobile.service import mobile_app_instance_service
 from modules.chat.service import chat_service
+from modules.knowledge.access import collection_ids_in, ensure_collections_visible
 from modules.llm.persona import normalize_persona_id
 from modules.monitoring.service import audit_service
 
@@ -132,6 +133,7 @@ async def admin_create_mobile_instance(
     """Create a new mobile app instance"""
     owner_id, ws_id = workspace_context(user, "channels")
     kwargs = {k: v for k, v in request.model_dump().items() if v is not None}
+    await ensure_collections_visible(user, collection_ids_in(kwargs))
     kwargs["owner_id"] = owner_id
     kwargs["workspace_id"] = ws_id
 
@@ -180,6 +182,7 @@ async def admin_update_mobile_instance(
     await _check_share_edit_permission(instance_id, user)
 
     kwargs = {k: v for k, v in request.model_dump().items() if v is not None}
+    await ensure_collections_visible(user, collection_ids_in(kwargs))
     instance = await mobile_app_instance_service.update_instance(instance_id, **kwargs)
 
     await audit_service.log(

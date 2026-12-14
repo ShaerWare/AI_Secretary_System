@@ -8,7 +8,7 @@
 
 **Purpose**: Standalone Android chat app connecting to `https://ai-sekretar24.ru` (hardcoded). Role-based experience: admins get full chat controls, non-admins see only shared chats.
 
-**Screens**: LoginView (auth only, no server URL), ChatListView (admin: session list + FAB + delete; non-admin: Claude-like welcome + shared chat cards), ChatView (streaming chat + TTS + role-based controls), SettingsView (account + logout).
+**Screens**: LoginView (auth only, no server URL), ProjectsView + ProjectView (workroom projects), ChatListView (admin: session list + FAB + delete; non-admin: Claude-like welcome + shared chat cards), ChatView (streaming chat + TTS + role-based controls), SettingsView (account + logout).
 
 **Theme**: Night-eyes (warm brown/amber/gold), hardcoded — no theme switching. Background `#1a1308`, text `#d9c9a8`, primary amber-600, cards stone-800.
 
@@ -27,6 +27,8 @@
 **File upload in chat**: Same backend as admin (`POST /admin/chat/sessions/{id}/upload-image`). `ChatInput.vue` has paperclip button between input and send. Files uploaded → `image_ids` passed to `streamMessage` → backend injects extracted text (OCR/PDF/DOCX/XLSX) into LLM context. Accepts: JPEG, PNG, WebP, GIF, PDF, XLSX, DOCX, TXT, CSV, MD, JSON, XML, HTML, YAML. Max 300MB (`MAX_FILE_SIZE` in [modules/chat/image_service.py](../../modules/chat/image_service.py); on prod nginx `client_max_body_size` must be ≥300M — set to 350M). Upload processing (PIL thumbnail, pdfplumber/OCR/text extraction, disk I/O) runs in a worker thread via `asyncio.to_thread` (`_process_upload`) so a large/complex document can't freeze the orchestrator's event loop. Serving uploads (`GET /admin/chat/sessions/{id}/images/{file}`) accepts auth via the `Authorization` header OR a `?token=` query param, since `<img src>` / `<a download>` requests can't send a header (`auth_manager.resolve_user_from_token` validates the query-param JWT identically to the header path).
 
 **Per-session named system prompts** (`ChatSessionPrompt` model, table `chat_session_prompts`): each chat session can hold multiple named prompts; exactly one is active. Endpoints `GET/POST /admin/chat/sessions/{id}/prompts`, `PATCH /admin/chat/sessions/{id}/prompts/{pid}`, `POST /admin/chat/sessions/{id}/prompts/{pid}/activate`, `DELETE …/{pid}`. The active prompt's content is mirrored into `ChatSession.system_prompt`, so the existing streaming pipeline picks it up unchanged — switching prompt swaps the assistant's role while preserving conversation history. Creating the first prompt while the session already has a `system_prompt` preserves it as the initial content. Deleting the active prompt promotes the most recent remaining one.
+
+**Workroom projects** (`views/ProjectsView.vue`, `views/ProjectView.vue`, `stores/workroom.ts`, `api/workroom.ts`): the staff projects of the Telegram workroom bot ([workroom](workroom.md)). The «Проекты» entry (chat list header for admins, welcome card for others, assistant switcher) shows only when `GET /admin/workroom/my` returns a linked or linkable bot. Linking is a code the person sends to the bot as `/link CODE` (`components/WorkroomLinkCard.vue`). A project chat opens in the ordinary `ChatView` with a «📁 project» label and a back arrow to the project; the stream carries no `mobile_instance_id`, the server applies the project's prompt and the bot's LLM.
 
 **Key differences from admin panel**:
 - Hardcoded server URL (`https://ai-sekretar24.ru`), no user configuration

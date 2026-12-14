@@ -23,6 +23,7 @@ async def render_stream(
     stream,
     *,
     parse_mode: str | None = None,
+    sent_ids: list[int] | None = None,
 ) -> str:
     """Consume an async stream of SSE chunks, progressively edit a TG message.
 
@@ -31,6 +32,8 @@ async def render_stream(
         chat_id: Telegram chat to send into.
         stream: AsyncIterator of parsed SSE chunk dicts.
         parse_mode: Optional parse mode for final message.
+        sent_ids: If given, receives the ids of every Telegram message the
+            answer ended up in (a long one is split into several).
 
     Returns:
         The full accumulated assistant text.
@@ -136,4 +139,6 @@ async def render_stream(
                 )
                 sent_messages.append(extra.message_id)
 
+    if sent_ids is not None:
+        sent_ids.extend(sent_messages)
     return full_text

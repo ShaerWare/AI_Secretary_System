@@ -71,6 +71,11 @@ class KnowledgeCollection(Base):
     workspace_id: Mapped[int] = mapped_column(
         Integer, ForeignKey("workspaces.id"), nullable=False, server_default="1"
     )
+    # NULL = shared (legal/accounting codes, product docs): every wiki user sees it.
+    # Set = private: only the owner and wiki managers see it. See modules/knowledge/access.py.
+    owner_id: Mapped[Optional[int]] = mapped_column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+    )
     created: Mapped[datetime] = mapped_column(
         DateTime, default=datetime.utcnow, server_default=text("CURRENT_TIMESTAMP")
     )
@@ -93,6 +98,7 @@ class KnowledgeCollection(Base):
             "description": self.description,
             "enabled": self.enabled,
             "base_dir": self.base_dir,
+            "owner_id": self.owner_id,
             "created": self.created.isoformat() if self.created else None,
             "updated": self.updated.isoformat() if self.updated else None,
         }

@@ -275,3 +275,11 @@ async def graceful_shutdown() -> None:
         logger.info("✅ Claude bridge stopped")
     except Exception as e:
         logger.warning(f"⚠️ Error stopping Claude bridge: {e}")
+
+    # Stop internet access helpers (Caddy + frpc)
+    try:
+        from modules.network.startup import stop_network_access
+
+        await stop_network_access()
+    except Exception as e:
+        logger.warning(f"⚠️ Error stopping network access: {e}")

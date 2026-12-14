@@ -25,6 +25,16 @@ const router = createRouter({
       component: () => import("@/views/ChatView.vue"),
     },
     {
+      path: "/projects",
+      name: "projects",
+      component: () => import("@/views/ProjectsView.vue"),
+    },
+    {
+      path: "/projects/:botId/:projectId",
+      name: "project",
+      component: () => import("@/views/ProjectView.vue"),
+    },
+    {
       path: "/settings",
       name: "settings",
       component: () => import("@/views/SettingsView.vue"),

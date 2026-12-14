@@ -12,6 +12,7 @@ import {
 } from "@/api/admin";
 import { useAuthStore } from "@/stores/auth";
 import { useMobileConfigStore } from "@/stores/mobileConfig";
+import { useWorkroomStore } from "@/stores/workroom";
 import AccountPanel from "@/components/AccountPanel.vue";
 import AssistantPresetPicker from "@/components/AssistantPresetPicker.vue";
 import type { AssistantPreset } from "@/api/presets";
@@ -19,6 +20,9 @@ import type { AssistantPreset } from "@/api/presets";
 const router = useRouter();
 const auth = useAuthStore();
 const mobileConfig = useMobileConfigStore();
+// Workroom projects (staff Telegram bot) — entry shown only if the account is
+// linked to a workroom bot or could link to one.
+const workroom = useWorkroomStore();
 const isAdmin = computed(() => auth.isAdmin);
 
 // Non-admin: assistants assigned to the user (each = private per-user session).
@@ -442,8 +446,13 @@ async function sendFromWelcome() {
   }
 }
 
+function openProjects() {
+  router.push("/projects");
+}
+
 onMounted(() => {
   loadSessions();
+  workroom.load();
   if (isAdmin.value) loadAdminData();
   updateOrientation();
   window.addEventListener("resize", updateOrientation);
@@ -470,6 +479,17 @@ onUnmounted(() => {
       <div class="shrink-0 flex items-center justify-between px-4 py-3 border-b border-stone-800">
         <h1 class="text-lg font-semibold text-white">Чаты</h1>
         <div class="flex items-center gap-3">
+          <button
+            v-if="workroom.hasAny"
+            class="flex items-center gap-1 px-2 py-1 rounded-lg text-amber-300 bg-amber-600/15 hover:bg-amber-600/25 text-xs font-medium transition-colors"
+            title="Проекты"
+            @click="openProjects"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+            </svg>
+            Проекты
+          </button>
           <button
             class="text-amber-400 hover:text-amber-300 transition-colors"
             :class="isCreating ? 'opacity-50' : ''"
@@ -855,6 +875,27 @@ onUnmounted(() => {
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
                 </svg>
+              </button>
+            </div>
+            <div v-if="workroom.hasAny" class="w-full max-w-sm mx-auto mb-3">
+              <button
+                class="w-full text-left p-3 rounded-xl bg-stone-800/60 border border-stone-700/50 hover:border-amber-600/40 hover:bg-stone-800 active:bg-stone-700/80 transition-all group"
+                @click="openProjects"
+              >
+                <div class="flex items-center gap-3">
+                  <div class="shrink-0 w-9 h-9 rounded-lg bg-amber-600/15 flex items-center justify-center text-amber-500">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+                    </svg>
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <span class="font-medium text-sm text-white truncate block group-hover:text-amber-200 transition-colors">Проекты</span>
+                    <span class="text-xs text-stone-500 truncate block">Рабочие проекты из Telegram-бота</span>
+                  </div>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-stone-600 group-hover:text-amber-500 shrink-0 transition-colors">
+                    <polyline points="9 18 15 12 9 6" />
+                  </svg>
+                </div>
               </button>
             </div>
             <div v-if="assistants.length" class="w-full max-w-sm mx-auto space-y-2 mb-6">

@@ -157,12 +157,14 @@ Always run lint locally before pushing. Protected branches require PR workflow �
 | Telegram and WhatsApp bots (subprocesses, Cloud API vs QR bridge, sales funnel) | [docs/arch/channels.md](docs/arch/channels.md) | bot behaviour, WhatsApp bridge |
 | Outbound approval queue, channel monitoring, КП in PIM ar-gs.ru + timers | [docs/arch/outbound-kp.md](docs/arch/outbound-kp.md) | anything sent to a client, КП |
 | Client card: what the assistant remembers about a client between dialogues (WhatsApp), `client-cards` task, CRM tab «Клиенты» | [docs/arch/client-memory.md](docs/arch/client-memory.md) | client memory, anything added to a client channel's prompt |
+| Workroom: internal Telegram bot as the staff's workspace — projects (shared/private), chats, reply-to-branch, files; StalkerElectric | [docs/arch/workroom.md](docs/arch/workroom.md) | the staff bot, `modules/workroom/`, `telegram_bot/handlers/workroom.py` |
 | Cloud LLM providers, `claude_bridge` tools, platform-agent fallback, personas, role prompts, bridge HOME isolation, per-user Claude token tracking | [docs/arch/llm-prompts.md](docs/arch/llm-prompts.md) | prompt precedence, providers, personas, usage |
-| Wiki RAG, Vector Search, agentic RAG, Google Drive sources, RSS, dev-architecture collection, scraped legal/SEO collections | [docs/arch/knowledge-rag.md](docs/arch/knowledge-rag.md) | knowledge base, collections, Drive/RSS sync |
+| Wiki RAG, Vector Search, agentic RAG, Google Drive sources, RSS, dev-architecture collection, scraped legal/SEO collections | [docs/arch/knowledge-rag.md](docs/arch/knowledge-rag.md) | knowledge base, collections (shared vs private — who sees what), Drive/RSS sync |
 | Admin panel: stack, routing, stores (toast/confirm API), API layer, demo mode, lite variant | [docs/arch/frontend-admin.md](docs/arch/frontend-admin.md) | any `admin/` change |
 | Mobile app: roles, instances, default-assistant provisioning, private sessions, file upload, session prompts | [docs/arch/mobile.md](docs/arch/mobile.md) | any `mobile/` change, assistants |
 | Landing site `site/` + lead form → Telegram | [docs/arch/landing.md](docs/arch/landing.md) | landing changes |
 | Procurement: unified product search and ranking, YML stock feed, supplier price parsers, routing, pricing engine, КП builder, amoCRM triage (StalkerElectric) | [docs/arch/procurement.md](docs/arch/procurement.md) | any `modules/procurement/` or StalkerElectric work |
+| Internet access to a self-hosted install: Caddy (local TLS) + frpc tunnel to an own relay (frps, `services/tunnel-relay/`), direct mode for a static IP | [docs/arch/network-access.md](docs/arch/network-access.md) | `modules/network/`, running the secretary on a customer's machine |
 | Production deploy, checklist, demo sites | [docs/arch/deployment.md](docs/arch/deployment.md) | deploying |
 | Known issues (full text) | [docs/arch/known-issues.md](docs/arch/known-issues.md) | debugging GPU, proxy, bridge, tiktoken, imports |
 
@@ -229,7 +231,6 @@ LLM_BACKEND=vllm                    # "vllm" or "cloud:{provider_id}" (legacy "g
 VLLM_API_URL=http://localhost:11434 # Auto-normalized: trailing /v1 stripped
 DEPLOYMENT_MODE=full                # "full", "cloud", or "local"
 ORCHESTRATOR_PORT=8002
-ORCHESTRATOR_HOST=0.0.0.0            # Bind address; prod behind nginx MUST use 127.0.0.1 (Docker needs 0.0.0.0)
 ADMIN_JWT_SECRET=...                # Auto-generated if empty
 REDIS_URL=redis://localhost:6379/0  # Optional, graceful fallback
 DEV_MODE=1                          # Backend proxies to Vite dev server (:5173)
@@ -273,7 +274,7 @@ Check in this order — **infrastructure first**, application logic last:
 
 This project is developed from two machines:
 - **local** — dev workstation with GPU (RTX 3060), full stack
-- **server** — production VPS (`root@91.188.238.39`; previous IPs `178.208.78.209`, `178.208.81.231`, `155.212.231.7` are gone), systemd service, cloud LLM only
+- **server** — production VPS (`root@91.188.238.39`, alias `ssh prod`; before 2026-12 it was `178.208.81.231`, the old `155.212.231.7` is down), systemd service, cloud LLM only
 
 Each machine identifies itself via `~/.claude/projects/.../memory/MEMORY.md` (`## Machine Role` section). **Check your machine role before git operations.**
 
@@ -283,6 +284,7 @@ Each machine identifies itself via `~/.claude/projects/.../memory/MEMORY.md` (`#
 2. **Branch prefixes**: `local/*` (dev machine), `server/*` (server), or `feat/`/`fix/`/`docs/` with machine suffix
 3. **Always `git pull` before starting work**
 4. **Do not amend or force-push commits made by the other instance**
+5. **Public mirrors are read-only** — `services/bridge`, `services/whatsapp-bridge`, `web-widget` are pushed to `ShaerWare/cli-openai-bridge`, `whatsapp-qr-bridge`, `ai-chat-widget` by `.github/workflows/mirror.yml` (subtree split, deploy keys `MIRROR_KEY_*`) on every merge. Edit them only here; a commit made in a mirror breaks the sync. Their READMEs and history are public — no secrets, prod hosts or client data in those folders
 
 ### File Ownership
 

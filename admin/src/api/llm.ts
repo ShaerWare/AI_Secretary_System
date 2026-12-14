@@ -5,6 +5,8 @@ export interface LlmBackend {
   model: string
   api_url?: string | null
   provider_type?: string | null
+  // Backend picked by hand in the admin ('vllm' | 'cloud:{id}'); null = automatic switching
+  pinned?: string | null
 }
 
 // Cloud LLM Provider types
@@ -161,6 +163,10 @@ export const llmApi = {
       provider_id?: string
       provider_type?: string
     }>('/admin/llm/backend', { backend, stop_unused: stopUnused }),
+
+  // Drop the manual pin: InternetMonitor switches the backend automatically again
+  clearBackendPin: () =>
+    api.delete<{ status: string; pinned: null; message?: string }>('/admin/llm/backend/pin'),
 
   getModels: () =>
     api.get<LlmModelsResponse>('/admin/llm/models'),

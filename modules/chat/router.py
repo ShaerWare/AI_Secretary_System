@@ -25,6 +25,7 @@ from auth_manager import (
     workspace_context,
 )
 from cloud_llm_service import CloudLLMService
+from modules.admin.service import resource_share_service
 from modules.channels.mobile.service import mobile_app_instance_service
 from modules.channels.telegram.service import bot_instance_service
 from modules.channels.whatsapp.service import whatsapp_instance_service
@@ -32,6 +33,14 @@ from modules.channels.widget.service import widget_instance_service
 from modules.chat.facade import ChatServiceImpl, chat_service_facade
 from modules.chat.presets import resolve_presets
 from modules.chat.service import chat_service, chat_share_service
+from modules.knowledge.access import (
+    FULL_SCOPE,
+    CollectionScope,
+    filter_visible_ids,
+    owner_scope,
+    scope_for,
+    visible_collection_ids,
+)
 from modules.knowledge.service import knowledge_collection_service
 from modules.llm.persona import normalize_persona_id, resolve_persona_for_instance
 from modules.llm.service import cloud_provider_service
@@ -103,10 +112,9 @@ def _extract_collection_ids(data: dict) -> list[int]:
     return []
 
 
-async def _get_all_enabled_collection_ids() -> list[int]:
-    """Get IDs of all enabled knowledge collections."""
-    collections = await knowledge_collection_service.get_all(enabled_only=True)
-    return [c["id"] for c in collections]
+async def _get_all_enabled_collection_ids(scope: CollectionScope = FULL_SCOPE) -> list[int]:
+    """IDs of enabled knowledge collections visible in ``scope``."""
+    return await visible_collection_ids(scope)
 
 
 async def _resolve_rag_config(
@@ -114,16 +122,45 @@ async def _resolve_rag_config(
     llm_override: Optional["LLMOverrideConfig"] = None,
     widget_instance_id: Optional[str] = None,
     mobile_instance_id: Optional[str] = None,
+    user: Optional[User] = None,
 ) -> tuple[str, list[int]]:
     """Resolve RAG mode and collection_ids from context.
 
     Returns (rag_mode, collection_ids):
-    - "all" + [all enabled collection IDs]
+    - "all" + [all enabled collection IDs visible here]
     - "selected"/"collection" + [selected collection IDs]
     - "none" + []
 
     Priority chain: override → widget → mobile → telegram → whatsapp → session → default.
+
+    Visibility (modules/knowledge/access.py): "all" is limited to what the user sees
+    (shared + own; admins and the internal bot user see everything) — anonymous: shared +
+    the instance owner's. Explicit ids a user picked are limited the same way, EXCEPT the
+    ids an agent was configured with: a widget (public anyway) or a mobile assistant
+    assigned to this user. An owner hands their private collections to other accounts by
+    assigning them an agent; the assignment is the access check.
     """
+    requester_scope = await scope_for(user) if user is not None else None
+
+    async def _finish(
+        mode: str, ids: list[int], owner_id: Optional[int] = None, trusted: list[int] = ()
+    ):
+        scope = requester_scope or owner_scope(owner_id)
+        if mode == "all":
+            return mode, await _get_all_enabled_collection_ids(scope)
+        if requester_scope is not None and not requester_scope.all:
+            visible = set(await filter_visible_ids(ids, requester_scope))
+            ids = [i for i in ids if i in visible or i in trusted]
+        return mode, ids
+
+    async def _assigned_agent_ids(instance: dict) -> list[int]:
+        """Collections of a mobile assistant, if the requester may use that assistant."""
+        if requester_scope is None or requester_scope.all:
+            return _extract_collection_ids(instance)
+        perm = await resource_share_service.get_user_permission(
+            "mobile_app_instance", instance["id"], user.id
+        )
+        return _extract_collection_ids(instance) if perm else []
 
     def _resolve_from_config(cfg: dict) -> tuple[str, list[int]] | None:
         mode = cfg.get("rag_mode")
@@ -139,10 +176,7 @@ async def _resolve_rag_config(
             ids = llm_override.knowledge_collection_ids
         elif llm_override.knowledge_collection_id is not None:
             ids = [llm_override.knowledge_collection_id]
-        mode = llm_override.rag_mode
-        if mode == "all":
-            ids = await _get_all_enabled_collection_ids()
-        return mode, ids
+        return await _finish(llm_override.rag_mode, ids, session_data.get("owner_id"))
 
     # 2. Widget instance
     if widget_instance_id:
@@ -151,9 +185,7 @@ async def _resolve_rag_config(
             result = _resolve_from_config(widget)
             if result:
                 mode, ids = result
-                if mode == "all":
-                    ids = await _get_all_enabled_collection_ids()
-                return mode, ids
+                return await _finish(mode, ids, widget.get("owner_id"), trusted=ids)
 
     # 3. Mobile app instance
     if mobile_instance_id:
@@ -162,9 +194,8 @@ async def _resolve_rag_config(
             result = _resolve_from_config(mobile_inst)
             if result:
                 mode, ids = result
-                if mode == "all":
-                    ids = await _get_all_enabled_collection_ids()
-                return mode, ids
+                trusted = await _assigned_agent_ids(mobile_inst)
+                return await _finish(mode, ids, mobile_inst.get("owner_id"), trusted=trusted)
 
     # 4. Telegram bot instance
     source = session_data.get("source")
@@ -175,10 +206,7 @@ async def _resolve_rag_config(
         if bot_config:
             result = _resolve_from_config(bot_config)
             if result:
-                mode, ids = result
-                if mode == "all":
-                    ids = await _get_all_enabled_collection_ids()
-                return mode, ids
+                return await _finish(*result, bot_config.get("owner_id"))
 
     # 4. WhatsApp instance
     if source == "whatsapp" and source_id:
@@ -187,21 +215,21 @@ async def _resolve_rag_config(
         if wa_config:
             result = _resolve_from_config(wa_config)
             if result:
-                mode, ids = result
-                if mode == "all":
-                    ids = await _get_all_enabled_collection_ids()
-                return mode, ids
+                return await _finish(*result, wa_config.get("owner_id"))
 
-    # 5. Session's own rag_mode
+    # 5. Session's own rag_mode (a mobile assistant's session carries a copy of its ids)
     result = _resolve_from_config(session_data)
     if result:
         mode, ids = result
-        if mode == "all":
-            ids = await _get_all_enabled_collection_ids()
-        return mode, ids
+        trusted: list[int] = []
+        if source == "mobile" and source_id:
+            agent = await mobile_app_instance_service.get_instance(source_id)
+            if agent:
+                trusted = await _assigned_agent_ids(agent)
+        return await _finish(mode, ids, session_data.get("owner_id"), trusted=trusted)
 
     # 6. Default: all enabled collections
-    return "all", await _get_all_enabled_collection_ids()
+    return await _finish("all", [], session_data.get("owner_id"))
 
 
 def _whatsapp_sender(session: dict) -> tuple[str, str] | None:
@@ -436,6 +464,34 @@ async def _check_session_owner_or_admin(session_id: str, user: User) -> dict:
     return session_data
 
 
+_INTERNAL_BOT_USERS = ("__internal_bot__",)
+
+
+async def _workroom_gate(session_id: str, user: User) -> Optional[dict]:
+    """Workroom project of a chat, or ``None`` for an ordinary chat.
+
+    Project chats have no owner, so the generic checks let any account of the
+    workspace in. Here only linked staff who may see the project pass (plus
+    chat managers and the bot processes); everyone else gets 404.
+    """
+    from modules.workroom.service import WorkroomError, workroom_service
+
+    try:
+        return await workroom_service.web_session(session_id, user.id)
+    except WorkroomError:
+        if user.username in _INTERNAL_BOT_USERS or user_has_level(user, "chat", "manage"):
+            p = await workroom_service.session_project(session_id)
+            if p:
+                return {
+                    "bot_id": p["bot_id"],
+                    "project_id": p["id"],
+                    "project_name": p["name"],
+                    "staff_name": "",
+                }
+            return None
+        raise HTTPException(status_code=404, detail="Session not found")
+
+
 async def _check_write_access(session_id: str, user: User) -> dict:
     """Check that user has write access to session. Returns session data."""
     ws_id = user.workspace_id
@@ -450,7 +506,10 @@ async def _check_write_access(session_id: str, user: User) -> dict:
     session_data = await chat_service.get_session(session_id, owner_id=user.id, workspace_id=ws_id)
     if session_data:
         owner_id = session_data.get("owner_id")
-        if owner_id == user.id or owner_id is None:
+        if owner_id is None:
+            await _workroom_gate(session_id, user)
+            return session_data
+        if owner_id == user.id:
             return session_data
         # Session found via share — check write permission
         perm = await chat_share_service.get_user_permission(session_id, user.id)
@@ -673,8 +732,17 @@ async def admin_get_chat_session(
 
     # Share info
     session_owner_id = session.get("owner_id")
+    workroom = await _workroom_gate(session_id, user) if session_owner_id is None else None
+    session["workroom"] = (
+        {k: workroom[k] for k in ("bot_id", "project_id", "project_name")} if workroom else None
+    )
     is_owner = user_has_level(user, "chat", "manage") or session_owner_id == user.id
-    if is_owner:
+    if workroom and not is_owner:
+        # A linked staff member writes to every chat of a project they see.
+        session["is_shared_with_me"] = False
+        session["share_permission"] = "write"
+        session["share_count"] = 0
+    elif is_owner:
         session["is_shared_with_me"] = False
         session["share_permission"] = "owner"
         shares = await chat_share_service.get_shares(session_id)
@@ -786,7 +854,9 @@ async def admin_send_chat_message(
     )
 
     # Resolve RAG config
-    rag_mode, collection_ids = await _resolve_rag_config(session, msg_request.llm_override)
+    rag_mode, collection_ids = await _resolve_rag_config(
+        session, msg_request.llm_override, user=user
+    )
 
     # Delegate generation to ChatService facade
     facade = chat_service_facade or ChatServiceImpl(container)
@@ -798,6 +868,7 @@ async def admin_send_chat_message(
             session_data=session,
             rag_mode=rag_mode,
             collection_ids=collection_ids,
+            extra_data=extra_data_json_ns,
         )
         return {"message": user_msg, "response": assistant_msg}
     except Exception as e:
@@ -816,6 +887,24 @@ async def admin_stream_chat_message(
     """Отправить сообщение и получить streaming ответ"""
     container = get_container()
     session = await _check_write_access(session_id, user)
+
+    # A workroom project chat written from the panel or the app answers as it
+    # does in the bot: the bot's LLM and the project's prompt, whatever the
+    # client sent. The bot process sends both itself.
+    if session.get("owner_id") is None and user.username not in _INTERNAL_BOT_USERS:
+        workroom = await _workroom_gate(session_id, user)
+        if workroom:
+            from modules.workroom.service import workroom_service
+
+            turn = await workroom_service.turn_settings(
+                session_id, workroom.get("staff_name") or user.username
+            )
+            if turn:
+                msg_request.llm_override = LLMOverrideConfig(
+                    llm_backend=turn["llm_backend"], system_prompt=turn["system_prompt"]
+                )
+                msg_request.widget_instance_id = None
+                msg_request.mobile_instance_id = None
 
     # Per-instance rate limiting for telegram bot sessions
     if session.get("source") == "telegram_bot" and session.get("source_id"):
@@ -996,6 +1085,7 @@ async def admin_stream_chat_message(
         msg_request.llm_override,
         msg_request.widget_instance_id,
         msg_request.mobile_instance_id,
+        user=user,
     )
 
     # Delegate generation to ChatService facade
@@ -1074,7 +1164,7 @@ async def admin_edit_chat_message(
     if not llm_service:
         return {"message": edited_msg}
 
-    rag_mode, collection_ids = await _resolve_rag_config(session)
+    rag_mode, collection_ids = await _resolve_rag_config(session, user=user)
 
     facade = chat_service_facade or ChatServiceImpl(container)
     try:
@@ -1148,7 +1238,7 @@ async def admin_regenerate_chat_response(
 
     # Generate new response via facade
     user_content = target_msg["content"] if target_msg["role"] == "user" else ""
-    rag_mode, collection_ids = await _resolve_rag_config(session)
+    rag_mode, collection_ids = await _resolve_rag_config(session, user=user)
 
     facade = chat_service_facade or ChatServiceImpl(container)
     try:
@@ -1226,6 +1316,8 @@ async def _get_branch_visible_ids(session_id: str, user: User) -> tuple[dict, Op
     session_data = await chat_service.get_session(session_id, owner_id=owner_id, workspace_id=ws_id)
     if not session_data:
         raise HTTPException(status_code=404, detail="Session not found")
+    if session_data.get("owner_id") is None:
+        await _workroom_gate(session_id, user)
 
     # All users with session access see the full branch tree
     return session_data, None

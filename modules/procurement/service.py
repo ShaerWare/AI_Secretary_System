@@ -273,6 +273,68 @@ def _expand_query_tokens(query: str) -> List[str]:
     return list(dict.fromkeys(out))
 
 
+# Код модели — токен из букв И цифр: «s201», «c16», «nxc18», «2cds251001r0164».
+# Номинал с единицей («630а», «220в», «4ка») кодом не считается: в названии он
+# бывает записан по-разному, и проверка давала бы ложные «аналоги».
+_UNIT_RE = re.compile(r"^\d+[a-zа-яё]{1,3}$")
+
+
+def _is_code(t: str) -> bool:
+    return (
+        len(t) >= 3
+        and any(c.isdigit() for c in t)
+        and any(c.isalpha() for c in t)
+        and not _UNIT_RE.match(t)
+    )
+
+
+def _code_re(code: str) -> "re.Pattern[str]":
+    """Код целиком, отдельным словом; между буквами и цифрами допускается
+    разделитель («S201» = «S-201» = «S 201»).
+
+    Подстрокой сравнивать нельзя: «s201» сидит внутри «MS2016S» (токовые клещи
+    EKF), и запрос «S201 C16» приводил в КП клещи вместо автомата ABB.
+    """
+    parts = re.findall(r"\d+|\D+", code)
+    body = r"[\s\-/.]?".join(re.escape(p) for p in parts)
+    return re.compile(rf"(?<![0-9a-zа-яё]){body}(?![0-9])")
+
+
+def _token_in(t: str, text: str) -> bool:
+    """Совпадение токена запроса с (свёрнутым, lower) названием позиции."""
+    if _is_code(t):
+        return bool(_code_re(t).search(text))
+    return _stem(t) in text
+
+
+def missing_model_codes(query: str, offer: dict) -> List[str]:
+    """Коды моделей из запроса, которых нет в названии/артикуле позиции.
+
+    Непустой список значит: поиск нашёл не то, что просили, а похожее
+    (другой бренд, другой номинал «C25»→«C16»). В КП такая позиция без
+    подтверждения человеком идти не может — это аналог, а не запрошенный товар.
+    """
+    text = _fold(f"{offer.get('name') or ''} {offer.get('article') or ''}".lower())
+    codes = [t for t in (_fold(x) for x in _tokens(query)) if _is_code(t)]
+    return [c for c in dict.fromkeys(codes) if not _code_re(c).search(text)]
+
+
+async def pick_exact(query: str, *, with_supply: bool = True) -> tuple[Optional[dict], List[str]]:
+    """Позиция для КП: первая из выдачи, где есть все коды модели из запроса.
+
+    Возвращает ``(offer, [])`` или, если такой нет, ``(лучший кандидат,
+    недостающие коды)`` — кандидат тогда аналог, и решает человек.
+    ``(None, [])`` — ничего не найдено.
+    """
+    matches = await offer_service.search(query, limit=5, with_supply=with_supply)
+    for m in matches:
+        if not missing_model_codes(query, m):
+            return m, []
+    if not matches:
+        return None, []
+    return matches[0], missing_model_codes(query, matches[0])
+
+
 class OfferService:
     """CRUD + search over `product_offers`."""
 
@@ -605,7 +667,7 @@ class OfferService:
             elif len(q_norm) >= 4 and art_norm and q_norm in art_norm:
                 primary, misses = 1, 0
             elif q_tokens:
-                matched = sum(1 for t in q_tokens if _stem(t) in name_low)
+                matched = sum(1 for t in q_tokens if _token_in(t, name_low))
                 if not matched:
                     continue
                 primary, misses = 2, len(q_tokens) - matched
@@ -613,7 +675,7 @@ class OfferService:
                 continue
             # significant matches: tokens len≥4 (short/stray ones like «из», com,
             # at don't count) — stem-matched, computed here where name_low is set.
-            sig_matched = sum(1 for t in q_tokens if len(t) >= 4 and _stem(t) in name_low)
+            sig_matched = sum(1 for t in q_tokens if len(t) >= 4 and _token_in(t, name_low))
             # A row that hit nothing but a stray number («100» from «ТТИ-А 100/5»
             # matching «упаковка 100 шт.») is noise, not a candidate — but only
             # judge that when the query actually has a word to match; a pure

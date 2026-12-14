@@ -10,7 +10,7 @@ Foundation layer for the modular decomposition. All 28 routers live under `modul
 - **`TaskRegistry`** (`modules/core/tasks.py`): Named background tasks — periodic (interval-based) or one-shot. `start_all()` / `cancel_all(timeout)` lifecycle. `TaskInfo` dataclass tracks status, run count, last error. 10 tasks registered in `startup_event()`: `session-cleanup` (1h), `periodic-vacuum` (7d), `kanban-sync` (15min), `woocommerce-sync` (daily 23:00 UTC), `procurement-site-sync` (daily 23:30 UTC), `procurement-supplier-sync` (daily 23:50 UTC), `rss-sync` (1h), `google-drive-sync` (daily 23:15 UTC, RAG-only Drive sources), `wiki-embeddings` (one-shot), `wiki-collection-indexes` (one-shot). Task functions in `modules/core/maintenance.py`, `modules/knowledge/tasks.py`, `modules/knowledge/rss_service.py`, `modules/kanban/tasks.py`, `modules/ecommerce/tasks.py`, `modules/procurement/tasks.py`.
 - **`HealthRegistry`** (`modules/core/health.py`): Modular health checks with per-check timeout (`asyncio.wait_for`). Status aggregation: all ok → ok, any degraded → degraded, any error → error.
 
-- **`InternetMonitor`** (`modules/core/internet_monitor.py`): Periodic connectivity checker (ping DNS/Cloudflare). Auto-switches LLM backend: online → cloud provider (claude_bridge priority), offline → local vLLM. Publishes `InternetStatusChanged` events via EventBus (`container.event_bus`). Configurable thresholds, 30s default interval. Status endpoint: `GET /admin/gsm/internet-status`. Health check includes `internet` section.
+- **`InternetMonitor`** (`modules/core/internet_monitor.py`): Periodic connectivity checker (ping DNS/Cloudflare). Auto-switches LLM backend: online → cloud provider (claude_bridge priority), offline → local vLLM. **A backend picked by hand in the admin is pinned** (`modules/llm/backend_pin.py`, `system_config.llm_backend_pin`) and wins: online restores the pinned backend instead of claude_bridge/default; offline keeps a pinned local backend (vLLM, `llamacpp`) and swaps a pinned cloud one for local vLLM only until the internet is back. «Авто» on the LLM page (`DELETE /admin/llm/backend/pin`) brings back the plain behaviour. Startup also uses the pin instead of `LLM_BACKEND`. Publishes `InternetStatusChanged` events via EventBus (`container.event_bus`). Configurable thresholds, 30s default interval. Status endpoint: `GET /admin/gsm/internet-status`. Health check includes `internet` section.
 
 Import from `modules.core`: `EventBus`, `BaseEvent`, `TaskRegistry`, `TaskInfo`, `HealthRegistry`, `HealthStatus`, `UserRoleChanged`, `SessionRevoked`, `DatasetSynced`.
 
@@ -43,6 +43,8 @@ Service classes extracted from the former monolithic `db/integration.py` into pe
 | `modules/telephony/` | `service.py` | `GSMService` |
 | `modules/google/` | `service.py`, `models.py` | `GoogleOAuthService` |
 | `modules/search/` | `service.py` | `WebSearchService` (DuckDuckGo via `ddgs`/`duckduckgo_search`, optional import) |
+| `modules/workroom/` | `service.py`, `models.py` | `WorkroomService` — staff projects/chats/branches in a Telegram bot ([workroom](workroom.md)) |
+| `modules/network/` | `manager.py` | `AccessManager` — runs Caddy + frpc for internet access, task `network-access-watchdog` ([network-access](network-access.md)) |
 
 **Import pattern**: `from modules.chat.service import chat_service` (direct, preferred) or `from db.integration import async_chat_manager` (backward-compatible alias). Domain `__init__.py` files do NOT re-export services (see Known Issues #9).
 
@@ -84,5 +86,7 @@ All 28 routers live in domain modules. Files under `app/routers/` are 1–3 line
 | `modules/speech/` | `router_voices.py` | Voice selection + test (`/admin/voices`, `/admin/voice`, `/admin/voice/test`) |
 | `modules/llm/` | `router_models.py` | HuggingFace model management (`/admin/models/*`) |
 | `modules/monitoring/` | `router_logs.py` | Log viewing + streaming (`/admin/logs/*`) |
+| `modules/workroom/` | `router.py` | Staff workroom (`/admin/workroom/*`; `bot/{id}/*` internal bot session only) |
+| `modules/network/` | `router.py` | Internet access: Caddy + frpc (`/admin/network/access*`, not in cloud mode) — [network-access](network-access.md) |
 
 These routers import domain services directly (`from modules.monitoring.service import audit_service`) instead of through the facade. GPU-only routers (`router_voices.py`, `router_models.py`, `router_finetune.py`) are conditionally registered when `DEPLOYMENT_MODE != "cloud"`.

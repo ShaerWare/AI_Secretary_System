@@ -110,6 +110,7 @@ class WidgetInstance(Base):
     def to_dict(self) -> dict:
         return {
             "id": self.id,
+            "owner_id": self.owner_id,
             "name": self.name,
             "description": self.description,
             "enabled": self.enabled,
