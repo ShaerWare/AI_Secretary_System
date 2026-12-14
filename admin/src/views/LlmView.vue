@@ -22,7 +22,8 @@ import {
   Shield,
   Wifi,
   ChevronDown,
-  ChevronUp
+  ChevronUp,
+  Pin
 } from 'lucide-vue-next'
 import { ref, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -178,6 +179,21 @@ const defaultCloudProviderId = computed(() => {
 
 // Check if current provider form is for Bridge
 const isBridgeProvider = computed(() => providerForm.value.provider_type === 'claude_bridge')
+// Providers that work without an API key (local CLI bridge, local llama-server)
+const isKeylessProvider = computed(() =>
+  ['claude_bridge', 'llamacpp'].includes(providerForm.value.provider_type),
+)
+
+// Backend picked by hand ('vllm' | 'cloud:{id}'), null = automatic switching
+const pinnedBackend = computed(() => backendData.value?.pinned || null)
+const pinnedBackendLabel = computed(() => {
+  const pinned = pinnedBackend.value
+  if (!pinned) return ''
+  if (pinned === 'vllm') return 'vLLM (Local)'
+  const id = pinned.split(':')[1]
+  const provider = (providersData.value?.providers || []).find((p: CloudProvider) => p.id === id)
+  return provider ? `${provider.name} · ${provider.model_name}` : id
+})
 
 // Bridge-specific state
 const bridgePort = ref(8787)
@@ -198,6 +214,17 @@ const setBackendMutation = useMutation({
   },
   onError: (error: Error) => {
     toast.error(`Ошибка переключения: ${error.message}`)
+  },
+})
+
+const clearPinMutation = useMutation({
+  mutationFn: () => llmApi.clearBackendPin(),
+  onSuccess: () => {
+    queryClient.invalidateQueries({ queryKey: ['llm-backend'] })
+    toast.success(t('llm.autoBackendSet'))
+  },
+  onError: (error: Error) => {
+    toast.error(error.message)
   },
 })
 
@@ -691,11 +718,38 @@ function switchToCloudProvider(providerId: string) {
                 @click="switchToCloudProvider(p.id)"
               >
                 <CheckCircle2 v-if="currentCloudProviderId === p.id" class="w-3 h-3" />
+                <Cpu v-else-if="p.provider_type === 'llamacpp'" class="w-3 h-3" />
                 <Cloud v-else class="w-3 h-3" />
                 {{ p.name }}
                 <span class="opacity-70">{{ p.model_name }}</span>
               </span>
             </div>
+          </div>
+
+          <!-- Manual pin vs automatic switching -->
+          <div
+            v-if="pinnedBackend"
+            class="flex flex-wrap items-start gap-3 p-3 rounded-lg border border-primary/30 bg-primary/5 text-sm"
+          >
+            <Pin class="w-4 h-4 mt-0.5 text-primary shrink-0" />
+            <div class="flex-1 min-w-0">
+              <div class="font-medium">
+                {{ t('llm.pinnedBackend') }}: {{ pinnedBackendLabel }}
+              </div>
+              <div class="text-muted-foreground mt-0.5">{{ t('llm.pinnedHint') }}</div>
+            </div>
+            <button
+              v-if="authStore.canManage('llm')"
+              :disabled="clearPinMutation.isPending.value"
+              class="px-3 py-1.5 bg-secondary rounded-lg hover:bg-secondary/80 disabled:opacity-50 transition-colors text-sm"
+              @click="clearPinMutation.mutate()"
+            >
+              {{ t('llm.autoBackend') }}
+            </button>
+          </div>
+          <div v-else class="flex items-start gap-2 text-sm text-muted-foreground">
+            <Wifi class="w-4 h-4 mt-0.5 shrink-0" />
+            <span>{{ t('llm.autoBackendHint') }}</span>
           </div>
 
           <!-- Stop vLLM checkbox (show when using vLLM) -->
@@ -1356,7 +1410,7 @@ function switchToCloudProvider(providerId: string) {
             </select>
           </div>
 
-          <div v-if="!isBridgeProvider">
+          <div v-if="!isKeylessProvider">
             <label class="block text-sm font-medium mb-1">API Key</label>
             <input
               v-model="providerForm.api_key"

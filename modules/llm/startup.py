@@ -1,5 +1,6 @@
 """LLM domain startup: service init, provider auto-creation, bridge auto-start."""
 
+import asyncio
 import logging
 import os
 from typing import Any, Optional
@@ -61,6 +62,14 @@ async def init_llm_service(llm_backend: str) -> tuple[Any, str]:
     from db.integration import async_cloud_provider_manager
 
     llm_service = None
+
+    # A backend picked by hand in the admin wins over LLM_BACKEND (backend_pin).
+    from modules.llm import backend_pin
+
+    pinned = await backend_pin.get_pin()
+    if pinned:
+        logger.info(f"📌 LLM backend pinned in admin: {pinned} (LLM_BACKEND={llm_backend} ignored)")
+        llm_backend = pinned
 
     # Auto-migrate legacy "gemini" backend to cloud provider system
     if llm_backend == "gemini":
@@ -148,6 +157,11 @@ def create_llm_switch_callback(container):
     async def switch_llm(status) -> str:
         from modules.core.events import ConnectivityStatus
 
+        # Manual pin from the admin wins over the automatic choice below.
+        pinned_result = await _apply_pinned_backend(container, status)
+        if pinned_result:
+            return pinned_result
+
         if status in (ConnectivityStatus.ONLINE, ConnectivityStatus.DEGRADED):
             # Try cloud provider: claude_bridge first, then default, then any enabled
             try:
@@ -206,6 +220,83 @@ def create_llm_switch_callback(container):
             return os.environ.get("LLM_BACKEND", "unknown")  # keep current
 
     return switch_llm
+
+
+async def _build_backend_service(backend: str) -> Optional[Any]:
+    """Live LLM service for 'vllm' / 'cloud:{id}', or None if it can't serve now.
+
+    Constructors and health probes are blocking HTTP — run them off the loop.
+    """
+    from cloud_llm_service import CloudLLMService
+    from db.integration import async_cloud_provider_manager
+    from modules.llm.models import OFFLINE_PROVIDER_TYPES
+
+    try:
+        if backend == "vllm":
+            if not VLLM_AVAILABLE:
+                return None
+            svc = await asyncio.to_thread(VLLMLLMService)
+            return svc if await asyncio.to_thread(svc.is_available) else None
+
+        provider_id = backend.split(":", 1)[1]
+        provider = await async_cloud_provider_manager.get_provider_with_key(provider_id)
+        if not provider or not provider.get("enabled"):
+            return None
+        svc = await asyncio.to_thread(CloudLLMService, provider)
+        # Local servers are cheap to probe and may simply be stopped; cloud
+        # providers are not probed here (same as the automatic path).
+        if provider.get("provider_type") in OFFLINE_PROVIDER_TYPES:
+            if not await asyncio.to_thread(svc.is_available):
+                return None
+        return svc
+    except Exception as e:
+        logger.warning(f"Pinned LLM backend {backend} failed to start: {e}")
+        return None
+
+
+async def _pinned_works_offline(backend: str) -> bool:
+    from db.integration import async_cloud_provider_manager
+    from modules.llm.models import OFFLINE_PROVIDER_TYPES
+
+    if backend == "vllm":
+        return True
+    try:
+        provider = await async_cloud_provider_manager.get_provider(backend.split(":", 1)[1])
+    except Exception:
+        return False
+    return bool(provider) and provider.get("provider_type") in OFFLINE_PROVIDER_TYPES
+
+
+async def _apply_pinned_backend(container, status) -> Optional[str]:
+    """Keep / restore the backend pinned in the admin on a connectivity change.
+
+    Returns a status string when the pin decided the outcome, or None to let
+    the automatic logic run (no pin, or a pinned cloud backend going offline —
+    then the old local fallback applies until the internet is back).
+    """
+    from modules.core.events import ConnectivityStatus
+    from modules.llm import backend_pin
+
+    pinned = await backend_pin.get_pin()
+    if not pinned:
+        return None
+
+    online = status in (ConnectivityStatus.ONLINE, ConnectivityStatus.DEGRADED)
+    if not online and not await _pinned_works_offline(pinned):
+        return None
+
+    if backend_pin.backend_of(container.llm_service) == pinned:
+        return f"{pinned} (pinned, kept)"
+
+    svc = await _build_backend_service(pinned)
+    if svc is None:
+        # Don't wander off to a default provider the admin didn't choose.
+        logger.warning(f"📌 Pinned LLM backend {pinned} unavailable — keeping current")
+        return f"{os.environ.get('LLM_BACKEND', 'unknown')} (pinned {pinned} unavailable)"
+
+    container.llm_service = svc
+    os.environ["LLM_BACKEND"] = pinned
+    return f"{pinned} (pinned, restored)"
 
 
 async def setup_llm_event_subscriptions(event_bus) -> None:
