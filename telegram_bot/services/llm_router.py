@@ -229,35 +229,54 @@ class LLMRouter:
             if instance_id:
                 source_id = f"{instance_id}:{participant}"
 
-        # Ensure session exists in orchestrator DB
-        session_id = await self._ensure_session(
-            client,
-            session_id,
-            source_id=source_id,
-            conversation_key=conversation_key,
-        )
-        endpoint = f"{self.orchestrator_url}/admin/chat/sessions/{session_id}/stream"
+        # Ensure session exists in orchestrator DB. A cached session id can point
+        # at a session the orchestrator no longer has (deleted, or a write that
+        # was lost); then the stream answers 404 before any chunk. Forget the id,
+        # create a fresh session and retry once instead of failing every message.
+        requested_session_id = session_id
+        for attempt in range(2):
+            orch_session_id = await self._ensure_session(
+                client,
+                requested_session_id,
+                source_id=source_id,
+                conversation_key=conversation_key,
+            )
+            endpoint = f"{self.orchestrator_url}/admin/chat/sessions/{orch_session_id}/stream"
 
-        try:
-            async with client.stream("POST", endpoint, json=payload) as resp:
-                resp.raise_for_status()
-                async for line in resp.aiter_lines():
-                    if line.startswith("data: "):
-                        data_str = line[6:]
-                        if data_str == "[DONE]":
-                            break
-                        try:
-                            data = json.loads(data_str)
-                            if data.get("type") == "chunk" and data.get("content"):
-                                yield data["content"]
-                            elif data.get("type") == "error":
-                                yield f"\n\nError: {data.get('content', 'Unknown error')}"
+            try:
+                async with client.stream("POST", endpoint, json=payload) as resp:
+                    if resp.status_code == 404 and attempt == 0:
+                        logger.warning(
+                            f"Orchestrator session {orch_session_id} not found — recreating"
+                        )
+                        self._forget_session(orch_session_id)
+                        if requested_session_id == orch_session_id:
+                            requested_session_id = None
+                        continue
+                    resp.raise_for_status()
+                    async for line in resp.aiter_lines():
+                        if line.startswith("data: "):
+                            data_str = line[6:]
+                            if data_str == "[DONE]":
                                 break
-                        except json.JSONDecodeError:
-                            pass
-        except httpx.HTTPError as e:
-            logger.error(f"HTTP error during streaming: {e}")
-            yield f"Error: {e}"
+                            try:
+                                data = json.loads(data_str)
+                                if data.get("type") == "chunk" and data.get("content"):
+                                    yield data["content"]
+                                elif data.get("type") == "error":
+                                    yield f"\n\nError: {data.get('content', 'Unknown error')}"
+                                    break
+                            except json.JSONDecodeError:
+                                pass
+            except httpx.HTTPError as e:
+                logger.error(f"HTTP error during streaming: {e}")
+                yield f"Error: {e}"
+            return
+
+    def _forget_session(self, orch_session_id: str) -> None:
+        """Drop every cached mapping that points at *orch_session_id*."""
+        for key in [k for k, v in self._session_map.items() if v == orch_session_id]:
+            del self._session_map[key]
 
     async def generate(
         self,
