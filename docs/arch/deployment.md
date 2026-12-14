@@ -37,6 +37,14 @@ The old server also had GitHub-push auto-deploy (`ai-secretary-webhook.service`)
 
 `./test_system.sh` — quick health checks and API smoke tests.
 
+## Widgets served by the local workstation (`/local/`)
+
+Two public website widgets answer from the dev workstation's local model (llama.cpp qwen4), not from prod: instance `ai-sekretar24` (the landing `site/`, all three languages) and `shaerware-github` (https://shaerware.github.io, in that repo). Both instances live in the **workstation's** DB with `tunnel_url = https://ai-sekretar24.ru/local`, so the widget's API calls go back through prod.
+
+Path of a request: browser → prod nginx (`ai-sekretar24.ru`, `location = /local/widget.js` and `location /local/widget/` only) → `127.0.0.1:18002` on prod → reverse SSH tunnel → workstation orchestrator `:8002`. The tunnel is the workstation's systemd **user** unit `~/.config/systemd/user/ai-secretary-widget-tunnel.service` (`ssh -N -R 127.0.0.1:18002:127.0.0.1:8002 root@91.188.238.39`, `Restart=always`, linger on). Nothing else of the workstation is reachable: `/local/admin/`, `/local/health` → 404.
+
+When the workstation is off, `/local/widget.js` falls back (`error_page 502 503 504`) to prod's own `default` widget, which allows shaerware.github.io — the portfolio keeps a widget, the landing simply shows none. The nginx block is hand-edited on prod (backup in `/root/ai-sekretar24.nginx.bak.*`); certbot does not touch it.
+
 ## Demo Sites
 
 Fully offline demo builds at `demo.ai-sekretar24.ru`:
