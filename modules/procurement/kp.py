@@ -16,7 +16,7 @@ from typing import Optional
 
 from modules.procurement.pricing import price_offer
 from modules.procurement.rate_service import get_usd_kzt
-from modules.procurement.service import offer_service
+from modules.procurement.service import pick_exact
 
 
 logger = logging.getLogger(__name__)
@@ -139,22 +139,36 @@ async def build_kp_for_queries(
 ) -> dict:
     """Resolve [{"query": str, "qty": number}] -> priced offers -> КП.
 
-    Each query is matched to the top offer via the unified search; unresolved
-    queries are reported in ``unresolved``.
+    Each query is matched to the first offer carrying every model code of the
+    query (``pick_exact``); unresolved queries go to ``unresolved``, look-alikes
+    (other brand/rating) to ``analogs`` + ``flags`` and stay out of the totals.
     """
     rate_info = await get_usd_kzt()
     line_items: list[dict] = []
     unresolved: list[str] = []
+    analogs: list[dict] = []
     for req in items:
         query = (req.get("query") or "").strip()
         qty = req.get("qty") or 1
         if not query:
             continue
-        matches = await offer_service.search(query, limit=1)
-        if not matches:
+        offer, missing = await pick_exact(query)
+        if offer is None:
             unresolved.append(query)
             continue
-        offer = matches[0]
+        if missing:
+            # Похожая, но не та позиция (другой бренд/номинал). В итог КП не
+            # идёт: «каталог никогда не выдумывает товар» — подмену решает человек.
+            analogs.append(
+                {
+                    "query": query,
+                    "qty": qty,
+                    "candidate": offer.get("name"),
+                    "article": offer.get("article"),
+                    "missing": missing,
+                }
+            )
+            continue
         pricing = (
             await price_offer(offer, rate_info=rate_info)
             if offer["source"] == "supplier"
@@ -164,4 +178,11 @@ async def build_kp_for_queries(
 
     kp = build_kp(line_items, client_name=client_name, quote_date=quote_date)
     kp["unresolved"] = unresolved
+    kp["analogs"] = analogs
+    kp["flags"] = [
+        f"«{a['query']}» × {a['qty']:g}: точного совпадения нет (в найденном нет "
+        f"{', '.join(m.upper() for m in a['missing'])}); ближайшее — «{a['candidate']}», "
+        "это аналог, в КП не включён — подобрать вручную"
+        for a in analogs
+    ] + kp["flags"]
     return kp
