@@ -143,6 +143,71 @@ const selectedInstance = computed(() =>
   instances.value.find(i => i.id === selectedInstanceId.value)
 )
 
+// Inline knowledge-base editor on the AI tab (same choice as the edit dialog,
+// without opening it) — mirrors the Telegram bot card. The public widget
+// endpoint reads the instance's rag config on every message, so a save
+// applies to the next message.
+const ragDraftMode = ref<'all' | 'selected' | 'none'>('all')
+const ragDraftIds = ref<number[]>([])
+const ragSearch = ref('')
+
+function instanceRagIds(inst: WidgetInstance): number[] {
+  if (inst.knowledge_collection_ids?.length) return [...inst.knowledge_collection_ids]
+  return inst.knowledge_collection_id ? [inst.knowledge_collection_id] : []
+}
+
+function instanceRagMode(inst: WidgetInstance): 'all' | 'selected' | 'none' {
+  const mode = inst.rag_mode === 'collection' ? 'selected' : inst.rag_mode
+  return mode === 'selected' || mode === 'none' ? mode : 'all'
+}
+
+function resetRagDraft() {
+  const inst = selectedInstance.value
+  if (!inst) return
+  ragDraftMode.value = instanceRagMode(inst)
+  ragDraftIds.value = instanceRagIds(inst)
+  ragSearch.value = ''
+}
+
+// Keyed on the saved values, not the object: the list refetches every 5s and
+// must not wipe a draft the user is editing.
+watch(
+  () => {
+    const inst = selectedInstance.value
+    return inst ? `${inst.id}|${instanceRagMode(inst)}|${instanceRagIds(inst).join(',')}` : ''
+  },
+  resetRagDraft,
+  { immediate: true },
+)
+
+const ragDirty = computed(() => {
+  const inst = selectedInstance.value
+  if (!inst) return false
+  if (ragDraftMode.value !== instanceRagMode(inst)) return true
+  if (ragDraftMode.value !== 'selected') return false
+  const saved = [...instanceRagIds(inst)].sort((a, b) => a - b).join(',')
+  return [...ragDraftIds.value].sort((a, b) => a - b).join(',') !== saved
+})
+
+const filteredRagCollections = computed(() => {
+  const q = ragSearch.value.trim().toLowerCase()
+  const list = knowledgeCollections.value.filter((c) => c.enabled)
+  return q ? list.filter((c) => c.name.toLowerCase().includes(q)) : list
+})
+
+const ragMutation = useMutation({
+  mutationFn: () =>
+    widgetInstancesApi.update(selectedInstanceId.value as string, {
+      rag_mode: ragDraftMode.value,
+      knowledge_collection_ids: ragDraftMode.value === 'selected' ? ragDraftIds.value : [],
+    }),
+  onSuccess: () => {
+    queryClient.invalidateQueries({ queryKey: ['widget-instances'] })
+    toast.success(t('widget.saved'))
+  },
+  onError: () => toast.error(t('widget.saveFailed')),
+})
+
 // Mutations
 const createMutation = useMutation({
   mutationFn: (data: Partial<WidgetInstance>) => widgetInstancesApi.create(data),
@@ -758,16 +823,72 @@ function handleTestKeydown(e: KeyboardEvent) {
               </div>
             </div>
             <div class="bg-card rounded-xl border border-border p-4">
-              <div>
-                <h3 class="text-sm font-medium text-muted-foreground">{{ t('widget.ragMode') }}</h3>
-                <p class="text-sm">
-                  {{ selectedInstance.rag_mode === 'none' ? t('widget.ragModeNone') : selectedInstance.rag_mode === 'selected' || selectedInstance.rag_mode === 'collection' ? t('widget.ragModeSelected') : t('widget.ragModeAll') }}
-                </p>
-                <div v-if="(selectedInstance.rag_mode === 'selected' || selectedInstance.rag_mode === 'collection') && (selectedInstance.knowledge_collection_ids?.length || selectedInstance.knowledge_collection_id)" class="mt-1 flex flex-wrap gap-1">
-                  <span v-for="cid in (selectedInstance.knowledge_collection_ids?.length ? selectedInstance.knowledge_collection_ids : [selectedInstance.knowledge_collection_id].filter(Boolean))" :key="String(cid)" class="text-xs bg-secondary px-2 py-0.5 rounded-full">
-                    {{ knowledgeCollections.find(c => c.id === cid)?.name || `#${cid}` }}
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <h3 class="font-medium">{{ t('widget.ragMode') }}</h3>
+                <div class="flex rounded-lg bg-secondary p-0.5 text-sm">
+                  <button
+                    v-for="mode in (['all', 'selected', 'none'] as const)"
+                    :key="mode"
+                    type="button"
+                    :class="[
+                      'px-3 py-1 rounded-md transition-colors',
+                      ragDraftMode === mode ? 'bg-primary text-primary-foreground' : 'hover:bg-background/60',
+                    ]"
+                    @click="ragDraftMode = mode"
+                  >
+                    {{ mode === 'all' ? t('widget.ragModeAll') : mode === 'selected' ? t('widget.ragModeSelected') : t('widget.ragModeNone') }}
+                  </button>
+                </div>
+              </div>
+
+              <template v-if="ragDraftMode === 'selected'">
+                <p class="text-xs text-muted-foreground mb-2">{{ t('widget.ragHint') }}</p>
+                <div class="flex items-center gap-2 mb-2">
+                  <input
+                    v-model="ragSearch"
+                    type="text"
+                    :placeholder="t('widget.ragSearch')"
+                    class="flex-1 px-3 py-1.5 text-sm bg-secondary rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                  />
+                  <span class="text-xs text-muted-foreground whitespace-nowrap">
+                    {{ t('widget.ragSelectedCount', { n: ragDraftIds.length }) }}
                   </span>
                 </div>
+                <div class="max-h-72 overflow-y-auto rounded-lg border border-border divide-y divide-border">
+                  <label
+                    v-for="col in filteredRagCollections"
+                    :key="col.id"
+                    class="flex items-center gap-2 px-3 py-2 cursor-pointer hover:bg-secondary/50"
+                  >
+                    <input v-model="ragDraftIds" type="checkbox" :value="col.id" class="rounded border-border" />
+                    <span class="text-sm flex-1 min-w-0 truncate">{{ col.name }}</span>
+                    <span class="text-xs text-muted-foreground whitespace-nowrap">
+                      {{ t('widget.ragDocs', { n: col.document_count }) }}
+                    </span>
+                  </label>
+                </div>
+                <p v-if="!ragDraftIds.length" class="text-xs text-amber-500 mt-2">
+                  {{ t('widget.ragNoneSelected') }}
+                </p>
+              </template>
+
+              <div v-if="ragDirty" class="flex justify-end gap-2 mt-3">
+                <button
+                  type="button"
+                  class="px-3 py-1.5 text-sm rounded-lg bg-secondary hover:bg-secondary/80"
+                  @click="resetRagDraft"
+                >
+                  {{ t('widget.ragReset') }}
+                </button>
+                <button
+                  type="button"
+                  :disabled="ragMutation.isPending.value"
+                  class="flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                  @click="ragMutation.mutate()"
+                >
+                  <Loader2 v-if="ragMutation.isPending.value" class="w-4 h-4 animate-spin" />
+                  {{ t('common.save') }}
+                </button>
               </div>
             </div>
             <div class="bg-card rounded-xl border border-border p-4">
