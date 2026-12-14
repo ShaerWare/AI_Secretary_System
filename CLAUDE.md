@@ -231,6 +231,7 @@ LLM_BACKEND=vllm                    # "vllm" or "cloud:{provider_id}" (legacy "g
 VLLM_API_URL=http://localhost:11434 # Auto-normalized: trailing /v1 stripped
 DEPLOYMENT_MODE=full                # "full", "cloud", or "local"
 ORCHESTRATOR_PORT=8002
+ORCHESTRATOR_HOST=0.0.0.0            # Bind address; prod behind nginx MUST use 127.0.0.1 (Docker needs 0.0.0.0)
 ADMIN_JWT_SECRET=...                # Auto-generated if empty
 REDIS_URL=redis://localhost:6379/0  # Optional, graceful fallback
 DEV_MODE=1                          # Backend proxies to Vite dev server (:5173)

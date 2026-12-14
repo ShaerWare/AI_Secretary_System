@@ -20,6 +20,8 @@ ssh root@91.188.238.39 "cd /opt/ai-secretary && venv/bin/alembic upgrade head"
 
 The old server also had GitHub-push auto-deploy (`ai-secretary-webhook.service`); it was not verified on the new one — deploy by hand.
 
+**Orchestrator bind address**: prod `.env` sets `ORCHESTRATOR_HOST=127.0.0.1` — nginx proxies to `127.0.0.1:8002`, and nothing else may reach the port (uvicorn runs with `forwarded_allow_ips="*"`, so a public port lets anyone spoof `X-Forwarded-For`). Docker keeps the default `0.0.0.0`. Do not run a VPN (Xray/AmneziaWG) on the same public IP as the sites: the previous IP got flagged by ТСПУ and stopped working from Russia.
+
 **Local-only files** (not in git): `.env`, `docker-compose.override.yml`, modified `Dockerfile`
 
 ## Deployment Checklist
