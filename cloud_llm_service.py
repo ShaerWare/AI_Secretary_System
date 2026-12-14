@@ -114,7 +114,17 @@ PROVIDER_TYPES = {
         "default_models": ["sonnet", "opus", "haiku"],
         "requires_base_url": False,
     },
+    "llamacpp": {
+        "name": "llama.cpp (Local)",
+        "default_base_url": "http://127.0.0.1:8090/v1",
+        "default_models": ["qwen4"],
+        "requires_base_url": True,  # shown in the form, prefilled; llama-server port varies
+    },
 }
+
+# Provider types that run without an API key (mirror of modules/llm/models.py;
+# this module stays free of DB-model imports).
+KEYLESS_PROVIDER_TYPES = frozenset({"claude_bridge", "llamacpp"})
 
 
 def _safe_resp_text(response) -> str:
@@ -255,11 +265,22 @@ class OpenAICompatibleProvider(BaseLLMProvider):
             )
             # Bridge/Claude can handle much longer responses than default 512
             self.runtime_params.setdefault("max_tokens", 4096)
+        elif self.provider_type == "llamacpp":
+            # Local llama-server: never through the global VLESS proxy
+            # (trust_env=False), and a long read timeout — a MoE model with
+            # experts offloaded to CPU can think for minutes before answering.
+            self._ensure_no_proxy_for_localhost()
+            self.client = httpx.Client(
+                trust_env=False,
+                timeout=httpx.Timeout(connect=10.0, read=600.0, write=30.0, pool=10.0),
+            )
+            # Reasoning models spend part of the budget on thinking.
+            self.runtime_params.setdefault("max_tokens", 4096)
         else:
             self.client = httpx.Client(timeout=60.0)
 
-        # Validate required fields (bridge uses CLI auth, no API key needed)
-        if not self.api_key and self.provider_type != "claude_bridge":
+        # Validate required fields (bridge uses CLI auth, llama-server has no key)
+        if not self.api_key and self.provider_type not in KEYLESS_PROVIDER_TYPES:
             raise ValueError(f"API key required for provider {self.provider_id}")
 
         # Set default base URL if not provided
@@ -991,6 +1012,7 @@ class CloudLLMService:
         "openrouter": OpenAICompatibleProvider,
         "custom": OpenAICompatibleProvider,
         "claude_bridge": OpenAICompatibleProvider,
+        "llamacpp": OpenAICompatibleProvider,
     }
 
     def __init__(self, provider_config: dict):

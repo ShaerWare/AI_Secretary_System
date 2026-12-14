@@ -13,7 +13,13 @@ from pydantic import BaseModel
 
 from app.dependencies import get_container
 from auth_manager import User, require_permission, workspace_context
-from cloud_llm_service import PROVIDER_TYPES, CloudLLMService, GeminiProvider
+from cloud_llm_service import (
+    KEYLESS_PROVIDER_TYPES,
+    PROVIDER_TYPES,
+    CloudLLMService,
+    GeminiProvider,
+)
+from modules.llm import backend_pin
 from modules.llm.service import cloud_provider_service
 from modules.monitoring.service import audit_service
 from service_manager import get_service_manager
@@ -123,6 +129,20 @@ class VLLMModelRequest(BaseModel):
 # ============== Helper Functions ==============
 
 
+async def _bridge_needed_by_providers() -> bool:
+    """True while an enabled claude_bridge provider exists.
+
+    Chats, bots and workroom sessions can be bound to a bridge provider
+    regardless of the global backend, so switching the global backend away from
+    the bridge must not stop it under them (same rule as auto_start_bridge).
+    """
+    try:
+        return bool(await cloud_provider_service.get_by_type("claude_bridge", enabled_only=True))
+    except Exception as e:
+        logger.warning(f"Bridge usage check failed, keeping old behaviour: {e}")
+        return False
+
+
 async def _switch_to_cloud_provider(provider_id: str, stop_unused: bool, user: User):
     """Helper function to switch to a cloud provider"""
     container = get_container()
@@ -135,9 +155,10 @@ async def _switch_to_cloud_provider(provider_id: str, stop_unused: bool, user: U
         raise HTTPException(status_code=400, detail=f"Provider {provider_id} is disabled")
 
     is_bridge = provider_config.get("provider_type") == "claude_bridge"
+    is_keyless = provider_config.get("provider_type") in KEYLESS_PROVIDER_TYPES
 
-    # Bridge doesn't need API key (uses local claude CLI auth)
-    if not is_bridge and not provider_config.get("api_key"):
+    # Bridge (local claude CLI auth) and llama.cpp (local server) need no API key
+    if not is_keyless and not provider_config.get("api_key"):
         raise HTTPException(
             status_code=400, detail=f"Provider {provider_id} has no API key configured"
         )
@@ -174,6 +195,7 @@ async def _switch_to_cloud_provider(provider_id: str, stop_unused: bool, user: U
             current_service
             and getattr(current_service, "provider_type", None) == "claude_bridge"
             and not is_bridge
+            and not await _bridge_needed_by_providers()
         ):
             from bridge_manager import bridge_manager
 
@@ -346,8 +368,13 @@ async def admin_get_llm_backend(user: User = Depends(require_permission("llm", "
             "model": getattr(llm_service, "model_name", "unknown"),
             "api_url": getattr(llm_service, "api_url", None),
             "provider_type": getattr(llm_service, "provider_type", None),
+            "pinned": await backend_pin.get_pin(),
         }
-    return {"backend": "none", "error": "LLM service not initialized"}
+    return {
+        "backend": "none",
+        "error": "LLM service not initialized",
+        "pinned": await backend_pin.get_pin(),
+    }
 
 
 @router.get("/models")
@@ -389,6 +416,33 @@ async def admin_get_llm_models(user: User = Depends(require_permission("llm", "v
 async def admin_set_llm_backend(
     request: AdminBackendRequest, user: User = Depends(require_permission("llm", "edit"))
 ):
+    """Переключить LLM backend вручную и закрепить выбор.
+
+    Закреп (backend_pin) не даёт InternetMonitor увести бэкенд на дефолтный
+    облачный провайдер; снять его — DELETE /admin/llm/backend/pin («Авто»).
+    """
+    result = await _set_llm_backend(request, user)
+    if isinstance(result, dict) and result.get("status") == "ok" and result.get("backend"):
+        await backend_pin.set_pin(result["backend"], user.username)
+        result["pinned"] = result["backend"]
+    return result
+
+
+@router.delete("/backend/pin")
+async def admin_clear_llm_backend_pin(user: User = Depends(require_permission("llm", "edit"))):
+    """Снять ручной закреп: бэкенд снова переключается автоматически по интернету."""
+    await backend_pin.clear_pin()
+    await audit_service.log(
+        action="update",
+        resource="config",
+        resource_id="llm_backend_pin",
+        user_id=user.username,
+        details={"pinned": None},
+    )
+    return {"status": "ok", "pinned": None, "message": "Автоматическое переключение LLM"}
+
+
+async def _set_llm_backend(request: AdminBackendRequest, user: User):
     """Переключить LLM backend с горячей перезагрузкой сервиса"""
     container = get_container()
 
@@ -514,6 +568,7 @@ async def admin_set_llm_backend(
             if (
                 current_service
                 and getattr(current_service, "provider_type", None) == "claude_bridge"
+                and not await _bridge_needed_by_providers()
             ):
                 from bridge_manager import bridge_manager
 
@@ -784,7 +839,8 @@ async def admin_test_cloud_provider(
 
     is_bridge = provider_config.get("provider_type") == "claude_bridge"
 
-    if not is_bridge and not provider_config.get("api_key"):
+    keyless = provider_config.get("provider_type") in KEYLESS_PROVIDER_TYPES
+    if not keyless and not provider_config.get("api_key"):
         return {
             "status": "error",
             "available": False,
