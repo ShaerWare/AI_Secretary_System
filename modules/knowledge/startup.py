@@ -203,7 +203,7 @@ async def init_wiki_rag(container, deployment_mode: str, task_registry) -> None:
 
                     embedding_provider = GeminiEmbeddingProvider(api_key=api_key)
                     logger.info("✅ Wiki RAG: cloud embeddings (Gemini, active LLM)")
-                elif provider_type in ("openai", "deepseek", "openrouter") and api_key:
+                elif api_key and (cloud_config.get("base_url") or provider_type == "openai"):
                     from app.services.embedding_provider import OpenAIEmbeddingProvider
 
                     embedding_provider = OpenAIEmbeddingProvider(
@@ -236,7 +236,7 @@ async def init_wiki_rag(container, deployment_mode: str, task_registry) -> None:
                         )
 
                 if not embedding_provider:
-                    for ptype in ("openai", "deepseek", "openrouter"):
+                    for ptype in ("openai", "openrouter"):
                         candidates = await cloud_provider_service.get_by_type(ptype)
                         if not candidates:
                             continue
