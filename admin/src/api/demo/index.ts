@@ -28,6 +28,7 @@ import { claudeCodeRoutes } from './claudeCode'
 import { kanbanRoutes } from './kanban'
 import { workspaceRoutes } from './workspace'
 import { workroomRoutes } from './workroom'
+import { networkRoutes } from './network'
 
 // All routes — order matters: more specific patterns first
 const allRoutes: DemoRoute[] = [
@@ -58,6 +59,7 @@ const allRoutes: DemoRoute[] = [
   ...kanbanRoutes,
   ...workspaceRoutes,
   ...workroomRoutes,
+  ...networkRoutes,
 ]
 
 function matchDemoRoute(url: string, method: HttpMethod): { route: DemoRoute; matches: RegExpExecArray } | null {

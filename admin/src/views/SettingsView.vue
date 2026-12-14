@@ -27,6 +27,7 @@ import { useThemeStore } from '@/stores/theme'
 import { useToastStore } from '@/stores/toast'
 import { useConfirmStore } from '@/stores/confirm'
 import { setLocale, getLocale } from '@/plugins/i18n'
+import NetworkAccessPanel from '@/components/settings/NetworkAccessPanel.vue'
 
 const { t } = useI18n()
 const { isExporting, exportFaq, exportPresets, exportFullConfig, handleImport } = useExportImport()
@@ -36,7 +37,13 @@ const themeStore = useThemeStore()
 const toast = useToastStore()
 const confirm = useConfirmStore()
 
-const activeTab = ref<'profile' | 'general' | 'export' | 'audit'>('profile')
+const activeTab = ref<'profile' | 'general' | 'network' | 'export' | 'audit'>('profile')
+// Internet access runs helpers on this machine: admins of a self-hosted install only.
+const tabs = computed(() =>
+  (['profile', 'general', 'network', 'export', 'audit'] as const).filter(
+    (tab) => tab !== 'network' || (authStore.isAdmin && !authStore.isCloudMode)
+  )
+)
 
 // Profile state
 const profileLoading = ref(false)
@@ -251,7 +258,7 @@ function toggleLocale() {
     <!-- Tabs -->
     <div class="flex gap-1 bg-secondary/50 p-1 rounded-lg w-fit tab-bar-scroll max-w-full whitespace-nowrap">
       <button
-        v-for="tab in ['profile', 'general', 'export', 'audit'] as const"
+        v-for="tab in tabs"
         :key="tab"
         :class="[
           'px-4 py-2 text-sm rounded-md transition-colors capitalize',
@@ -261,7 +268,7 @@ function toggleLocale() {
         ]"
         @click="activeTab = tab"
       >
-        {{ tab === 'profile' ? t('profile.title') : tab }}
+        {{ tab === 'profile' ? t('profile.title') : tab === 'network' ? t('network.tab') : tab }}
       </button>
     </div>
 
@@ -471,6 +478,8 @@ function toggleLocale() {
     </div>
 
     <!-- Export/Import Settings -->
+    <NetworkAccessPanel v-if="activeTab === 'network'" />
+
     <div v-if="activeTab === 'export'" class="space-y-4">
       <!-- Export Options -->
       <div class="bg-card rounded-xl border border-border">

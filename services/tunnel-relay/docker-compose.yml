@@ -1,0 +1,13 @@
+# Tunnel relay (frps) in Docker — an alternative to install.sh.
+#   cp frps.toml.example frps.toml   # put a long random token in it
+#   docker compose up -d
+services:
+  frps:
+    image: ghcr.io/fatedier/frps:v0.72.1  # pin; bump deliberately
+    container_name: tunnel-relay
+    restart: unless-stopped
+    network_mode: host  # 7000 + 80/443 without a NAT layer in between
+    command: ["-c", "/etc/frp/frps.toml"]
+    volumes:
+      - ./frps.toml:/etc/frp/frps.toml:ro
+    mem_limit: 256m

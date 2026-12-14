@@ -164,6 +164,7 @@ Always run lint locally before pushing. Protected branches require PR workflow �
 | Mobile app: roles, instances, default-assistant provisioning, private sessions, file upload, session prompts | [docs/arch/mobile.md](docs/arch/mobile.md) | any `mobile/` change, assistants |
 | Landing site `site/` + lead form → Telegram | [docs/arch/landing.md](docs/arch/landing.md) | landing changes |
 | Procurement: unified product search and ranking, YML stock feed, supplier price parsers, routing, pricing engine, КП builder, amoCRM triage (StalkerElectric) | [docs/arch/procurement.md](docs/arch/procurement.md) | any `modules/procurement/` or StalkerElectric work |
+| Internet access to a self-hosted install: Caddy (local TLS) + frpc tunnel to an own relay (frps, `services/tunnel-relay/`), direct mode for a static IP | [docs/arch/network-access.md](docs/arch/network-access.md) | `modules/network/`, running the secretary on a customer's machine |
 | Production deploy, checklist, demo sites | [docs/arch/deployment.md](docs/arch/deployment.md) | deploying |
 | Known issues (full text) | [docs/arch/known-issues.md](docs/arch/known-issues.md) | debugging GPU, proxy, bridge, tiktoken, imports |
 
