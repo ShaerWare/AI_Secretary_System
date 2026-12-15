@@ -180,6 +180,7 @@ const messages = {
         switchStarted: "Переключение запущено, это может занять до нескольких минут",
         switchDone: "Локальный движок запущен",
         switchFailed: "Не удалось запустить локальный движок",
+        remoteDown: "Локалка недоступна через туннель",
         state: {
           running: "Работает",
           starting: "Запускается…",
@@ -2142,6 +2143,7 @@ const messages = {
         switchStarted: "Switch started, it can take a few minutes",
         switchDone: "Local engine started",
         switchFailed: "Local engine failed to start",
+        remoteDown: "Workstation is unreachable through the tunnel",
         state: {
           running: "Running",
           starting: "Starting…",
@@ -4099,6 +4101,7 @@ const messages = {
         switchStarted: "Ауыстыру басталды, бірнеше минут алуы мүмкін",
         switchDone: "Жергілікті қозғалтқыш іске қосылды",
         switchFailed: "Жергілікті қозғалтқыш іске қосылмады",
+        remoteDown: "Жергілікті компьютер туннель арқылы қолжетімсіз",
         state: {
           running: "Жұмыс істеуде",
           starting: "Іске қосылуда…",

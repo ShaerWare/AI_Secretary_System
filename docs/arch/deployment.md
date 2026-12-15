@@ -43,6 +43,8 @@ Two public website widgets answer from the dev workstation's local model (llama.
 
 Path of a request: browser → prod nginx (`ai-sekretar24.ru`, `location = /local/widget.js` and `location /local/widget/` only) → `127.0.0.1:18002` on prod → reverse SSH tunnel → workstation orchestrator `:8002`. The tunnel is the workstation's systemd **user** unit `~/.config/systemd/user/ai-secretary-widget-tunnel.service` (`ssh -N -R 127.0.0.1:18002:127.0.0.1:8002 root@91.188.238.39`, `Restart=always`, linger on). Nothing else of the workstation is reachable: `/local/admin/`, `/local/health` → 404.
 
+The same tunnel also forwards `-R 127.0.0.1:18090:127.0.0.1:8090` — the workstation's local LLM port. Prod's `llamacpp`/`strata` providers point at `http://127.0.0.1:18090/v1` (prod's own `:8090` is an unrelated docker container), and prod's admin switches the workstation's engine through `127.0.0.1:18002` with the shared `LOCAL_ENGINE_TOKEN` (both `.env` files) — see [llm-prompts](llm-prompts.md), «Local engine profiles». Neither port is published by nginx.
+
 When the workstation is off, `/local/widget.js` falls back (`error_page 502 503 504`) to prod's own `default` widget, which allows shaerware.github.io — the portfolio keeps a widget, the landing simply shows none. The nginx block is hand-edited on prod (backup in `/root/ai-sekretar24.nginx.bak.*`); certbot does not touch it.
 
 ## Demo Sites

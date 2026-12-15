@@ -888,6 +888,13 @@ function switchToCloudProvider(providerId: string) {
       </div>
 
       <div class="p-4">
+        <div
+          v-if="localEnginesData?.remote && !localEnginesData?.engine && localEnginesData?.last_error"
+          class="mb-3 flex items-start gap-2 p-3 rounded-lg border border-yellow-500/30 bg-yellow-500/5 text-sm"
+        >
+          <AlertCircle class="w-4 h-4 mt-0.5 text-yellow-600 shrink-0" />
+          <span>{{ t('llm.localEngine.remoteDown') }}: {{ localEnginesData.last_error }}</span>
+        </div>
         <div v-if="!providersData?.providers?.length" class="text-center py-8 text-muted-foreground">
           <CloudOff class="w-12 h-12 mx-auto mb-3 opacity-50" />
           <p>No cloud providers configured</p>

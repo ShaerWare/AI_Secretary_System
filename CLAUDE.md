@@ -255,6 +255,10 @@ ARGS_PIM_API_KEY=                   # apk_… из PIM: Настройки → A
 ARGS_PIM_WEBHOOK_SECRET=            # секрет POST /webhooks/pim; пусто — вебхук выключен
 KP_TELEGRAM_BOT_TOKEN=              # уведомления по КП; пусто — LEAD_TELEGRAM_BOT_TOKEN/CHAT_ID
 KP_TELEGRAM_CHAT_ID=
+LOCAL_LLM_DIR=                      # workstation: llama.cpp/Strata files and start_qwen4.sh (default ~/llm)
+STRATA_BIN=                         # workstation: Strata CLI (default ~/.local/bin/strata)
+LOCAL_ENGINE_TOKEN=                 # shared secret (≥24 chars) for switching the workstation's local LLM from prod; empty — off
+LOCAL_ENGINE_REMOTE_URL=            # prod only: workstation orchestrator via the tunnel, http://127.0.0.1:18002
 ```
 
 ## Deployment

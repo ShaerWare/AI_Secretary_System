@@ -171,6 +171,7 @@ export interface LocalEnginesStatus {
   running: Record<string, boolean>
   switching_to?: string | null
   last_error?: string | null
+  remote?: boolean // prod relaying to the workstation through the tunnel
   profiles: LocalEngineProfile[]
 }
 
