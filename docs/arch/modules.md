@@ -42,7 +42,7 @@ Service classes extracted from the former monolithic `db/integration.py` into pe
 | `modules/procurement/` | `service.py` | `OfferService` (unified product-offer search) |
 | `modules/telephony/` | `service.py` | `GSMService` |
 | `modules/google/` | `service.py`, `models.py` | `GoogleOAuthService` |
-| `modules/search/` | `service.py` | `WebSearchService` (DuckDuckGo via `ddgs`/`duckduckgo_search`, optional import) |
+| `modules/search/` | `service.py`, `fetch.py` | `WebSearchService` (DuckDuckGo via `ddgs`/`duckduckgo_search`, optional import); `fetch_url()` — opens a page and returns its text (lxml; JS-only pages like kwork.ru are rendered in headless Chromium via optional Playwright). Public addresses only: every redirect hop and every browser request is checked against private/loopback/link-local ranges |
 | `modules/workroom/` | `service.py`, `models.py` | `WorkroomService` — staff projects/chats/branches in a Telegram bot ([workroom](workroom.md)) |
 | `modules/network/` | `manager.py` | `AccessManager` — runs Caddy + frpc for internet access, task `network-access-watchdog` ([network-access](network-access.md)) |
 

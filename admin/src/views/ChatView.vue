@@ -4622,7 +4622,7 @@ class="w-4 h-4 rounded border flex items-center justify-center shrink-0"
               <div class="chat-markdown break-words" v-html="renderMarkdown(streamingContent)"></div>
               <div v-if="searchingQuery !== null" class="flex items-center gap-2 text-xs text-muted-foreground mt-2 px-1">
                 <Search class="w-3 h-3 animate-pulse" />
-                <span>{{ searchingTool === 'web_search' ? t('chatView.searchingWeb', { query: searchingQuery }) : t('chatView.searchingKnowledge', { query: searchingQuery }) }}</span>
+                <span>{{ searchingTool === 'fetch_url' ? t('chatView.openingPage', { url: searchingQuery }) : searchingTool === 'web_search' ? t('chatView.searchingWeb', { query: searchingQuery }) : t('chatView.searchingKnowledge', { query: searchingQuery }) }}</span>
               </div>
             </div>
             <button
@@ -4644,7 +4644,7 @@ class="w-4 h-4 rounded border flex items-center justify-center shrink-0"
             <div class="claude-message-content">
               <div v-if="searchingQuery !== null" class="flex items-center gap-2 text-xs text-muted-foreground px-1">
                 <Search class="w-3 h-3 animate-pulse" />
-                <span>{{ searchingTool === 'web_search' ? t('chatView.searchingWeb', { query: searchingQuery }) : t('chatView.searchingKnowledge', { query: searchingQuery }) }}</span>
+                <span>{{ searchingTool === 'fetch_url' ? t('chatView.openingPage', { url: searchingQuery }) : searchingTool === 'web_search' ? t('chatView.searchingWeb', { query: searchingQuery }) : t('chatView.searchingKnowledge', { query: searchingQuery }) }}</span>
               </div>
               <div v-else class="flex items-center gap-1.5">
                 <span class="w-2 h-2 bg-muted-foreground/60 rounded-full animate-bounce [animation-delay:0ms]"></span>
