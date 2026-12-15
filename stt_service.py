@@ -6,6 +6,7 @@ Whisper - высокое качество, batch processing
 Vosk - realtime streaming, низкие ресурсы, офлайн
 """
 
+import importlib.util
 import json
 import logging
 import tempfile
@@ -343,7 +344,11 @@ class WhisperSTTService(BaseSTTService):
     """
 
     def __init__(
-        self, model_size: str = "medium", use_faster_whisper: bool = True, device: str = "auto"
+        self,
+        model_size: str = "medium",
+        use_faster_whisper: bool = True,
+        device: str = "auto",
+        cpu_threads: int = 0,
     ):
         """
         Инициализация сервиса распознавания речи
@@ -352,12 +357,13 @@ class WhisperSTTService(BaseSTTService):
             model_size: Размер модели (tiny, base, small, medium, large)
             use_faster_whisper: Использовать faster-whisper (быстрее)
             device: Устройство (auto, cuda, cpu)
+            cpu_threads: Потоки для CPU (0 — по умолчанию faster-whisper)
         """
         self.model_size = model_size
         self.use_faster_whisper = use_faster_whisper
 
         if device == "auto":
-            self.device = "cuda" if torch.cuda.is_available() else "cpu"
+            self.device = "cuda" if torch is not None and torch.cuda.is_available() else "cpu"
         else:
             self.device = device
 
@@ -373,6 +379,7 @@ class WhisperSTTService(BaseSTTService):
                     model_size,
                     device=self.device,
                     compute_type="float16" if self.device == "cuda" else "int8",
+                    cpu_threads=cpu_threads,
                 )
                 logger.info("✅ Faster Whisper загружена")
             else:
@@ -401,11 +408,13 @@ class WhisperSTTService(BaseSTTService):
 
         try:
             if self.use_faster_whisper:
+                # VAD (Silero) needs onnxruntime; without it faster-whisper raises.
+                use_vad = importlib.util.find_spec("onnxruntime") is not None
                 segments, info = self.model.transcribe(
                     str(audio_path),
                     language=language,
-                    vad_filter=True,  # Voice Activity Detection
-                    vad_parameters=dict(min_silence_duration_ms=500),
+                    vad_filter=use_vad,
+                    vad_parameters=dict(min_silence_duration_ms=500) if use_vad else None,
                 )
 
                 # Собираем текст из сегментов

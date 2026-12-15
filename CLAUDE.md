@@ -263,6 +263,8 @@ LOCAL_LLM_DIR=                      # workstation: llama.cpp/Strata files and st
 STRATA_BIN=                         # workstation: Strata CLI (default ~/.local/bin/strata)
 LOCAL_ENGINE_TOKEN=                 # shared secret (≥24 chars) for switching the workstation's local LLM from prod; empty — off
 LOCAL_ENGINE_REMOTE_URL=            # prod only: workstation orchestrator via the tunnel, http://127.0.0.1:18002
+STT_WHISPER_MODEL=small             # chat mic: faster-whisper size (CPU int8 — never the GPU); prod relays voice to the workstation
+STT_WHISPER_THREADS=                # CPU threads for Whisper (default: half the cores, max 8)
 ```
 
 ## Deployment

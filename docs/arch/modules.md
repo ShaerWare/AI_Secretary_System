@@ -14,6 +14,12 @@ Foundation layer for the modular decomposition. All 28 routers live under `modul
 
 Import from `modules.core`: `EventBus`, `BaseEvent`, `TaskRegistry`, `TaskInfo`, `HealthRegistry`, `HealthStatus`, `UserRoleChanged`, `SessionRevoked`, `DatasetSynced`.
 
+## Chat voice input (`modules/speech/voice_input.py`, `router_voice_input.py`)
+
+The mic button in the admin chat records in the browser (webm/opus, ogg on Firefox, mp4 on Safari) and, on click, offers two engines: **Vosk** (`models/vosk/vosk-model-small-ru-0.22`, fast) and **Whisper** (faster-whisper, `STT_WHISPER_MODEL`, default `small`, more accurate). Every upload goes through `ffmpeg` to 16 kHz mono WAV first — Vosk reads only real WAV, and a webm saved as `.wav` used to fail silently. **Whisper always runs on the CPU** (int8, `STT_WHISPER_THREADS`, default half the cores up to 8): the workstation's single RTX 3060 belongs to the local LLM (Strata/llama.cpp), so recognition must never take VRAM. Silero VAD is used only when `onnxruntime` is installed (faster-whisper raises without it). Each engine is a lazy singleton behind a lock (Vosk shares one recogniser).
+
+Endpoints (permission `chat:view`, not `speech` — cloud mode strips `speech`): `GET /admin/stt/engines` → `{vosk, whisper, remote}` with `available`/`error` per engine; `POST /admin/stt/transcribe` (form: `file`, `engine`, `language`) → `{text, engine}`. The router is registered in **every** deployment mode. On prod (`DEPLOYMENT_MODE=cloud`) there are no engines and no ffmpeg: with `LOCAL_ENGINE_REMOTE_URL` + `LOCAL_ENGINE_TOKEN` (the same pair as local-engine control, see [llm-prompts](llm-prompts.md)) both calls are relayed through the widget tunnel to the workstation's `GET /admin/stt/engines-remote` / `POST /admin/stt/transcribe-remote`, which require `X-Local-Engine-Token` (no token → 404, wrong → 403, cloud install → 404). Workstation off → engines report «Локалка недоступна через туннель», the menu shows it instead of failing silently. The admin-only speech endpoints (`/admin/stt/status|models|test`) stay in `router_stt.py`, hardware modes only.
+
 ## Domain Services (`modules/*/service.py`)
 
 Service classes extracted from the former monolithic `db/integration.py` into per-domain `service.py` / `facade.py` files (issue #492):
@@ -58,7 +64,7 @@ All 28 routers live in domain modules. Files under `app/routers/` are 1–3 line
 | `modules/procurement/` | `router.py` | `/admin/procurement/*` (direct include) |
 | `modules/crm/` | `router.py` | `app/routers/amocrm.py` (exports `router` + `webhook_router`) |
 | `modules/telephony/` | `router.py` | `app/routers/gsm.py` |
-| `modules/speech/` | `router_tts.py`, `router_stt.py`, `router_services.py` | `app/routers/tts.py`, `stt.py`, `services.py` |
+| `modules/speech/` | `router_tts.py`, `router_stt.py`, `router_services.py`, `router_voice_input.py` | `app/routers/tts.py`, `stt.py`, `services.py`; `router_voice_input` direct include, every mode |
 | `modules/knowledge/` | `router_faq.py`, `router_wiki_rag.py`, `router_github_repos.py` | `app/routers/faq.py`, `wiki_rag.py`, `github_repos.py` |
 | `modules/kanban/` | `router.py` | `app/routers/kanban.py` |
 | `modules/claude_code/` | `router.py` | `app/routers/claude_code.py` |

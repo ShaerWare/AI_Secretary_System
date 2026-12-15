@@ -24,7 +24,7 @@ import 'prismjs/components/prism-diff'
 import 'prismjs/components/prism-markdown'
 import 'prismjs/components/prism-jsx'
 import 'prismjs/components/prism-tsx'
-import { chatApi, ttsApi, llmApi, sttApi, wikiRagApi, api, type ChatSession, type ChatSessionPrompt, type ChatMessage, type ChatImage, type ChatSessionSummary, type CloudProvider, type BranchNode, type SiblingInfo, type TokenUsage, type ShareableUser } from '@/api'
+import { chatApi, ttsApi, llmApi, sttApi, wikiRagApi, api, type ChatSession, type ChatSessionPrompt, type ChatMessage, type ChatImage, type ChatSessionSummary, type CloudProvider, type BranchNode, type SiblingInfo, type TokenUsage, type ShareableUser, type SttEngine, type SttEngines } from '@/api'
 import BranchTree from '@/components/BranchTree.vue'
 import ChatShareDialog from '@/components/ChatShareDialog.vue'
 import ArtifactPanel, { type Artifact } from '@/components/ArtifactPanel.vue'
@@ -758,6 +758,11 @@ const isRecording = ref(false)
 const isTranscribing = ref(false)
 const mediaRecorder = ref<MediaRecorder | null>(null)
 const audioChunks = ref<Blob[]>([])
+// Engine picker on the mic button: Vosk (fast) or Whisper (more accurate, CPU).
+const showMicMenu = ref(false)
+const sttEngines = ref<SttEngines | null>(null)
+const sttEnginesLoading = ref(false)
+const sttEngine = ref<SttEngine>((localStorage.getItem('chat-stt-engine') as SttEngine) || 'vosk')
 
 // LLM selection state
 const selectedLlmBackend = ref<string>(localStorage.getItem('chat-llm-backend') || '')
@@ -2494,52 +2499,83 @@ function onAudioEnded() {
 }
 
 // Voice input (STT) functions
-async function startRecording() {
+async function openMicMenu() {
+  showMicMenu.value = !showMicMenu.value
+  if (!showMicMenu.value) return
+  sttEnginesLoading.value = true
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+    sttEngines.value = await sttApi.getEngines()
+  } catch (e) {
+    sttEngines.value = null
+    toastStore.error(t('chatView.sttUnavailable'), e instanceof Error ? e.message : String(e))
+    showMicMenu.value = false
+  } finally {
+    sttEnginesLoading.value = false
+  }
+}
 
-    mediaRecorder.value = new MediaRecorder(stream, {
-      mimeType: MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : 'audio/mp4'
-    })
-    audioChunks.value = []
+function pickSttEngine(engine: SttEngine) {
+  if (!sttEngines.value?.[engine]?.available) return
+  sttEngine.value = engine
+  localStorage.setItem('chat-stt-engine', engine)
+  showMicMenu.value = false
+  startRecording(engine)
+}
 
-    mediaRecorder.value.ondataavailable = (event) => {
-      if (event.data.size > 0) {
-        audioChunks.value.push(event.data)
-      }
-    }
-
-    mediaRecorder.value.onstop = async () => {
-      // Stop all tracks
-      stream.getTracks().forEach(track => track.stop())
-
-      if (audioChunks.value.length === 0) return
-
-      const audioBlob = new Blob(audioChunks.value, { type: mediaRecorder.value?.mimeType || 'audio/webm' })
-
-      // Transcribe
-      isTranscribing.value = true
-      try {
-        const result = await sttApi.transcribe(audioBlob)
-        if (result.text) {
-          // Append to input or replace
-          inputMessage.value = inputMessage.value
-            ? inputMessage.value + ' ' + result.text
-            : result.text
-        }
-      } catch (e) {
-        console.error('Transcription failed:', e)
-      } finally {
-        isTranscribing.value = false
-      }
-    }
-
-    mediaRecorder.value.start()
-    isRecording.value = true
+async function startRecording(engine: SttEngine) {
+  let stream: MediaStream
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true })
   } catch (e) {
     console.error('Failed to start recording:', e)
-    alert('Could not access microphone. Please check permissions.')
+    toastStore.error(t('chatView.micDenied'), e instanceof Error ? e.message : String(e))
+    return
   }
+
+  const mimeType = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4']
+    .find(m => MediaRecorder.isTypeSupported(m))
+  const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined)
+  mediaRecorder.value = recorder
+  audioChunks.value = []
+
+  recorder.ondataavailable = (event) => {
+    if (event.data.size > 0) {
+      audioChunks.value.push(event.data)
+    }
+  }
+
+  recorder.onstop = async () => {
+    stream.getTracks().forEach(track => track.stop())
+
+    if (audioChunks.value.length === 0) return
+
+    const audioBlob = new Blob(audioChunks.value, { type: recorder.mimeType || 'audio/webm' })
+
+    isTranscribing.value = true
+    try {
+      const result = await sttApi.transcribe(audioBlob, engine)
+      const text = (result.text || '').trim()
+      if (text) {
+        inputMessage.value = inputMessage.value ? inputMessage.value + ' ' + text : text
+        nextTick(() => {
+          if (messageInputRef.value) {
+            autoResizeTextarea(messageInputRef.value)
+            messageInputRef.value.focus()
+          }
+        })
+      } else {
+        toastStore.warning(t('chatView.sttEmpty'))
+      }
+    } catch (e) {
+      console.error('Transcription failed:', e)
+      toastStore.error(t('chatView.sttFailed'), e instanceof Error ? e.message : String(e))
+    } finally {
+      isTranscribing.value = false
+    }
+  }
+
+  recorder.start()
+  isRecording.value = true
 }
 
 function stopRecording() {
@@ -2553,7 +2589,7 @@ function toggleRecording() {
   if (isRecording.value) {
     stopRecording()
   } else {
-    startRecording()
+    openMicMenu()
   }
 }
 
@@ -2584,6 +2620,9 @@ function handleGlobalClick(e: MouseEvent) {
   }
   if (showRagMenu.value && !target.closest('.relative')) {
     showRagMenu.value = false
+  }
+  if (showMicMenu.value && !target.closest('.mic-menu-root')) {
+    showMicMenu.value = false
   }
   if (showCcDirMenu.value && !target.closest('.relative')) {
     showCcDirMenu.value = false
@@ -4252,22 +4291,58 @@ class="w-4 h-4 rounded border flex items-center justify-center shrink-0"
               class="hidden"
               @change="handleImageUpload"
             />
-            <!-- Microphone button -->
-            <button
-              :disabled="isStreaming || isTranscribing"
-              :class="[
-                'p-3 rounded-lg transition-colors shrink-0 sm:order-5',
-                isRecording
-                  ? 'bg-red-500 text-white animate-pulse'
-                  : 'bg-secondary hover:bg-secondary/80'
-              ]"
-              :title="isRecording ? 'Stop recording' : (isTranscribing ? 'Transcribing...' : 'Start voice input')"
-              @click="toggleRecording"
-            >
-              <Loader2 v-if="isTranscribing" class="w-5 h-5 animate-spin" />
-              <MicOff v-else-if="isRecording" class="w-5 h-5" />
-              <Mic v-else class="w-5 h-5" />
-            </button>
+            <!-- Microphone button + engine picker (Vosk / Whisper) -->
+            <div class="mic-menu-root relative shrink-0 sm:order-5">
+              <button
+                :disabled="isStreaming || isTranscribing || isReadOnly"
+                :class="[
+                  'p-3 rounded-lg transition-colors disabled:opacity-50',
+                  isRecording
+                    ? 'bg-red-500 text-white animate-pulse'
+                    : 'bg-secondary hover:bg-secondary/80'
+                ]"
+                :title="isRecording ? t('chatView.micStop') : (isTranscribing ? t('chatView.sttTranscribing') : t('chatView.micStart'))"
+                @click="toggleRecording"
+              >
+                <Loader2 v-if="isTranscribing" class="w-5 h-5 animate-spin" />
+                <MicOff v-else-if="isRecording" class="w-5 h-5" />
+                <Mic v-else class="w-5 h-5" />
+              </button>
+              <div
+                v-if="showMicMenu"
+                class="absolute bottom-full right-0 sm:right-auto sm:left-0 mb-2 w-64 bg-card border border-border rounded-lg shadow-lg z-50 p-1"
+              >
+                <div class="px-3 py-2 text-xs text-muted-foreground">
+                  {{ t('chatView.sttPick') }}
+                  <span v-if="sttEngines?.remote"> · {{ t('chatView.sttViaWorkstation') }}</span>
+                </div>
+                <div v-if="sttEnginesLoading" class="px-3 py-3 flex items-center gap-2 text-sm text-muted-foreground">
+                  <Loader2 class="w-4 h-4 animate-spin" />
+                </div>
+                <template v-else>
+                  <button
+                    v-for="eng in (['vosk', 'whisper'] as const)"
+                    :key="eng"
+                    :disabled="!sttEngines?.[eng]?.available"
+                    :class="[
+                      'w-full text-left px-3 py-2 rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed',
+                      sttEngine === eng ? 'bg-primary/10' : 'hover:bg-secondary'
+                    ]"
+                    @click="pickSttEngine(eng)"
+                  >
+                    <div class="text-sm font-medium">
+                      {{ eng === 'vosk' ? 'Vosk' : `Whisper${sttEngines?.whisper?.model ? ' ' + sttEngines.whisper.model : ''}` }}
+                    </div>
+                    <div class="text-xs text-muted-foreground">
+                      <template v-if="sttEngines?.[eng]?.available">
+                        {{ eng === 'vosk' ? t('chatView.sttVoskHint') : t('chatView.sttWhisperHint') }}
+                      </template>
+                      <template v-else>{{ sttEngines?.[eng]?.error || t('chatView.sttUnavailable') }}</template>
+                    </div>
+                  </button>
+                </template>
+              </div>
+            </div>
           </div>
         </div>
         <!-- Recording indicator -->
