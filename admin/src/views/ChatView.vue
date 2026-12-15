@@ -29,6 +29,7 @@ import BranchTree from '@/components/BranchTree.vue'
 import ChatShareDialog from '@/components/ChatShareDialog.vue'
 import ArtifactPanel, { type Artifact } from '@/components/ArtifactPanel.vue'
 import OnboardingTour, { type TourStep } from '@/components/chat/OnboardingTour.vue'
+import AssistantSwitcherList from '@/components/chat/AssistantSwitcherList.vue'
 import { getSignupConfig } from '@/api/signup'
 import CcOrchestraPanel from '@/components/CcOrchestraPanel.vue'
 import WorkroomProjects from '@/components/chat/WorkroomProjects.vue'
@@ -199,13 +200,17 @@ type AvailableAssistant = {
   sessionId: string | null         // existing session to open (null = create on click)
   kind: 'instance' | 'session'     // 'instance' = create-on-click, 'session' = direct route
   shared?: boolean                 // shared-with-me chat session (read-only or write)
+  custom?: boolean                 // the user's own assistant (session source="assistant")
 }
 const availableAssistants = ref<AvailableAssistant[]>([])
 const showAssistantSwitcher = ref(false)
 const switchingToAssistantId = ref<string | null>(null)
+const assistantsLoading = ref(false)
+const creatingAssistant = ref(false)
 
 async function loadAvailableAssistants() {
   const result: AvailableAssistant[] = []
+  assistantsLoading.value = true
   try {
     // (a) Mobile-app instance personas shared with the user
     const data = await api.get<{ instances: Array<{ id: string; name: string; enabled?: boolean }> }>('/admin/mobile/my-instances')
@@ -234,6 +239,16 @@ async function loadAvailableAssistants() {
         sessionId: sessionByInstance.get(i.id) || null,
         kind: 'instance',
       })
+    }
+
+    // (a2) The user's own assistants: plain sessions with source="assistant",
+    // created from «+ Новый ассистент». No limit, no system prompt at start.
+    const own = await chatApi.listSessions('assistant')
+    const mine = (own.sessions || [])
+      .filter(s => (s as ChatSessionSummary & { owner_id?: number }).owner_id === myId)
+      .sort((x, y) => String(x.created ?? '').localeCompare(String(y.created ?? '')))
+    for (const s of mine) {
+      result.push({ id: s.id, title: s.title || t('assistants.untitled'), sessionId: s.id, kind: 'session', custom: true })
     }
 
     // (b) Genuine chat sessions shared user-to-user with this user. Default
@@ -265,7 +280,45 @@ async function loadAvailableAssistants() {
     availableAssistants.value = result
   } catch {
     availableAssistants.value = result
+  } finally {
+    assistantsLoading.value = false
   }
+}
+
+async function createUserAssistant(name: string) {
+  creatingAssistant.value = true
+  try {
+    const { session } = await chatApi.createSession(name, undefined, 'assistant', undefined, { ragMode: 'none' })
+    showAssistantSwitcher.value = false
+    currentSessionId.value = session.id
+    refetchSessions()
+    chatRouter.push(`/chat/${session.id}`)
+    loadAvailableAssistants()
+    // A new assistant has no prompt: open the panel where it is written.
+    settingsTab.value = 'session'
+    showSettings.value = true
+  } catch (e) {
+    toastStore.error(t('assistants.createFailed'), e instanceof Error ? e.message : String(e))
+  } finally {
+    creatingAssistant.value = false
+  }
+}
+
+async function removeUserAssistant(a: AvailableAssistant) {
+  const ok = await confirmStore.confirm({
+    title: t('assistants.deleteTitle'),
+    message: t('assistants.deleteMessage', { name: a.title }),
+    confirmText: t('assistants.delete'),
+    type: 'danger',
+  })
+  if (!ok || !a.sessionId) return
+  await chatApi.deleteSession(a.sessionId)
+  if (currentSessionId.value === a.sessionId) {
+    currentSessionId.value = null
+    chatRouter.push('/chat')
+  }
+  refetchSessions()
+  loadAvailableAssistants()
 }
 
 function toggleAssistantSwitcher() {
@@ -304,7 +357,9 @@ async function switchToAssistant(a: AvailableAssistant) {
 
 // Refresh assistant list once on mount so the badge appears immediately.
 onMounted(() => {
-  loadAvailableAssistants().then(maybeStartOnboarding)
+  // The tour opens with the chat window, not after the assistant list loads.
+  maybeStartOnboarding()
+  loadAvailableAssistants().then(openBlankAssistantForTour)
 })
 
 // ── Onboarding tour for self-registered accounts (role "member") ──
@@ -316,15 +371,21 @@ const showTour = ref(false)
 const tourModel = ref('Qwen4')
 const onboardingKey = computed(() => `onboarding_done_${authStore.user?.id ?? 0}`)
 
-async function startTour() {
-  const cfg = await getSignupConfig()
-  if (cfg?.model_label) tourModel.value = cfg.model_label
-  if (!currentSessionId.value) {
-    const blank = availableAssistants.value.find(a => a.id === 'my-assistant')
-      ?? availableAssistants.value[0]
-    if (blank) await switchToAssistant(blank)
-  }
+function startTour() {
   showTour.value = true
+  getSignupConfig().then(cfg => { if (cfg?.model_label) tourModel.value = cfg.model_label })
+  openBlankAssistantForTour()
+}
+
+// Open the blank assistant. The tour steps after the welcome point at controls
+// that exist only inside a chat;
+// the tour re-measures every 500 ms, so they light up once the chat is open.
+function openBlankAssistantForTour() {
+  // Self-signups land in «Мой ассистент» even if they closed the tour already.
+  if (currentSessionId.value || !(showTour.value || isSelfSignup.value)) return
+  const blank = availableAssistants.value.find(a => a.id === 'my-assistant')
+    ?? availableAssistants.value[0]
+  if (blank) switchToAssistant(blank)
 }
 
 function maybeStartOnboarding() {
@@ -1027,9 +1088,12 @@ const activePromptContent = computed(() => {
 })
 
 /** Where the system prompt comes from right now. */
-const promptSource = computed<'session' | 'persona' | 'platform'>(() => {
+const promptSource = computed<'session' | 'persona' | 'platform' | 'none'>(() => {
   if (activePromptContent.value) return 'session'
   if (attachedPersona.value?.system_prompt) return 'persona'
+  // Same rule as modules/chat/facade.py:_is_blank_assistant — no fallback prompt.
+  const s = currentSession.value as { source?: string; source_id?: string } | undefined
+  if (s?.source === 'assistant' || (s?.source === 'mobile' && s?.source_id === 'my-assistant')) return 'none'
   return 'platform'
 })
 
@@ -3071,7 +3135,7 @@ class="w-4 h-4 rounded border flex items-center justify-center shrink-0"
         </button>
 
       <!-- Assistant switcher (visible when any pre-configured assistant is shared) -->
-      <div v-if="availableAssistants.length > 0" class="relative shrink-0">
+      <div class="relative shrink-0">
         <button
           :class="[
             'w-8 h-8 rounded-lg flex items-center justify-center transition-colors',
@@ -3093,29 +3157,16 @@ class="w-4 h-4 rounded border flex items-center justify-center shrink-0"
           <div class="px-3 py-1.5 text-[10px] uppercase tracking-wide text-muted-foreground border-b border-border/50">
             {{ t('chatView.switchAssistant', 'Сменить ассистента') }}
           </div>
-          <button
-            v-for="a in availableAssistants"
-            :key="a.id"
-            :disabled="switchingToAssistantId === a.id"
-            class="w-full px-3 py-1.5 text-sm text-left hover:bg-secondary/30 transition-colors flex items-center gap-2 disabled:opacity-50"
-            :class="(a.sessionId && a.sessionId === currentSessionId) ? 'bg-primary/10' : ''"
-            @click="switchToAssistant(a)"
-          >
-            <span
-              class="w-1.5 h-1.5 rounded-full shrink-0"
-              :class="(a.sessionId && a.sessionId === currentSessionId) ? 'bg-primary' : 'bg-muted-foreground/40'"
-            />
-            <span
-              class="flex-1 truncate"
-              :class="(a.sessionId && a.sessionId === currentSessionId) ? 'text-primary font-medium' : ''"
-            >{{ a.title }}</span>
-            <Loader2 v-if="switchingToAssistantId === a.id" class="w-3 h-3 animate-spin shrink-0" />
-            <span
-              v-else-if="!a.sessionId"
-              class="text-[10px] uppercase tracking-wide text-muted-foreground/70 shrink-0"
-              :title="t('chatView.assistantNew', 'Сессия будет создана при открытии')"
-            >{{ t('chatView.assistantNewBadge', 'new') }}</span>
-          </button>
+          <AssistantSwitcherList
+            :assistants="availableAssistants"
+            :current-session-id="currentSessionId"
+            :switching-id="switchingToAssistantId"
+            :loading="assistantsLoading"
+            :creating="creatingAssistant"
+            @select="switchToAssistant($event as AvailableAssistant)"
+            @create="createUserAssistant"
+            @remove="removeUserAssistant($event as AvailableAssistant)"
+          />
         </div>
       </div>
 
@@ -3534,7 +3585,7 @@ class="w-4 h-4 rounded border flex items-center justify-center shrink-0"
         </div>
         <div class="flex items-center flex-wrap gap-1 sm:gap-2 shrink-0">
           <!-- Assistant switcher (also in non-zen header so non-fullscreen users see it) -->
-          <div v-if="availableAssistants.length > 0" class="relative" @click.stop>
+          <div class="relative" @click.stop>
             <button
               :class="[
                 'p-2 rounded-lg border transition-colors flex items-center gap-1.5',
@@ -3555,28 +3606,16 @@ class="w-4 h-4 rounded border flex items-center justify-center shrink-0"
               <div class="px-3 py-1.5 text-[10px] uppercase tracking-wide text-muted-foreground border-b border-border/50">
                 {{ t('chatView.switchAssistant', 'Сменить ассистента') }}
               </div>
-              <button
-                v-for="a in availableAssistants"
-                :key="a.id"
-                :disabled="switchingToAssistantId === a.id"
-                class="w-full px-3 py-1.5 text-sm text-left hover:bg-secondary/30 transition-colors flex items-center gap-2 disabled:opacity-50"
-                :class="(a.sessionId && a.sessionId === currentSessionId) ? 'bg-primary/10' : ''"
-                @click="switchToAssistant(a)"
-              >
-                <span
-                  class="w-1.5 h-1.5 rounded-full shrink-0"
-                  :class="(a.sessionId && a.sessionId === currentSessionId) ? 'bg-primary' : 'bg-muted-foreground/40'"
-                />
-                <span
-                  class="flex-1 truncate"
-                  :class="(a.sessionId && a.sessionId === currentSessionId) ? 'text-primary font-medium' : ''"
-                >{{ a.title }}</span>
-                <Loader2 v-if="switchingToAssistantId === a.id" class="w-3 h-3 animate-spin shrink-0" />
-                <span
-                  v-else-if="!a.sessionId"
-                  class="text-[10px] uppercase tracking-wide text-muted-foreground/70 shrink-0"
-                >{{ t('chatView.assistantNewBadge', 'new') }}</span>
-              </button>
+          <AssistantSwitcherList
+            :assistants="availableAssistants"
+            :current-session-id="currentSessionId"
+            :switching-id="switchingToAssistantId"
+            :loading="assistantsLoading"
+            :creating="creatingAssistant"
+            @select="switchToAssistant($event as AvailableAssistant)"
+            @create="createUserAssistant"
+            @remove="removeUserAssistant($event as AvailableAssistant)"
+          />
             </div>
           </div>
 
@@ -4808,6 +4847,7 @@ class="w-4 h-4 rounded border flex items-center justify-center shrink-0"
               <p class="text-[11px] text-muted-foreground">
                 <template v-if="promptSource === 'session'">{{ t('chatView.promptSourceSession') }}</template>
                 <template v-else-if="promptSource === 'persona'">{{ t('chatView.promptSourcePersona', { name: attachedPersona?.name }) }}</template>
+                <template v-else-if="promptSource === 'none'">{{ t('assistants.noPrompt') }}</template>
                 <template v-else>{{ t('chatView.promptSourcePlatform') }}</template>
               </p>
 

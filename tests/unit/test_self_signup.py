@@ -214,3 +214,33 @@ async def test_register_and_recover(db):
     async with db() as s:
         row = await s.get(UserRow, user["id"])
         assert verify_password("newpass99", row.password_hash, row.salt)
+
+
+# ---------------------------------------------------------------- blank assistants
+
+
+class _Llm:
+    def get_system_prompt(self):
+        return "SERVICE DEFAULT"
+
+
+@pytest.mark.parametrize(
+    "session",
+    [
+        {"source": "assistant", "system_prompt": None},
+        {"source": "mobile", "source_id": "my-assistant", "system_prompt": ""},
+    ],
+)
+def test_blank_assistants_get_no_fallback_prompt(session):
+    from modules.chat.facade import _build_prompt
+
+    assert _build_prompt(None, session, None, _Llm()) is None
+    # Once the person writes a prompt, it is used as is.
+    assert _build_prompt(None, {**session, "system_prompt": "Ты юрист"}, None, _Llm()) == "Ты юрист"
+
+
+def test_other_sessions_keep_fallback_prompt():
+    from modules.chat.facade import _build_prompt
+
+    prompt = _build_prompt(None, {"source": "mobile", "source_id": "lawyer-ru"}, None, _Llm())
+    assert prompt  # platform-agent.md or the service default, never empty
