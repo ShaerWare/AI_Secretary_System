@@ -49,7 +49,7 @@ def test_strata_command_reserves_vram_only_for_voice_profile():
     assert "--set" in voice and "vram-reserve-mib=1536" in voice
     assert "--set" not in text
     for cmd in (voice, text):
-        assert cmd[cmd.index("--port") + 1] == str(le.STRATA_PORT)
+        assert cmd[cmd.index("--port") + 1] == str(le.ENGINE_PORT)
         assert "--no-tui" in cmd and "--yes" in cmd and "--restart" in cmd
 
 
@@ -73,13 +73,13 @@ async def test_switch_stops_engines_then_fixes_xtts_then_starts(state_file, monk
 
     manager = le.LocalEngineManager()
     await manager.switch("strata-text")
-    assert calls == ["stop-llama", "stop-strata", "unload-xtts", "start-strata-text"]
+    assert calls == ["stop-strata", "stop-llama", "unload-xtts", "start-strata-text"]
     assert le.read_state()["active"] == "strata-text"
     assert manager.last_error is None and manager.switching_to is None
 
     calls.clear()
     await manager.switch("llamacpp-mtp")
-    assert calls == ["stop-llama", "stop-strata", "load-xtts", "start-llamacpp-mtp"]
+    assert calls == ["stop-strata", "stop-llama", "load-xtts", "start-llamacpp-mtp"]
 
 
 async def test_failed_switch_is_reported_not_raised(state_file, monkeypatch):
@@ -127,6 +127,6 @@ def test_strata_provider_is_local_keyless_offline():
         }
     )
     provider = svc.provider
-    assert provider.base_url == "http://127.0.0.1:8091/v1"
+    assert provider.base_url == "http://127.0.0.1:8090/v1"
     assert provider.client._trust_env is False
     assert provider.client.timeout.read == 600.0

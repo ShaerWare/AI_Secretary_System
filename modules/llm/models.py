@@ -166,7 +166,7 @@ PROVIDER_TYPES = {
     },
     "strata": {
         "name": "Strata (Local)",
-        "default_base_url": "http://127.0.0.1:8091/v1",
+        "default_base_url": "http://127.0.0.1:8090/v1",
         "default_models": ["qwen4-35b-a3b-ud-iq4_xs"],
         "requires_base_url": True,
     },

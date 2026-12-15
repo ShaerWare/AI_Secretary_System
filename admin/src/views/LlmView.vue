@@ -153,15 +153,14 @@ function profileOf(provider: CloudProvider): LocalEngineProfile | undefined {
   return (localEnginesData.value?.profiles || []).find((p) => p.id === profileIdOf(provider))
 }
 
-// 'starting' | 'running' | 'family' (its engine answers under another profile) | 'stopped'
+// 'starting' | 'running' | 'family' (another profile answers on the shared port) | 'stopped'
 function localEngineState(provider: CloudProvider): string {
   const status = localEnginesData.value
   const profile = profileOf(provider)
   if (!status || !profile) return 'stopped'
   if (status.switching_to === profile.id) return 'starting'
-  const familyUp = Boolean(status.running?.[profile.engine])
-  if (familyUp && status.active === profile.id) return 'running'
-  return familyUp ? 'family' : 'stopped'
+  if (!status.engine) return 'stopped'
+  return status.active === profile.id && status.engine === profile.engine ? 'running' : 'family'
 }
 
 const formProfiles = computed(() =>

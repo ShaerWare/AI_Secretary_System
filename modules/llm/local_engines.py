@@ -9,9 +9,10 @@ new engine is started. The active profile survives restarts in
 ``data/local_engine.json``; the orchestrator brings it back up on startup and
 skips loading XTTS at all when it is a text-only profile.
 
-Requests to a provider whose engine is not running just fail to connect and go
-to the fallback chain — llama.cpp variants share :8090, Strata serves :8091, so a
-provider keeps working whenever its engine family is up.
+Every profile serves the same model (Qwen4-35B-A3B) on the same port :8090 —
+the reverse SSH tunnel hands :8090 to prod's web chat — so a local provider is
+answered by whichever profile is on the GPU; with no engine up the request fails
+to connect and goes to the fallback chain.
 """
 
 from __future__ import annotations
@@ -31,8 +32,7 @@ import httpx
 
 logger = logging.getLogger(__name__)
 
-LLAMACPP_PORT = 8090
-STRATA_PORT = 8091
+ENGINE_PORT = 8090
 STRATA_MODEL_ID = "qwen4-35b-a3b-ud-iq4_xs"
 
 STATE_FILE = Path(os.getenv("LOCAL_ENGINE_STATE_FILE", "data/local_engine.json"))
@@ -71,26 +71,26 @@ class EngineProfile:
 PROFILES: dict[str, EngineProfile] = {
     p.id: p
     for p in (
-        EngineProfile("llamacpp", "llama.cpp + XTTS", "llamacpp", True, LLAMACPP_PORT, ncmoe=36),
+        EngineProfile("llamacpp", "llama.cpp + XTTS", "llamacpp", True, ENGINE_PORT, ncmoe=36),
         EngineProfile(
-            "llamacpp-mtp", "llama.cpp MTP + XTTS", "llamacpp", True, LLAMACPP_PORT, 38, True
+            "llamacpp-mtp", "llama.cpp MTP + XTTS", "llamacpp", True, ENGINE_PORT, 38, True
         ),
         EngineProfile(
-            "strata", "Strata + XTTS", "strata", True, STRATA_PORT, vram_reserve_mib=1536
+            "strata", "Strata + XTTS", "strata", True, ENGINE_PORT, vram_reserve_mib=1536
         ),
         EngineProfile(
-            "llamacpp-text", "llama.cpp, только текст", "llamacpp", False, LLAMACPP_PORT, 24
+            "llamacpp-text", "llama.cpp, только текст", "llamacpp", False, ENGINE_PORT, 24
         ),
         EngineProfile(
             "llamacpp-mtp-text",
             "llama.cpp MTP, только текст",
             "llamacpp",
             False,
-            LLAMACPP_PORT,
+            ENGINE_PORT,
             26,
             True,
         ),
-        EngineProfile("strata-text", "Strata, только текст", "strata", False, STRATA_PORT),
+        EngineProfile("strata-text", "Strata, только текст", "strata", False, ENGINE_PORT),
     )
 }
 
@@ -145,12 +145,17 @@ def xtts_wanted() -> bool:
 # ---------------------------------------------------------------- engine control
 
 
-def _is_up(port: int) -> bool:
+def engine_on_port() -> Optional[str]:
+    """Which engine answers on :8090 — "strata", "llamacpp" or None."""
     try:
         with httpx.Client(trust_env=False, timeout=3.0) as client:
-            return client.get(f"http://127.0.0.1:{port}/health").status_code == 200
-    except httpx.HTTPError:
-        return False
+            resp = client.get(f"http://127.0.0.1:{ENGINE_PORT}/v1/models")
+            if resp.status_code != 200:
+                return None
+            models = resp.json().get("data") or []
+    except (httpx.HTTPError, ValueError):
+        return None
+    return "strata" if any(m.get("owned_by") == "strata" for m in models) else "llamacpp"
 
 
 def _wait_port_free(port: int, timeout: float = 60.0) -> None:
@@ -167,10 +172,11 @@ def _wait_port_free(port: int, timeout: float = 60.0) -> None:
 
 
 def _stop_llamacpp() -> None:
+    """Stop whatever still listens on :8090 (llama-server, or a Strata left behind)."""
     import psutil
 
     for conn in psutil.net_connections(kind="tcp"):
-        if conn.laddr and conn.laddr.port == LLAMACPP_PORT and conn.status == psutil.CONN_LISTEN:
+        if conn.laddr and conn.laddr.port == ENGINE_PORT and conn.status == psutil.CONN_LISTEN:
             if not conn.pid:
                 continue
             proc = psutil.Process(conn.pid)
@@ -180,7 +186,7 @@ def _stop_llamacpp() -> None:
                 proc.wait(timeout=30)
             except psutil.TimeoutExpired:
                 proc.kill()
-    _wait_port_free(LLAMACPP_PORT)
+    _wait_port_free(ENGINE_PORT)
 
 
 def _stop_strata() -> None:
@@ -189,7 +195,7 @@ def _stop_strata() -> None:
     subprocess.run(
         [str(_strata_bin()), "launch", "--stop"], capture_output=True, text=True, timeout=120
     )
-    _wait_port_free(STRATA_PORT)
+    _wait_port_free(ENGINE_PORT)
 
 
 def _start_llamacpp(profile: EngineProfile) -> None:
@@ -210,7 +216,7 @@ def _start_llamacpp(profile: EngineProfile) -> None:
     log.close()
     deadline = time.monotonic() + 300
     while time.monotonic() < deadline:
-        if _is_up(profile.port):
+        if engine_on_port() == "llamacpp":
             return
         time.sleep(2)
     raise RuntimeError("llama-server не ответил за 5 минут (см. ~/llm/server.log)")
@@ -253,13 +259,13 @@ def _start_strata(profile: EngineProfile) -> None:
         timeout=900,
         stdin=subprocess.DEVNULL,
     )
-    if proc.returncode != 0 or not _is_up(profile.port):
+    if proc.returncode != 0 or engine_on_port() != "strata":
         tail = (proc.stdout + proc.stderr).strip().splitlines()[-5:]
         raise RuntimeError("Strata не запустилась: " + " | ".join(tail))
 
 
 def engine_up(profile: EngineProfile) -> bool:
-    return _is_up(profile.port)
+    return engine_on_port() == profile.engine
 
 
 # ---------------------------------------------------------------- manager
@@ -276,13 +282,12 @@ class LocalEngineManager:
 
     def status(self) -> dict[str, Any]:
         active = active_profile()
+        engine = engine_on_port()
         return {
             "available": (_llm_dir() / "start_qwen4.sh").exists() or _strata_bin().exists(),
             "active": active.id if active else None,
-            "running": {
-                "llamacpp": _is_up(LLAMACPP_PORT),
-                "strata": _is_up(STRATA_PORT),
-            },
+            "engine": engine,  # what answers on :8090 now
+            "running": {"llamacpp": engine == "llamacpp", "strata": engine == "strata"},
             "switching_to": self.switching_to,
             "last_error": self.last_error,
             "profiles": [
@@ -316,8 +321,8 @@ class LocalEngineManager:
         from modules.speech.startup import load_xtts, unload_xtts
 
         # The GPU is shared: stop every engine first, then fix XTTS, then start.
-        await asyncio.to_thread(_stop_llamacpp)
         await asyncio.to_thread(_stop_strata)
+        await asyncio.to_thread(_stop_llamacpp)
         _write_state(active=profile.id, switched_at=time.time())
         if profile.xtts:
             await load_xtts()
@@ -341,8 +346,8 @@ class LocalEngineManager:
         from modules.speech.startup import load_xtts
 
         async with self._lock:
-            await asyncio.to_thread(_stop_llamacpp)
             await asyncio.to_thread(_stop_strata)
+            await asyncio.to_thread(_stop_llamacpp)
             _write_state(active=None)
             await load_xtts()
 

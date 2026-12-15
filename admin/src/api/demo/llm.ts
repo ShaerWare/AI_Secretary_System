@@ -10,7 +10,7 @@ const providerTypes: Record<string, { name: string; default_base_url: string | n
   openrouter: { name: 'OpenRouter', default_base_url: 'https://openrouter.ai/api/v1', default_models: ['google/gemini-2.0-flash-exp:free', 'meta-llama/llama-3.1-8b-instruct:free'], requires_base_url: false },
   claude_bridge: { name: 'Claude Bridge (Local CLI)', default_base_url: 'http://localhost:8787/v1', default_models: ['sonnet', 'opus', 'haiku'], requires_base_url: false },
   llamacpp: { name: 'llama.cpp (Local)', default_base_url: 'http://127.0.0.1:8090/v1', default_models: ['qwen4'], requires_base_url: true },
-  strata: { name: 'Strata (Local)', default_base_url: 'http://127.0.0.1:8091/v1', default_models: ['qwen4-35b-a3b-ud-iq4_xs'], requires_base_url: true },
+  strata: { name: 'Strata (Local)', default_base_url: 'http://127.0.0.1:8090/v1', default_models: ['qwen4-35b-a3b-ud-iq4_xs'], requires_base_url: true },
 }
 
 const defaultProviders = [

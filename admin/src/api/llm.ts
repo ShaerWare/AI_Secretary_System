@@ -167,6 +167,7 @@ export interface LocalEngineProfile {
 export interface LocalEnginesStatus {
   available: boolean
   active: string | null
+  engine?: 'llamacpp' | 'strata' | null // what answers on the shared port now
   running: Record<string, boolean>
   switching_to?: string | null
   last_error?: string | null

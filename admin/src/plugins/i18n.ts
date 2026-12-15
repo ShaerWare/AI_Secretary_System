@@ -189,7 +189,7 @@ const messages = {
         stateHint: {
           running: "Этот профиль сейчас на видеокарте",
           starting: "Идёт переключение видеокарты на этот профиль",
-          family: "Движок этого типа работает с другим профилем — запросы проходят, скорость и память другие",
+          family: "На видеокарте другой профиль — запросы проходят через него (та же модель), скорость и память другие",
           stopped: "Движок не запущен — запросы уйдут в фолбэк",
         },
       },
@@ -2151,7 +2151,7 @@ const messages = {
         stateHint: {
           running: "This profile is on the GPU now",
           starting: "The GPU is switching to this profile",
-          family: "An engine of this type runs with another profile — requests work, speed and memory differ",
+          family: "Another profile is on the GPU — requests go to it (same model), speed and memory differ",
           stopped: "Engine is not running — requests go to the fallback",
         },
       },
@@ -4108,7 +4108,7 @@ const messages = {
         stateHint: {
           running: "Бұл профиль қазір бейнекартада",
           starting: "Бейнекарта осы профильге ауысуда",
-          family: "Осы түрдегі қозғалтқыш басқа профильмен жұмыс істейді — сұраулар өтеді, жылдамдық пен жад басқа",
+          family: "Бейнекартада басқа профиль — сұраулар соған өтеді (сол модель), жылдамдық пен жад басқа",
           stopped: "Қозғалтқыш іске қосылмаған — сұраулар резервке кетеді",
         },
       },
