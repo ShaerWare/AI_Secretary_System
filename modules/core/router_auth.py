@@ -262,6 +262,7 @@ async def signup_config():
         "model_label": signup.model_label(),
         "phrase_words": signup.PHRASE_WORDS,
         "password_min": signup.PASSWORD_MIN,
+        "min_seconds": signup.MIN_FILL_SECONDS,
     }
 
 

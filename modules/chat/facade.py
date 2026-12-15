@@ -133,6 +133,20 @@ async def _resolve_session_persona(session: dict, persona_id: str | None):
 _CLIENT_CHANNELS = {"widget", "telegram", "whatsapp"}
 
 
+# Assistants that start with no system prompt: the user's own ones (sessions
+# with source="assistant", created from the assistant switcher) and the blank
+# «Мой ассистент» of self-registration (modules/channels/mobile/provisioning.py).
+USER_ASSISTANT_SOURCE = "assistant"
+BLANK_ASSISTANT_INSTANCE = "my-assistant"
+
+
+def _is_blank_assistant(session: dict) -> bool:
+    source = session.get("source")
+    return source == USER_ASSISTANT_SOURCE or (
+        source == "mobile" and session.get("source_id") == BLANK_ASSISTANT_INSTANCE
+    )
+
+
 def _build_prompt(
     explicit: str | None,
     session: dict,
@@ -152,6 +166,10 @@ def _build_prompt(
     prompt = explicit or session.get("system_prompt")
     if not prompt and persona:
         prompt = persona.system_prompt
+    if not prompt and _is_blank_assistant(session):
+        # The person writes this assistant's prompt themselves; until they do,
+        # the model gets no system prompt at all (context files still go in).
+        return None
     if not prompt and session.get("source") not in _CLIENT_CHANNELS:
         prompt = _load_platform_agent_prompt()
     if not prompt and hasattr(llm, "get_system_prompt"):

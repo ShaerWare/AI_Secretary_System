@@ -37,7 +37,7 @@ const proofFailed = ref<string | null>(null)
 function newProof() {
   proofReady.value = false
   proofFailed.value = null
-  const p = prepareProof()
+  const p = prepareProof(props.config.min_seconds ?? 3)
   proof.value = p
   p.then(
     () => { if (proof.value === p) proofReady.value = true },

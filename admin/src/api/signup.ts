@@ -6,6 +6,7 @@ export interface SignupConfig {
   model_label: string
   phrase_words: number
   password_min: number
+  min_seconds?: number
 }
 
 export interface SignupResult {
@@ -95,11 +96,16 @@ export interface Proof {
 // refuses a challenge answered faster than a person can fill the form, and the
 // work is done by the time they press the button. Single-use — after any
 // submit, prepare a new one.
-export function prepareProof(): Promise<Proof> {
-  return postJson<Challenge>('/admin/auth/signup/challenge').then(async (ch) => ({
-    challenge: ch.challenge,
-    nonce: await solve(ch),
-  }))
+export function prepareProof(minSeconds = 3): Promise<Proof> {
+  return postJson<Challenge>('/admin/auth/signup/challenge').then(async (ch) => {
+    const issued = Date.now()
+    const nonce = await solve(ch)
+    // The server refuses an answer that comes faster than a person fills the form;
+    // with autofill a person can be that fast, so wait out the rest instead of failing.
+    const wait = (minSeconds + 0.5) * 1000 - (Date.now() - issued)
+    if (wait > 0) await new Promise((r) => setTimeout(r, wait))
+    return { challenge: ch.challenge, nonce }
+  })
 }
 
 export function register(body: {

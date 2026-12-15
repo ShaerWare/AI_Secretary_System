@@ -628,7 +628,7 @@ async def admin_create_chat_session(
     request: CreateSessionRequest, user: User = Depends(require_permission("chat", "edit"))
 ):
     """Создать новую чат-сессию"""
-    if is_self_signup(user) and request.source not in (None, "admin"):
+    if is_self_signup(user) and request.source not in (None, "admin", "assistant"):
         # source/source_id would inherit a widget's or a bot's private prompt.
         # Assistants come through GET /admin/mobile/instances/{id}/my-session.
         raise HTTPException(status_code=403, detail="Only plain chats for this account")
