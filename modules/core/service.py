@@ -547,33 +547,44 @@ class WorkspaceService:
         from utils.password import hash_password
 
         pw_hash, salt = hash_password(password)
-        async with AsyncSessionLocal() as session:
-            taken = await session.execute(
-                select(User.id).where(func.lower(User.username) == username.lower())
-            )
-            if taken.first():
-                return None
-            user = User(
-                username=username,
-                password_hash=pw_hash,
-                salt=salt,
-                role=SIGNUP_ROLE,
-                country="ru",
-                display_name=username,
-                is_active=True,
-                recovery_hash=recovery_hash,
-            )
-            session.add(user)
-            try:
-                await session.flush()
-            except IntegrityError:
-                await session.rollback()
-                return None
-            session.add(WorkspaceMember(workspace_id=1, user_id=user.id, role_name=SIGNUP_ROLE))
-            await session.commit()
-            await session.refresh(user)
-            result = user.to_dict()
+        # The engine is one shared SQLite connection (StaticPool): another session's
+        # commit/rollback between our statements can drop the pending user row, and the
+        # membership insert then fails its FK. User + membership go in one commit, and
+        # a FK failure is retried once — a duplicate username is the only real refusal.
+        for attempt in range(2):
+            async with AsyncSessionLocal() as session:
+                taken = await session.execute(
+                    select(User.id).where(func.lower(User.username) == username.lower())
+                )
+                if taken.first():
+                    return None
+                user = User(
+                    username=username,
+                    password_hash=pw_hash,
+                    salt=salt,
+                    role=SIGNUP_ROLE,
+                    country="ru",
+                    display_name=username,
+                    is_active=True,
+                    recovery_hash=recovery_hash,
+                )
+                session.add(user)
+                session.add(WorkspaceMember(workspace_id=1, user=user, role_name=SIGNUP_ROLE))
+                try:
+                    await session.commit()
+                except IntegrityError as e:
+                    await session.rollback()
+                    if "FOREIGN KEY" in str(e) and attempt == 0:
+                        logger.warning("self-signup %s: FK race, retrying", username)
+                        continue
+                    if "UNIQUE" in str(e):
+                        return None
+                    raise
+                await session.refresh(user)
+                result = user.to_dict()
+                break
 
+        async with AsyncSessionLocal() as session:
             # Own transaction: a failed flush here must not take the account with it.
             try:
                 from modules.channels.mobile.provisioning import (
