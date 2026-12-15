@@ -230,6 +230,10 @@ CONTEXT_WINDOWS = {
     "gpt-4": 128_000,
     "gpt-3.5": 16_385,
     "deepseek": 64_000,
+    # Local Qwen4-35B-A3B (llama.cpp alias "qwen4", Strata "qwen4-35b-a3b-…"): Strata is
+    # launched with --context 128k (modules/llm/local_engines.py); KV past the VRAM-resident
+    # cells streams from pinned RAM.
+    "qwen4": 131_072,
 }
 DEFAULT_CONTEXT_WINDOW = 128_000
 

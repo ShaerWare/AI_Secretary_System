@@ -33,6 +33,7 @@ import AssistantSwitcherList from '@/components/chat/AssistantSwitcherList.vue'
 import { getSignupConfig } from '@/api/signup'
 import CcOrchestraPanel from '@/components/CcOrchestraPanel.vue'
 import WorkroomProjects from '@/components/chat/WorkroomProjects.vue'
+import ContextMeter from '@/components/chat/ContextMeter.vue'
 import { useConfirmStore } from '@/stores/confirm'
 import { useToastStore } from '@/stores/toast'
 import { useAuthStore } from '@/stores/auth'
@@ -991,18 +992,6 @@ const isSessionOwner = computed(() => {
 })
 const isSharedWithMe = computed(() => currentSession.value?.is_shared_with_me === true)
 const isReadOnly = computed(() => isSharedWithMe.value && currentSession.value?.share_permission === 'read')
-
-function formatTokens(n: number): string {
-  if (n >= 1_000_000) return (n / 1_000_000).toFixed(1) + 'M'
-  if (n >= 1_000) return (n / 1_000).toFixed(1) + 'K'
-  return String(n)
-}
-
-function tokenBarColor(percent: number): string {
-  if (percent >= 90) return 'bg-red-500'
-  if (percent >= 70) return 'bg-yellow-500'
-  return 'bg-green-500'
-}
 
 // Available LLM options for dropdown
 interface LlmOption {
@@ -3606,20 +3595,6 @@ class="w-4 h-4 rounded border flex items-center justify-center shrink-0"
               class="px-1.5 py-0.5 rounded bg-primary/10 text-primary truncate max-w-[200px]"
               :title="t('workroomProjects.chatBadgeTitle')"
             >📁 {{ workroomInfo.project_name }}</span>
-            <template v-if="tokenUsage">
-              <span class="flex items-center gap-1.5">
-                {{ formatTokens(tokenUsage.tokens) }} / {{ formatTokens(tokenUsage.context_window) }}
-                <span class="inline-flex w-16 h-1.5 bg-secondary rounded-full overflow-hidden">
-                  <span
-                    :class="[tokenBarColor(tokenUsage.percent), 'h-full rounded-full transition-all']"
-                    :style="{ width: Math.min(tokenUsage.percent, 100) + '%' }"
-                  />
-                </span>
-                <span v-if="tokenUsage.percent >= 90" class="text-red-500 font-medium">
-                  {{ t('chatView.tokenWarning') }}
-                </span>
-              </span>
-            </template>
           </div>
         </div>
         <div class="flex items-center flex-wrap gap-1 sm:gap-2 shrink-0">
@@ -4350,6 +4325,8 @@ class="w-4 h-4 rounded border flex items-center justify-center shrink-0"
           <span class="w-2 h-2 bg-red-500 rounded-full animate-pulse"></span>
           {{ t('chatView.recording') }}
         </div>
+        <!-- Context window fill (all users, zen mode included) -->
+        <ContextMeter v-if="tokenUsage" :usage="tokenUsage" />
       </div>
 
       <!-- Messages + Branch Tree row -->
