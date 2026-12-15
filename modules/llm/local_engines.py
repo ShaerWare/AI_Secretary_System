@@ -66,8 +66,14 @@ class EngineProfile:
         return STRATA_MODEL_ID if self.engine == "strata" else "qwen4"
 
 
-# NCMOE / reserves measured on the RTX 3060 12 GB with Qwen4-35B-A3B UD-IQ4_XS:
-# XTTS (Анна + Марина) holds ~3.8 GB, and a synthesis needs headroom on top.
+# Measured 2026-12-15 on the RTX 3060 12 GB, Qwen4-35B-A3B UD-IQ4_XS, 64K ctx, 2 slots.
+# XTTS (Анна + Марина) holds ~3.8 GB and a synthesis needs headroom on top, so the
+# XTTS profiles keep ~1.4 GB free (the original llama.cpp setup: 10.85 GB in use).
+# decode tok/s, one request:          XTTS on        text only
+#   llama.cpp      (NCMOE 36 | 26)    21-23          27-28
+#   llama.cpp MTP  (NCMOE 38 | 28)    28-35 (at 36)  29-41
+#   Strata                            34-42          50-60, 8.6K prompt in 6.6 s
+# NCMOE 24 and lower does not fit the KV cache next to the model.
 PROFILES: dict[str, EngineProfile] = {
     p.id: p
     for p in (
@@ -79,7 +85,7 @@ PROFILES: dict[str, EngineProfile] = {
             "strata", "Strata + XTTS", "strata", True, ENGINE_PORT, vram_reserve_mib=1536
         ),
         EngineProfile(
-            "llamacpp-text", "llama.cpp, только текст", "llamacpp", False, ENGINE_PORT, 24
+            "llamacpp-text", "llama.cpp, только текст", "llamacpp", False, ENGINE_PORT, 26
         ),
         EngineProfile(
             "llamacpp-mtp-text",
@@ -87,7 +93,7 @@ PROFILES: dict[str, EngineProfile] = {
             "llamacpp",
             False,
             ENGINE_PORT,
-            26,
+            28,
             True,
         ),
         EngineProfile("strata-text", "Strata, только текст", "strata", False, ENGINE_PORT),
