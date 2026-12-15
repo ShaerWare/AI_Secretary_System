@@ -14,6 +14,15 @@ export const sttRoutes: DemoRoute[] = [
   },
   {
     method: 'GET',
+    pattern: /^\/admin\/stt\/engines$/,
+    handler: () => ({
+      vosk: { available: true, error: null },
+      whisper: { available: true, model: 'small', device: 'cpu', loaded: true, error: null },
+      remote: false,
+    }),
+  },
+  {
+    method: 'GET',
     pattern: /^\/admin\/stt\/models$/,
     handler: () => ({
       models: [

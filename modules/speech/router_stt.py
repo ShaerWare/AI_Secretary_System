@@ -4,7 +4,7 @@ import logging
 from pathlib import Path
 from typing import Optional
 
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, HTTPException
 
 from app.dependencies import get_container
 from auth_manager import User, require_permission
@@ -109,56 +109,7 @@ async def admin_stt_models(user: User = Depends(require_permission("speech", "vi
     }
 
 
-@router.post("/transcribe")
-async def admin_stt_transcribe(
-    file: UploadFile = File(...),
-    language: str = "ru",
-    engine: str = "auto",
-    user: User = Depends(require_permission("speech", "edit")),
-):
-    """
-    Распознать речь из загруженного аудио файла
-
-    Args:
-        file: WAV/MP3 аудио файл
-        language: Язык (ru, en)
-        engine: Движок (auto, vosk, whisper)
-    """
-    import tempfile
-
-    # Сохраняем файл
-    with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
-        content = await file.read()
-        tmp.write(content)
-        tmp_path = tmp.name
-
-    try:
-        # Выбираем движок
-        if engine == "vosk" or (engine == "auto" and get_vosk_service()):
-            vosk = get_vosk_service()
-            if not vosk:
-                raise HTTPException(status_code=503, detail="Vosk STT недоступен")
-            result = vosk.transcribe(tmp_path, language)
-            result["engine"] = "vosk"
-
-        elif engine == "whisper":
-            unified = get_unified_stt()
-            if not unified:
-                raise HTTPException(status_code=503, detail="Whisper STT недоступен")
-            result = unified.transcribe(tmp_path, language, use_whisper=True)
-            result["engine"] = "whisper"
-
-        else:
-            unified = get_unified_stt()
-            if not unified:
-                raise HTTPException(status_code=503, detail="STT сервисы недоступны")
-            result = unified.transcribe(tmp_path, language)
-            result["engine"] = "auto"
-
-        return result
-
-    finally:
-        Path(tmp_path).unlink(missing_ok=True)
+# POST /admin/stt/transcribe (chat voice input) lives in router_voice_input.py.
 
 
 @router.post("/test")
