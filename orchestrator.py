@@ -221,6 +221,7 @@ async def startup_event():
         container.piper_service = tts_result["piper_service"]
         container.openvoice_service = tts_result["openvoice_service"]
         container.current_voice_config = tts_result["current_voice_config"]
+        container.xtts_voice_before_unload = tts_result.get("xtts_voice_before_unload")
         container.stt_service = stt_service
         container.llm_service = llm_service
         container.streaming_tts_manager = streaming_tts_manager
@@ -318,6 +319,11 @@ async def startup_event():
         task_registry.register(
             "network-access-watchdog", network_access_watchdog, interval=30, initial_delay=30
         )
+        if DEPLOYMENT_MODE != "cloud":
+            from modules.llm.startup import ensure_local_engine
+
+            # One-shot: bring the saved local LLM profile (llama.cpp / Strata) back up.
+            task_registry.register("local-engine-ensure", ensure_local_engine, initial_delay=5)
         from modules.kp.service import kp_service
         from modules.kp.tasks import INTERVAL as KP_TIMERS_INTERVAL
         from modules.kp.tasks import kp_timers_tick

@@ -72,27 +72,18 @@ def init_tts_services(deployment_mode: str) -> dict[str, Any]:
     else:
         logger.info("⏭️ OpenVoice не установлен (пропускаем)")
 
-    # XTTS (Анна) - GPU CC >= 7.0, по умолчанию
-    if XTTS_AVAILABLE:
-        logger.info("📦 Загрузка Voice Clone Service (XTTS - Анна)...")
-        try:
-            svc = VoiceCloneService(voice_samples_dir="./Анна")
-            result["anna_voice_service"] = svc
-            logger.info(f"✅ XTTS (Анна): {len(svc.voice_samples)} образцов")
-        except Exception as e:
-            logger.warning(f"⚠️ XTTS (Анна) недоступен: {e}")
-    else:
-        logger.info("⏭️ XTTS не установлен (пропускаем)")
+    # XTTS (Анна, Марина) - GPU CC >= 7.0. A text-only local LLM profile owns the
+    # whole GPU, so XTTS is not loaded then (voice falls back to Piper).
+    from modules.llm.local_engines import xtts_wanted
 
-    # XTTS (Марина) - GPU CC >= 7.0, опционально
-    if XTTS_AVAILABLE:
-        logger.info("📦 Загрузка Voice Clone Service (XTTS - Марина)...")
-        try:
-            svc = VoiceCloneService(voice_samples_dir="./Марина")
-            result["voice_service"] = svc
-            logger.info(f"✅ XTTS (Марина): {len(svc.voice_samples)} образцов")
-        except Exception as e:
-            logger.warning(f"⚠️ XTTS (Марина) недоступен: {e}")
+    if not XTTS_AVAILABLE:
+        logger.info("⏭️ XTTS не установлен (пропускаем)")
+    elif not xtts_wanted():
+        logger.info("⏭️ XTTS не загружается: активен локальный LLM-профиль «только текст»")
+        # the voice XTTS would have had, restored by load_xtts() on a voice profile
+        result["xtts_voice_before_unload"] = {"engine": "xtts", "voice": "anna"}
+    else:
+        result["anna_voice_service"], result["voice_service"] = _create_xtts_services()
 
     # Устанавливаем голос по умолчанию
     if result["anna_voice_service"]:
@@ -106,6 +97,70 @@ def init_tts_services(deployment_mode: str) -> dict[str, Any]:
         logger.info("🎤 Голос по умолчанию: Дмитрий (Piper)")
 
     return result
+
+
+def _create_xtts_services() -> tuple[Any, Any]:
+    """Load XTTS Анна and Марина onto the GPU; (anna, marina), None for a failed one."""
+    services = []
+    for name, folder in (("Анна", "./Анна"), ("Марина", "./Марина")):
+        logger.info(f"📦 Загрузка Voice Clone Service (XTTS - {name})...")
+        try:
+            svc = VoiceCloneService(voice_samples_dir=folder)
+            logger.info(f"✅ XTTS ({name}): {len(svc.voice_samples)} образцов")
+        except Exception as e:
+            logger.warning(f"⚠️ XTTS ({name}) недоступен: {e}")
+            svc = None
+        services.append(svc)
+    return services[0], services[1]
+
+
+async def unload_xtts() -> None:
+    """Free the GPU from XTTS for a text-only local LLM profile; voice goes to Piper."""
+    import asyncio
+    import gc
+
+    from app.dependencies import get_container
+
+    container = get_container()
+    if container.anna_voice_service is None and container.voice_service is None:
+        return
+    if container.current_voice_config.get("engine") == "xtts":
+        container.xtts_voice_before_unload = dict(container.current_voice_config)
+        if container.piper_service:
+            container.current_voice_config = {"engine": "piper", "voice": "dmitri"}
+    container.anna_voice_service = None
+    container.voice_service = None
+
+    def _free() -> None:
+        gc.collect()
+        try:
+            import torch
+
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
+        except ImportError:
+            pass
+
+    await asyncio.to_thread(_free)
+    logger.info("🧹 XTTS выгружен из видеопамяти, голос — Piper")
+
+
+async def load_xtts() -> None:
+    """Load XTTS back after a text-only profile and restore the voice it replaced."""
+    import asyncio
+
+    from app.dependencies import get_container
+
+    container = get_container()
+    if not XTTS_AVAILABLE or container.anna_voice_service or container.voice_service:
+        return
+    anna, marina = await asyncio.to_thread(_create_xtts_services)
+    container.anna_voice_service, container.voice_service = anna, marina
+    before = getattr(container, "xtts_voice_before_unload", None)
+    if before and (anna or marina):
+        container.current_voice_config = before
+        container.xtts_voice_before_unload = None
+    await reload_voice_presets(container)
 
 
 def init_stt_service():

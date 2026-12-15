@@ -66,6 +66,9 @@ class ServiceContainer:
         # Vector Search client (HTTP → microservice)
         self.vector_search_client = None
 
+        # Voice that XTTS had before a text-only local LLM profile unloaded it
+        self.xtts_voice_before_unload: dict | None = None
+
         # Current voice configuration
         self.current_voice_config = {
             "engine": "xtts",

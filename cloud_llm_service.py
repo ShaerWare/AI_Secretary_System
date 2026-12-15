@@ -120,11 +120,17 @@ PROVIDER_TYPES = {
         "default_models": ["qwen4"],
         "requires_base_url": True,  # shown in the form, prefilled; llama-server port varies
     },
+    "strata": {
+        "name": "Strata (Local)",
+        "default_base_url": "http://127.0.0.1:8090/v1",
+        "default_models": ["qwen4-35b-a3b-ud-iq4_xs"],
+        "requires_base_url": True,
+    },
 }
 
 # Provider types that run without an API key (mirror of modules/llm/models.py;
 # this module stays free of DB-model imports).
-KEYLESS_PROVIDER_TYPES = frozenset({"claude_bridge", "llamacpp"})
+KEYLESS_PROVIDER_TYPES = frozenset({"claude_bridge", "llamacpp", "strata"})
 
 
 def _safe_resp_text(response) -> str:
@@ -265,8 +271,8 @@ class OpenAICompatibleProvider(BaseLLMProvider):
             )
             # Bridge/Claude can handle much longer responses than default 512
             self.runtime_params.setdefault("max_tokens", 4096)
-        elif self.provider_type == "llamacpp":
-            # Local llama-server: never through the global VLESS proxy
+        elif self.provider_type in ("llamacpp", "strata"):
+            # Local llama-server / Strata: never through the global VLESS proxy
             # (trust_env=False), and a long read timeout — a MoE model with
             # experts offloaded to CPU can think for minutes before answering.
             self._ensure_no_proxy_for_localhost()
@@ -1013,6 +1019,7 @@ class CloudLLMService:
         "custom": OpenAICompatibleProvider,
         "claude_bridge": OpenAICompatibleProvider,
         "llamacpp": OpenAICompatibleProvider,
+        "strata": OpenAICompatibleProvider,
     }
 
     def __init__(self, provider_config: dict):

@@ -150,6 +150,31 @@ export interface LlmModelsResponse {
 }
 
 // LLM API
+// Local engines (llama.cpp / Strata) sharing the workstation GPU
+export interface LocalEngineProfile {
+  id: string
+  title: string
+  engine: 'llamacpp' | 'strata'
+  xtts: boolean
+  port: number
+  ncmoe: number | null
+  mtp: boolean
+  vram_reserve_mib: number | null
+  base_url: string
+  model: string
+}
+
+export interface LocalEnginesStatus {
+  available: boolean
+  active: string | null
+  engine?: 'llamacpp' | 'strata' | null // what answers on the shared port now
+  running: Record<string, boolean>
+  switching_to?: string | null
+  last_error?: string | null
+  remote?: boolean // prod relaying to the workstation through the tunnel
+  profiles: LocalEngineProfile[]
+}
+
 export const llmApi = {
   getBackend: () =>
     api.get<LlmBackend>('/admin/llm/backend'),
@@ -274,6 +299,14 @@ export const llmApi = {
 
   stopBridge: () =>
     api.post<{ status: string; message?: string }>('/admin/llm/bridge/stop'),
+
+  // Local engines API
+  getLocalEngines: () => api.get<LocalEnginesStatus>('/admin/llm/local-engines'),
+
+  startLocalEngine: (profileId: string) =>
+    api.post<{ status: string; profile: string }>(`/admin/llm/local-engines/${profileId}/start`),
+
+  stopLocalEngines: () => api.post<{ status: string }>('/admin/llm/local-engines/stop'),
 
   // LLM Presets API
   getPresets: () =>

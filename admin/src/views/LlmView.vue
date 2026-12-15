@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useQuery, useMutation, useQueryClient } from '@tanstack/vue-query'
-import { llmApi, type LlmParams, type LlmPreset, type CloudProvider } from '@/api'
+import { llmApi, type LlmParams, type LlmPreset, type CloudProvider, type LocalEngineProfile } from '@/api'
 import {
   Brain,
   User,
@@ -23,7 +23,8 @@ import {
   Wifi,
   ChevronDown,
   ChevronUp,
-  Pin
+  Pin,
+  Power
 } from 'lucide-vue-next'
 import { ref, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -68,6 +69,8 @@ const providerForm = ref({
 })
 const useCustomModel = ref(false)
 const customModelName = ref('')
+// Local engine profile of a llamacpp / strata provider (config.local_profile)
+const localProfile = ref('')
 
 // VLESS proxy state (supports multiple URLs, one per line)
 const vlessUrlsText = ref('')
@@ -126,6 +129,74 @@ const { data: bridgeStatusData, refetch: refetchBridgeStatus } = useQuery({
   refetchInterval: 10000,
 })
 
+// Local engines (llama.cpp / Strata) on the workstation GPU — one runs at a time
+const { data: localEnginesData, refetch: refetchLocalEngines } = useQuery({
+  queryKey: ['local-engines'],
+  queryFn: () => llmApi.getLocalEngines(),
+  refetchInterval: (query) => (query.state.data?.switching_to ? 3000 : 15000),
+})
+
+const LOCAL_ENGINE_TYPES = ['llamacpp', 'strata']
+
+function isLocalEngine(provider: CloudProvider): boolean {
+  return LOCAL_ENGINE_TYPES.includes(provider.provider_type)
+}
+
+function profileIdOf(provider: CloudProvider): string {
+  const pid = provider.config?.local_profile as string | undefined
+  const profiles = localEnginesData.value?.profiles || []
+  if (pid && profiles.some((p) => p.id === pid && p.engine === provider.provider_type)) return pid
+  return provider.provider_type === 'strata' ? 'strata-text' : 'llamacpp'
+}
+
+function profileOf(provider: CloudProvider): LocalEngineProfile | undefined {
+  return (localEnginesData.value?.profiles || []).find((p) => p.id === profileIdOf(provider))
+}
+
+// 'starting' | 'running' | 'family' (another profile answers on the shared port) | 'stopped'
+function localEngineState(provider: CloudProvider): string {
+  const status = localEnginesData.value
+  const profile = profileOf(provider)
+  if (!status || !profile) return 'stopped'
+  if (status.switching_to === profile.id) return 'starting'
+  if (!status.engine) return 'stopped'
+  return status.active === profile.id && status.engine === profile.engine ? 'running' : 'family'
+}
+
+const formProfiles = computed(() =>
+  (localEnginesData.value?.profiles || []).filter((p) => p.engine === providerForm.value.provider_type),
+)
+
+function onLocalProfileChange() {
+  const profile = formProfiles.value.find((p) => p.id === localProfile.value)
+  if (profile) {
+    providerForm.value.base_url = profile.base_url
+    providerForm.value.model_name = profile.model
+    useCustomModel.value = false
+  }
+}
+
+const startLocalEngineMutation = useMutation({
+  mutationFn: (profileId: string) => llmApi.startLocalEngine(profileId),
+  onSuccess: () => {
+    toast.success(t('llm.localEngine.switchStarted'))
+    refetchLocalEngines()
+  },
+  onError: (e: Error) => toast.error(e.message),
+})
+
+// A switch runs in the background: report how it ended
+watch(
+  () => localEnginesData.value?.switching_to,
+  (now, before) => {
+    if (before && !now) {
+      const err = localEnginesData.value?.last_error
+      if (err) toast.error(`${t('llm.localEngine.switchFailed')}: ${err}`)
+      else toast.success(t('llm.localEngine.switchDone'))
+    }
+  },
+)
+
 // Local state for params
 const localParams = ref<Partial<LlmParams>>({})
 
@@ -181,8 +252,9 @@ const defaultCloudProviderId = computed(() => {
 const isBridgeProvider = computed(() => providerForm.value.provider_type === 'claude_bridge')
 // Providers that work without an API key (local CLI bridge, local llama-server)
 const isKeylessProvider = computed(() =>
-  ['claude_bridge', 'llamacpp'].includes(providerForm.value.provider_type),
+  ['claude_bridge', 'llamacpp', 'strata'].includes(providerForm.value.provider_type),
 )
+const isLocalEngineForm = computed(() => LOCAL_ENGINE_TYPES.includes(providerForm.value.provider_type))
 
 // Backend picked by hand ('vllm' | 'cloud:{id}'), null = automatic switching
 const pinnedBackend = computed(() => backendData.value?.pinned || null)
@@ -543,6 +615,7 @@ function openCreateProviderModal() {
   vlessTestResults.value = []
   bridgePort.value = 8787
   bridgePermission.value = 'chat'
+  localProfile.value = ''
   showProviderModal.value = true
 }
 
@@ -580,6 +653,7 @@ function openEditProviderModal(provider: CloudProvider) {
   // Load bridge config if present
   bridgePort.value = (provider.config?.bridge_port as number) || 8787
   bridgePermission.value = (provider.config?.permission_level as string) || 'chat'
+  localProfile.value = isLocalEngine(provider) ? profileIdOf(provider) : ''
 
   showProviderModal.value = true
 }
@@ -591,6 +665,12 @@ function onProviderTypeChange() {
     providerForm.value.model_name = typeConfig.default_models?.[0] || ''
     useCustomModel.value = false
     customModelName.value = ''
+  }
+  if (isLocalEngineForm.value) {
+    localProfile.value = providerForm.value.provider_type === 'strata' ? 'strata-text' : 'llamacpp'
+    onLocalProfileChange()
+  } else {
+    localProfile.value = ''
   }
   // Reset VLESS when changing provider type
   if (providerForm.value.provider_type !== 'gemini') {
@@ -618,6 +698,14 @@ function saveProvider() {
       ...(editingProvider.value?.config || {}),
       bridge_port: bridgePort.value,
       permission_level: bridgePermission.value,
+    }
+  }
+
+  // Local engine providers carry the profile «Запустить» starts
+  if (isLocalEngineForm.value && localProfile.value) {
+    data.config = {
+      ...(editingProvider.value?.config || {}),
+      local_profile: localProfile.value,
     }
   }
 
@@ -718,7 +806,7 @@ function switchToCloudProvider(providerId: string) {
                 @click="switchToCloudProvider(p.id)"
               >
                 <CheckCircle2 v-if="currentCloudProviderId === p.id" class="w-3 h-3" />
-                <Cpu v-else-if="p.provider_type === 'llamacpp'" class="w-3 h-3" />
+                <Cpu v-else-if="LOCAL_ENGINE_TYPES.includes(p.provider_type)" class="w-3 h-3" />
                 <Cloud v-else class="w-3 h-3" />
                 {{ p.name }}
                 <span class="opacity-70">{{ p.model_name }}</span>
@@ -800,6 +888,13 @@ function switchToCloudProvider(providerId: string) {
       </div>
 
       <div class="p-4">
+        <div
+          v-if="localEnginesData?.remote && !localEnginesData?.engine && localEnginesData?.last_error"
+          class="mb-3 flex items-start gap-2 p-3 rounded-lg border border-yellow-500/30 bg-yellow-500/5 text-sm"
+        >
+          <AlertCircle class="w-4 h-4 mt-0.5 text-yellow-600 shrink-0" />
+          <span>{{ t('llm.localEngine.remoteDown') }}: {{ localEnginesData.last_error }}</span>
+        </div>
         <div v-if="!providersData?.providers?.length" class="text-center py-8 text-muted-foreground">
           <CloudOff class="w-12 h-12 mx-auto mb-3 opacity-50" />
           <p>No cloud providers configured</p>
@@ -852,7 +947,32 @@ function switchToCloudProvider(providerId: string) {
                     <Cpu class="w-3 h-3" />
                     {{ bridgeStatusData?.is_running ? t('llm.bridgeRunning') : t('llm.bridgeStopped') }}
                   </span>
+                  <span
+                    v-if="isLocalEngine(provider) && localEnginesData?.available"
+                    :class="[
+                      'flex items-center gap-1 px-2 py-0.5 rounded text-xs',
+                      localEngineState(provider) === 'running'
+                        ? 'bg-green-500/20 text-green-600'
+                        : localEngineState(provider) === 'starting'
+                          ? 'bg-blue-500/20 text-blue-600'
+                          : localEngineState(provider) === 'family'
+                            ? 'bg-yellow-500/20 text-yellow-600'
+                            : 'bg-gray-500/20 text-gray-500'
+                    ]"
+                    :title="t('llm.localEngine.stateHint.' + localEngineState(provider))"
+                  >
+                    <Loader2 v-if="localEngineState(provider) === 'starting'" class="w-3 h-3 animate-spin" />
+                    <Cpu v-else class="w-3 h-3" />
+                    {{ t('llm.localEngine.state.' + localEngineState(provider)) }}
+                  </span>
                 </div>
+                <p
+                  v-if="isLocalEngine(provider) && profileOf(provider)"
+                  class="text-sm text-muted-foreground"
+                >
+                  {{ t('llm.localEngine.profile') }}: {{ profileOf(provider)?.title }}
+                  <span v-if="!profileOf(provider)?.xtts">· {{ t('llm.localEngine.noXtts') }}</span>
+                </p>
                 <p class="text-sm text-muted-foreground">
                   Model: {{ provider.model_name || 'Not set' }}
                 </p>
@@ -862,6 +982,16 @@ function switchToCloudProvider(providerId: string) {
               </div>
 
               <div class="flex items-center gap-2">
+                <button
+                  v-if="isLocalEngine(provider) && localEnginesData?.available && authStore.canManage('llm')"
+                  :disabled="Boolean(localEnginesData?.switching_to) || startLocalEngineMutation.isPending.value || localEngineState(provider) === 'running'"
+                  class="flex items-center gap-1.5 px-3 py-1.5 bg-secondary rounded-lg hover:bg-secondary/80 disabled:opacity-50 transition-colors text-sm"
+                  :title="t('llm.localEngine.startHint')"
+                  @click="startLocalEngineMutation.mutate(profileIdOf(provider))"
+                >
+                  <Power class="w-4 h-4" />
+                  {{ t('llm.localEngine.start') }}
+                </button>
                 <button
                   :disabled="testingProviderId !== null"
                   class="p-2 bg-secondary rounded-lg hover:bg-secondary/80 transition-colors"
@@ -1408,6 +1538,18 @@ function switchToCloudProvider(providerId: string) {
                 {{ type.name }}
               </option>
             </select>
+          </div>
+
+          <div v-if="isLocalEngineForm && formProfiles.length">
+            <label class="block text-sm font-medium mb-1">{{ t('llm.localEngine.profile') }}</label>
+            <select
+              v-model="localProfile"
+              class="w-full px-3 py-2 bg-secondary rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+              @change="onLocalProfileChange"
+            >
+              <option v-for="p in formProfiles" :key="p.id" :value="p.id">{{ p.title }}</option>
+            </select>
+            <p class="text-xs text-muted-foreground mt-1">{{ t('llm.localEngine.profileHint') }}</p>
           </div>
 
           <div v-if="!isKeylessProvider">

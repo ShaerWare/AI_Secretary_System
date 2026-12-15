@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Dict, Optional
 
 import httpx
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel
 
 from app.dependencies import get_container
@@ -1182,6 +1182,131 @@ async def admin_stop_bridge(user: User = Depends(require_permission("llm", "edit
         details={"action": "stop"},
     )
 
+    return result
+
+
+# ============== Local engines (llama.cpp / Strata on the workstation GPU) ==============
+# On the workstation they act on its GPU; on prod (cloud mode) with
+# LOCAL_ENGINE_REMOTE_URL they are relayed through the tunnel (local_engines_remote).
+
+
+def _local_engines_here() -> bool:
+    return os.getenv("DEPLOYMENT_MODE", "full").lower() != "cloud"
+
+
+@router.get("/local-engines")
+async def admin_local_engines_status(user: User = Depends(require_permission("llm", "view"))):
+    """Profiles, the active one, which engine answers and a switch in progress."""
+    from modules.llm import local_engines_remote as remote
+    from modules.llm.local_engines import local_engine_manager
+
+    if _local_engines_here():
+        return await asyncio.to_thread(local_engine_manager.status)
+    if remote.remote_url():
+        return await remote.remote_status()
+    return {"available": False, "profiles": [], "running": {}, "active": None}
+
+
+async def _start_local_engine(profile_id: str) -> dict:
+    from modules.llm import local_engines_remote as remote
+    from modules.llm.local_engines import local_engine_manager
+
+    if _local_engines_here():
+        try:
+            local_engine_manager.request_switch(profile_id)
+        except ValueError as e:
+            raise HTTPException(status_code=404, detail=str(e)) from e
+        except RuntimeError as e:
+            raise HTTPException(status_code=409, detail=str(e)) from e
+        return {"status": "switching", "profile": profile_id}
+    if remote.remote_url():
+        try:
+            return await remote.remote_start(profile_id)
+        except (ConnectionError, RuntimeError) as e:
+            raise HTTPException(status_code=502, detail=str(e)) from e
+    raise HTTPException(status_code=404, detail="Local engines are off in cloud mode")
+
+
+@router.post("/local-engines/{profile_id}/start")
+async def admin_local_engine_start(
+    profile_id: str, user: User = Depends(require_permission("llm", "edit"))
+):
+    """Switch the GPU to a profile: stop the running engine, (un)load XTTS, start it.
+
+    Returns at once; the switch runs in the background — poll GET /local-engines.
+    """
+    result = await _start_local_engine(profile_id)
+    await audit_service.log(
+        action="update",
+        resource="local_engine",
+        resource_id=profile_id,
+        user_id=user.username,
+        details={"action": "start"},
+    )
+    return result
+
+
+@router.post("/local-engines/stop")
+async def admin_local_engines_stop(user: User = Depends(require_permission("llm", "edit"))):
+    """Stop every local engine (XTTS is loaded back)."""
+    from modules.llm import local_engines_remote as remote
+    from modules.llm.local_engines import local_engine_manager
+
+    if _local_engines_here():
+        await local_engine_manager.stop()
+    elif remote.remote_url():
+        try:
+            await remote.remote_stop()
+        except (ConnectionError, RuntimeError) as e:
+            raise HTTPException(status_code=502, detail=str(e)) from e
+    else:
+        raise HTTPException(status_code=404, detail="Local engines are off in cloud mode")
+    await audit_service.log(
+        action="update",
+        resource="local_engine",
+        resource_id="all",
+        user_id=user.username,
+        details={"action": "stop"},
+    )
+    return {"status": "ok"}
+
+
+# Workstation side of remote control: prod calls these through the tunnel with the
+# shared LOCAL_ENGINE_TOKEN. No token configured -> 404, so nothing is exposed.
+
+
+def _require_engine_token(request: Request) -> None:
+    from modules.llm import local_engines_remote as remote
+
+    if not _local_engines_here() or not remote.token():
+        raise HTTPException(status_code=404, detail="Not Found")
+    if not remote.token_ok(request.headers.get(remote.TOKEN_HEADER)):
+        raise HTTPException(status_code=403, detail="Forbidden")
+
+
+@router.get("/local-engines-remote")
+async def remote_local_engines_status(request: Request):
+    from modules.llm.local_engines import local_engine_manager
+
+    _require_engine_token(request)
+    return await asyncio.to_thread(local_engine_manager.status)
+
+
+@router.post("/local-engines-remote/stop")
+async def remote_local_engines_stop(request: Request):
+    from modules.llm.local_engines import local_engine_manager
+
+    _require_engine_token(request)
+    await local_engine_manager.stop()
+    logger.info("Local engines stopped from prod (remote)")
+    return {"status": "ok"}
+
+
+@router.post("/local-engines-remote/{profile_id}/start")
+async def remote_local_engine_start(profile_id: str, request: Request):
+    _require_engine_token(request)
+    result = await _start_local_engine(profile_id)
+    logger.info("Local engine switch to %s requested from prod (remote)", profile_id)
     return result
 
 

@@ -164,14 +164,20 @@ PROVIDER_TYPES = {
         "default_models": ["qwen4"],
         "requires_base_url": True,  # shown in the form, prefilled; llama-server port varies
     },
+    "strata": {
+        "name": "Strata (Local)",
+        "default_base_url": "http://127.0.0.1:8090/v1",
+        "default_models": ["qwen4-35b-a3b-ud-iq4_xs"],
+        "requires_base_url": True,
+    },
 }
 
 # Provider types that run without an API key (local CLI bridge, local llama-server).
-KEYLESS_PROVIDER_TYPES = frozenset({"claude_bridge", "llamacpp"})
+KEYLESS_PROVIDER_TYPES = frozenset({"claude_bridge", "llamacpp", "strata"})
 
 # Provider types that keep working without internet: a backend pinned to one of
 # these is kept by InternetMonitor when the connection drops (see backend_pin).
-OFFLINE_PROVIDER_TYPES = frozenset({"llamacpp"})
+OFFLINE_PROVIDER_TYPES = frozenset({"llamacpp", "strata"})
 
 
 class LLMPreset(Base):
