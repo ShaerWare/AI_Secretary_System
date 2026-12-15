@@ -28,6 +28,8 @@ import { chatApi, ttsApi, llmApi, sttApi, wikiRagApi, api, type ChatSession, typ
 import BranchTree from '@/components/BranchTree.vue'
 import ChatShareDialog from '@/components/ChatShareDialog.vue'
 import ArtifactPanel, { type Artifact } from '@/components/ArtifactPanel.vue'
+import OnboardingTour, { type TourStep } from '@/components/chat/OnboardingTour.vue'
+import { getSignupConfig } from '@/api/signup'
 import CcOrchestraPanel from '@/components/CcOrchestraPanel.vue'
 import WorkroomProjects from '@/components/chat/WorkroomProjects.vue'
 import { useConfirmStore } from '@/stores/confirm'
@@ -41,6 +43,7 @@ import {
   Edit3,
   RefreshCw,
   Settings2,
+  HelpCircle,
   Check,
   X,
   ChevronLeft,
@@ -301,8 +304,77 @@ async function switchToAssistant(a: AvailableAssistant) {
 
 // Refresh assistant list once on mount so the badge appears immediately.
 onMounted(() => {
-  loadAvailableAssistants()
+  loadAvailableAssistants().then(maybeStartOnboarding)
 })
+
+// ── Onboarding tour for self-registered accounts (role "member") ──
+// First visit after registration: open the blank «Мой ассистент» and walk
+// through prompt, context, input and the other chat functions. «?» in the
+// chat header replays it.
+const isSelfSignup = computed(() => authStore.user?.role === 'member')
+const showTour = ref(false)
+const tourModel = ref('Qwen4')
+const onboardingKey = computed(() => `onboarding_done_${authStore.user?.id ?? 0}`)
+
+async function startTour() {
+  const cfg = await getSignupConfig()
+  if (cfg?.model_label) tourModel.value = cfg.model_label
+  if (!currentSessionId.value) {
+    const blank = availableAssistants.value.find(a => a.id === 'my-assistant')
+      ?? availableAssistants.value[0]
+    if (blank) await switchToAssistant(blank)
+  }
+  showTour.value = true
+}
+
+function maybeStartOnboarding() {
+  if (isSelfSignup.value && !localStorage.getItem(onboardingKey.value)) startTour()
+}
+
+function closeTour() {
+  showTour.value = false
+  showSettings.value = false
+  localStorage.setItem(onboardingKey.value, '1')
+}
+
+const tourSteps = computed<TourStep[]>(() => [
+  {
+    title: t('onboarding.welcomeTitle'),
+    body: t('onboarding.welcomeBody'),
+    badge: t('onboarding.modelBadge', { model: tourModel.value }),
+    before: () => { showSettings.value = false },
+  },
+  {
+    target: 'settings',
+    title: t('onboarding.settingsTitle'),
+    body: t('onboarding.settingsBody'),
+    before: () => { showSettings.value = false },
+  },
+  {
+    target: 'prompt-panel',
+    title: t('onboarding.promptTitle'),
+    body: t('onboarding.promptBody'),
+    before: () => { settingsTab.value = 'session'; showSettings.value = true },
+  },
+  {
+    target: 'context-files',
+    title: t('onboarding.contextTitle'),
+    body: t('onboarding.contextBody'),
+    before: () => { settingsTab.value = 'files'; showSettings.value = true },
+  },
+  {
+    target: 'input',
+    title: t('onboarding.inputTitle'),
+    body: t('onboarding.inputBody'),
+    before: () => { showSettings.value = false },
+  },
+  { target: 'attach', title: t('onboarding.attachTitle'), body: t('onboarding.attachBody') },
+  { target: 'websearch', title: t('onboarding.webTitle'), body: t('onboarding.webBody') },
+  { target: 'assistants', title: t('onboarding.assistantsTitle'), body: t('onboarding.assistantsBody') },
+  { target: 'new-branch', title: t('onboarding.branchTitle'), body: t('onboarding.branchBody') },
+  { target: 'branches', title: t('onboarding.treeTitle'), body: t('onboarding.treeBody') },
+  { title: t('onboarding.actionsTitle'), body: t('onboarding.actionsBody') },
+])
 const settingsTab = ref<'session' | 'files'>('session')
 const customPrompt = ref('')
 const sessionPrompts = ref<ChatSessionPrompt[]>([])
@@ -2516,6 +2588,7 @@ watch(() => cc.isProcessing.value, (processing, wasProcesing) => {
 <template>
   <!-- Hidden audio element for TTS playback -->
   <audio ref="audioRef" :src="audioUrl || undefined" class="hidden" @ended="onAudioEnded" />
+  <OnboardingTour v-if="showTour" :steps="tourSteps" @close="closeTour" />
 
   <div :class="['flex h-full', fullscreenStore.isFullscreen ? 'zen-enter' : '']">
     <!-- Sidebar: Chat List (hidden in zen mode) -->
@@ -2540,6 +2613,7 @@ watch(() => cc.isProcessing.value, (processing, wasProcesing) => {
             :disabled="createSessionMutation.isPending.value"
             class="p-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
             :title="t('chatView.newChat')"
+            data-tour="new-chat"
             @click="createNewChat"
           >
             <Plus class="w-4 h-4" />
@@ -2599,6 +2673,7 @@ watch(() => cc.isProcessing.value, (processing, wasProcesing) => {
           <button
             :disabled="createSessionMutation.isPending.value"
             class="p-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+            data-tour="new-chat"
             @click="createNewChat"
           >
             <Plus class="w-4 h-4" />
@@ -2780,6 +2855,7 @@ watch(() => cc.isProcessing.value, (processing, wasProcesing) => {
           <p>{{ t('chatView.noChats') }}</p>
           <button
             class="mt-2 text-primary hover:underline"
+            data-tour="new-chat"
             @click="createNewChat"
           >
             {{ t('chatView.createFirst') }}
@@ -3004,6 +3080,7 @@ class="w-4 h-4 rounded border flex items-center justify-center shrink-0"
               : 'text-muted-foreground hover:bg-secondary/50 hover:text-foreground'
           ]"
           :title="t('chatView.switchAssistant', 'Сменить ассистента')"
+          data-tour="assistants"
           @click="toggleAssistantSwitcher"
         >
           <Bot class="w-4 h-4" />
@@ -3092,6 +3169,7 @@ class="w-4 h-4 rounded border flex items-center justify-center shrink-0"
           showBranchTree ? 'bg-primary/20 text-primary' : 'text-muted-foreground hover:bg-secondary/50'
         ]"
         :title="t('chatView.branchTree')"
+        data-tour="branches"
         @click="showBranchTree = !showBranchTree"
       >
         <GitBranch class="w-4 h-4" />
@@ -3223,6 +3301,7 @@ class="w-4 h-4 rounded border flex items-center justify-center shrink-0"
           showSettings ? 'bg-primary/20 text-primary' : 'text-muted-foreground hover:bg-secondary/50'
         ]"
         :title="t('chatView.zenSettings')"
+        data-tour="settings"
         @click="if (isChatOnly) settingsTab = 'files'; showSettings = !showSettings"
       >
         <Settings2 class="w-4 h-4" />
@@ -3336,6 +3415,7 @@ class="w-4 h-4 rounded border flex items-center justify-center shrink-0"
           <div class="flex items-end gap-2 mb-8 max-w-md mx-auto">
             <textarea
               v-model="welcomeInput"
+              data-tour="input"
               rows="1"
               class="flex-1 resize-none rounded-xl bg-card border border-border px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary transition-all"
               :placeholder="t('chatView.welcomeInputPlaceholder', 'Ask anything...')"
@@ -3385,6 +3465,7 @@ class="w-4 h-4 rounded border flex items-center justify-center shrink-0"
           <div class="flex items-end gap-2">
             <textarea
               v-model="welcomeInput"
+              data-tour="input"
               rows="1"
               class="flex-1 resize-none rounded-xl bg-card border border-border px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary transition-all"
               :placeholder="t('chatView.welcomeInputPlaceholder', 'Ask anything...')"
@@ -3462,6 +3543,7 @@ class="w-4 h-4 rounded border flex items-center justify-center shrink-0"
                   : 'border-border text-muted-foreground hover:bg-secondary/50'
               ]"
               :title="t('chatView.switchAssistant', 'Сменить ассистента')"
+              data-tour="assistants"
               @click="toggleAssistantSwitcher"
             >
               <Bot class="w-4 h-4" />
@@ -3670,6 +3752,7 @@ class="w-4 h-4 rounded border flex items-center justify-center shrink-0"
               showBranchTree ? 'bg-primary text-primary-foreground' : 'hover:bg-secondary'
             ]"
             :title="t('chatView.branchTree')"
+            data-tour="branches"
             @click="showBranchTree = !showBranchTree"
           >
             <GitBranch class="w-4 h-4" />
@@ -3703,9 +3786,18 @@ class="w-4 h-4 rounded border flex items-center justify-center shrink-0"
               showSettings ? 'bg-primary text-primary-foreground' : 'hover:bg-secondary'
             ]"
             title="Chat settings"
+            data-tour="settings"
             @click="showSettings = !showSettings"
           >
             <Settings2 class="w-4 h-4" />
+          </button>
+          <button
+            v-if="isSelfSignup && !cc.isActive.value"
+            class="p-2 rounded-lg transition-colors hover:bg-secondary text-muted-foreground"
+            :title="t('onboarding.replay')"
+            @click="startTour"
+          >
+            <HelpCircle class="w-4 h-4" />
           </button>
           <!-- CC: Working directory dropdown -->
           <div v-if="cc.isActive.value" class="relative">
@@ -3936,6 +4028,7 @@ class="w-4 h-4 rounded border flex items-center justify-center shrink-0"
           <textarea
             ref="messageInputRef"
             v-model="inputMessage"
+            data-tour="input"
             :placeholder="t('chatView.claudeCode.placeholder')"
             rows="1"
             class="flex-1 p-3 bg-secondary rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 resize-none font-mono text-sm max-h-[288px] overflow-y-auto"
@@ -3970,6 +4063,7 @@ class="w-4 h-4 rounded border flex items-center justify-center shrink-0"
           :disabled="newBranchMutation.isPending.value"
           class="absolute right-4 top-1/2 -translate-y-1/2 p-3 rounded-lg bg-amber-500 hover:bg-amber-600 text-white transition-colors disabled:opacity-50"
           :title="t('chatView.newBranch')"
+          data-tour="new-branch"
           @click="startNewBranch"
         >
           <Plus class="w-5 h-5" />
@@ -4053,6 +4147,7 @@ class="w-4 h-4 rounded border flex items-center justify-center shrink-0"
             <textarea
               ref="messageInputRef"
               v-model="inputMessage"
+              data-tour="input"
               :placeholder="isReadOnly ? t('chatView.readOnlyHint') : 'Type a message...'"
               rows="1"
               class="flex-1 p-3 bg-secondary rounded-lg focus:outline-none focus:ring-2 focus:ring-primary resize-none max-h-[288px] overflow-y-auto sm:order-3"
@@ -4081,6 +4176,7 @@ class="w-4 h-4 rounded border flex items-center justify-center shrink-0"
               :disabled="newBranchMutation.isPending.value"
               class="p-3 rounded-lg bg-amber-500 hover:bg-amber-600 text-white transition-colors disabled:opacity-50 shrink-0 sm:order-1"
               :title="t('chatView.newBranch')"
+              data-tour="new-branch"
               @click="startNewBranch"
             >
               <Plus class="w-5 h-5" />
@@ -4093,6 +4189,7 @@ class="w-4 h-4 rounded border flex items-center justify-center shrink-0"
                 webSearchEnabled ? 'bg-orange-500/20 text-orange-400 hover:bg-orange-500/30' : 'bg-secondary text-muted-foreground hover:bg-secondary/80'
               ]"
               :title="webSearchEnabled ? t('chatView.webSearchOn') : t('chatView.webSearchOff')"
+              data-tour="websearch"
               @click="webSearchEnabled = !webSearchEnabled"
             >
               <Globe class="w-5 h-5" />
@@ -4102,6 +4199,7 @@ class="w-4 h-4 rounded border flex items-center justify-center shrink-0"
               :disabled="isStreaming || isUploadingImage || !currentSessionId"
               class="p-3 rounded-lg bg-secondary hover:bg-secondary/80 transition-colors disabled:opacity-50 shrink-0 sm:order-4"
               :title="t('chatView.attachFile')"
+              data-tour="attach"
               @click="imageInputRef?.click()"
             >
               <Loader2 v-if="isUploadingImage" class="w-5 h-5 animate-spin" />
@@ -4689,7 +4787,7 @@ class="w-4 h-4 rounded border flex items-center justify-center shrink-0"
           <div v-if="settingsTab === 'session' && workroomInfo" class="rounded-lg border border-border p-3 text-xs text-muted-foreground">
             {{ t('workroomProjects.settingsNote', { name: workroomInfo.project_name }) }}
           </div>
-          <div v-else-if="settingsTab === 'session'" class="flex flex-col flex-1 gap-3">
+          <div v-else-if="settingsTab === 'session'" data-tour="prompt-panel" class="flex flex-col flex-1 gap-3">
             <!-- Persona: live link to an LLM preset (prompt + generation params) -->
             <div class="rounded-lg border border-border p-3 space-y-2">
               <div class="flex items-center gap-2">
@@ -4951,6 +5049,7 @@ class="w-4 h-4 rounded border flex items-center justify-center shrink-0"
             <div class="flex flex-wrap gap-2">
               <button
                 class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs bg-secondary rounded-lg hover:bg-secondary/80 transition-colors"
+                data-tour="context-files"
                 @click="triggerContextFileUpload"
               >
                 <Paperclip class="w-3.5 h-3.5" />

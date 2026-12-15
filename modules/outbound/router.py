@@ -53,6 +53,10 @@ async def outbound_submit(
     user: User = Depends(require_permission("chat", "edit")),
 ):
     """Called by channel processes with a freshly generated reply."""
+    # Only the bot processes: anyone else with chat:edit could otherwise drop
+    # their own text for any client into the managers' approval queue.
+    if user.username not in ("__internal_bot__", "__internal_wa_bot__"):
+        raise HTTPException(status_code=403, detail="Only for channel processes")
     return await outbound_service.submit(
         channel=request.channel,
         instance_id=request.instance_id,

@@ -15,6 +15,7 @@ async def seed_system_roles() -> None:
         count = await async_role_manager.count()
         if count > 0:
             logger.info(f"🔐 RBAC: {count} roles already exist, skipping seed")
+            await ensure_signup_role()
             return
 
         ALL_MODULES = [
@@ -99,8 +100,34 @@ async def seed_system_roles() -> None:
             )
 
         logger.info(f"🔐 RBAC: seeded {len(SYSTEM_ROLES)} system roles")
+        await ensure_signup_role()
     except Exception as e:
         logger.error(f"🔐 RBAC seed failed: {e}")
+
+
+async def ensure_signup_role() -> None:
+    """The ``member`` role of self-registered accounts (modules/core/signup.py).
+
+    Added to installs whose roles were seeded before it existed. Its permissions
+    are reset to ``SIGNUP_PERMISSIONS`` on every start: widening them by hand in
+    the Roles UI would hand every stranger from the login page that access.
+    """
+    from db.integration import async_role_manager
+    from modules.core.signup import SIGNUP_PERMISSIONS, SIGNUP_ROLE
+
+    role = await async_role_manager.get_by_name(SIGNUP_ROLE)
+    if role is None:
+        await async_role_manager.create_role(
+            name=SIGNUP_ROLE,
+            display_name="Member (self-registered)",
+            description="Accounts registered from the login page: own chats only",
+            is_system=True,
+            permissions=SIGNUP_PERMISSIONS,
+        )
+        logger.info("🔐 RBAC: created role %s", SIGNUP_ROLE)
+    elif role.get("permissions") != SIGNUP_PERMISSIONS:
+        await async_role_manager.update_role(role["id"], permissions=SIGNUP_PERMISSIONS)
+        logger.warning("🔐 RBAC: role %s permissions reset to %s", SIGNUP_ROLE, SIGNUP_PERMISSIONS)
 
 
 async def seed_default_workspace() -> None:
@@ -121,6 +148,7 @@ async def seed_default_workspace() -> None:
             "user": "operator",
             "web": "operator",
             "guest": "viewer",
+            "member": "member",  # self-registered (modules/core/signup.py)
         }
         users = await async_user_manager.list_users(include_inactive=True)
         added = 0

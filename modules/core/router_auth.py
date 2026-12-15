@@ -1,9 +1,11 @@
 # modules/core/router_auth.py
 """Authentication router - login, user info, auth status, profile management, session management."""
 
+import logging
 import os
 
 from fastapi import APIRouter, Depends, HTTPException, Request
+from pydantic import BaseModel, Field
 
 from app.rate_limiter import RATE_LIMIT_AUTH, limiter
 from auth_manager import (
@@ -19,11 +21,13 @@ from auth_manager import (
     get_user_permissions,
     revoke_session,
 )
-from modules.core.service import user_service, user_session_service
+from modules.core import signup
+from modules.core.service import user_service, user_session_service, workspace_service
 from modules.monitoring.service import audit_service
 
 
 router = APIRouter(prefix="/admin/auth", tags=["auth"])
+logger = logging.getLogger(__name__)
 
 
 async def require_own_account_edit(user: User = Depends(get_current_user)) -> User:
@@ -190,3 +194,142 @@ async def get_permissions(user: User = Depends(get_current_user)):
 async def admin_auth_status():
     """Get authentication configuration status."""
     return get_auth_status()
+
+
+# ============== Self-registration (modules/core/signup.py) ==============
+
+
+class _ProofOfWork(BaseModel):
+    challenge: str = Field(..., max_length=200)
+    nonce: str = Field(..., max_length=32)
+    # Honeypot: the form renders it off-screen; a person leaves it empty.
+    website: str = Field("", max_length=200)
+
+
+class SignupRequest(_ProofOfWork):
+    username: str = Field(..., max_length=50)
+    password: str = Field(..., max_length=128)
+
+
+class RecoverRequest(_ProofOfWork):
+    phrase: str = Field(..., max_length=400)
+    new_password: str = Field(..., max_length=128)
+
+
+def _require_signup() -> None:
+    if not signup.signup_enabled():
+        raise HTTPException(status_code=404, detail="Registration is disabled")
+
+
+def _check_bot(body: _ProofOfWork, request: Request, action: str) -> None:
+    reason = "honeypot" if body.website else signup.verify_challenge(body.challenge, body.nonce)
+    if reason:
+        ip = request.client.host if request.client else "?"
+        logger.warning("%s refused (%s) from %s", action, reason, ip)
+        raise HTTPException(
+            status_code=400, detail="Проверка не пройдена — обновите страницу и попробуйте снова"
+        )
+
+
+def _check_password(password: str) -> None:
+    if len(password) < signup.PASSWORD_MIN:
+        raise HTTPException(
+            status_code=400, detail=f"Пароль — не короче {signup.PASSWORD_MIN} символов"
+        )
+
+
+async def _login(request: Request, user_data: dict) -> dict:
+    resp = await create_session(
+        username=user_data["username"],
+        role=user_data["role"],
+        user_id=user_data["id"],
+        ip=request.client.host if request.client else None,
+        user_agent=request.headers.get("user-agent"),
+        workspace_id=1,
+    )
+    return {
+        "access_token": resp.access_token,
+        "token_type": resp.token_type,
+        "expires_in": resp.expires_in,
+    }
+
+
+@router.get("/signup/config")
+async def signup_config():
+    """Public: is registration open, and which model the new account talks to."""
+    return {
+        "enabled": signup.signup_enabled(),
+        "model_label": signup.model_label(),
+        "phrase_words": signup.PHRASE_WORDS,
+        "password_min": signup.PASSWORD_MIN,
+    }
+
+
+@router.post("/signup/challenge")
+@limiter.limit("30/hour")
+async def signup_challenge(request: Request):
+    """Public: a proof-of-work challenge for the register / recover forms."""
+    _require_signup()
+    return signup.issue_challenge()
+
+
+@router.post("/register")
+@limiter.limit("10/hour")
+async def signup_register(request: Request, body: SignupRequest):
+    """Public: create an ordinary account. The phrase is returned once and never again."""
+    _require_signup()
+    _check_bot(body, request, "register")
+    username = body.username.strip()
+    if not signup.USERNAME_RE.match(username):
+        raise HTTPException(
+            status_code=400,
+            detail="Логин: 3–50 символов, латинские буквы, цифры, точка, дефис, подчёркивание",
+        )
+    _check_password(body.password)
+
+    words = signup.generate_phrase()
+    phrase = " ".join(words)
+    user_data = await workspace_service.register_self(
+        username,
+        body.password,
+        signup.recovery_hash(phrase),
+        await signup.signup_llm_backend(),
+    )
+    if not user_data:
+        raise HTTPException(status_code=409, detail="Этот логин уже занят")
+
+    await audit_service.log(action="create", resource="user_self_signup", user_id=username)
+    return {
+        **(await _login(request, user_data)),
+        "recovery_phrase": words,
+        "model_label": signup.model_label(),
+    }
+
+
+@router.post("/recover")
+@limiter.limit("10/hour")
+async def signup_recover(request: Request, body: RecoverRequest):
+    """Public: the 12 words find the account, set a new password and sign in.
+
+    Works for both a forgotten password and a forgotten login (the login comes back).
+    """
+    _require_signup()
+    _check_bot(body, request, "recover")
+    _check_password(body.new_password)
+    normalized = signup.normalize_phrase(body.phrase)
+    user_data = None
+    if normalized:
+        user_data = await workspace_service.reset_password_by_recovery(
+            signup.recovery_hash(normalized), body.new_password
+        )
+    if not user_data:
+        raise HTTPException(
+            status_code=404,
+            detail="Фраза не подошла. Другого способа восстановить доступ нет — "
+            "зарегистрируйте новый аккаунт.",
+        )
+
+    await audit_service.log(
+        action="update", resource="password_recovery", user_id=user_data["username"]
+    )
+    return {**(await _login(request, user_data)), "username": user_data["username"]}

@@ -530,6 +530,87 @@ class WorkspaceService:
                 "role_name": invite.role_name,
             }
 
+    @retry_on_busy()
+    async def register_self(
+        self, username: str, password: str, recovery_hash: str, llm_backend: Optional[str]
+    ) -> Optional[dict]:
+        """Self-registration (modules/core/signup.py). None if the username is taken.
+
+        Creates the user with legacy role ``member``, membership in workspace 1 with
+        the ``member`` role, the blank assistant (shared first) and the default set.
+        """
+        from sqlalchemy import func, select
+        from sqlalchemy.exc import IntegrityError
+
+        from db.models import User, WorkspaceMember
+        from modules.core.signup import SIGNUP_ROLE
+        from utils.password import hash_password
+
+        pw_hash, salt = hash_password(password)
+        async with AsyncSessionLocal() as session:
+            taken = await session.execute(
+                select(User.id).where(func.lower(User.username) == username.lower())
+            )
+            if taken.first():
+                return None
+            user = User(
+                username=username,
+                password_hash=pw_hash,
+                salt=salt,
+                role=SIGNUP_ROLE,
+                country="ru",
+                display_name=username,
+                is_active=True,
+                recovery_hash=recovery_hash,
+            )
+            session.add(user)
+            try:
+                await session.flush()
+            except IntegrityError:
+                await session.rollback()
+                return None
+            session.add(WorkspaceMember(workspace_id=1, user_id=user.id, role_name=SIGNUP_ROLE))
+            await session.commit()
+            await session.refresh(user)
+            result = user.to_dict()
+
+            # Own transaction: a failed flush here must not take the account with it.
+            try:
+                from modules.channels.mobile.provisioning import (
+                    provision_blank_assistant,
+                    provision_default_assistants,
+                )
+
+                await provision_blank_assistant(session, result["id"], llm_backend)
+                await provision_default_assistants(session, result["id"], "ru")
+                await session.commit()
+            except Exception:
+                await session.rollback()
+                logger.exception("Assistant provisioning failed for self-signup %s", username)
+            return result
+
+    @retry_on_busy()
+    async def reset_password_by_recovery(
+        self, recovery_hash: str, new_password: str
+    ) -> Optional[dict]:
+        """Set a new password on the active account that owns this phrase."""
+        from sqlalchemy import select
+
+        from db.models import User
+        from utils.password import hash_password
+
+        async with AsyncSessionLocal() as session:
+            user = (
+                await session.execute(select(User).where(User.recovery_hash == recovery_hash))
+            ).scalar_one_or_none()
+            if not user or not user.is_active:
+                return None
+            user.password_hash, user.salt = hash_password(new_password)
+            await session.commit()
+            result = user.to_dict()
+        await user_service._publish_session_revoked(result["id"], "password_reset")
+        return result
+
 
 class ConfigService:
     """Async config manager using database."""
