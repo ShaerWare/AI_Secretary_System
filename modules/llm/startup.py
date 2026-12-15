@@ -372,3 +372,13 @@ async def bridge_health_check() -> None:
             logger.warning(f"🌉 Bridge auto-restart failed: {result.get('error', 'unknown')}")
     except Exception as e:
         logger.error(f"🌉 Bridge health check error: {e}")
+
+
+async def ensure_local_engine() -> None:
+    """Startup: start the saved local LLM profile's engine if it is not running."""
+    from modules.llm.local_engines import local_engine_manager
+
+    try:
+        await local_engine_manager.ensure_active()
+    except Exception as e:
+        logger.error(f"❌ Локальный движок не поднят после старта: {e}")

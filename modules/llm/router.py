@@ -1185,6 +1185,69 @@ async def admin_stop_bridge(user: User = Depends(require_permission("llm", "edit
     return result
 
 
+# ============== Local engines (llama.cpp / Strata on the workstation GPU) ==============
+
+
+def _local_engines_enabled() -> bool:
+    return os.getenv("DEPLOYMENT_MODE", "full").lower() != "cloud"
+
+
+@router.get("/local-engines")
+async def admin_local_engines_status(user: User = Depends(require_permission("llm", "view"))):
+    """Profiles, the active one, which engine answers and a switch in progress."""
+    from modules.llm.local_engines import local_engine_manager
+
+    if not _local_engines_enabled():
+        return {"available": False, "profiles": [], "running": {}, "active": None}
+    return await asyncio.to_thread(local_engine_manager.status)
+
+
+@router.post("/local-engines/{profile_id}/start")
+async def admin_local_engine_start(
+    profile_id: str, user: User = Depends(require_permission("llm", "edit"))
+):
+    """Switch the GPU to a profile: stop the running engine, (un)load XTTS, start it.
+
+    Returns at once; the switch runs in the background — poll GET /local-engines.
+    """
+    from modules.llm.local_engines import local_engine_manager
+
+    if not _local_engines_enabled():
+        raise HTTPException(status_code=404, detail="Local engines are off in cloud mode")
+    try:
+        local_engine_manager.request_switch(profile_id)
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e)) from e
+    except RuntimeError as e:
+        raise HTTPException(status_code=409, detail=str(e)) from e
+    await audit_service.log(
+        action="update",
+        resource="local_engine",
+        resource_id=profile_id,
+        user_id=user.username,
+        details={"action": "start"},
+    )
+    return {"status": "switching", "profile": profile_id}
+
+
+@router.post("/local-engines/stop")
+async def admin_local_engines_stop(user: User = Depends(require_permission("llm", "edit"))):
+    """Stop every local engine (XTTS is loaded back)."""
+    from modules.llm.local_engines import local_engine_manager
+
+    if not _local_engines_enabled():
+        raise HTTPException(status_code=404, detail="Local engines are off in cloud mode")
+    await local_engine_manager.stop()
+    await audit_service.log(
+        action="update",
+        resource="local_engine",
+        resource_id="all",
+        user_id=user.username,
+        details={"action": "stop"},
+    )
+    return {"status": "ok"}
+
+
 # ============== VLESS Proxy Endpoints ==============
 
 
