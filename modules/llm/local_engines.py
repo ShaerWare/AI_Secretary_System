@@ -66,7 +66,8 @@ class EngineProfile:
         return STRATA_MODEL_ID if self.engine == "strata" else "qwen4"
 
 
-# Measured 2026-12-15 on the RTX 3060 12 GB, Qwen4-35B-A3B UD-IQ4_XS, 64K ctx, 2 slots.
+# Measured 2026-12-15 on the RTX 3060 12 GB, Qwen4-35B-A3B UD-IQ4_XS, 64K ctx, 2 slots
+# (Strata runs 128K since 2026-12-16: KV past the VRAM-resident cells sits in pinned RAM).
 # XTTS (Анна + Марина) holds ~3.8 GB and a synthesis needs headroom on top, so the
 # XTTS profiles keep ~1.4 GB free (the original llama.cpp setup: 10.85 GB in use).
 # decode tok/s, one request:          XTTS on        text only
@@ -239,7 +240,7 @@ def strata_command(profile: EngineProfile) -> list[str]:
         "--model-path",
         str(_llm_dir() / "models/Qwen4-35B-A3B/UD-IQ4_XS"),
         "--context",
-        "64k",
+        "128k",
         "--parallel",
         "2",
         "--vision",
