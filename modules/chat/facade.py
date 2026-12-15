@@ -82,10 +82,34 @@ _AGENTIC_RAG_SUFFIX = (
 )
 
 _WEB_SEARCH_SUFFIX = (
-    "\n\nУ тебя есть инструмент web_search для поиска в интернете. "
-    "Используй его когда нужна актуальная информация: новости, цены, погода, "
-    "события, факты. Можешь вызвать несколько раз с разными запросами."
+    "\n\nУ тебя есть доступ в интернет через два инструмента:\n"
+    "- web_search — поиск: возвращает список ссылок с короткими описаниями. "
+    "Используй его, когда нужна актуальная информация (новости, цены, погода, события, "
+    "факты, конкуренты, рынок). Можно вызывать несколько раз с разными запросами.\n"
+    "- fetch_url — открывает страницу по адресу и возвращает её текст. Если пользователь "
+    "дал ссылку — открой её. Если описаний из поиска мало — открой 1–3 самых подходящих "
+    "результата.\n"
+    "Не говори, что не можешь открывать ссылки или читать страницы — у тебя есть fetch_url. "
+    "Если страница действительно не открылась, скажи, какая ошибка, и работай с тем, "
+    "что удалось получить. Указывай источники (URL)."
 )
+
+# Pages the system opened for the links in the user's message (injected into
+# the prompt before the LLM call, so it works even for models without tools).
+_FETCHED_PAGES_HEADER = (
+    "--- Содержимое страниц по ссылкам из сообщения пользователя ---\n"
+    "Система уже открыла эти страницы за тебя. Опирайся на этот текст; не говори, "
+    "что не можешь открыть ссылку."
+)
+
+# One-shot search results for models without tool calling.
+_WEB_RESULTS_HEADER = (
+    "--- Результаты поиска в интернете по запросу пользователя ---\n"
+    "Система выполнила поиск за тебя. Используй эти результаты и указывай источники."
+)
+
+MAX_PREFETCH_URLS = 2
+PREFETCH_MAX_CHARS = 10000
 
 # Fallback persona for sessions without an explicit system_prompt — platform
 # agent that helps users configure their own assistants. Loaded once from
@@ -267,6 +291,24 @@ WEB_SEARCH_TOOL = {
     },
 }
 
+FETCH_URL_TOOL = {
+    "type": "function",
+    "function": {
+        "name": "fetch_url",
+        "description": (
+            "Open a web page by its URL and return the page text. Use it for links the "
+            "user gives and to read search results in full."
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "url": {"type": "string", "description": "Full http(s) URL of the page."}
+            },
+            "required": ["url"],
+        },
+    },
+}
+
 
 # ---------------------------------------------------------------------------
 # Helper functions (extracted from router)
@@ -313,6 +355,7 @@ def _build_tools(use_agentic: bool, use_web_search: bool) -> list[dict]:
         tools.append(KNOWLEDGE_SEARCH_TOOL)
     if use_web_search:
         tools.append(WEB_SEARCH_TOOL)
+        tools.append(FETCH_URL_TOOL)
     return tools
 
 
@@ -329,6 +372,45 @@ def _finalize_prompt(
     if web_search:
         result += _WEB_SEARCH_SUFFIX
     return result
+
+
+def _tool_query(fn_name: str, args: dict) -> str:
+    """What the UI shows while a tool runs."""
+    return args.get("url", "") if fn_name == "fetch_url" else args.get("query", "")
+
+
+def _prefetch_web_context(content: str, use_tools: bool) -> tuple[str, list[str]]:
+    """Open the links in the user's message; without tools, also search once.
+
+    Runs in a thread. Returns (prompt block, list of opened URLs). Links are opened
+    for every model: a model that has fetch_url still often refuses instead of
+    calling it, so the page text is put in front of it up front.
+    """
+    from modules.search.fetch import extract_urls, fetch_url_safe
+
+    urls = extract_urls(content, limit=MAX_PREFETCH_URLS)
+    blocks: list[str] = []
+    for url in urls:
+        text, _ok = fetch_url_safe(url, max_chars=PREFETCH_MAX_CHARS)
+        logger.info("prefetch %s: %s", url, "ok" if _ok else text)
+        blocks.append(text if _ok else f"URL: {url}\nНе удалось открыть: {text}")
+    if blocks:
+        return _FETCHED_PAGES_HEADER + "\n\n" + "\n\n=====\n\n".join(blocks), urls
+
+    if not use_tools and content.strip():
+        from modules.search.service import web_search_service
+
+        query = content.strip()[:200]
+        result = web_search_service.search(query, max_results=5)
+        logger.info("one-shot web_search (no tools): %r", query)
+        return _WEB_RESULTS_HEADER + "\n\n" + result, []
+    return "", []
+
+
+def _append_block(prompt: str | None, block: str) -> str | None:
+    if not block:
+        return prompt
+    return f"{prompt or _DEFAULT_RAG_PROMPT}\n\n{block}"
 
 
 def _inject_context_files(prompt: str | None, session: dict) -> str | None:
@@ -398,9 +480,18 @@ def _execute_tool_call(
             return "Пустой поисковый запрос.", False
         from modules.search.service import web_search_service
 
+        logger.info("tool web_search: %r", query)
         result = web_search_service.search(query, max_results=5)
         found = bool(result and "No web results" not in result and "failed" not in result)
         return result, found
+    elif fn_name == "fetch_url":
+        url = (args.get("url") or "").strip()
+        if not url:
+            return "Не указан адрес страницы.", False
+        from modules.search.fetch import fetch_url_safe
+
+        logger.info("tool fetch_url: %s", url)
+        return fetch_url_safe(url)
     else:
         return f"Неизвестный инструмент: {fn_name}", False
 
@@ -1029,6 +1120,9 @@ class ChatServiceImpl:
 
         prompt = _inject_context_files(prompt, session)
         prompt = await _inject_client_card(prompt, session)
+        if session.get("web_search_enabled"):
+            web_block, _ = await asyncio.to_thread(_prefetch_web_context, content, use_web_search)
+            prompt = _append_block(prompt, web_block)
 
         messages = await self._crud.get_messages_for_llm(
             session_id,
@@ -1173,6 +1267,23 @@ class ChatServiceImpl:
         prompt = _inject_context_files(prompt, session)
         prompt = await _inject_client_card(prompt, session)
 
+        # Echo user message
+        if user_msg:
+            yield StreamChunk(type="user_message", message=user_msg)
+
+        if want_web_search:
+            from modules.search.fetch import extract_urls
+
+            links = extract_urls(content, limit=MAX_PREFETCH_URLS)
+            if links:
+                yield StreamChunk(type="tool_start", name="fetch_url", query=", ".join(links))
+            elif not use_web_search:
+                yield StreamChunk(type="tool_start", name="web_search", query=content[:100])
+            web_block, _ = await asyncio.to_thread(_prefetch_web_context, content, use_web_search)
+            if links or not use_web_search:
+                yield StreamChunk(type="tool_end", name="fetch_url", found=bool(web_block))
+            prompt = _append_block(prompt, web_block)
+
         messages = await self._crud.get_messages_for_llm(
             session_id,
             _finalize_prompt(prompt, agentic_rag=use_agentic, web_search=use_web_search),
@@ -1189,10 +1300,6 @@ class ChatServiceImpl:
         # Token accounting below stays on the text-only list.
         text_messages = messages
         messages = await _attach_images(messages, session_id, (user_msg or {}).get("metadata"), llm)
-
-        # Echo user message
-        if user_msg:
-            yield StreamChunk(type="user_message", message=user_msg)
 
         full_response: list[str] = []
 
@@ -1240,7 +1347,7 @@ class ChatServiceImpl:
                             args = json.loads(tc["function"]["arguments"])
                         except json.JSONDecodeError:
                             args = {}
-                        query = args.get("query", "")
+                        query = _tool_query(fn_name, args)
                         yield StreamChunk(type="tool_start", name=fn_name, query=query)
 
                         result_text, found = await asyncio.to_thread(
