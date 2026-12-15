@@ -2,7 +2,8 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { activateDemoMode, isDemoActive, deactivateDemoMode } from '@/api/client'
 
-export type UserRole = 'admin' | 'user' | 'web' | 'guest'
+// member = self-registered from the login page (backend modules/core/signup.py)
+export type UserRole = 'admin' | 'user' | 'web' | 'guest' | 'member'
 
 export interface User {
   id: number
@@ -225,22 +226,7 @@ export const useAuthStore = defineStore('auth', () => {
         error.value = `Сервер ответил ${response.status}, но ответ не похож на токен входа: ${errorText(e)}`
         return false
       }
-      token.value = data.access_token ?? null
-      localStorage.setItem('admin_token', data.access_token ?? '')
-      user.value = {
-        id: (payload.user_id as number) || 0,
-        username: payload.sub as string,
-        role: payload.role as UserRole,
-        workspace_id: (payload.workspace_id as number) || 1,
-      }
-
-      // Fetch deployment mode and permissions from backend
-      await fetchDeploymentMode()
-      await fetchPermissions()
-
-      // Clear stale zen mode from localStorage to prevent stuck fullscreen
-      localStorage.removeItem('chat-fullscreen')
-
+      await applyToken(data.access_token ?? '', payload)
       return true
     } catch (e) {
       // Anything left here is a bug on our side, not a dead backend — say what it was.
@@ -250,6 +236,30 @@ export const useAuthStore = defineStore('auth', () => {
     } finally {
       isLoading.value = false
     }
+  }
+
+  async function applyToken(accessToken: string, payload: Record<string, unknown>) {
+    token.value = accessToken || null
+    localStorage.setItem('admin_token', accessToken)
+    user.value = {
+      id: (payload.user_id as number) || 0,
+      username: payload.sub as string,
+      role: payload.role as UserRole,
+      workspace_id: (payload.workspace_id as number) || 1,
+    }
+
+    // Fetch deployment mode and permissions from backend
+    await fetchDeploymentMode()
+    await fetchPermissions()
+
+    // Clear stale zen mode from localStorage to prevent stuck fullscreen
+    localStorage.removeItem('chat-fullscreen')
+  }
+
+  // Sign in with a token the backend already issued (self-registration, recovery).
+  async function loginWithToken(accessToken: string): Promise<void> {
+    error.value = null
+    await applyToken(accessToken, decodeJwtPayload(accessToken))
   }
 
   // Swap in a token reissued by the backend (e.g. after a password change revokes
@@ -303,6 +313,7 @@ export const useAuthStore = defineStore('auth', () => {
     canEdit,
     canManage,
     login,
+    loginWithToken,
     logout,
     setToken,
     getAuthHeaders,

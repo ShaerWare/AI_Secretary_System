@@ -33,6 +33,7 @@ from modules.channels.widget.service import widget_instance_service
 from modules.chat.facade import ChatServiceImpl, chat_service_facade
 from modules.chat.presets import resolve_presets
 from modules.chat.service import chat_service, chat_share_service
+from modules.core.signup import SIGNUP_MAX_FILE_SIZE, is_self_signup, pinned_llm
 from modules.knowledge.access import (
     FULL_SCOPE,
     CollectionScope,
@@ -627,6 +628,10 @@ async def admin_create_chat_session(
     request: CreateSessionRequest, user: User = Depends(require_permission("chat", "edit"))
 ):
     """Создать новую чат-сессию"""
+    if is_self_signup(user) and request.source not in (None, "admin"):
+        # source/source_id would inherit a widget's or a bot's private prompt.
+        # Assistants come through GET /admin/mobile/instances/{id}/my-session.
+        raise HTTPException(status_code=403, detail="Only plain chats for this account")
     owner_id, ws_id = workspace_context(user, "chat")
 
     # Auto-apply instance system_prompt + RAG config when not explicitly
@@ -810,7 +815,7 @@ async def admin_send_chat_message(
     container = get_container()
     session = await _check_write_access(session_id, user)
 
-    llm_service = container.llm_service
+    llm_service = await pinned_llm(user, container.llm_service)
     if not llm_service:
         raise HTTPException(status_code=503, detail="LLM service not available")
 
@@ -936,7 +941,8 @@ async def admin_stream_chat_message(
 
     if msg_request.llm_override:
         override = msg_request.llm_override
-        backend = override.llm_backend
+        # Self-signups are pinned to the local model below; don't even build theirs.
+        backend = None if is_self_signup(user) else override.llm_backend
 
         if backend and backend.startswith("cloud:"):
             # Use specific cloud provider
@@ -1008,6 +1014,11 @@ async def admin_stream_chat_message(
             gen_params = widget.get("llm_params")
 
     elif msg_request.mobile_instance_id:
+        if is_self_signup(user) and not await resource_share_service.get_user_permission(
+            "mobile_app_instance", msg_request.mobile_instance_id, user.id
+        ):
+            # Another tenant's assistant would hand its private prompt to a stranger.
+            raise HTTPException(status_code=403, detail="Assistant not assigned to you")
         mobile_inst = await mobile_app_instance_service.get_instance(msg_request.mobile_instance_id)
         if mobile_inst:
             backend = mobile_inst.get("llm_backend")
@@ -1036,6 +1047,9 @@ async def admin_stream_chat_message(
             session.get("source"), session.get("source_id")
         )
         persona_id = tg_persona.id if tg_persona else None
+
+    # Self-registered accounts always get the local model, whatever the client sent.
+    active_llm = await pinned_llm(user, active_llm)
 
     if not active_llm:
         raise HTTPException(status_code=503, detail="LLM service not available")
@@ -1160,7 +1174,7 @@ async def admin_edit_chat_message(
         return {"message": edited_msg}
 
     # User edits: generate new LLM response for the edited message
-    llm_service = container.llm_service
+    llm_service = await pinned_llm(user, container.llm_service)
     if not llm_service:
         return {"message": edited_msg}
 
@@ -1202,7 +1216,7 @@ async def admin_regenerate_chat_response(
     container = get_container()
     session = await _check_write_access(session_id, user)
 
-    llm_service = container.llm_service
+    llm_service = await pinned_llm(user, container.llm_service)
     if not llm_service:
         raise HTTPException(status_code=503, detail="LLM service not available")
 
@@ -1271,7 +1285,7 @@ async def admin_summarize_branch(
     if not session:
         raise HTTPException(status_code=404, detail="Session not found")
 
-    llm_service = container.llm_service
+    llm_service = await pinned_llm(user, container.llm_service)
     if not llm_service:
         raise HTTPException(status_code=503, detail="LLM service not available")
 
@@ -1425,6 +1439,8 @@ async def admin_share_session(
     user: User = Depends(require_permission("chat", "edit")),
 ):
     """Расшарить сессию пользователю (owner/admin, not guest)"""
+    if is_self_signup(user):
+        raise HTTPException(status_code=403, detail="Sharing is not available for this account")
     session_data = await _check_session_owner_or_admin(session_id, user)
 
     # Only share admin-source sessions
@@ -1508,6 +1524,9 @@ async def admin_get_shareable_users(
     user: User = Depends(require_permission("chat", "view")),
 ):
     """Список пользователей для шаринга"""
+    if is_self_signup(user):
+        # Strangers from the registration form must not get the user directory.
+        return {"users": []}
     exclude_id = None if include_self else user.id
     users = await chat_share_service.list_shareable_users(exclude_user_id=exclude_id)
     return {"users": users}
@@ -1526,6 +1545,7 @@ async def get_default_mobile_users(
     user: User = Depends(require_permission("chat", "edit")),
 ):
     """Get users who have this session as their default mobile chat."""
+    await _check_session_owner_or_admin(session_id, user)
     users = await chat_share_service.get_default_mobile_users(session_id)
     return {"users": users}
 
@@ -1541,6 +1561,9 @@ async def set_default_mobile_chat(
     Clears previous defaults for each user before setting new ones.
     Auto-creates share if not exists.
     """
+    if is_self_signup(user):
+        raise HTTPException(status_code=403, detail="Sharing is not available for this account")
+    await _check_session_owner_or_admin(session_id, user)
     results = []
     for uid in req.user_ids:
         share = await chat_share_service.set_default_mobile(session_id, uid, shared_by=user.id)
@@ -1555,6 +1578,7 @@ async def unset_default_mobile_chat(
     user: User = Depends(require_permission("chat", "edit")),
 ):
     """Remove default mobile flag for a user on this session."""
+    await _check_session_owner_or_admin(session_id, user)
     ok = await chat_share_service.unset_default_mobile(session_id, target_user_id)
     if not ok:
         raise HTTPException(status_code=404, detail="Share not found")
@@ -1590,6 +1614,8 @@ async def admin_upload_chat_file(
 
     if len(file_data) > MAX_FILE_SIZE:
         raise HTTPException(status_code=400, detail="File too large (max 300MB)")
+    if is_self_signup(user) and len(file_data) > SIGNUP_MAX_FILE_SIZE:
+        raise HTTPException(status_code=400, detail="File too large (max 20MB)")
 
     # Allow by MIME type or by known extension
     from pathlib import Path as _Path

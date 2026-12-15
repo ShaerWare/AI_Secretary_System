@@ -260,3 +260,47 @@ async def provision_for_username(username: str) -> int:
         count = await provision_default_assistants(session, user.id, getattr(user, "country", "ru"))
         await session.commit()
         return count
+
+
+# ---------------------------------------------------------------------------
+# Blank assistant for self-registered accounts
+# ---------------------------------------------------------------------------
+# Self-registration (modules/core/signup.py) shares this one first, so it opens
+# first in the assistant switcher. No prompt and no collections: the person
+# writes their own prompt (the chat's onboarding tour shows where). Until they
+# do, the chat falls back to prompts/platform-agent.md, which explains how to
+# set an assistant up. The LLM is pinned to the local model in the chat router
+# anyway; llm_backend here only keeps the instance card honest.
+BLANK_ASSISTANT_ID = "my-assistant"
+BLANK_ASSISTANT_NAME = "Мой ассистент"
+
+
+async def provision_blank_assistant(session, user_id: int, llm_backend: Optional[str]) -> None:
+    """Ensure the blank instance exists and share it with one user. Idempotent."""
+    from db.models import MobileAppInstance
+    from db.repositories.resource_share import ResourceShareRepository
+
+    if await session.get(MobileAppInstance, BLANK_ASSISTANT_ID) is None:
+        session.add(
+            MobileAppInstance(
+                id=BLANK_ASSISTANT_ID,
+                name=BLANK_ASSISTANT_NAME,
+                description="Пустой ассистент: промпт и контекст задаёте вы.",
+                enabled=True,
+                system_prompt="",
+                rag_mode="none",
+                knowledge_collection_ids=None,
+                llm_backend=llm_backend or "cloud",
+                llm_persona="",
+                tts_engine="xtts",
+                tts_voice="anna",
+            )
+        )
+        await session.flush()
+    await ResourceShareRepository(session).add_share(
+        resource_type=RESOURCE_TYPE,
+        resource_id=BLANK_ASSISTANT_ID,
+        user_id=user_id,
+        permission="view",
+        shared_by=None,
+    )

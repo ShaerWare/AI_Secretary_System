@@ -51,6 +51,11 @@ class User(Base):
         server_default=text("CURRENT_TIMESTAMP"),
     )
     last_login: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    # sha256 of the 12-word recovery phrase (self-registered accounts only, see
+    # modules/core/signup.py). The phrase alone finds the account, so no salt.
+    recovery_hash: Mapped[Optional[str]] = mapped_column(
+        String(64), nullable=True, unique=True, index=True
+    )
 
     identities: Mapped[list["UserIdentity"]] = relationship(
         "UserIdentity", back_populates="user", cascade="all, delete-orphan", lazy="noload"

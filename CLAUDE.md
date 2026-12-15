@@ -160,7 +160,7 @@ Always run lint locally before pushing. Protected branches require PR workflow �
 | Workroom: internal Telegram bot as the staff's workspace — projects (shared/private), chats, reply-to-branch, files; StalkerElectric | [docs/arch/workroom.md](docs/arch/workroom.md) | the staff bot, `modules/workroom/`, `telegram_bot/handlers/workroom.py` |
 | Cloud LLM providers, `claude_bridge` tools, platform-agent fallback, personas, role prompts, bridge HOME isolation, per-user Claude token tracking | [docs/arch/llm-prompts.md](docs/arch/llm-prompts.md) | prompt precedence, providers, personas, usage |
 | Wiki RAG, Vector Search, agentic RAG, Google Drive sources, RSS, dev-architecture collection, scraped legal/SEO collections | [docs/arch/knowledge-rag.md](docs/arch/knowledge-rag.md) | knowledge base, collections (shared vs private — who sees what), Drive/RSS sync |
-| Admin panel: stack, routing, stores (toast/confirm API), API layer, demo mode, lite variant | [docs/arch/frontend-admin.md](docs/arch/frontend-admin.md) | any `admin/` change |
+| Admin panel: stack, routing, stores (toast/confirm API), API layer, demo mode, lite variant, self-registration + onboarding tour | [docs/arch/frontend-admin.md](docs/arch/frontend-admin.md) | any `admin/` change |
 | Mobile app: roles, instances, default-assistant provisioning, private sessions, file upload, session prompts | [docs/arch/mobile.md](docs/arch/mobile.md) | any `mobile/` change, assistants |
 | Landing site `site/` + lead form → Telegram | [docs/arch/landing.md](docs/arch/landing.md) | landing changes |
 | Procurement: unified product search and ranking, YML stock feed, supplier price parsers, routing, pricing engine, КП builder, amoCRM triage (StalkerElectric) | [docs/arch/procurement.md](docs/arch/procurement.md) | any `modules/procurement/` or StalkerElectric work |
@@ -255,6 +255,10 @@ ARGS_PIM_API_KEY=                   # apk_… из PIM: Настройки → A
 ARGS_PIM_WEBHOOK_SECRET=            # секрет POST /webhooks/pim; пусто — вебхук выключен
 KP_TELEGRAM_BOT_TOKEN=              # уведомления по КП; пусто — LEAD_TELEGRAM_BOT_TOKEN/CHAT_ID
 KP_TELEGRAM_CHAT_ID=
+SELF_SIGNUP_ENABLED=                # "1" — регистрация на странице входа (логин+пароль, восстановление только 12 словами)
+SELF_SIGNUP_LLM_BACKEND=            # cloud:<id> для самозарегистрированных; пусто — первый llamacpp/strata провайдер
+SELF_SIGNUP_MODEL_LABEL=            # как модель названа в UI (по умолчанию «Qwen4 — локальная модель»)
+SELF_SIGNUP_POW_BITS=18             # сложность proof-of-work антибот-проверки
 LOCAL_LLM_DIR=                      # workstation: llama.cpp/Strata files and start_qwen4.sh (default ~/llm)
 STRATA_BIN=                         # workstation: Strata CLI (default ~/.local/bin/strata)
 LOCAL_ENGINE_TOKEN=                 # shared secret (≥24 chars) for switching the workstation's local LLM from prod; empty — off

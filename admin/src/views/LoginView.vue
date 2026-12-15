@@ -4,6 +4,8 @@ import { useRouter, useRoute } from 'vue-router'
 import { useQueryClient } from '@tanstack/vue-query'
 import { useAuthStore } from '@/stores/auth'
 import { useToastStore } from '@/stores/toast'
+import SignupPanel from '@/components/auth/SignupPanel.vue'
+import { getSignupConfig, type SignupConfig } from '@/api/signup'
 
 const router = useRouter()
 const route = useRoute()
@@ -16,6 +18,19 @@ const username = ref(isDemo ? 'admin' : '')
 const password = ref(isDemo ? 'admin' : '')
 const isLoading = ref(false)
 const showPassword = ref(false)
+
+// Self-registration (shown only when the backend has SELF_SIGNUP_ENABLED; never
+// in a demo build — that one has no backend). admin/admin keeps opening the demo.
+const mode = ref<'login' | 'register' | 'recover'>('login')
+const signupConfig = ref<SignupConfig | null>(null)
+onMounted(async () => {
+  if (isDemo) return
+  const cfg = await getSignupConfig()
+  if (cfg?.enabled) {
+    signupConfig.value = cfg
+    if (route.query.signup === '1') mode.value = 'register'
+  }
+})
 
 // About panel
 const showAbout = ref(false)
@@ -207,7 +222,31 @@ async function handleSubmit() {
 
       <div class="mt-8 sm:mx-auto sm:w-full sm:max-w-md relative" style="z-index: 2;">
         <div class="bg-zinc-900/90 backdrop-blur-sm py-8 px-4 shadow-xl ring-1 ring-zinc-800 sm:rounded-xl sm:px-10">
-          <form class="space-y-6" @submit.prevent="handleSubmit">
+          <!-- Login / Register switch -->
+          <div v-if="signupConfig && mode !== 'recover'" class="mb-6 grid grid-cols-2 gap-1 rounded-lg bg-zinc-800/80 p-1 ring-1 ring-zinc-700">
+            <button
+              v-for="m in (['login', 'register'] as const)"
+              :key="m"
+              type="button"
+              :class="[
+                'rounded-md py-1.5 text-sm font-medium transition-colors',
+                mode === m ? 'bg-orange-700 text-white shadow' : 'text-gray-400 hover:text-white',
+              ]"
+              @click="mode = m"
+            >
+              {{ m === 'login' ? 'Вход' : 'Регистрация' }}
+            </button>
+          </div>
+
+          <SignupPanel
+            v-if="signupConfig && mode !== 'login'"
+            :key="mode"
+            :mode="mode"
+            :config="signupConfig"
+            @switch="mode = $event"
+          />
+
+          <form v-else class="space-y-6" @submit.prevent="handleSubmit">
             <!-- Username -->
             <div>
               <label for="username" class="block text-sm font-medium text-gray-300">
@@ -320,6 +359,12 @@ async function handleSubmit() {
                 {{ isLoading ? 'Вход...' : 'Войти' }}
               </button>
             </div>
+
+            <p v-if="signupConfig" class="text-center text-sm">
+              <button type="button" class="text-gray-400 hover:text-orange-400 transition-colors" @click="mode = 'recover'">
+                Забыли логин или пароль?
+              </button>
+            </p>
           </form>
 
           <!-- Hint -->
