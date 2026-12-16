@@ -2990,7 +2990,7 @@ watch(() => cc.isProcessing.value, (processing, wasProcesing) => {
     <!-- Zen Mode: Vertical Activity Bar (left) -->
     <div
       v-if="fullscreenStore.isFullscreen"
-      class="zen-activity-bar zen-glass zen-toolbar-enter flex flex-col items-center py-3 px-1.5 gap-1 border-r border-border/30 z-10"
+      class="zen-activity-bar zen-glass zen-toolbar-enter flex flex-col items-center py-3 px-1.5 gap-1 border-r border-border/30 z-30"
     >
       <!-- Exit fullscreen (top, admin only — chat-only users are always in zen) -->
         <template v-if="!isChatOnly">
@@ -3568,8 +3568,9 @@ class="w-4 h-4 rounded border flex items-center justify-center shrink-0"
         </div>
       </div>
 
-      <!-- Chat Header (hidden in zen mode) -->
-      <div v-if="currentSession && !fullscreenStore.isFullscreen" class="p-2 sm:p-4 border-b border-border flex items-center justify-between gap-2 bg-card">
+      <!-- Chat Header (hidden in zen mode). z-30: its dropdowns (assistants, export…)
+           open downwards over the input area, which sits on z-20. -->
+      <div v-if="currentSession && !fullscreenStore.isFullscreen" class="relative z-30 p-2 sm:p-4 border-b border-border flex items-center justify-between gap-2 bg-card">
         <div class="flex-1 min-w-0">
           <template v-if="editingHeaderTitle">
             <input
