@@ -192,9 +192,13 @@ export const chatApi = {
   listSessionsGrouped: () =>
     api.get<{ sessions: GroupedSessions; grouped: true }>('/admin/chat/sessions?group_by=source'),
 
-  getSession: (sessionId: string) =>
+  /** `llmBackend` (`cloud:<id>`) sizes `token_usage` for the model the chat answers with. */
+  getSession: (sessionId: string, llmBackend?: string) =>
     api
-      .get<{ session: ChatSession }>(`/admin/chat/sessions/${sessionId}`)
+      .get<{ session: ChatSession }>(
+        `/admin/chat/sessions/${sessionId}` +
+          (llmBackend ? `?llm_backend=${encodeURIComponent(llmBackend)}` : ''),
+      )
       .then((r) => ({ session: tokenizeSessionImages(r.session) })),
 
   createSession: (

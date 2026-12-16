@@ -33,7 +33,12 @@ from modules.channels.widget.service import widget_instance_service
 from modules.chat.facade import ChatServiceImpl, chat_service_facade
 from modules.chat.presets import resolve_presets
 from modules.chat.service import chat_service, chat_share_service
-from modules.core.signup import SIGNUP_MAX_FILE_SIZE, is_self_signup, pinned_llm
+from modules.core.signup import (
+    SIGNUP_MAX_FILE_SIZE,
+    is_self_signup,
+    pinned_llm,
+    signup_llm_backend,
+)
 from modules.knowledge.access import (
     FULL_SCOPE,
     CollectionScope,
@@ -355,6 +360,26 @@ def _get_model_name(llm_service) -> str:
     if hasattr(llm_service, "config") and isinstance(llm_service.config, dict):
         return llm_service.config.get("model_name", "")
     return "claude"
+
+
+async def _token_usage_model(user: User, llm_backend: Optional[str]) -> str:
+    """Model the next reply in this chat will come from, for the context bar.
+
+    Mirrors the stream's choice: self-signups are pinned to the local model, others
+    get the backend picked in the chat (``cloud:<id>``), else the global LLM. Only
+    the provider's model name is read — no client is built.
+    """
+    backend = await signup_llm_backend() if is_self_signup(user) else llm_backend
+    if backend and backend.startswith("cloud:"):
+        try:
+            provider = await cloud_provider_service.get_provider(backend.split(":", 1)[1])
+        except Exception as e:
+            logger.debug("token usage: provider %s lookup failed: %s", backend, e)
+            provider = None
+        if provider and provider.get("model_name"):
+            return provider["model_name"]
+    llm_service = get_container().llm_service
+    return _get_model_name(llm_service) if llm_service else "claude"
 
 
 def _build_token_usage(messages: list[dict], model: str, trimmed: bool = False) -> dict:
@@ -715,7 +740,9 @@ async def admin_bulk_delete_sessions(
 
 @router.get("/sessions/{session_id}")
 async def admin_get_chat_session(
-    session_id: str, user: User = Depends(require_permission("chat", "view"))
+    session_id: str,
+    llm_backend: Optional[str] = None,
+    user: User = Depends(require_permission("chat", "view")),
 ):
     """Получить чат-сессию"""
     owner_id, ws_id = workspace_context(user, "chat")
@@ -727,9 +754,8 @@ async def admin_get_chat_session(
     sibling_info = await chat_service.get_sibling_info(session_id)
     session["sibling_info"] = sibling_info
 
-    # Token usage info
-    llm_service = get_container().llm_service
-    model = _get_model_name(llm_service) if llm_service else "claude"
+    # Token usage info — sized for the model that will answer, not the global one
+    model = await _token_usage_model(user, llm_backend)
     llm_messages = [
         {"role": m["role"], "content": m["content"]} for m in session.get("messages", [])
     ]

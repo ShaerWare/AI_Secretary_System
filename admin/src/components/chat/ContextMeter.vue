@@ -11,15 +11,21 @@ import type { TokenUsage } from "@/api";
 const props = defineProps<{ usage: TokenUsage }>();
 const { t } = useI18n();
 
+const total = computed(() => props.usage.context_window);
+
+// One unit for every number on the bar, chosen by the window: a power-of-two window
+// (Qwen 131 072) counts K = 1024 so it reads 128K, a decimal one (Claude 200 000) K = 1000.
+// Mixing them showed «130K свободно из 128K».
+const binary = computed(() => total.value > 0 && (total.value & (total.value - 1)) === 0);
+const unit = computed(() => (binary.value ? 1024 : 1000));
+
 function fmt(n: number): string {
-  // Power-of-two windows read as 64K / 128K, not 65.5K / 131K
-  if (n >= 4096 && n % 1024 === 0 && n < 1_048_576) return n / 1024 + "K";
-  if (n >= 1_000_000) return (n / 1_000_000).toFixed(1).replace(/\.0$/, "") + "M";
-  if (n >= 1_000) return (n / 1_000).toFixed(n >= 100_000 ? 0 : 1).replace(/\.0$/, "") + "K";
+  const u = unit.value;
+  if (n >= u * u * 0.95) return +(n / (u * u)).toFixed(n >= u * u ? 1 : 2) + "M";
+  if (n >= u) return +(n / u).toFixed(n >= 100 * u ? 0 : 1) + "K";
   return String(n);
 }
 
-const total = computed(() => props.usage.context_window);
 const used = computed(() => props.usage.tokens);
 const free = computed(() => Math.max(total.value - used.value, 0));
 const percent = computed(() => Math.min(Math.max(props.usage.percent, 0), 100));
@@ -44,11 +50,13 @@ const usedClass = computed(
     })[level.value]
 );
 
-// Round sizes between 10% and 90% of the window, at most 4, so the scale stays readable.
+// Round sizes (in the bar's unit) between 10% and 90% of the window, at most 4, so the scale stays readable.
 const ticks = computed(() => {
   const cw = total.value;
   if (cw <= 0) return [];
-  const candidates = [4096, 8192, 16384, 32768, 65536, 131072, 200000, 500000, 1000000];
+  const candidates = binary.value
+    ? [4096, 8192, 16384, 32768, 65536, 131072, 262144, 524288]
+    : [4000, 8000, 16000, 32000, 64000, 100000, 128000, 200000, 500000, 1000000];
   const all = candidates
     .map((tokens) => ({ tokens, pct: (tokens / cw) * 100, label: fmt(tokens) }))
     .filter((tk) => tk.pct > 10 && tk.pct < 90);
