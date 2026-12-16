@@ -781,6 +781,8 @@ watch(voiceMode, (val) => {
 // Save selected LLM backend
 watch(selectedLlmBackend, (val) => {
   localStorage.setItem('chat-llm-backend', val)
+  // The context bar is sized for the chosen model — re-read it
+  if (currentSessionId.value) refetchSession()
 })
 
 // Save RAG selection to session (per-chat)
@@ -816,7 +818,10 @@ const { data: sessionsData, refetch: refetchSessions } = useQuery({
 
 const { data: sessionData, refetch: refetchSession } = useQuery({
   queryKey: ['chat-session', currentSessionId],
-  queryFn: () => currentSessionId.value ? chatApi.getSession(currentSessionId.value) : null,
+  queryFn: () =>
+    currentSessionId.value
+      ? chatApi.getSession(currentSessionId.value, selectedLlmBackend.value || undefined)
+      : null,
   enabled: computed(() => !!currentSessionId.value),
 })
 
