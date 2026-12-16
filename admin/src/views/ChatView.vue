@@ -4046,7 +4046,10 @@ class="w-4 h-4 rounded border flex items-center justify-center shrink-0"
       <div
         v-if="cc.isActive.value"
         :class="[
-          'relative p-2 sm:p-4 shrink-0',
+          // z-20: own layer above the messages — in zen mode backdrop-filter makes this a
+          // stacking context, and with the input on top the messages (later in DOM)
+          // would cover the mic menu that opens downwards and eat its clicks.
+          'relative z-20 p-2 sm:p-4 shrink-0',
           fullscreenStore.isFullscreen ? 'zen-glass' : 'bg-card',
           inputPosition === 'bottom' ? 'border-t border-border order-last' + (fullscreenStore.isFullscreen ? '' : ' pb-24') : 'border-b border-border'
         ]"
@@ -4127,7 +4130,10 @@ class="w-4 h-4 rounded border flex items-center justify-center shrink-0"
       <div
         v-else-if="currentSession && !isReadOnly"
         :class="[
-          'relative p-2 sm:p-4 shrink-0',
+          // z-20: own layer above the messages — in zen mode backdrop-filter makes this a
+          // stacking context, and with the input on top the messages (later in DOM)
+          // would cover the mic menu that opens downwards and eat its clicks.
+          'relative z-20 p-2 sm:p-4 shrink-0',
           fullscreenStore.isFullscreen ? 'zen-glass' : 'bg-card',
           inputPosition === 'bottom' ? 'border-t border-border order-last' + (fullscreenStore.isFullscreen ? '' : ' pb-24') : 'border-b border-border'
         ]"
@@ -4285,7 +4291,11 @@ class="w-4 h-4 rounded border flex items-center justify-center shrink-0"
               </button>
               <div
                 v-if="showMicMenu"
-                class="absolute bottom-full right-0 sm:right-auto sm:left-0 mb-2 w-64 bg-card border border-border rounded-lg shadow-lg z-50 p-1"
+                :class="[
+                  'absolute right-0 sm:right-auto sm:left-0 w-64 bg-card border border-border rounded-lg shadow-lg z-50 p-1',
+                  // Input at the top: open downwards, otherwise the menu goes off-screen.
+                  inputPosition === 'bottom' ? 'bottom-full mb-2' : 'top-full mt-2'
+                ]"
               >
                 <div class="px-3 py-2 text-xs text-muted-foreground">
                   {{ t('chatView.sttPick') }}
