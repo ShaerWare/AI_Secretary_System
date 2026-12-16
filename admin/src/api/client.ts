@@ -78,7 +78,10 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({ detail: "Request failed" }));
-    throw new Error(error.detail || `HTTP error ${response.status}`);
+    // `status` lets vue-query skip retrying 4xx (see main.ts)
+    throw Object.assign(new Error(error.detail || `HTTP error ${response.status}`), {
+      status: response.status,
+    });
   }
 
   return response.json();

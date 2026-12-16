@@ -14,7 +14,22 @@ const pinia = createPinia()
 pinia.use(piniaPluginPersistedstate)
 
 app.use(pinia)
-app.use(VueQueryPlugin)
+// A 4xx (no permission, not found, bad request) will not change on a retry; the default
+// 3 retries with 1-2-4 s backoff only occupied the browser's 6 HTTP/1.1 connections
+// and delayed the chat's own requests on a slow link.
+app.use(VueQueryPlugin, {
+  queryClientConfig: {
+    defaultOptions: {
+      queries: {
+        retry: (failureCount: number, error: unknown) => {
+          const status = (error as { status?: number } | null)?.status
+          if (status && status >= 400 && status < 500) return false
+          return failureCount < 3
+        },
+      },
+    },
+  },
+})
 app.use(router)
 app.use(i18n)
 

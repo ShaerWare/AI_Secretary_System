@@ -4,7 +4,7 @@
 
 ## Frontend Architecture
 
-**Stack**: Vue 3 + Composition API + TypeScript, Vite, Pinia (persisted), Vue Router (hash history), TanStack Vue Query, vue-i18n (ru/en/kk), TailwindCSS + radix-vue, lucide-vue-next. Path alias `@` → `admin/src/`.
+**Stack**: Vue 3 + Composition API + TypeScript, Vite, Pinia (persisted), Vue Router (hash history), TanStack Vue Query, vue-i18n (ru/en/kk), TailwindCSS + radix-vue, lucide-vue-next. Path alias `@` → `admin/src/`. Vue Query defaults (`main.ts`): a 4xx is never retried — API errors from `api/client.ts` carry `status`; only network/5xx get the 3 retries. Gate permission-bound queries with `enabled: computed(() => authStore.canView('<module>'))` instead of letting them 403 (the chat opens ~20 s slower over HTTP/1.1 otherwise).
 
 **Routing** (`admin/src/router.ts`): `createWebHashHistory`. Routes use `meta` fields: `public` (bypass auth), `localOnly` (hidden in cloud mode), `module` (RBAC module name), `minLevel` (view/edit/manage).
 
