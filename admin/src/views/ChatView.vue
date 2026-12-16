@@ -213,8 +213,19 @@ async function loadAvailableAssistants() {
   const result: AvailableAssistant[] = []
   assistantsLoading.value = true
   try {
+    // The four lists are independent: fetch them at once. In sequence they took
+    // four round-trips before the switcher (and a member's input) could appear.
+    // Each falls back to empty on its own, so one failing list doesn't hide the others.
+    const noSessions = { sessions: [] as ChatSessionSummary[] }
+    const [data, sessionsRes, own, allSessions] = await Promise.all([
+      api
+        .get<{ instances: Array<{ id: string; name: string; enabled?: boolean }> }>('/admin/mobile/my-instances')
+        .catch(() => ({ instances: [] })),
+      chatApi.listSessions('mobile').catch(() => noSessions),
+      chatApi.listSessions('assistant').catch(() => noSessions),
+      chatApi.listSessions().catch(() => noSessions),
+    ])
     // (a) Mobile-app instance personas shared with the user
-    const data = await api.get<{ instances: Array<{ id: string; name: string; enabled?: boolean }> }>('/admin/mobile/my-instances')
     const instances = (data.instances || []).filter(i => i.enabled !== false)
 
     // Only the caller's OWN session counts as "this assistant is already open".
@@ -223,7 +234,6 @@ async function loadAvailableAssistants() {
     // be picked here — dropping the user into somebody else's read-only dialog
     // instead of their private one.
     const myId = authStore.user?.id
-    const sessionsRes = await chatApi.listSessions('mobile')
     const sessionByInstance = new Map<string, string>()
     for (const s of sessionsRes.sessions || []) {
       const ext = s as ChatSessionSummary & { source_id?: string; is_shared_with_me?: boolean }
@@ -244,7 +254,6 @@ async function loadAvailableAssistants() {
 
     // (a2) The user's own assistants: plain sessions with source="assistant",
     // created from «+ Новый ассистент». No limit, no system prompt at start.
-    const own = await chatApi.listSessions('assistant')
     const mine = (own.sessions || [])
       .filter(s => (s as ChatSessionSummary & { owner_id?: number }).owner_id === myId)
       .sort((x, y) => String(x.created ?? '').localeCompare(String(y.created ?? '')))
@@ -258,7 +267,6 @@ async function loadAvailableAssistants() {
     // sessions are removed by the private-sessions migration. Read-only shares
     // stay excluded for non-admins (they can't reply, so they'd dead-end).
     const instanceIds = new Set(instances.map(i => i.id))
-    const allSessions = await chatApi.listSessions()
     for (const s of allSessions.sessions || []) {
       const ext = s as ChatSessionSummary & {
         is_shared_with_me?: boolean
@@ -831,16 +839,22 @@ const { data: sessionData, refetch: refetchSession } = useQuery({
 const { data: llmBackendData } = useQuery({
   queryKey: ['llm-backend'],
   queryFn: () => llmApi.getBackend(),
+  // Users without `llm` get 403 here — don't ask
+  enabled: computed(() => authStore.canView('llm')),
 })
 
 const { data: llmProvidersData } = useQuery({
   queryKey: ['llm-providers-enabled'],
   queryFn: () => llmApi.getProviders(true),
+  // Users without `llm` get 403 here — don't ask
+  enabled: computed(() => authStore.canView('llm')),
 })
 
 const { data: collectionsData } = useQuery({
   queryKey: ['knowledge-collections'],
   queryFn: () => wikiRagApi.getCollections(),
+  // Users without `wiki` get 403 here — don't ask
+  enabled: computed(() => authStore.canView('wiki')),
 })
 const knowledgeCollections = computed(() => collectionsData.value?.collections || [])
 
