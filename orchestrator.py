@@ -15,6 +15,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import RedirectResponse, Response
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.cors_middleware import DynamicCORSMiddleware
 from app.rate_limiter import limiter
@@ -80,6 +81,7 @@ from app.routers import (  # noqa: E402
 from modules.channels.widget.router_public import router as widget_public_router  # noqa: E402
 from modules.clients.router import router as clients_router  # noqa: E402
 from modules.compat.router import router as compat_router  # noqa: E402
+from modules.core.router_health import landing_http_exception_handler  # noqa: E402
 from modules.core.router_health import router as health_router  # noqa: E402
 from modules.knowledge.router_google_drive import router as google_drive_rag_router  # noqa: E402
 from modules.knowledge.router_rss import router as rss_router  # noqa: E402
@@ -126,6 +128,8 @@ app.include_router(google.router)
 app.include_router(google_drive_rag_router)
 app.include_router(rss_router)
 app.include_router(health_router)
+# Dead links from a browser get the landing's 404 page when LANDING_DIR is set (local preview)
+app.add_exception_handler(StarletteHTTPException, landing_http_exception_handler)
 app.include_router(compat_router)
 app.include_router(logs_router)
 app.include_router(procurement_router)

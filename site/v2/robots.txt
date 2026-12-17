@@ -1,0 +1,41 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /widget/
+Disallow: /v1/
+
+# Поисковые и ИИ-краулеры разрешены явно: страница рассчитана на ответы
+# в Google AI Overviews, Яндекс Нейро, ChatGPT search, Perplexity и Claude.
+# Краткое описание продукта для LLM — /llms.txt, полное — /llms-full.txt.
+User-agent: Yandex
+Allow: /
+Disallow: /admin/
+Disallow: /widget/
+Disallow: /v1/
+Clean-param: utm_source&utm_medium&utm_campaign&utm_content&utm_term&yclid&gclid /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: https://ai-sekretar24.ru/sitemap.xml

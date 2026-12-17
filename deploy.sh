@@ -17,6 +17,7 @@ set -euo pipefail
 REPO_DIR="/opt/ai-secretary"
 LOG_FILE="/var/log/ai-secretary-deploy.log"
 ADMIN_WWW="/var/www/admin-ai-sekretar24"   # old layout: nginx served admin from here
+LANDING_WWW="/var/www/landing-ai-sekretar24"  # nginx root of https://ai-sekretar24.ru/
 HEALTH_URL="http://localhost:8002/health"
 HEALTH_TIMEOUT=300                         # RAG collections take ~2.5 min to load
 BUILD_MEMORY_MAX="2500M"                   # no swap on prod — keep vite from OOM-ing the orchestrator
@@ -127,6 +128,14 @@ else
         log "Copying admin build to $ADMIN_WWW..."
         run rsync -a --delete "$REPO_DIR/admin/dist/" "$ADMIN_WWW/" || fail "rsync admin"
     fi
+fi
+
+# ── Landing ─────────────────────────────────────────────────────────────────
+# Built pages are committed (scripts/build_landing.py), so this is a plain copy.
+# --delete drops files of older landings; the template folder src/ is not served.
+if [ -d "$LANDING_WWW" ] && [ -s "$REPO_DIR/site/v2/index.html" ]; then
+    log "Syncing landing site/v2 -> $LANDING_WWW..."
+    run rsync -a --delete --exclude 'src/' "$REPO_DIR/site/v2/" "$LANDING_WWW/" || fail "rsync landing"
 fi
 
 # ── Restart ─────────────────────────────────────────────────────────────────

@@ -1,7 +1,10 @@
 # modules/admin/router_legal.py
 """Legal compliance router - privacy policy, terms, consents."""
 
+import html
 import logging
+import os
+import re
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -18,6 +21,10 @@ logger = logging.getLogger(__name__)
 
 
 router = APIRouter(tags=["legal"])
+
+# Version of the /consent text below. Bump it with every change of CONSENT_RU / CONSENT_EN:
+# each stored landing consent (user_consents) records the version it was given to.
+LEAD_CONSENT_VERSION = "2026-12-17"
 
 
 # =============================================================================
@@ -80,6 +87,61 @@ async def get_terms_of_service(lang: str = "ru"):
     else:
         content = TERMS_OF_SERVICE_RU
     return HTMLResponse(content=content)
+
+
+def _operator() -> dict[str, str]:
+    """Personal data operator as the consent names it (152-ФЗ, ст. 9 ч. 4).
+
+    Set in .env: LEGAL_OPERATOR_NAME (full legal name), _ID (registration numbers as they
+    should read, e.g. "ИНН 6600000000, КПП 660001001, ОГРН 1000000000000"), _ADDRESS (legal
+    address), _EMAIL, _PHONE, _SITE. Name and address are required by law; without the name
+    the text falls back to the project and its Telegram contact.
+    """
+    return {
+        k: html.escape(os.getenv(f"LEGAL_OPERATOR_{k.upper()}", "").strip())
+        for k in ("name", "id", "address", "email", "phone", "site")
+    }
+
+
+@router.get("/consent", response_class=HTMLResponse)
+async def get_data_processing_consent(lang: str = "ru"):
+    """Consent to personal data processing for the landing lead form.
+
+    A separate document on purpose: since 01.09.2025 consent must not be part of the
+    privacy policy or any other text (152-ФЗ, ст. 9 ч. 1).
+    """
+    op = _operator()
+    en = lang == "en"
+    name = op["name"] or (
+        "Sekretar24 project (developer ShaerWare)"
+        if en
+        else "проект «Секретарь24» (разработчик ShaerWare)"
+    )
+    details = ", ".join(
+        x
+        for x in (
+            op["id"],
+            op["address"] and (f"address: {op['address']}" if en else f"адрес: {op['address']}"),
+        )
+        if x
+    )
+    contacts = " · ".join(
+        x
+        for x in (
+            op["email"] and f'<a href="mailto:{op["email"]}">{op["email"]}</a>',
+            op["phone"]
+            and f'<a href="tel:{re.sub(r"[^0-9+]", "", op["phone"])}">{op["phone"]}</a>',
+            '<a href="https://t.me/shaerware">Telegram @shaerware</a>',
+            op["site"] and f'<a href="{op["site"]}">{op["site"]}</a>',
+        )
+        if x
+    )
+    tpl = CONSENT_EN if en else CONSENT_RU
+    return HTMLResponse(
+        tpl.replace("{OPERATOR}", name + (f" ({details})" if details else ""))
+        .replace("{CONTACTS}", contacts)
+        .replace("{VERSION}", LEAD_CONSENT_VERSION)
+    )
 
 
 @router.get("/consent-types")
@@ -372,6 +434,8 @@ PRIVACY_POLICY_RU = """
         <li><strong>Голосовые данные:</strong> записи голоса для синтеза речи (TTS) и распознавания (STT)</li>
         <li><strong>Идентификаторы:</strong> Telegram ID, IP-адрес, User-Agent</li>
         <li><strong>Технические данные:</strong> логи использования сервисов</li>
+        <li><strong>Заявки с сайта:</strong> имя и контакт (телефон или Telegram), которые вы указали в форме, — чтобы связаться с вами</li>
+        <li><strong>Аналитика сайта:</strong> на ai-sekretar24.ru работает сервис Яндекс.Метрика (ООО «Яндекс»): он использует cookie и собирает обезличенные данные о посещениях, кликах и действиях на странице, включая запись сессий (Вебвизор). Значения, введённые в форму заявки, Вебвизор не записывает. Отключить сбор можно, запретив cookie в браузере</li>
     </ul>
 
     <h2>3. Как мы используем данные</h2>
@@ -416,6 +480,8 @@ PRIVACY_POLICY_RU = """
         <li>Запись телефонных разговоров (для телефонии)</li>
     </ul>
     <p>Вы можете отозвать согласие в любой момент через настройки или обратившись к администратору.</p>
+    <p>Заявку с сайта ai-sekretar24.ru мы обрабатываем только после отдельного согласия, которое вы
+    отмечаете в форме: <a href="/consent">Согласие на обработку персональных данных</a>.</p>
 
     <h2>8. Контакты</h2>
     <p>По вопросам обработки данных обращайтесь к администратору системы.</p>
@@ -454,6 +520,8 @@ PRIVACY_POLICY_EN = """
         <li><strong>Voice data:</strong> voice recordings for TTS and STT</li>
         <li><strong>Identifiers:</strong> Telegram ID, IP address, User-Agent</li>
         <li><strong>Technical data:</strong> service usage logs</li>
+        <li><strong>Website requests:</strong> the name and contact (phone or Telegram) you enter in the request form, used to get back to you</li>
+        <li><strong>Website analytics:</strong> ai-sekretar24.ru uses Yandex.Metrica (Yandex LLC), which sets cookies and collects anonymised data on visits, clicks and on-page actions, including session replay (Webvisor). Values typed into the request form are not recorded. You can opt out by blocking cookies in your browser</li>
     </ul>
 
     <h2>3. How We Use Data</h2>
@@ -498,6 +566,8 @@ PRIVACY_POLICY_EN = """
         <li>Phone call recording (for telephony)</li>
     </ul>
     <p>You can withdraw consent at any time through settings or by contacting the administrator.</p>
+    <p>Requests from the ai-sekretar24.ru form are processed only after a separate consent ticked in
+    the form: <a href="/consent?lang=en">Consent to personal data processing</a>.</p>
 
     <h2>8. Contact</h2>
     <p>For data processing inquiries, contact the system administrator.</p>
@@ -635,3 +705,122 @@ TERMS_OF_SERVICE_EN = """
 </body>
 </html>
 """
+
+
+_LEGAL_STYLE = """
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+               max-width: 800px; margin: 0 auto; padding: 20px; line-height: 1.6; color: #1a1a1a; }
+        h1 { font-size: 1.6em; } h2 { font-size: 1.15em; margin-top: 26px; }
+        p, li { color: #333; } .date { color: #666; font-size: 0.9em; }
+    </style>"""
+
+CONSENT_RU = (
+    """<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>Согласие на обработку персональных данных — Секретарь24</title>"""
+    + _LEGAL_STYLE
+    + """
+</head>
+<body>
+    <h1>Согласие на обработку персональных данных</h1>
+    <p class="date">Редакция от {VERSION}</p>
+
+    <p>Отмечая галочку «Я даю согласие на обработку персональных данных» и отправляя форму заявки
+    на сайте ai-sekretar24.ru, я свободно, своей волей и в своём интересе даю согласие оператору —
+    {OPERATOR} — на обработку моих персональных данных на условиях ниже
+    (Федеральный закон от 27.07.2006 № 152-ФЗ «О персональных данных»).</p>
+
+    <h2>1. Какие данные</h2>
+    <ul>
+        <li>имя, которое я указал(а);</li>
+        <li>контакт для связи: номер телефона и/или имя пользователя Telegram;</li>
+        <li>выбранная услуга, язык и адрес страницы, с которой отправлена заявка;</li>
+        <li>IP-адрес, данные браузера (User-Agent), дата и время отправки.</li>
+    </ul>
+
+    <h2>2. Зачем</h2>
+    <p>Чтобы связаться со мной по заявке, ответить на вопросы, подготовить и согласовать
+    предложение по установке, настройке или доработке программы «Секретарь24».
+    Рекламные рассылки по этим данным не ведутся.</p>
+
+    <h2>3. Что с данными делают</h2>
+    <p>Сбор, запись, систематизация, накопление, хранение, уточнение, использование, передача
+    (предоставление, доступ) в пределах цели выше, блокирование, удаление и уничтожение —
+    с использованием средств автоматизации и без них.</p>
+    <p>Заявка доставляется оператору через мессенджер Telegram (Telegram Messenger Inc.),
+    серверы которого могут находиться за пределами Российской Федерации; я согласен(на) на такую
+    трансграничную передачу. Другим лицам данные не передаются, кроме случаев, предусмотренных законом.</p>
+
+    <h2>4. Сколько хранятся</h2>
+    <p>До достижения цели обработки, но не дольше 1 года с даты заявки, либо до отзыва согласия,
+    если он наступит раньше. После этого данные удаляются.</p>
+
+    <h2>5. Как отозвать</h2>
+    <p>Согласие действует с момента отправки формы. Отозвать его можно в любой момент, написав
+    оператору: {CONTACTS}. Обработка прекращается, а данные уничтожаются в течение 10 рабочих дней
+    с получения отзыва (ч. 5 ст. 21 152-ФЗ).</p>
+
+    <p>Как ещё оператор обращается с данными — в
+    <a href="/privacy-policy">Политике конфиденциальности</a>.</p>
+</body>
+</html>
+"""
+)
+
+CONSENT_EN = (
+    """<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>Consent to personal data processing — Sekretar24</title>"""
+    + _LEGAL_STYLE
+    + """
+</head>
+<body>
+    <h1>Consent to personal data processing</h1>
+    <p class="date">Version of {VERSION}</p>
+
+    <p>By ticking “I consent to the processing of my personal data” and sending the request form on
+    ai-sekretar24.ru, I freely and in my own interest consent to the operator — {OPERATOR} —
+    processing my personal data on the terms below (Russian Federal Law No. 152-FZ
+    “On Personal Data”; for residents of Kazakhstan also Law No. 94-V).</p>
+
+    <h2>1. Which data</h2>
+    <ul>
+        <li>the name I entered;</li>
+        <li>a contact: phone number and/or Telegram username;</li>
+        <li>the selected service, language and the page the request was sent from;</li>
+        <li>IP address, browser data (User-Agent), date and time of sending.</li>
+    </ul>
+
+    <h2>2. Why</h2>
+    <p>To contact me about the request, answer questions, and prepare and agree an offer for
+    installing, setting up or customising Sekretar24. No marketing mailings are sent.</p>
+
+    <h2>3. What is done with it</h2>
+    <p>Collection, recording, organisation, storage, clarification, use, transfer within the purpose
+    above, blocking, deletion and destruction — with and without automation.</p>
+    <p>The request reaches the operator through Telegram (Telegram Messenger Inc.), whose servers may be
+    located outside Russia; I consent to this cross-border transfer. The data is not passed to anyone
+    else except where the law requires it.</p>
+
+    <h2>4. How long</h2>
+    <p>Until the purpose is achieved, but no longer than 1 year from the request, or until I withdraw
+    consent, whichever comes first.</p>
+
+    <h2>5. How to withdraw</h2>
+    <p>The consent applies from the moment the form is sent and can be withdrawn at any time by writing
+    to the operator: {CONTACTS}. Processing stops and the data is destroyed within 10 working days.</p>
+
+    <p>More on how data is handled: <a href="/privacy-policy?lang=en">Privacy Policy</a>.</p>
+</body>
+</html>
+"""
+)

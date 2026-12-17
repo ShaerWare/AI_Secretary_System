@@ -21,7 +21,6 @@ services:
       - GEMINI_API_KEY=${GEMINI_API_KEY:?GEMINI_API_KEY required for CPU mode}
       # Disable CUDA
       - CUDA_VISIBLE_DEVICES=
-    deploy:
-      resources:
-        reservations:
-          devices: []  # No GPU
+    # No GPU: "!reset" drops the base file's nvidia reservation ("devices: []" would be
+    # merged into it and the container would still demand a GPU). Compose >= 2.24.
+    deploy: !reset {}

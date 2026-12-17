@@ -46,7 +46,8 @@ class GeminiEmbeddingProvider(BaseEmbeddingProvider):
     Reuses VLESS proxy from HTTP_PROXY env var if set (for regions where
     Google APIs are blocked).
 
-    Model: text-embedding-004 (768 dims, free tier 1500 req/min).
+    Model: gemini-embedding-001, cut to 768 dims (outputDimensionality). Google retired
+    text-embedding-004 (404 since 2026); the wiki cache is keyed by model and rebuilds itself.
     Batch: up to 100 texts per call.
     """
 
@@ -61,7 +62,7 @@ class GeminiEmbeddingProvider(BaseEmbeddingProvider):
         proxy_url = os.environ.get("HTTP_PROXY") or os.environ.get("http_proxy")
         self._client = httpx.Client(timeout=120.0, proxy=proxy_url)
         self._api_key = api_key
-        self.model_name = "text-embedding-004"
+        self.model_name = "gemini-embedding-001"
         self.dimension = 768
         proxy_info = f", proxy={proxy_url}" if proxy_url else ""
         logger.info(
@@ -77,23 +78,33 @@ class GeminiEmbeddingProvider(BaseEmbeddingProvider):
                 "model": f"models/{self.model_name}",
                 "content": {"parts": [{"text": t}]},
                 "taskType": task_type,
+                "outputDimensionality": self.dimension,
             }
             for t in texts
         ]
         payload = {"requests": requests_body}
 
-        # Retry with backoff (VLESS proxy can be flaky)
+        # Retry with backoff (VLESS proxy can be flaky). 429 = per-minute quota of the free
+        # tier: honour Retry-After, otherwise wait long enough for the minute to roll over.
+        attempts = 5
         last_err = None
-        for attempt in range(3):
+        for attempt in range(attempts):
             try:
-                response = self._client.post(url, json=payload, params={"key": self._api_key})
+                # Key in a header, not "?key=": the URL ends up in httpx errors and our logs
+                response = self._client.post(
+                    url, json=payload, headers={"x-goog-api-key": self._api_key}
+                )
                 response.raise_for_status()
                 data = response.json()
                 return [item["values"] for item in data["embeddings"]]
             except Exception as e:
                 last_err = e
-                if attempt < 2:
+                if attempt < attempts - 1:
                     wait = 2 ** (attempt + 1)
+                    resp = getattr(e, "response", None)
+                    if resp is not None and resp.status_code == 429:
+                        retry_after = resp.headers.get("retry-after", "")
+                        wait = int(retry_after) if retry_after.isdigit() else 30 * (attempt + 1)
                     logger.warning(
                         f"Gemini embedding attempt {attempt + 1} failed: {e}, retrying in {wait}s"
                     )
