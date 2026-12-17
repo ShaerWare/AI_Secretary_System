@@ -222,7 +222,9 @@ services:
     ports:
       - "8005:8005"
     environment:
-      - WHATSAPP_BRIDGE_TOKEN=${WHATSAPP_BRIDGE_TOKEN:?set WHATSAPP_BRIDGE_TOKEN in .env}
+      # Not ":?": compose interpolates every service, so a required var here would break
+      # `docker compose up` even when this profile is off. The bridge refuses to start without it.
+      - WHATSAPP_BRIDGE_TOKEN=${WHATSAPP_BRIDGE_TOKEN:-}
       - WHATSAPP_BRIDGE_HOST=0.0.0.0
       - WHATSAPP_BRIDGE_PORT=8005
       - WHATSAPP_BRIDGE_DATA=/data

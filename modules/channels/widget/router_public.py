@@ -18,6 +18,10 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import Response, StreamingResponse
 
 from cloud_llm_service import CloudLLMService
+from db.database import AsyncSessionLocal
+from db.repositories.consent import ConsentRepository
+from db.retry import retry_on_busy
+from modules.admin.router_legal import LEAD_CONSENT_VERSION
 from modules.channels.widget.service import widget_instance_service
 from modules.chat.service import chat_service
 from modules.core.service import config_service
@@ -449,6 +453,22 @@ async def widget_submit_contacts(request: Request, session_id: str):
 _LEAD_LOCALE_NAMES = {"ru": "🇷🇺 RU", "en": "🇬🇧 EN", "kk": "🇰🇿 KK"}
 
 
+@retry_on_busy()
+async def _record_lead_consent(contact: str, ip: str, user_agent: str) -> None:
+    """Keep proof of the visitor's consent (152-ФЗ, ст. 9): who, which text, when, from where."""
+    async with AsyncSessionLocal() as session:
+        repo = ConsentRepository(session)
+        await repo.grant_consent(
+            user_id=f"lead:{contact}"[:100],  # column is String(100)
+            user_type="landing",
+            consent_type="data_processing",
+            consent_version=LEAD_CONSENT_VERSION,
+            ip_address=(ip or "")[:45] or None,
+            user_agent=user_agent[:500],
+        )
+        await session.commit()
+
+
 @router.post("/widget/lead")
 async def submit_landing_lead(request: Request):
     """Public: landing-page lead form → notify owner via Telegram.
@@ -475,6 +495,11 @@ async def submit_landing_lead(request: Request):
 
     if not name or not contact:
         raise HTTPException(status_code=400, detail="Name and contact are required")
+    # A separate, explicit consent is required before we touch the data (152-ФЗ, ст. 9 ч. 1)
+    if body.get("consent") is not True:
+        raise HTTPException(
+            status_code=400, detail="Consent to personal data processing is required"
+        )
 
     token = os.getenv("LEAD_TELEGRAM_BOT_TOKEN", "").strip()
     chat_id = os.getenv("LEAD_TELEGRAM_CHAT_ID", "").strip()
@@ -488,6 +513,12 @@ async def submit_landing_lead(request: Request):
         or (request.client.host if request.client else "")
     )
 
+    try:
+        await _record_lead_consent(contact, visitor_ip, request.headers.get("user-agent", ""))
+    except Exception:
+        # The lead still goes out; the Telegram message below carries the consent too
+        logger.error("Failed to store landing lead consent", exc_info=True)
+
     lines = [
         "🔔 <b>Новая заявка с лендинга</b>",
         "",
@@ -497,6 +528,7 @@ async def submit_landing_lead(request: Request):
     if role:
         lines.append(f"🎯 <b>Какой ассистент:</b> {html.escape(role)}")
     lines.append(f"🌐 <b>Язык:</b> {_LEAD_LOCALE_NAMES.get(locale, locale or '—')}")
+    lines.append(f"✅ <b>Согласие на обработку ПДн:</b> да, редакция {LEAD_CONSENT_VERSION}")
     if page:
         lines.append(f"🔗 <b>Страница:</b> {html.escape(page)}")
     if visitor_ip:

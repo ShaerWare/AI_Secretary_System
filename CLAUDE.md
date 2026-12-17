@@ -121,6 +121,8 @@ GitHub Actions (`.github/workflows/ci.yml`) on push to `main`/`develop` and PRs:
 
 Always run lint locally before pushing. Protected branches require PR workflow — never push directly to `main`.
 
+**Shipping a change**: the project skill `/пр` (`.claude/skills/пр/`) runs the full release cycle autonomously — PR → merge → deploy (`/opt/ai-secretary/deploy.sh`) → wiki update → close related issues. Use it instead of hand-rolling the PR/deploy sequence.
+
 ## Architecture
 
 > **Interactive architecture map**: [`docs/architecture/architecture-map.html`](docs/architecture/architecture-map.html) (self-contained, open in a browser — search across modules/services/routers) + machine-readable [`docs/architecture/architecture-map.json`](docs/architecture/architecture-map.json). Regenerate from this file when the module/router/service inventory changes.
@@ -265,6 +267,12 @@ LOCAL_ENGINE_TOKEN=                 # shared secret (≥24 chars) for switching 
 LOCAL_ENGINE_REMOTE_URL=            # prod only: workstation orchestrator via the tunnel, http://127.0.0.1:18002
 STT_WHISPER_MODEL=small             # chat mic: faster-whisper size (CPU int8 — never the GPU); prod relays voice to the workstation
 STT_WHISPER_THREADS=                # CPU threads for Whisper (default: half the cores, max 8)
+LEGAL_OPERATOR_NAME=                # personal data operator in /consent (152-ФЗ): legal name, ID line (ИНН/КПП/ОГРН), address, email, phone, site
+LEGAL_OPERATOR_ID=
+LEGAL_OPERATOR_ADDRESS=
+LEGAL_OPERATOR_EMAIL=
+LEGAL_OPERATOR_PHONE=
+LEGAL_OPERATOR_SITE=
 ```
 
 ## Deployment

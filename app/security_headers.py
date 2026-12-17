@@ -60,7 +60,8 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
 
         if self.enabled:
             # Content Security Policy — primary XSS protection
-            if CSP_ENABLED:
+            # A route may set its own, narrower-purpose policy (e.g. the static landing page)
+            if CSP_ENABLED and "content-security-policy" not in response.headers:
                 response.headers["Content-Security-Policy"] = CONTENT_SECURITY_POLICY
 
             # Prevent MIME type sniffing

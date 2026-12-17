@@ -37,6 +37,14 @@ const router = createRouter({
       meta: { title: "Login", public: true },
     },
     {
+      // Landing "Демо админки": straight into the offline demo, the guard below
+      // logs in before anything renders (the component is never shown)
+      path: "/demo",
+      name: "demo",
+      component: LoginView,
+      meta: { title: "Demo", public: true },
+    },
+    {
       path: "/",
       redirect: { name: "chat" },
     },
@@ -204,6 +212,19 @@ const LVL: Record<string, number> = { view: 1, edit: 2, manage: 3 };
 // Navigation guard for authentication and authorization
 router.beforeEach((to, from, next) => {
   const authStore = useAuthStore();
+
+  if (to.name === "demo") {
+    if (localStorage.getItem("admin_token")) {
+      // An existing session may still have requests in flight (a 401 would log out
+      // the new demo session) and cached data: drop it and start clean on #/demo.
+      localStorage.removeItem("admin_token");
+      window.location.reload();
+      return;
+    }
+    // admin/admin always opens the offline demo (stores/auth.ts)
+    authStore.login("admin", "admin").then(() => next({ name: "chat" }));
+    return;
+  }
 
   // Check if route requires auth
   const isPublicRoute = to.meta.public === true;
