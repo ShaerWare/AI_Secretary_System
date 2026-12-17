@@ -16,6 +16,8 @@ ssh root@91.188.238.39 "cd /opt/ai-secretary && venv/bin/alembic upgrade head"
 
 **IMPORTANT**: Nginx serves the admin panel from `/var/www/admin-ai-sekretar24/`, NOT from `/opt/ai-secretary/admin/dist/` (the architecture diagram shows the FastAPI fallback). A manual build must be rsynced there.
 
+**Caching.** The orchestrator serves `admin/dist` through `app/static_files.py`: `index.html`, `sw.js`, `manifest.json` get `Cache-Control: no-cache` (revalidated by ETag on every load), fingerprinted `assets/*` — `immutable` for a year. Before that `index.html` had no Cache-Control and browsers kept the previous bundle for hours after a deploy (new routes such as `#/demo` fell through to the login page).
+
 **Production vs demo build.** Do **not** check with `grep setupDemoInterceptor`: `admin/src/api/client.ts` can switch demo mode on at runtime (`activateDemoMode()`, e.g. an admin/admin login, see [frontend-admin](frontend-admin.md)) through a lazy `import("./demo/index")`, so that name is in **every** bundle. The reliable marker is the base path in `dist/index.html`: production references `/admin/assets/…`, demo builds `/full/` or `/cloud/`. A demo build in the production folder shows up as a white login screen; recovery — build again without `VITE_DEMO_MODE` (or copy back `/var/www/admin-ai-sekretar24`) and restart.
 
 The old server also had GitHub-push auto-deploy (`ai-secretary-webhook.service`); it was not verified on the new one — deploy by hand.

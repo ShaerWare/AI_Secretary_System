@@ -2897,7 +2897,7 @@ watch(() => cc.isProcessing.value, (processing, wasProcesing) => {
                   {{ session.last_message || 'No messages' }}
                 </p>
                 <p class="text-xs text-muted-foreground mt-1">
-                  {{ session.message_count }} messages
+                  {{ t('chatView.messagesCount', { n: session.message_count }) }}
                 </p>
               </div>
 
@@ -3087,7 +3087,7 @@ class="w-4 h-4 rounded border flex items-center justify-center shrink-0"
               'w-8 h-8 rounded-lg flex items-center justify-center transition-colors',
               showZenLlmMenu ? 'bg-primary/20 text-primary' : 'text-muted-foreground hover:bg-secondary/50'
             ]"
-            :title="t('chat.selectLlm')"
+            :title="t('chatView.selectLlm')"
             @click.stop="showZenLlmMenu = !showZenLlmMenu"
           >
             <Brain class="w-4 h-4" />
@@ -3104,7 +3104,7 @@ class="w-4 h-4 rounded border flex items-center justify-center shrink-0"
               ]"
               @click="selectedLlmBackend = ''; showZenLlmMenu = false"
             >
-              <span>{{ t('chat.defaultLlm') }}</span>
+              <span>{{ t('chatView.defaultLlm') }}</span>
               <Check v-if="selectedLlmBackend === ''" class="w-3.5 h-3.5 ml-auto text-primary" />
             </button>
             <button
@@ -3607,7 +3607,7 @@ class="w-4 h-4 rounded border flex items-center justify-center shrink-0"
           </template>
           <div class="hidden sm:flex items-center gap-3 text-xs text-muted-foreground">
             <span>
-              {{ messages.length }} messages
+              {{ t('chatView.messagesCount', { n: messages.length }) }}
               <span v-if="currentSession.system_prompt && !isWorkroomChat" class="ml-1 text-primary">(custom prompt)</span>
             </span>
             <span
@@ -3718,9 +3718,9 @@ class="w-4 h-4 rounded border flex items-center justify-center shrink-0"
             <select
               v-model="selectedLlmBackend"
               class="px-2 py-1 text-sm bg-secondary rounded-lg focus:outline-none focus:ring-2 focus:ring-primary border-none cursor-pointer"
-              :title="t('chat.selectLlm')"
+              :title="t('chatView.selectLlm')"
             >
-              <option value="">{{ t('chat.defaultLlm') }}</option>
+              <option value="">{{ t('chatView.defaultLlm') }}</option>
               <option v-for="option in availableLlmOptions" :key="option.value" :value="option.value">
                 {{ option.label }}
               </option>
@@ -4227,7 +4227,7 @@ class="w-4 h-4 rounded border flex items-center justify-center shrink-0"
               ref="messageInputRef"
               v-model="inputMessage"
               data-tour="input"
-              :placeholder="isReadOnly ? t('chatView.readOnlyHint') : 'Type a message...'"
+              :placeholder="isReadOnly ? t('chatView.readOnlyHint') : t('chatView.welcomeInputPlaceholder')"
               rows="1"
               class="flex-1 p-3 bg-secondary rounded-lg focus:outline-none focus:ring-2 focus:ring-primary resize-none max-h-[288px] overflow-y-auto sm:order-3"
               :disabled="isStreaming || isRecording || isReadOnly"

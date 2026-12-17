@@ -1,29 +1,56 @@
 import type { DemoRoute } from './types'
+import { minutesAgo, daysAgo } from './store'
+
+const demoCalls = [
+  {
+    id: 'call-1', direction: 'incoming', state: 'completed', caller_number: '+77011234567',
+    started_at: minutesAgo(42), answered_at: minutesAgo(42), ended_at: minutesAgo(39), duration_seconds: 184,
+    transcript_preview: 'Клиент спросил про автомат ABB на 630А, ассистент предложил подготовить КП и выслать в WhatsApp',
+    sms_sent: true,
+  },
+  {
+    id: 'call-2', direction: 'incoming', state: 'missed', caller_number: '+77027654321',
+    started_at: minutesAgo(180), answered_at: null, ended_at: minutesAgo(179), duration_seconds: 0,
+    transcript_preview: null, sms_sent: true,
+  },
+  {
+    id: 'call-3', direction: 'outgoing', state: 'completed', caller_number: '+77015550011',
+    started_at: daysAgo(1), answered_at: daysAgo(1), ended_at: daysAgo(1), duration_seconds: 96,
+    transcript_preview: 'Напоминание о встрече по поставке кабеля ВВГнг — клиент подтвердил', sms_sent: false,
+  },
+]
+
+const demoSms = [
+  { id: 1, direction: 'outgoing', number: '+77027654321', text: 'Здравствуйте! Вы звонили в компанию, мы перезвоним в течение 15 минут.', sent_at: minutesAgo(178), status: 'sent' },
+  { id: 2, direction: 'incoming', number: '+77027654321', text: 'Спасибо, жду звонка', sent_at: minutesAgo(170), status: 'received' },
+  { id: 3, direction: 'outgoing', number: '+77011234567', text: 'КП по автомату ABB 630А подготовлено, ссылка придёт в WhatsApp после проверки менеджером.', sent_at: minutesAgo(38), status: 'sent' },
+]
 
 export const gsmRoutes: DemoRoute[] = [
   {
     method: 'GET',
     pattern: /^\/admin\/gsm\/status$/,
     handler: () => ({
-      state: 'disconnected',
-      signal_strength: null,
-      signal_percent: null,
-      sim_status: null,
-      network_name: null,
-      network_registered: false,
-      phone_number: null,
+      state: 'ready',
+      signal_strength: 22,
+      signal_percent: 71,
+      sim_status: 'READY',
+      network_name: 'Beeline KZ',
+      network_registered: true,
+      phone_number: '+77070000000',
       at_port: '/dev/ttyUSB2',
       audio_port: '/dev/ttyUSB4',
-      module_info: null,
-      last_error: 'GSM module not connected (demo mode)',
+      module_info: 'SIMCOM SIM7600E-H',
+      last_error: null,
+      network_mode: 'LTE',
     }),
   },
   {
     method: 'POST',
     pattern: /^\/admin\/gsm\/initialize$/,
     handler: () => ({
-      status: 'error',
-      message: 'GSM module not available in demo mode',
+      status: 'ok',
+      message: 'Модуль инициализирован (демо)',
     }),
   },
   {
@@ -61,8 +88,8 @@ export const gsmRoutes: DemoRoute[] = [
     method: 'GET',
     pattern: /^\/admin\/gsm\/calls$/,
     handler: () => ({
-      calls: [],
-      total: 0,
+      calls: demoCalls,
+      total: demoCalls.length,
       limit: 50,
       offset: 0,
     }),
@@ -92,8 +119,8 @@ export const gsmRoutes: DemoRoute[] = [
     method: 'GET',
     pattern: /^\/admin\/gsm\/sms$/,
     handler: () => ({
-      messages: [],
-      total: 0,
+      messages: demoSms,
+      total: demoSms.length,
       limit: 50,
       offset: 0,
     }),
@@ -111,18 +138,97 @@ export const gsmRoutes: DemoRoute[] = [
     pattern: /^\/admin\/gsm\/at$/,
     handler: ({ body }) => ({
       command: (body as { command: string }).command,
-      response: ['ERROR: GSM module not connected (demo mode)'],
-      success: false,
-      error: 'Module disconnected',
+      response: ['OK'],
+      success: true,
     }),
   },
   {
     method: 'GET',
     pattern: /^\/admin\/gsm\/ports$/,
     handler: () => ({
-      usb_ports: [],
+      usb_ports: ['/dev/ttyUSB0', '/dev/ttyUSB1', '/dev/ttyUSB2', '/dev/ttyUSB3', '/dev/ttyUSB4'],
       acm_ports: [],
-      total: 0,
+      total: 5,
+    }),
+  },
+  {
+    method: 'GET',
+    pattern: /^\/admin\/gsm\/calls\/([^/]+)$/,
+    handler: ({ matches }) => demoCalls.find(c => c.id === matches[1]) ?? null,
+  },
+  {
+    method: 'GET',
+    pattern: /^\/admin\/gsm\/conversations$/,
+    handler: () => {
+      const numbers = [...new Set([...demoCalls.map(c => c.caller_number), ...demoSms.map(m => m.number)])]
+      const conversations = numbers.map(number => {
+        const sms = demoSms.filter(m => m.number === number)
+        const calls = demoCalls.filter(c => c.caller_number === number)
+        const last = sms[sms.length - 1]
+        return {
+          number,
+          last_message: last?.text ?? (calls[0]?.transcript_preview || 'Звонок'),
+          last_direction: last?.direction ?? calls[0]?.direction ?? 'incoming',
+          last_time: last?.sent_at ?? calls[0]?.started_at ?? null,
+          message_count: sms.length,
+          call_count: calls.length,
+        }
+      })
+      return { conversations, total: conversations.length, limit: 50, offset: 0 }
+    },
+  },
+  {
+    method: 'GET',
+    pattern: /^\/admin\/gsm\/conversations\/([^/]+)$/,
+    handler: ({ matches }) => {
+      const number = decodeURIComponent(matches[1])
+      return {
+        number,
+        messages: demoSms.filter(m => m.number === number),
+        calls: demoCalls.filter(c => c.caller_number === number),
+      }
+    },
+  },
+  {
+    method: 'GET',
+    pattern: /^\/admin\/gsm\/voice-call\/config$/,
+    handler: () => ({
+      available: true,
+      auto_answer: true,
+      auto_answer_rings: 2,
+      greeting: 'Здравствуйте! Вы позвонили в компанию. Я голосовой ассистент, чем могу помочь?',
+      system_prompt: 'Ты — голосовой ассистент отдела продаж. Отвечай коротко, цены называй только из каталога.',
+      tts_voice: 'xtts',
+      piper_voice: 'irina',
+      rag_mode: 'all',
+      knowledge_collection_ids: [],
+      llm_backend: null,
+      sms_auto_reply: true,
+      stt_available: true,
+      tts_xtts_available: true,
+      tts_piper_available: true,
+    }),
+  },
+  {
+    method: 'PUT',
+    pattern: /^\/admin\/gsm\/voice-call\/config$/,
+    handler: ({ body }) => ({ available: true, ...(body as object) }),
+  },
+  {
+    method: 'GET',
+    pattern: /^\/admin\/gsm\/voice-call\/status$/,
+    handler: () => ({
+      available: true,
+      active: false,
+      auto_answer: true,
+      tts_voice: 'xtts',
+      piper_voice: 'irina',
+      rag_mode: 'all',
+      stt_available: true,
+      tts_xtts_available: true,
+      tts_piper_available: true,
+      pcm_connected: true,
+      session_id: null,
     }),
   },
 ]

@@ -21,7 +21,7 @@ const mockDocs: WikiDoc[] = [
     source_type: 'wiki',
     file_size_bytes: 4200,
     section_count: 8,
-    collection_id: null,
+    collection_id: 1,
     owner_id: null,
     created: '2025-12-01T10:00:00Z',
     updated: '2026-01-15T14:30:00Z',
@@ -33,7 +33,7 @@ const mockDocs: WikiDoc[] = [
     source_type: 'wiki',
     file_size_bytes: 3100,
     section_count: 6,
-    collection_id: null,
+    collection_id: 1,
     owner_id: null,
     created: '2025-12-05T09:00:00Z',
     updated: '2026-01-20T11:00:00Z',
@@ -45,7 +45,7 @@ const mockDocs: WikiDoc[] = [
     source_type: 'wiki',
     file_size_bytes: 2800,
     section_count: 5,
-    collection_id: null,
+    collection_id: 1,
     owner_id: null,
     created: '2025-12-10T08:00:00Z',
     updated: '2026-02-01T16:00:00Z',
@@ -57,7 +57,7 @@ const mockDocs: WikiDoc[] = [
     source_type: 'wiki',
     file_size_bytes: 3500,
     section_count: 7,
-    collection_id: null,
+    collection_id: 1,
     owner_id: null,
     created: '2025-12-15T12:00:00Z',
     updated: '2026-02-10T09:00:00Z',
@@ -69,7 +69,7 @@ const mockDocs: WikiDoc[] = [
     source_type: 'wiki',
     file_size_bytes: 1900,
     section_count: 4,
-    collection_id: null,
+    collection_id: 1,
     owner_id: null,
     created: '2026-01-05T10:00:00Z',
     updated: '2026-02-15T13:00:00Z',
@@ -270,7 +270,55 @@ FAQ управляется через API (\`/admin/faq\`). Записи хра�
 `,
 }
 
+const mockCollections = [
+  { id: 1, name: 'Документация проекта', slug: 'project-docs', description: 'Архитектура, деплой, настройка LLM и ботов', enabled: true, owner_id: null, document_count: 5 },
+  { id: 2, name: 'Каталог и прайсы', slug: 'catalog', description: 'Карточки товаров и условия поставки для ответов клиентам', enabled: true, owner_id: null, document_count: 1240 },
+  { id: 3, name: 'Новости рынка (RSS)', slug: 'rss-news', description: 'Ленты отраслевых новостей, обновляются автоматически', enabled: true, owner_id: null, document_count: 386 },
+  { id: 101, name: 'Гражданский кодекс РФ', slug: 'ru-gk', description: 'Части 1–4 ГК РФ', enabled: true, owner_id: null, document_count: 1551 },
+  { id: 102, name: 'Налоговый кодекс РК', slug: 'kz-nk', description: 'Налоговый кодекс Республики Казахстан (ред. 2026)', enabled: true, owner_id: null, document_count: 842 },
+  { id: 103, name: 'SEO от А до Я', slug: 'ru-sbup-seo', description: 'Руководство по продвижению сайтов', enabled: true, owner_id: null, document_count: 64 },
+  { id: 4, name: 'Мои заметки', slug: 'my-notes', description: 'Личная коллекция — видна только владельцу', enabled: true, owner_id: 1, document_count: 12 },
+].map(c => ({ ...c, created: '2026-09-01T10:00:00Z', updated: '2026-12-10T08:00:00Z' }))
+
 export const wikiRoutes: DemoRoute[] = [
+  {
+    method: 'GET',
+    pattern: /^\/admin\/wiki-rag\/collections$/,
+    handler: () => ({ collections: mockCollections }),
+  },
+  {
+    method: 'POST',
+    pattern: /^\/admin\/wiki-rag\/collections$/,
+    handler: ({ body }) => {
+      const b = (body || {}) as { name?: string; slug?: string; description?: string }
+      const c = {
+        id: Math.max(...mockCollections.map(x => x.id)) + 1,
+        name: b.name || 'Новая коллекция',
+        slug: b.slug || `collection-${Date.now()}`,
+        description: b.description || '',
+        enabled: true,
+        owner_id: 1,
+        document_count: 0,
+        created: new Date().toISOString(),
+        updated: new Date().toISOString(),
+      }
+      mockCollections.push(c)
+      return { status: 'ok', collection: c }
+    },
+  },
+  {
+    method: 'GET',
+    pattern: /^\/admin\/wiki-rag\/collections\/(\d+)$/,
+    handler: ({ matches }) => ({ collection: mockCollections.find(c => c.id === Number(matches[1])) ?? null }),
+  },
+  {
+    method: 'GET',
+    pattern: /^\/admin\/wiki-rag\/stats$/,
+    handler: () => ({
+      stats: { sections_indexed: 18420, files_indexed: 4100, unique_tokens: 96300, available: true },
+      source_files: mockDocs.map(d => d.filename),
+    }),
+  },
   {
     method: 'GET',
     pattern: /^\/admin\/wiki-rag\/documents$/,

@@ -8,7 +8,7 @@ import { llmRoutes, initLlmData } from './llm'
 import { ttsRoutes, createMinimalWav } from './tts'
 import { faqRoutes, initFaqData } from './faq'
 import { wikiRoutes } from './wiki'
-import { chatRoutes, initChatData } from './chat'
+import { chatRoutes, initChatData, demoReply } from './chat'
 import { telegramRoutes, initTelegramData } from './telegram'
 import { widgetRoutes, initWidgetData } from './widget'
 import { gsmRoutes } from './gsm'
@@ -29,10 +29,12 @@ import { kanbanRoutes } from './kanban'
 import { workspaceRoutes } from './workspace'
 import { workroomRoutes } from './workroom'
 import { networkRoutes } from './network'
+import { extrasRoutes } from './extras'
 
 // All routes — order matters: more specific patterns first
 const allRoutes: DemoRoute[] = [
   ...claudeCodeRoutes,
+  ...extrasRoutes,
   ...authRoutes,
   ...amocrmRoutes,
   ...outboundRoutes,
@@ -93,12 +95,13 @@ function createStreamResponse(content: string): Response {
 
       // Stream content chunk by chunk
       for (const chunk of chunks) {
-        controller.enqueue(encoder.encode(`data: {"type":"content","content":"${chunk.replace(/"/g, '\\"')} "}\n\n`))
+        controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: 'content', content: chunk + ' ' })}\n\n`))
         await new Promise(r => setTimeout(r, 80))
       }
 
       // Done
-      controller.enqueue(encoder.encode(`data: {"type":"message","message":{"id":"${Date.now()}","role":"assistant","content":"${content.replace(/"/g, '\\"')}","timestamp":"${new Date().toISOString()}"}}\n\n`))
+      const message = { id: String(Date.now()), role: 'assistant', content, timestamp: new Date().toISOString() }
+      controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: 'message', message })}\n\n`))
       controller.enqueue(encoder.encode('data: [DONE]\n\n'))
       controller.close()
     },
@@ -202,10 +205,8 @@ export function setupDemoInterceptor() {
         return createBlobResponse()
       }
 
-      if (data === '__STREAM__') {
-        return createStreamResponse(
-          'Спасибо за ваше сообщение! Я обработала ваш запрос. Чем ещё могу помочь?'
-        )
+      if (typeof data === 'string' && data.startsWith('__STREAM__')) {
+        return createStreamResponse(data.slice('__STREAM__'.length) || demoReply(''))
       }
 
       return new Response(JSON.stringify(data), {
