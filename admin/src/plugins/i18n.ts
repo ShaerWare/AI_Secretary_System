@@ -236,6 +236,7 @@ const messages = {
     },
     // Wiki
     wiki: {
+      documents: "Документы",
       title: "Wiki проекта",
       search: "Поиск по страницам...",
       noPages: "Страницы не найдены",
@@ -298,6 +299,10 @@ const messages = {
     },
     // Common
     common: {
+      refresh: "Обновить",
+      date: "Дата",
+      status: "Статус",
+      deleted: "Удалено",
       save: "Сохранить",
       cancel: "Отмена",
       delete: "Удалить",
@@ -390,6 +395,12 @@ const messages = {
       replay: "Как пользоваться чатом",
     },
     chatView: {
+      messagesCount: "Сообщений: {n}",
+      assistantNewBadge: "новый",
+      noUsersToShare: "Нет пользователей, с которыми можно поделиться",
+      switchAssistant: "Сменить ассистента",
+      welcomeInputPlaceholder: "Спросите что угодно...",
+      yourChats: "Ваши чаты",
       title: "Ассистенты",
       newChat: "Новый чат",
       deleteChat: "Удалить чат",
@@ -760,6 +771,7 @@ const messages = {
     },
     // Telegram
     telegram: {
+      stopFailed: "Не удалось остановить бота",
       title: "Telegram бот",
       description: "Настройка Telegram ботов для общения с AI-ассистентом",
       bots: "Боты",
@@ -1001,6 +1013,16 @@ const messages = {
     },
     // WhatsApp
     whatsapp: {
+      allPhones: "Все номера",
+      allowedPhonesHint: "Если список пуст — бот отвечает всем",
+      autoStart: "Автозапуск",
+      noBlockedPhones: "Нет заблокированных номеров",
+      noPhoneId: "Phone Number ID не задан",
+      phonesPlaceholder: "По одному номеру на строку, например 77011234567",
+      stopFailed: "Не удалось остановить бота",
+      systemPromptDefault: "Используется промпт по умолчанию",
+      tts: "Голосовые ответы",
+      ttsEnabled: "Отвечать голосом",
       title: "WhatsApp бот",
       description: "Настройка WhatsApp ботов для общения с AI-ассистентом",
       provider: "Способ подключения",
@@ -2258,6 +2280,7 @@ const messages = {
     },
     // Wiki
     wiki: {
+      documents: "Documents",
       title: "Project Wiki",
       search: "Search pages...",
       noPages: "No pages found",
@@ -2319,6 +2342,10 @@ const messages = {
     },
     // Common
     common: {
+      refresh: "Refresh",
+      date: "Date",
+      status: "Status",
+      deleted: "Deleted",
       save: "Save",
       cancel: "Cancel",
       delete: "Delete",
@@ -2411,6 +2438,12 @@ const messages = {
       replay: "How to use the chat",
     },
     chatView: {
+      messagesCount: "{n} messages",
+      assistantNewBadge: "new",
+      noUsersToShare: "No users to share with",
+      switchAssistant: "Switch assistant",
+      welcomeInputPlaceholder: "Ask anything...",
+      yourChats: "Your chats",
       title: "Assistants",
       newChat: "New Chat",
       deleteChat: "Delete chat",
@@ -2780,6 +2813,7 @@ const messages = {
     },
     // Telegram
     telegram: {
+      stopFailed: "Failed to stop the bot",
       title: "Telegram Bot",
       description: "Configure Telegram bots to chat with AI assistant",
       bots: "Bots",
@@ -3021,6 +3055,16 @@ const messages = {
     },
     // WhatsApp
     whatsapp: {
+      allPhones: "All numbers",
+      allowedPhonesHint: "If the list is empty, the bot replies to everyone",
+      autoStart: "Auto-start",
+      noBlockedPhones: "No blocked numbers",
+      noPhoneId: "Phone Number ID not set",
+      phonesPlaceholder: "One number per line, e.g. 77011234567",
+      stopFailed: "Failed to stop the bot",
+      systemPromptDefault: "Default prompt is used",
+      tts: "Voice replies",
+      ttsEnabled: "Reply with voice",
       title: "WhatsApp Bot",
       description: "Configure WhatsApp bots to chat with AI assistant",
       provider: "Connection method",
@@ -4275,6 +4319,7 @@ const messages = {
     },
     // Wiki
     wiki: {
+      documents: "Құжаттар",
       title: "Жоба Wiki",
       search: "Беттерді іздеу...",
       noPages: "Беттер табылмады",
@@ -4337,6 +4382,10 @@ const messages = {
     },
     // Common
     common: {
+      refresh: "Жаңарту",
+      date: "Күні",
+      status: "Күйі",
+      deleted: "Жойылды",
       save: "Сақтау",
       cancel: "Бас тарту",
       delete: "Жою",
@@ -4429,6 +4478,12 @@ const messages = {
       replay: "Чатты қалай пайдалану керек",
     },
     chatView: {
+      messagesCount: "Хабарламалар: {n}",
+      assistantNewBadge: "жаңа",
+      noUsersToShare: "Бөлісетін пайдаланушылар жоқ",
+      switchAssistant: "Ассистентті ауыстыру",
+      welcomeInputPlaceholder: "Кез келген сұрақ қойыңыз...",
+      yourChats: "Сіздің чаттарыңыз",
       title: "Көмекшілер",
       newChat: "Жаңа чат",
       deleteChat: "Чатты жою",
@@ -4798,6 +4853,7 @@ const messages = {
     },
     // Telegram
     telegram: {
+      stopFailed: "Ботты тоқтату мүмкін болмады",
       title: "Telegram бот",
       description: "AI-ассистентпен сөйлесу үшін Telegram боттарын баптау",
       bots: "Боттар",
@@ -5039,6 +5095,16 @@ const messages = {
     },
     // WhatsApp
     whatsapp: {
+      allPhones: "Барлық нөмірлер",
+      allowedPhonesHint: "Тізім бос болса — бот барлығына жауап береді",
+      autoStart: "Автоіске қосу",
+      noBlockedPhones: "Бұғатталған нөмірлер жоқ",
+      noPhoneId: "Phone Number ID орнатылмаған",
+      phonesPlaceholder: "Әр жолға бір нөмір, мысалы 77011234567",
+      stopFailed: "Ботты тоқтату мүмкін болмады",
+      systemPromptDefault: "Әдепкі промпт қолданылады",
+      tts: "Дауыстық жауаптар",
+      ttsEnabled: "Дауыспен жауап беру",
       title: "WhatsApp бот",
       description: "AI-ассистентпен сөйлесу үшін WhatsApp боттарын баптау",
       provider: "Қосылу тәсілі",

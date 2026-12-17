@@ -53,7 +53,7 @@ export interface ChatSessionData {
   system_prompt?: string
   pinned: boolean
   context_files?: { name: string; content: string }[]
-  source: 'admin' | 'telegram' | 'widget' | 'whatsapp' | null
+  source: 'admin' | 'telegram' | 'widget' | 'whatsapp' | 'mobile' | 'assistant' | null
   source_id?: string
   created: string
   updated: string

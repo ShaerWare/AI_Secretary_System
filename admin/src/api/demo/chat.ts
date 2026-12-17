@@ -5,32 +5,47 @@ import type { ChatSessionData } from './store'
 const defaultSessions: ChatSessionData[] = [
   {
     id: 'session-admin-1',
-    title: 'Тест админки',
+    title: 'Что умеет ассистент',
     pinned: true,
     source: 'admin',
     source_id: undefined,
     created: daysAgo(2),
     updated: minutesAgo(30),
     messages: [
-      { id: 'msg-1', role: 'user', content: 'Привет! Проверяю как работает чат.', timestamp: daysAgo(2) },
-      { id: 'msg-2', role: 'assistant', content: 'Здравствуйте! Я — Анна, ваш AI-секретарь. Чат работает корректно. Чем могу помочь?', timestamp: daysAgo(2) },
-      { id: 'msg-3', role: 'user', content: 'Какие функции у тебя есть?', timestamp: minutesAgo(35) },
-      { id: 'msg-4', role: 'assistant', content: 'Я умею:\n• Отвечать на вопросы клиентов 24/7\n• Синтезировать речь (TTS)\n• Распознавать речь (STT)\n• Работать в Telegram и на сайте\n• Записывать на приём\n• Принимать оплату\n\nЧто именно вас интересует?', timestamp: minutesAgo(34) },
+      { id: 'msg-1', role: 'user', content: 'Привет! Что ты умеешь?', timestamp: daysAgo(2) },
+      { id: 'msg-2', role: 'assistant', content: 'Здравствуйте! Я — AI-секретарь вашей компании. Коротко о главном:\n\n• **Отвечаю клиентам** в WhatsApp, Telegram и в виджете на сайте — 24/7, по вашей базе знаний\n• **Готовлю коммерческие предложения** прямо из переписки: беру товары и цены из живого каталога, менеджер утверждает КП одной кнопкой\n• **Помню клиентов** между диалогами — карточка клиента в CRM\n• **Ищу по базе знаний**: документы, кодексы, RSS-ленты, Google Drive\n• **Работаю с командой** в рабочем Telegram-боте: проекты, файлы, ветки чатов\n\nС чего начнём?', timestamp: daysAgo(2) },
+      { id: 'msg-3', role: 'user', content: 'Как работает КП из WhatsApp?', timestamp: minutesAgo(35) },
+      { id: 'msg-4', role: 'assistant', content: 'Клиент пишет в WhatsApp, например: «Нужен автомат ABB на 630А, 2 штуки».\n\n1. Я нахожу позицию в каталоге и проверяю наличие по фиду склада\n2. Собираю черновик КП с ценами только из каталога — ничего не выдумываю\n3. Менеджер получает уведомление в Telegram и жмёт «Утвердить», «Изменить» или «Отменить»\n4. После утверждения клиент получает ссылку на КП\n\nОчередь черновиков — в разделе **CRM → Подтверждение** и **CRM → КП**.', timestamp: minutesAgo(34) },
+    ],
+  },
+  {
+    id: 'session-wa-1',
+    title: 'WhatsApp: ТОО «Энергосервис»',
+    pinned: false,
+    source: 'whatsapp',
+    source_id: '77011234567',
+    created: daysAgo(1),
+    updated: minutesAgo(45),
+    messages: [
+      { id: 'msg-5', role: 'user', content: 'Здравствуйте, есть автомат АВР на 630А в наличии?', timestamp: daysAgo(1) },
+      { id: 'msg-6', role: 'assistant', content: 'Здравствуйте! Да, есть ввод резерва ABB NXZM-630S/3B 3P 630A — в наличии на складе. Подготовить коммерческое предложение?', timestamp: daysAgo(1) },
+      { id: 'msg-7', role: 'user', content: 'Да, на 2 штуки, с доставкой в Алматы', timestamp: minutesAgo(50) },
+      { id: 'msg-8', role: 'assistant', content: 'Принято! Готовлю КП на 2 шт. с доставкой в Алматы. Менеджер проверит его и пришлёт вам ссылку в этот чат.', timestamp: minutesAgo(49) },
     ],
   },
   {
     id: 'session-tg-1',
-    title: 'Клиент Telegram: Алексей',
+    title: 'Telegram: Алексей',
     pinned: false,
     source: 'telegram',
     source_id: '123456789',
     created: daysAgo(1),
     updated: minutesAgo(120),
     messages: [
-      { id: 'msg-5', role: 'user', content: 'Добрый день! Сколько стоит подключение?', timestamp: daysAgo(1) },
-      { id: 'msg-6', role: 'assistant', content: 'Добрый день, Алексей! Наши тарифы:\n\n• Базовый — 5 000 ₽/мес\n• Бизнес — 15 000 ₽/мес\n• Премиум — 30 000 ₽/мес\n\nКакой тариф вас интересует?', timestamp: daysAgo(1) },
-      { id: 'msg-7', role: 'user', content: 'Бизнес тариф. Что в него входит?', timestamp: minutesAgo(125) },
-      { id: 'msg-8', role: 'assistant', content: 'Тариф «Бизнес» (15 000 ₽/мес) включает:\n\n✅ До 3 ботов (Telegram/сайт)\n✅ Клонирование голоса (XTTS v2)\n✅ Приоритетная поддержка\n✅ 10 000 сообщений/мес\n✅ Аналитика и отчёты\n\nОформить подключение?', timestamp: minutesAgo(124) },
+      { id: 'msg-9', role: 'user', content: 'Добрый день! Можно поставить ассистента на свой сервер?', timestamp: daysAgo(1) },
+      { id: 'msg-10', role: 'assistant', content: 'Добрый день, Алексей! Да: система разворачивается у вас (Docker), работает с локальной моделью на GPU или с облачными LLM. Доступ из интернета — через собственный туннель, без белого IP.\n\nРассказать про требования к железу?', timestamp: daysAgo(1) },
+      { id: 'msg-11', role: 'user', content: 'Да, какая видеокарта нужна?', timestamp: minutesAgo(125) },
+      { id: 'msg-12', role: 'assistant', content: 'Для локальной модели хватает карты с 12 ГБ памяти (например, RTX 3060): модель Qwen + клонирование голоса. Без видеокарты система тоже работает — через облачных провайдеров (Gemini, Claude, OpenAI, DeepSeek).', timestamp: minutesAgo(124) },
     ],
   },
   {
@@ -42,28 +57,42 @@ const defaultSessions: ChatSessionData[] = [
     created: daysAgo(0),
     updated: minutesAgo(15),
     messages: [
-      { id: 'msg-9', role: 'user', content: 'Здравствуйте, хочу узнать о вашем продукте', timestamp: minutesAgo(20) },
-      { id: 'msg-10', role: 'assistant', content: 'Здравствуйте! AI-секретарь — это виртуальный помощник для бизнеса. Он работает 24/7, отвечает на звонки и сообщения, записывает клиентов и принимает оплату.\n\nЧто вас интересует больше всего?', timestamp: minutesAgo(19) },
-      { id: 'msg-11', role: 'user', content: 'Можно попробовать демо?', timestamp: minutesAgo(16) },
-      { id: 'msg-12', role: 'assistant', content: 'Конечно! Вы можете:\n\n1. Попробовать демо-версию прямо сейчас на ai-sekretar24.ru\n2. Написать нашему боту @ai_support_bot в Telegram\n3. Заказать бесплатную консультацию\n\nВыбирайте удобный вариант!', timestamp: minutesAgo(15) },
+      { id: 'msg-13', role: 'user', content: 'Нужен кабель ВВГнг 3х2.5, 500 метров', timestamp: minutesAgo(20) },
+      { id: 'msg-14', role: 'assistant', content: 'Нашла в каталоге: **ВВГнг(А)-LS 3х2.5** — есть на складе. Цену и сроки поставки на 500 м уточнит менеджер в КП. Оставите телефон или WhatsApp для связи?', timestamp: minutesAgo(19) },
+      { id: 'msg-15', role: 'user', content: '+7 701 555 00 11, WhatsApp', timestamp: minutesAgo(16) },
+      { id: 'msg-16', role: 'assistant', content: 'Спасибо! Передала заявку менеджеру — КП придёт в WhatsApp на +7 701 555 00 11.', timestamp: minutesAgo(15) },
     ],
   },
   {
-    id: 'session-wa-1',
-    title: 'WhatsApp: Мария',
+    id: 'session-assistant-1',
+    title: 'Юрист РФ: договор поставки',
     pinned: false,
-    source: 'whatsapp',
-    source_id: '79001234567',
-    created: daysAgo(1),
-    updated: minutesAgo(45),
+    source: 'assistant',
+    source_id: 'lawyer-ru',
+    created: daysAgo(3),
+    updated: daysAgo(3),
     messages: [
-      { id: 'msg-13', role: 'user', content: 'Привет! Видела рекламу, хочу узнать подробнее', timestamp: daysAgo(1) },
-      { id: 'msg-14', role: 'assistant', content: 'Привет, Мария! Рада, что заинтересовались. AI-секретарь — это виртуальный помощник, который работает 24/7: отвечает клиентам, записывает на приём, принимает оплату.\n\nЧто вас интересует?', timestamp: daysAgo(1) },
-      { id: 'msg-15', role: 'user', content: 'Какая цена?', timestamp: minutesAgo(50) },
-      { id: 'msg-16', role: 'assistant', content: 'Тарифы:\n\n*Базовый* — 5 000 ₽/мес\n*Бизнес* — 15 000 ₽/мес\n*Премиум* — 30 000 ₽/мес\n\nЕсть бесплатный пробный период 7 дней. Хотите попробовать?', timestamp: minutesAgo(49) },
+      { id: 'msg-17', role: 'user', content: 'Какой срок исковой давности по договору поставки?', timestamp: daysAgo(3) },
+      { id: 'msg-18', role: 'assistant', content: 'Общий срок исковой давности — **три года** (ст. 196 ГК РФ). Он начинает течь со дня, когда лицо узнало или должно было узнать о нарушении своего права (ст. 200 ГК РФ). Для договора поставки специального срока нет — применяется общий.\n\n_Источник: коллекция «Гражданский кодекс РФ»._', timestamp: daysAgo(3) },
     ],
   },
 ]
+
+/** Reply for a message typed in the demo chat: picks a topic by keywords. */
+export function demoReply(text: string): string {
+  const q = (text || '').toLowerCase()
+  if (/кп|коммерческ|предложени|offer|quote/.test(q))
+    return 'Это демо-режим, поэтому КП я не создаю. В рабочей системе я соберу черновик КП из диалога по живому каталогу, а менеджер утвердит его в Telegram или в разделе CRM → КП.'
+  if (/цен|стоим|прайс|наличи|склад|price|stock/.test(q))
+    return 'Цены и наличие я беру только из живого каталога и фида склада — по памяти ничего не называю. В демо каталог не подключён, но в CRM → Подтверждение видно, как выглядит такой ответ клиенту.'
+  if (/whatsapp|ватсап|телеграм|telegram|виджет|widget|канал/.test(q))
+    return 'Я работаю в WhatsApp (Meta Cloud API или свой провайдер по QR), в Telegram-ботах и в виджете на сайте. Настройки каждого канала — в соответствующих разделах слева.'
+  if (/закон|кодекс|юрист|налог|бухгалт|право/.test(q))
+    return 'Для таких вопросов есть готовые ассистенты: «Юрист РФ», «Бухгалтер РК» и другие — с базами знаний по кодексам. Переключиться можно кнопкой «Сменить ассистента» в шапке чата.'
+  if (/привет|здравств|hello|hi\b/.test(q))
+    return 'Здравствуйте! Это демо-версия AI-секретаря на тестовых данных. Спросите, что я умею, как работает КП из WhatsApp или откройте любой раздел слева.'
+  return 'Это демо-режим на тестовых данных: ответы здесь заготовлены заранее. В рабочей системе ответит выбранная модель — локальная (Qwen) или облачная — с учётом базы знаний и истории диалога.'
+}
 
 export function initChatData() {
   const store = getStore()
@@ -338,7 +367,20 @@ export const chatRoutes: DemoRoute[] = [
   {
     method: 'POST',
     pattern: /^\/admin\/chat\/sessions\/([^/]+)\/stream$/,
-    handler: () => '__STREAM__',
+    handler: ({ matches, body }) => {
+      // Keep the exchange in the store, so a refetch of the session doesn't drop it
+      const content = (body as { content?: string } | null)?.content ?? ''
+      const reply = demoReply(content)
+      const session = getStore().chatSessions.find(s => s.id === matches[1])
+      if (session) {
+        session.messages.push(
+          { id: generateId(), role: 'user', content, timestamp: nowISO() },
+          { id: generateId(), role: 'assistant', content: reply, timestamp: nowISO() },
+        )
+        session.updated = nowISO()
+      }
+      return '__STREAM__' + reply
+    },
   },
   {
     method: 'POST',
@@ -352,7 +394,7 @@ export const chatRoutes: DemoRoute[] = [
       const assistantMsg = {
         id: generateId(),
         role: 'assistant' as const,
-        content: 'Спасибо за ваше сообщение! Я обработала ваш запрос. Чем ещё могу помочь?',
+        content: demoReply(content),
         timestamp: nowISO(),
       }
       if (session) {

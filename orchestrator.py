@@ -407,9 +407,11 @@ else:
     # Production: serve built Vue app
     admin_dist_path = Path(__file__).parent / "admin" / "dist"
     if admin_dist_path.exists():
-        from fastapi.staticfiles import StaticFiles
+        from app.static_files import AdminStaticFiles
 
-        app.mount("/admin", StaticFiles(directory=str(admin_dist_path), html=True), name="admin")
+        app.mount(
+            "/admin", AdminStaticFiles(directory=str(admin_dist_path), html=True), name="admin"
+        )
         logger.info(f"📂 Vue admin mounted at /admin from {admin_dist_path}")
 
 
