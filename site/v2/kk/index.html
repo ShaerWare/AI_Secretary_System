@@ -549,6 +549,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 .chk input{width:20px;height:20px;min-height:0;flex:none;margin:2px 0 0;padding:0;accent-color:var(--pri)}
 .cookie{position:fixed;left:16px;right:16px;bottom:16px;z-index:9;max-width:720px;margin:0 auto;display:none;gap:14px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line2);border-radius:14px;padding:14px 18px;box-shadow:0 20px 60px rgba(0,0,0,.35);font-size:14px;color:var(--soft)}
 .cookie.on{display:flex}.cookie p{flex:1 1 300px}.cookie .btn{min-height:40px;padding:0 16px;font-size:14px}
+@media(max-width:880px){.has-w .cookie{bottom:92px}}
 @media(max-width:620px){.cookie{left:8px;right:8px;bottom:8px;padding:12px 14px;gap:10px;font-size:13px}.cookie p{flex-basis:100%}.cookie .btn{flex:1}}
 </style>
 </head>
@@ -1017,6 +1018,15 @@ if(ckv===null&&location.protocol!=='file:')ck.classList.add('on');
 const ckSet=v=>{try{localStorage.setItem('cookie_ok',v)}catch(e){}ck.classList.remove('on');if(v==='1')window.__ymStart()};
 document.getElementById('ck_ok').addEventListener('click',()=>ckSet('1'));
 document.getElementById('ck_no').addEventListener('click',()=>ckSet('0'));
+
+/* чат-виджет секретаря (инстанс ai-sekretar24). На проде — через /local/ с рабочей станции
+   (qwen4, при её недоступности nginx отдаёт прод-виджет); на локалке — с того же сервера.
+   При пререндере (file:) не подключаем, чтобы кнопка не попала в статический HTML. */
+if(location.protocol!=='file:'){
+ const w=document.createElement('script');w.defer=true;
+ w.src=/(^|\.)ai-sekretar24\.ru$/.test(location.hostname)?'/local/widget.js?instance=ai-sekretar24':'/widget.js?instance=ai-sekretar24&api=self';
+ document.head.append(w);document.documentElement.classList.add('has-w');
+}
 
 /* цели Метрики (тип «JavaScript-событие»): demo, signup, login, download, apk, telegram, lead */
 const goal=g=>{try{window.ym&&ym(115152122,'reachGoal',g)}catch(e){}};
