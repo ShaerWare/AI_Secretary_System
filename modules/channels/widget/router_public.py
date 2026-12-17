@@ -46,11 +46,14 @@ def _escape_js_string(s: str) -> str:
 
 
 @router.get("/widget.js")
-async def get_widget_script(request: Request, instance: Optional[str] = None):
+async def get_widget_script(
+    request: Request, instance: Optional[str] = None, api: Optional[str] = None
+):
     """Динамически генерируемый скрипт виджета.
 
     Args:
         instance: Optional widget instance ID. If not provided, uses legacy config or 'default' instance.
+        api: "self" — API on the host that served this script, not the instance's tunnel_url.
     """
     config = None
 
@@ -97,7 +100,9 @@ async def get_widget_script(request: Request, instance: Optional[str] = None):
             )
 
     # Определяем API URL
-    api_url = config.get("tunnel_url", "").strip()
+    # ?api=self — the page is served by this same backend (the landing on a
+    # workstation), so ignore tunnel_url, which points at the public route.
+    api_url = "" if api == "self" else config.get("tunnel_url", "").strip()
     if not api_url:
         # Используем текущий хост если tunnel_url не указан
         api_url = str(request.base_url).rstrip("/")
