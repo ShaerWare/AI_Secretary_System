@@ -474,6 +474,36 @@ async def _record_lead_consent(contact: str, ip: str, user_agent: str) -> None:
         await session.commit()
 
 
+# Ad attribution the landing collects on the first visit (site/v2: first touch, 30 days).
+# Only these keys pass through; each value is a short string.
+_LEAD_SOURCE_KEYS = (
+    "utm_source",
+    "utm_medium",
+    "utm_campaign",
+    "utm_content",
+    "utm_term",
+    "yclid",
+    "gclid",
+    "ym_client_id",
+    "referrer",
+    "landing",
+)
+
+
+def _lead_source(raw: object) -> dict[str, str]:
+    """Keep the known attribution keys of a lead, as trimmed strings."""
+    if not isinstance(raw, dict):
+        return {}
+    out: dict[str, str] = {}
+    for key in _LEAD_SOURCE_KEYS:
+        value = raw.get(key)
+        if isinstance(value, (str, int)) and not isinstance(value, bool):
+            text = str(value).strip()[:300]
+            if text:
+                out[key] = text
+    return out
+
+
 @router.post("/widget/lead")
 async def submit_landing_lead(request: Request):
     """Public: landing-page lead form → notify owner via Telegram.
@@ -497,6 +527,7 @@ async def submit_landing_lead(request: Request):
     role = (body.get("role") or "").strip()[:200]
     locale = (body.get("locale") or "").strip().lower()[:8]
     page = (body.get("page") or "").strip()[:300]
+    source = _lead_source(body.get("source"))
 
     if not name or not contact:
         raise HTTPException(status_code=400, detail="Name and contact are required")
@@ -536,6 +567,10 @@ async def submit_landing_lead(request: Request):
     lines.append(f"✅ <b>Согласие на обработку ПДн:</b> да, редакция {LEAD_CONSENT_VERSION}")
     if page:
         lines.append(f"🔗 <b>Страница:</b> {html.escape(page)}")
+    if source:
+        lines.append("")
+        lines.append("📈 <b>Источник:</b>")
+        lines.extend(f"  {key}: {html.escape(value)}" for key, value in source.items())
     if visitor_ip:
         lines.append(f"🖥 <b>IP:</b> {html.escape(visitor_ip)}")
     lines.append(f"🕒 {datetime.utcnow().strftime('%Y-%m-%d %H:%M UTC')}")
@@ -561,5 +596,10 @@ async def submit_landing_lead(request: Request):
         logger.error("Telegram lead notify error", exc_info=True)
         raise HTTPException(status_code=502, detail="Failed to deliver lead")
 
-    logger.info("Landing lead delivered to Telegram (locale=%s, role=%s)", locale, role or "-")
+    logger.info(
+        "Landing lead delivered to Telegram (locale=%s, role=%s, utm_source=%s)",
+        locale,
+        role or "-",
+        source.get("utm_source", "-"),
+    )
     return {"ok": True}

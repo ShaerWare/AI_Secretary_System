@@ -27,15 +27,15 @@ DEPLOYMENT_MODE = os.getenv("DEPLOYMENT_MODE", "full").lower()
 if DEPLOYMENT_MODE not in ("full", "cloud", "local"):
     DEPLOYMENT_MODE = "full"
 
-# The landing is a static, self-contained page: its own inline scripts, Google Fonts
+# The landing is a static, self-contained page: its own inline scripts, self-hosted fonts
 # and Yandex.Metrika (counter 115152122, webvisor on — needs blob: frames).
 _METRIKA = "https://mc.yandex.ru https://mc.yandex.com https://mc.yandex.kz https://mc.yandex.by"
 LANDING_CSP = "; ".join(
     [
         "default-src 'self'",
         f"script-src 'self' 'unsafe-inline' {_METRIKA} https://yastatic.net",
-        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-        "font-src 'self' https://fonts.gstatic.com",
+        "style-src 'self' 'unsafe-inline'",
+        "font-src 'self'",
         f"img-src 'self' data: {_METRIKA}",
         f"connect-src 'self' {_METRIKA}",
         f"frame-src blob: {_METRIKA}",
@@ -50,6 +50,7 @@ LANDING_CSP = "; ".join(
 # Files of the built landing (scripts/build_landing.py) served from the site root.
 _LANDING_FILES = {
     "favicon.svg": "image/svg+xml",
+    "favicon.ico": "image/x-icon",
     "apple-touch-icon.png": "image/png",
     "og-image.png": "image/png",
     "og-image-en.png": "image/png",
@@ -121,6 +122,19 @@ async def landing_image(name: str):
     path = base / "img" / name if base and _LANDING_IMG.match(name) else None
     if path and path.is_file():
         return FileResponse(path, media_type=_IMG_TYPES[name.rsplit(".", 1)[1]])
+    return _not_found()
+
+
+_LANDING_FONT = re.compile(r"^[a-z0-9][a-z0-9-]*\.woff2$")
+
+
+@router.get("/fonts/{name}", include_in_schema=False)
+async def landing_font(name: str):
+    """Self-hosted landing fonts (site/v2/fonts/, subset WOFF2)."""
+    base = _landing_dir()
+    path = base / "fonts" / name if base and _LANDING_FONT.match(name) else None
+    if path and path.is_file():
+        return FileResponse(path, media_type="font/woff2")
     return _not_found()
 
 
