@@ -39,3 +39,4 @@ User-agent: Google-Extended
 Allow: /
 
 Sitemap: https://ai-sekretar24.ru/sitemap.xml
+Sitemap: https://ai-sekretar24.ru/sitemap-docs.xml

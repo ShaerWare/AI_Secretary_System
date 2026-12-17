@@ -47,6 +47,6 @@
 ## Ресурсы
 
 - [Исходный код на GitHub](https://github.com/ShaerWare/AI_Secretary_System)
-- [Вики: установка и настройка](https://github.com/ShaerWare/AI_Secretary_System/wiki)
+- [Документация: установка и настройка](https://ai-sekretar24.ru/docs/) — [установка](https://ai-sekretar24.ru/docs/installation/), [КП из WhatsApp](https://ai-sekretar24.ru/docs/kp/), [WhatsApp](https://ai-sekretar24.ru/docs/whatsapp/), [Telegram](https://ai-sekretar24.ru/docs/telegram/), [виджет](https://ai-sekretar24.ru/docs/widget/), [API](https://ai-sekretar24.ru/docs/api-reference/)
 - [Android APK](https://github.com/ShaerWare/AI_Secretary_System/releases/latest)
 - [Связаться с разработчиком в Telegram: @shaerware](https://t.me/shaerware)

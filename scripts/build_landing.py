@@ -210,8 +210,8 @@ def seo_block(lang: str, base: str, faq: list[list[str]], cases: list[list[str]]
         "license": "https://opensource.org/licenses/MIT",
         "isAccessibleForFree": True,
         "downloadUrl": GITHUB,
-        "installUrl": f"{GITHUB}/wiki/Installation",
-        "softwareHelp": f"{GITHUB}/wiki",
+        "installUrl": f"{base}/docs/installation/",
+        "softwareHelp": f"{base}/docs/",
         "publisher": {"@id": f"{base}/#org"},
         "offers": [
             {
