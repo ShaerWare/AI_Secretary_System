@@ -113,6 +113,6 @@ docker compose -f docker-compose.yml -f docker-compose.cpu.yml up -d
 
 - Сайт: https://ai-sekretar24.ru/ (English: /en/, Қазақша: /kk/)
 - GitHub: https://github.com/ShaerWare/AI_Secretary_System
-- Вики: https://github.com/ShaerWare/AI_Secretary_System/wiki
+- Документация: https://ai-sekretar24.ru/docs/ (установка: https://ai-sekretar24.ru/docs/installation/)
 - Android APK: https://github.com/ShaerWare/AI_Secretary_System/releases/latest
 - Telegram разработчика: https://t.me/shaerware

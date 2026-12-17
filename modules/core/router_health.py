@@ -57,6 +57,7 @@ _LANDING_FILES = {
     "og-image-kk.png": "image/png",
     "robots.txt": "text/plain; charset=utf-8",
     "sitemap.xml": "application/xml",
+    "sitemap-docs.xml": "application/xml",
     "llms.txt": "text/plain; charset=utf-8",
     "llms-full.txt": "text/plain; charset=utf-8",
 }
@@ -98,6 +99,21 @@ async def landing_en():
 @router.get("/kk/", include_in_schema=False)
 async def landing_kk():
     return _landing_page("kk") or _not_found()
+
+
+_DOCS_SLUG = re.compile(r"^[a-z0-9][a-z0-9-]*$")
+
+
+@router.get("/docs/", include_in_schema=False)
+async def landing_docs():
+    """Project docs built from the wiki (scripts/build_docs.py → site/v2/docs/)."""
+    return _landing_page("docs") or _not_found()
+
+
+@router.get("/docs/{slug}/", include_in_schema=False)
+async def landing_docs_page(slug: str):
+    page = _landing_page(f"docs/{slug}") if _DOCS_SLUG.match(slug) else None
+    return page or _not_found()
 
 
 def _make_landing_file_route(name: str, media_type: str):

@@ -22,6 +22,15 @@ It writes `site/v2/index.html`, `en/index.html`, `kk/index.html` (fully rendered
 
 **Screenshots** (`site/v2/img/*.webp`, served at `/img/<name>.webp`): `chat` (Юрист РК answer), `kp` (КП timers), `assistants` (the «Новый ассистент» dialog, cropped to the dialog). Taken from the production admin in the dark theme with names replaced in the DOM before the shot (companies → «Клиент А…», greetings → neutral names, bot names/descriptions, untranslated i18n keys). Production holds real client data: never publish a raw prod screenshot, look at every one before committing. Retake them when the UI changes; sizes are in `SHOT` in the template.
 
+**Docs** (`/docs/`, since 2026-12-17): the GitHub wiki rendered as static pages in the landing's look — the menu, footer, FAQ, JSON-LD (`installUrl`, `softwareHelp`) and `llms*.txt` point here, not to GitHub. The wiki stays the source; rebuild after editing it (and after `build_landing.py` when the template changes):
+
+```bash
+venv/bin/python scripts/build_docs.py                 # clones the wiki from GitHub
+venv/bin/python scripts/build_docs.py --wiki ../wiki  # or a local clone
+```
+
+It writes `site/v2/docs/index.html` (Home.md plus every page by section), `site/v2/docs/<slug>/index.html` (slug = wiki page name lowercased: `/docs/installation/`, `/docs/kp/`) and `site/v2/sitemap-docs.xml` (lastmod = the page's last wiki commit; listed in `robots.txt`). Commit the outputs. Styles, header, footer, cookie banner, Metrika, goals, ad attribution and the chat widget are cut out of `site/v2/src/index.html` by regex (`chrome()`), so the docs follow the landing. Each page: its own title/description (first paragraph), canonical, OG, JSON-LD `TechArticle` + `BreadcrumbList`, sidebar from `_Sidebar.md` (pages missing there go to «Ещё»; collapsed on phones), table of contents, prev/next and a demo/lead CTA. Wiki links (`[[Page]]`, `[t](Page#a)`, `…/wiki/Page`) become `/docs/…` with GitHub-style anchors; screenshots (`images/*`, absent from the wiki repo) are dropped; old prod IPs are scrubbed (`SCRUB`). Russian only. Local preview: `/docs/` and `/docs/<slug>/` routes in `router_health.py`.
+
 **404**: `site/v2/404.html` (noindex, ru/en/kk by path prefix, absolute links).
 
 **Consent (152-ФЗ, since 01.09.2025)**: the lead form has an unticked, required checkbox linking to a **separate** document `/consent` (`modules/admin/router_legal.py`, ru/en, `LEAD_CONSENT_VERSION`); the privacy policy is linked separately. `POST /widget/lead` refuses a lead without `consent: true`, stores the consent in `user_consents` (`user_type=landing`, `consent_type=data_processing`, version, IP, User-Agent) and puts a consent line into the Telegram notification. The operator's details come from `LEGAL_OPERATOR_NAME` / `_ID` (printed as is: «ИНН …, КПП …, ОГРН …») / `_ADDRESS` / `_EMAIL` / `_PHONE` / `_SITE` — **fill them in production**; without them the text names only the project and its Telegram. Bump `LEAD_CONSENT_VERSION` with every change of the text. Deploy the backend together with the v2 landing: the v1 form sends no `consent` and would fall back to its Telegram link.

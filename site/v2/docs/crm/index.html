@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="ru" data-skin="dark"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRM (amoCRM) — документация Секретарь24</title>
+<meta name="description" content="⭐ КП прямо из мессенджера. Во вкладках CRM «КП» и «Подтверждение» — коммерческие предложения, которые ассистент собирает из переписки сам; утвердить их можно…">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<link rel="canonical" href="https://ai-sekretar24.ru/docs/crm/">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#020817">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Секретарь24">
+<meta property="og:title" content="CRM (amoCRM) — документация Секретарь24">
+<meta property="og:description" content="⭐ КП прямо из мессенджера. Во вкладках CRM «КП» и «Подтверждение» — коммерческие предложения, которые ассистент собирает из переписки сам; утвердить их можно…">
+<meta property="og:url" content="https://ai-sekretar24.ru/docs/crm/">
+<meta property="og:image" content="https://ai-sekretar24.ru/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "@id": "https://ai-sekretar24.ru/docs/crm/#article",
+   "headline": "CRM (amoCRM)",
+   "description": "⭐ КП прямо из мессенджера. Во вкладках CRM «КП» и «Подтверждение» — коммерческие предложения, которые ассистент собирает из переписки сам; утвердить их можно…",
+   "inLanguage": "ru",
+   "url": "https://ai-sekretar24.ru/docs/crm/",
+   "dateModified": "2026-11-02",
+   "image": "https://ai-sekretar24.ru/og-image.png",
+   "author": {
+    "@id": "https://ai-sekretar24.ru/#org"
+   },
+   "publisher": {
+    "@id": "https://ai-sekretar24.ru/#org"
+   },
+   "isPartOf": {
+    "@id": "https://ai-sekretar24.ru/#website"
+   },
+   "about": {
+    "@id": "https://ai-sekretar24.ru/#app"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Секретарь24",
+     "item": "https://ai-sekretar24.ru/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Документация",
+     "item": "https://ai-sekretar24.ru/docs/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "CRM (amoCRM)",
+     "item": "https://ai-sekretar24.ru/docs/crm/"
+    }
+   ]
+  }
+ ]
+}
+</script>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<script>try{var s=localStorage.getItem('admin_theme');if(s==='system'||!s)s=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.skin=s}catch(e){}</script>
+<!-- Yandex.Metrika counter: only on the production domain, so local previews don't pollute stats -->
+<script>
+/* starts only after the visitor accepts cookies (banner at the bottom, choice in localStorage.cookie_ok) */
+window.__ymStart=function(){
+if (!window.ym && /(^|\.)ai-sekretar24\.ru$/.test(location.hostname)) {
+    (function(m,e,t,r,i,k,a){
+        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+        m[i].l=1*new Date();
+        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+    })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=115152122', 'ym');
+
+    ym(115152122, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+}};
+try{if(localStorage.getItem('cookie_ok')==='1')window.__ymStart()}catch(e){}
+</script>
+<!-- /Yandex.Metrika counter -->
+<style>
+:root,[data-skin=dark]{color-scheme:dark;
+--bg:#020817;--bg2:#0a1428;--card:#0b1630;--line:#1e293b;--line2:#273449;
+--ink:#f8fafc;--mut:#94a3b8;--soft:#cbd5e1;--pri:#3b82f6;--pri2:#60a5fa;--prh:#2563eb;--onp:#fff;--hi:#0d1f44;--term:#010510;--nav:rgba(2,8,23,.82)}
+[data-skin=night-eyes]{color-scheme:dark;
+--bg:#17120e;--bg2:#1f1913;--card:#231c16;--line:#352b22;--line2:#45392d;
+--ink:#ece1d3;--mut:#a8977f;--soft:#d6c8b5;--pri:#e8a03a;--pri2:#f0b558;--prh:#d18a22;--onp:#1a130c;--hi:#2e2214;--term:#0f0b08;--nav:rgba(23,18,14,.85)}
+[data-skin=light]{color-scheme:light;
+--bg:#ffffff;--bg2:#f5f8fc;--card:#ffffff;--line:#e2e8f0;--line2:#cbd5e1;
+--ink:#0f172a;--mut:#5b6b82;--soft:#334155;--pri:#2563eb;--pri2:#1d4ed8;--prh:#1e40af;--onp:#fff;--hi:#e8f0ff;--term:#0f172a;--nav:rgba(255,255,255,.88)}
+:root{--ok:#22c55e;--warn:#f59e0b}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Manrope,Inter,sans-serif;line-height:1.08;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(34px,5.2vw,54px);font-weight:800}
+h2{font-size:clamp(28px,3.8vw,42px);font-weight:800}
+h3{font-size:19px;font-weight:700;line-height:1.25}
+p{margin:0}
+a{color:var(--pri2)}
+/* свои шрифты (site/v2/fonts, OFL): variable WOFF2, латиница + вся кириллица, ₽ и ₸ — без Google Fonts */
+@font-face{font-family:Inter;src:url(/fonts/inter.woff2) format('woff2');font-weight:400 600;font-display:swap}
+@font-face{font-family:Manrope;src:url(/fonts/manrope.woff2) format('woff2');font-weight:600 800;font-display:swap}
+:root{--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace}
+code,.mono{font-family:var(--mono)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+section{padding:88px 0;border-top:1px solid var(--line)}
+.lead{color:var(--mut);font-size:18px;max-width:64ch}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:10px;font:600 16px Inter,sans-serif;text-decoration:none;border:1px solid var(--line2);color:var(--ink);background:var(--bg2);cursor:pointer;transition:.15s}
+.btn:hover{border-color:var(--pri)}
+.btn:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--pri2);outline-offset:2px}
+.btn.p{background:var(--pri);border-color:var(--pri);color:var(--onp)}
+.btn.p:hover{background:var(--prh)}
+.btn svg{width:18px;height:18px;flex:none}
+.tag{display:inline-block;font-size:13px;padding:3px 10px;border-radius:99px;background:color-mix(in srgb,var(--pri) 16%,transparent);color:var(--pri2);font-weight:600}
+.tag.w{background:rgba(245,158,11,.16);color:#d97706}
+.tag.g{background:rgba(34,197,94,.16);color:#16a34a}
+[data-skin=dark] .tag.g,[data-skin=night-eyes] .tag.g{color:#4ade80}
+[data-skin=dark] .tag.w,[data-skin=night-eyes] .tag.w{color:#fbbf24}
+.note{font-size:13px;color:var(--mut)}
+
+/* nav */
+nav{position:sticky;top:0;z-index:5;background:var(--nav);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:16px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font:800 19px Manrope,sans-serif;color:var(--ink);text-decoration:none;margin-right:auto;white-space:nowrap}
+.logo svg{width:30px;height:30px;fill:var(--pri)}
+nav .links{display:flex;gap:20px}
+nav .links a{color:var(--mut);text-decoration:none;font-size:15px}
+nav .links a:hover{color:var(--ink)}
+nav .btn{min-height:40px;padding:0 14px;font-size:15px}
+.seg{display:flex;border:1px solid var(--line2);border-radius:9px;overflow:hidden}
+.seg button{background:none;border:0;color:var(--mut);font:600 13px Inter,sans-serif;min-width:36px;height:36px;padding:0 8px;cursor:pointer}
+.seg a{display:grid;place-items:center;color:var(--mut);font:600 13px Inter,sans-serif;min-width:36px;height:36px;padding:0 8px;text-decoration:none}
+.seg a[aria-current=page]{background:var(--pri);color:var(--onp)}
+.tbtn{width:40px;height:40px;flex:none;display:grid;place-items:center;border:1px solid var(--line2);border-radius:9px;background:none;color:var(--ink);cursor:pointer}
+.tbtn:hover{border-color:var(--pri)}
+.tbtn svg{width:18px;height:18px}
+.sub{margin-top:14px}
+.burger{display:none}
+.mnav{display:none;border-top:1px solid var(--line);background:var(--bg);padding:8px 20px 18px;max-height:calc(100dvh - 64px);overflow-y:auto;overscroll-behavior:contain}
+.mnav a{display:block;padding:12px 4px;color:var(--ink);text-decoration:none;font-size:17px;border-bottom:1px solid var(--line)}
+.mnav .cta{margin-top:16px}.mnav .cta .btn{flex:1 1 140px;border-bottom:1px solid var(--line2)}
+nav.open .mnav{display:block}
+@media(max-width:1100px){nav .links{display:none}.burger{display:grid}}
+@media(max-width:620px){nav .in{display:none}.logo span{display:none}nav .wrap{gap:8px;padding:0 14px}section{padding:64px 0}.hero{padding:40px 0 56px}}
+@media(max-width:380px){.seg a{min-width:32px;padding:0 6px}}
+
+/* hero */
+.hero{padding:64px 0 80px;border:0;background:radial-gradient(900px 500px at 85% 10%,color-mix(in srgb,var(--pri) 18%,transparent),transparent 60%)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:56px;align-items:center}
+.hero h1 em{font-style:normal;color:var(--pri2)}
+.hero .lead{margin:22px 0 30px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.facts{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:30px;color:var(--mut);font-size:15px}
+.facts b{color:var(--ink);font-weight:600}
+@media(max-width:960px){.hero .wrap{grid-template-columns:minmax(0,1fr);gap:40px}}
+
+/* mockup (messenger colours stay messenger-like) */
+.demo{display:grid;gap:16px}
+.phone{background:#0b141a;border:1px solid var(--line2);border-radius:18px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35);color:#e9edef}
+.ph-h{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#1f2c34;font-size:14px}
+.ph-h .av{width:30px;height:30px;border-radius:50%;background:#2a3942;display:grid;place-items:center;font-weight:700;font-size:13px}
+.ph-h small{display:block;color:#8696a0;font-size:12px}
+.ph-b{padding:16px;display:grid;gap:8px;font-size:14px;line-height:1.45}
+.m{max-width:85%;padding:8px 12px;border-radius:10px;background:#202c33}
+.m.me{justify-self:end;background:#005c4b}
+.m small{display:block;text-align:right;color:#8696a0;font-size:11px;margin-top:2px}
+.kp{background:var(--card);border:1px solid var(--line2);border-radius:14px;padding:16px;font-size:14px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.kp-h{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-weight:600}
+.kp-h .dot{width:22px;height:22px;border-radius:50%;background:#2aabee;display:grid;place-items:center}
+.kp-h .dot svg{width:12px;height:12px}
+.kp table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 10px}
+.kp td{padding:5px 0;border-bottom:1px solid var(--line)}
+.kp td:last-child{text-align:right;white-space:nowrap}
+.kp .miss{color:#d97706;font-size:13px;margin-bottom:10px}
+.kp .tot{display:flex;justify-content:space-between;font-weight:700;margin-bottom:12px}
+.kp .bt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.kp .bt span{text-align:center;padding:8px 4px;border-radius:8px;background:var(--line);font-size:13px}
+.kp .bt span:first-child{background:rgba(34,197,94,.18);color:#16a34a}
+[data-skin=dark] .kp .bt span:first-child,[data-skin=night-eyes] .kp .bt span:first-child{color:#86efac}
+@media(min-width:961px){.kp{margin:-60px 0 0 40px;position:relative}}
+
+/* flow */
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:40px}
+.flow div{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:20px;position:relative}
+.flow b{display:block;font:700 17px Manrope,sans-serif;margin-bottom:6px}
+.flow p{color:var(--mut);font-size:15px}
+.flow div:not(:last-child)::after{content:"→";position:absolute;right:-12px;top:50%;transform:translate(50%,-50%);color:var(--pri2);font-size:20px;z-index:1}
+@media(max-width:860px){.flow{grid-template-columns:minmax(0,1fr)}.flow div:not(:last-child)::after{content:"↓";right:50%;top:auto;bottom:-12px;transform:translate(50%,50%)}}
+
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:40px}
+@media(max-width:960px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.grid{grid-template-columns:minmax(0,1fr)}}
+.f{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:10px}
+.ic{width:42px;height:42px;border-radius:10px;background:color-mix(in srgb,var(--pri) 15%,transparent);display:grid;place-items:center;color:var(--pri2);flex:none}
+.ic svg{width:22px;height:22px}
+.f p{color:var(--mut);font-size:15px}
+.f.big{grid-column:span 2;background:linear-gradient(135deg,var(--hi),var(--bg2))}
+@media(max-width:620px){.f.big{grid-column:auto}}
+
+/* assistants */
+.as{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:40px}
+.a{display:flex;gap:14px;align-items:flex-start;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:18px}
+.a b{display:block;font-weight:600;margin-bottom:2px}
+.a p{color:var(--mut);font-size:14px;line-height:1.5}
+.a.k{border-color:var(--pri)}
+
+/* compare */
+.cmp{margin-top:36px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.cmp table{width:100%;border-collapse:collapse}
+.cmp th,.cmp td{padding:14px 18px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+.cmp tr:last-child td{border-bottom:0}
+.cmp thead th{background:var(--bg2);font-size:15px}
+.cmp thead th:last-child{color:var(--pri2)}
+.cmp td:first-child{font-weight:600;width:28%}
+.cmp td:nth-child(2){color:var(--mut)}
+.cmp td:last-child{background:color-mix(in srgb,var(--pri) 7%,transparent)}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:4px 16px;width:auto!important;background:none!important}.stack td:not(:first-child)::before{content:attr(data-l);display:block;font-size:12px;color:var(--mut)}}
+
+/* split */
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center}
+@media(max-width:900px){.split{grid-template-columns:minmax(0,1fr);gap:32px}}
+.split .lead{margin-top:16px}
+ul.ch{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:12px}
+ul.ch li{padding-left:30px;position:relative;color:var(--soft)}
+ul.ch li::before{content:"";position:absolute;left:0;top:5px;width:18px;height:18px;border-radius:50%;background:rgba(34,197,94,.18) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2322c55e' stroke-width='3'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/12px no-repeat}
+.panel{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:26px}
+.bars{display:grid;gap:20px}
+.bar b{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:600;font-size:15px;margin-bottom:8px}
+.bar b span{color:var(--mut);font-weight:500}
+.bar i{display:block;height:14px;border-radius:7px;background:var(--line2)}
+.bar i u{display:block;height:100%;border-radius:7px;background:var(--warn)}
+.bar.us i u{background:var(--ok)}
+.row{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.row span:first-child{flex:1}
+.term{background:var(--term);border:1px solid var(--line);border-radius:12px;padding:16px 18px;font:14px/1.7 var(--mono);color:#cbd5e1;overflow-x:auto;white-space:pre}
+.term .c{color:#64748b}
+.req{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+.req div{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:16px}
+.req b{display:block;font:700 16px Manrope,sans-serif;margin-bottom:6px}
+.req p{font-size:14px;color:var(--mut)}
+.req strong{color:var(--ink)}
+@media(max-width:520px){.req{grid-template-columns:minmax(0,1fr)}}
+
+/* mobile */
+.mob{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:56px;align-items:center}
+@media(max-width:900px){.mob{grid-template-columns:minmax(0,1fr)}}
+.handset{justify-self:center;width:280px;border:10px solid #111827;border-radius:36px;background:var(--bg2);padding:18px 14px;display:grid;gap:10px;font-size:14px;box-shadow:0 30px 80px rgba(0,0,0,.3)}
+.handset .t{font-weight:700;text-align:center;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.handset .m{background:var(--line);color:var(--ink)}
+.handset .m.me{background:var(--pri);color:var(--onp)}
+
+/* account */
+.acc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:36px}
+@media(max-width:860px){.acc{grid-template-columns:minmax(0,1fr)}}
+.acc .f .btn{margin-top:auto}
+.acc code{background:var(--line);padding:2px 6px;border-radius:5px;font-size:14px;color:var(--ink)}
+
+/* pricing */
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:40px}
+@media(max-width:900px){.plans{grid-template-columns:minmax(0,1fr)}}
+.pl{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:14px}
+.pl.hl{border-color:var(--pri);box-shadow:0 0 0 1px var(--pri),0 20px 60px color-mix(in srgb,var(--pri) 15%,transparent)}
+.pr{font:800 40px Manrope,sans-serif;line-height:1}
+.pr small{font-size:16px;color:var(--mut);font-weight:600}
+.pl p{color:var(--mut);font-size:15px}
+.pl ul.ch{margin:4px 0 8px;flex:1}
+.pl ul.ch li{font-size:15px}
+
+/* form */
+form{display:grid;gap:12px}
+label{font-size:14px;color:var(--mut);display:grid;gap:6px}
+input,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line2);border-radius:10px;min-height:48px;padding:0 14px;width:100%}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.ok{display:none;padding:18px;border-radius:12px;background:rgba(34,197,94,.14);border:1px solid rgba(34,197,94,.4)}
+.ok.on{display:block}
+
+/* faq */
+details{border-bottom:1px solid var(--line);padding:18px 0}
+summary{cursor:pointer;font-weight:600;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--pri2);font-size:22px;line-height:1}
+details[open] summary::after{content:"−"}
+details p{color:var(--mut);margin-top:10px;max-width:75ch}
+.faq{max-width:860px;margin-top:28px}
+
+footer{border-top:1px solid var(--line);padding:44px 0 30px;color:var(--mut);font-size:14px}
+footer .cols{display:grid;grid-template-columns:2fr repeat(3,minmax(0,1fr));gap:28px}
+@media(max-width:760px){footer .cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+footer b{display:block;color:var(--ink);margin-bottom:10px}
+footer a{display:block;color:var(--mut);text-decoration:none;padding:3px 0}
+footer a:hover{color:var(--ink)}
+footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
+
+/* cases */
+.cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:40px}
+@media(max-width:960px){.cases{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.cases{grid-template-columns:minmax(0,1fr)}}
+.case{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.case p{color:var(--mut);font-size:15px}
+.case .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+.case .tags span{font-size:12px;padding:2px 9px;border-radius:99px;border:1px solid var(--line2);color:var(--mut)}
+
+/* screenshots */
+.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:40px}
+@media(max-width:860px){.shots{grid-template-columns:minmax(0,1fr)}}
+.shots figure{margin:0;background:var(--bg2);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.shots figure.wide{grid-column:1/-1}
+.shots img{display:block;width:100%;height:auto;border-bottom:1px solid var(--line);cursor:zoom-in}
+.shots figcaption{padding:14px 18px;color:var(--mut);font-size:15px}
+.shots figcaption b{color:var(--ink);font-weight:600}
+.asshot{margin:36px auto 0;max-width:672px}.asshot img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line2);box-shadow:0 20px 60px rgba(0,0,0,.3)}.asshot figcaption{text-align:center;margin-top:10px}
+
+/* consent + cookies */
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--soft);cursor:pointer}
+.chk input{width:20px;height:20px;min-height:0;flex:none;margin:2px 0 0;padding:0;accent-color:var(--pri)}
+.cookie{position:fixed;left:16px;right:16px;bottom:16px;z-index:9;max-width:720px;margin:0 auto;display:none;gap:14px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line2);border-radius:14px;padding:14px 18px;box-shadow:0 20px 60px rgba(0,0,0,.35);font-size:14px;color:var(--soft)}
+.cookie.on{display:flex}.cookie p{flex:1 1 300px}.cookie .btn{min-height:40px;padding:0 16px;font-size:14px}
+@media(max-width:880px){.has-w .cookie{bottom:92px}}
+@media(max-width:620px){.cookie{left:8px;right:8px;bottom:8px;padding:12px 14px;gap:10px;font-size:13px}.cookie p{flex-basis:100%}.cookie .btn{flex:1}}
+</style>
+<style>
+.docs{display:grid;grid-template-columns:250px minmax(0,1fr) 220px;gap:40px;padding:36px 20px 72px;max-width:1240px;margin:0 auto}
+.side{position:sticky;top:84px;align-self:start;max-height:calc(100vh - 100px);overflow-y:auto;font-size:14px;padding-right:6px}
+.side summary{display:none}
+.side b{display:block;margin:18px 0 6px;color:var(--ink);font:700 13px Manrope,Inter,sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.side b:first-of-type{margin-top:0}
+.side a{display:block;padding:5px 10px;border-radius:7px;color:var(--mut);text-decoration:none;line-height:1.35}
+.side a:hover{color:var(--ink);background:var(--bg2)}
+.side a[aria-current=page]{color:var(--pri2);background:var(--hi);font-weight:600}
+.toc{position:sticky;top:84px;align-self:start;font-size:13px;max-height:calc(100vh - 100px);overflow-y:auto}
+.toc b{display:block;color:var(--ink);margin-bottom:8px}
+.toc a{display:block;padding:4px 0;color:var(--mut);text-decoration:none;line-height:1.35}
+.toc a:hover{color:var(--ink)}
+.crumbs{font-size:14px;color:var(--mut);margin-bottom:14px}
+.crumbs a{color:var(--mut);text-decoration:none}.crumbs a:hover{color:var(--ink)}
+.doc h1{font-size:clamp(30px,4vw,42px)}
+.doc .upd{color:var(--mut);font-size:14px;margin:10px 0 0}
+.prose{margin-top:26px;line-height:1.7;color:var(--soft)}
+.prose>*+*{margin-top:16px}
+.prose h2{font-size:26px;margin-top:44px;color:var(--ink);scroll-margin-top:80px}
+.prose h3{font-size:19px;margin-top:30px;color:var(--ink);scroll-margin-top:80px}
+.prose h4{font:700 16px Manrope,Inter,sans-serif;margin-top:22px;color:var(--ink)}
+.prose strong{color:var(--ink)}
+.prose ul,.prose ol{padding-left:22px}.prose li+li{margin-top:6px}
+.prose code{font-size:.88em;background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
+.prose pre{background:var(--term);border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow-x:auto;line-height:1.55}
+.prose pre code{background:none;border:0;padding:0;font-size:13.5px;color:#cbd5e1;overflow-wrap:normal}
+.prose blockquote{margin:16px 0 0;padding:10px 16px;border-left:3px solid var(--pri);background:var(--bg2);border-radius:0 10px 10px 0}
+.prose hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.prose table{border-collapse:collapse;width:100%;font-size:14.5px}
+.prose th,.prose td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.prose th{color:var(--ink);background:var(--bg2)}
+.prose tr:last-child td{border-bottom:0}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:48px}
+.pn a{display:block;border:1px solid var(--line);border-radius:12px;padding:14px 16px;text-decoration:none;color:var(--ink)}
+.pn a:hover{border-color:var(--pri)}.pn small{display:block;color:var(--mut)}.pn .nx{text-align:right;grid-column:2}
+.dcta{margin-top:40px;border:1px solid var(--line);border-radius:16px;padding:24px;background:var(--bg2)}
+.dcta h2{font-size:22px}.dcta p{margin-top:8px;color:var(--mut)}.dcta .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+.dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:20px}
+.dgrid section{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--card)}
+.dgrid h3{font-size:17px}.dgrid a{display:block;margin-top:10px;text-decoration:none}
+.dgrid a span{display:block;color:var(--mut);font-size:13.5px;line-height:1.45}
+@media(max-width:1200px){.docs{grid-template-columns:230px minmax(0,1fr)}.toc{display:none}}
+@media(max-width:860px){.docs{grid-template-columns:minmax(0,1fr);gap:18px;padding-top:20px}
+ .side{position:static;max-height:none;border:1px solid var(--line);border-radius:12px;padding:0}
+ .side summary{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;cursor:pointer;font-weight:600;color:var(--ink);list-style:none}
+ .side summary::-webkit-details-marker{display:none}
+ .side summary::after{content:"▾";color:var(--mut);transition:transform .2s}
+ .side details[open] summary::after{transform:rotate(180deg)}
+ .side details>div{padding:0 10px 14px}.side b{padding-left:10px}.dgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<nav aria-label="Главное меню"><div class="wrap">
+  <a class="logo" href="/" aria-label="Секретарь24"><svg viewBox="0 0 512 512" aria-hidden="true"><path fill-rule="evenodd" d="M431.8 217.4 484.1 226.3V285.7L431.8 294.6 407.6 353 438.3 396.3 396.3 438.3 353 407.6 294.6 431.8 285.7 484.1H226.3L217.4 431.8 159 407.6 115.7 438.3 73.7 396.3 104.4 353 80.2 294.6 27.9 285.7V226.3L80.2 217.4 104.4 159 73.7 115.7 115.7 73.7 159 104.4 217.4 80.2 226.3 27.9H285.7L294.6 80.2 353 104.4 396.3 73.7 438.3 115.7 407.6 159ZM341 256A85 85 0 1 0 171 256 85 85 0 1 0 341 256Z"/></svg><span>Секретарь24</span></a>
+  <div class="links">
+    <a href="/#how">Как работает</a>
+    <a href="/#features">Возможности</a>
+    <a href="/#cases">Кейсы</a>
+    <a href="/#assistants">Ассистенты</a>
+    <a href="/#price">Цены</a>
+    <a href="/#faq">Вопросы</a>
+    <a href="/docs/" aria-current="page">Документация</a>
+  </div>
+  <button class="tbtn" id="skin" type="button" aria-label="Сменить тему"></button>
+  <a class="btn in" href="/admin/#/login">Войти</a>
+  <button class="tbtn burger" id="burger" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Меню"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</div>
+<div class="mnav" id="mnav">
+  <a href="/#how">Как работает</a>
+  <a href="/#features">Возможности</a>
+  <a href="/#cases">Кейсы</a>
+  <a href="/#assistants">Ассистенты</a>
+  <a href="/#price">Цены</a>
+  <a href="/#faq">Вопросы</a>
+  <a href="/docs/" aria-current="page">Документация</a>
+  <div class="cta"><a class="btn" href="/admin/#/login">Войти</a><a class="btn p" href="/admin/#/demo">Демо админки</a></div>
+</div></nav>
+<main class="docs"><nav class="side" aria-label="Разделы документации"><details><summary>Разделы документации</summary><div><b>Главная</b><a href="/docs/">Обзор</a><a href="/docs/architecture/">Architecture (Архитектура)</a><a href="/docs/landing-site/">Landing Site (site/v2/)</a><b>Мониторинг</b><a href="/docs/dashboard/">Dashboard (Главная панель)</a><a href="/docs/monitoring/">Monitoring (Мониторинг)</a><a href="/docs/services/">Services (Сервисы)</a><a href="/docs/audit/">Audit (Аудит)</a><a href="/docs/usage/">Usage (Статистика)</a><b>ИИ и модели</b><a href="/docs/llm/">LLM (Языковые модели)</a><a href="/docs/tts/">TTS (Синтез речи)</a><a href="/docs/models/">Models (Модели)</a><a href="/docs/finetune/">Finetune (Дообучение)</a><a href="/docs/personas/">Personas (Персоны ассистента)</a><a href="/docs/prompts/">Prompts (Системные промпты)</a><b>Каналы</b><a href="/docs/chat/">Чаты с Ассистентами (Chats with Assistants)</a><a href="/docs/chat-sharing/">Chat Sharing (Совместный доступ к чатам)</a><a href="/docs/telegram/">Telegram (Боты)</a><a href="/docs/workroom/">Рабочее пространство в Telegram</a><a href="/docs/whatsapp/">WhatsApp (Боты)</a><a href="/docs/widget/">Widget (Веб-виджеты)</a><a href="/docs/mobile-app/">Mobile App (Мобильное приложение)</a><a href="/docs/gsm/">GSM Телефония</a><b>Бизнес</b><a href="/docs/kp/">КП — коммерческие предложения из переписки</a><a href="/docs/faq/">FAQ (Быстрые ответы)</a><a href="/docs/sales/">Sales (Воронка продаж)</a><a href="/docs/crm/" aria-current="page">CRM (amoCRM)</a><a href="/docs/woocommerce/">WooCommerce (Интеграция)</a><a href="/docs/product-search/">Единый поиск товара</a><a href="/docs/payments/">Payments (Платежи)</a><a href="/docs/kanban/">Kanban (Задачи)</a><b>Система</b><a href="/docs/users/">Users (Управление пользователями)</a><a href="/docs/settings/">Settings (Настройки)</a><a href="/docs/backup/">Backup (Резервное копирование)</a><a href="/docs/wiki-rag/">Wiki RAG (База знаний)</a><a href="/docs/deployment-profiles/">Deployment Profiles (Профили развёртывания)</a><a href="/docs/internet-access/">Доступ из интернета (секретарь на своём компьютере)</a><b>Интеграции</b><a href="/docs/cloud-llm-providers/">Cloud LLM Providers (Облачные провайдеры)</a><a href="/docs/claude-code/">Claude Code (Web UI)</a><a href="/docs/vector-search/">Vector Search (Векторный поиск)</a><a href="/docs/vless-proxy/">VLESS Proxy (Прокси для Gemini)</a><b>Безопасность</b><a href="/docs/registration/">Регистрация и восстановление доступа</a><a href="/docs/data-privacy/">Data Privacy (Конфиденциальность данных)</a><a href="/docs/rbac/">RBAC (Роли и права доступа)</a><b>Справка</b><a href="/docs/installation/">Установка AI Secretary System</a><a href="/docs/cloud-ai-training/">Cloud AI — Датасет и обучение облачных ИИ</a><a href="/docs/response-pipeline/">Response Pipeline (Цепочка ответов)</a><a href="/docs/api-reference/">API Reference (Справочник API)</a><a href="/docs/troubleshooting/">Troubleshooting (Решение проблем)</a><b>Ещё</b><a href="/docs/agentic-rag/">Agentic RAG (Умный поиск по базе знаний)</a><a href="/docs/database/">Database (База данных)</a><a href="/docs/tasks/">Tasks (Задачи)</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/">Секретарь24</a> › <a href="/docs/">Документация</a> › <span>CRM (amoCRM)</span></div><h1>CRM (amoCRM)</h1><p class="upd">Обновлено 02.11.2026</p><div class="prose"><blockquote>
+<p>⭐ <strong>КП прямо из мессенджера.</strong> Во вкладках CRM «КП» и «Подтверждение» — коммерческие предложения, которые ассистент собирает из переписки сам; утвердить их можно и отсюда, и кнопкой в Telegram / командой в WhatsApp. Подробно: <a href="/docs/kp/">КП — коммерческие предложения из переписки</a>.</p>
+</blockquote>
+<p>Интеграция с amoCRM v4 API: OAuth2 аутентификация, синхронизация контактов, лидов и задач, автоматическое создание сделок.</p>
+<h2 id="скриншот">Скриншот</h2>
+<!-- Вставьте скриншот страницы CRM -->
+
+<h2 id="концепция">Концепция</h2>
+<p>Интеграция с <strong>amoCRM v4 API</strong> через OAuth2 с автоматическим обновлением токенов. Система позволяет:</p>
+<ul>
+<li><strong>Двусторонняя синхронизация</strong>: импорт контактов и лидов из amoCRM → экспорт данных из бота в CRM</li>
+<li><strong>Автоматическое создание сделок</strong>: при обращении в Telegram бот или виджет</li>
+<li><strong>Webhook-интеграция</strong>: получение событий от amoCRM (обновление контактов, сделок, задач)</li>
+<li><strong>Управление воронками</strong>: выбор pipeline и статуса для новых лидов</li>
+<li><strong>Docker/VPN proxy</strong>: поддержка прокси для работы из контейнера</li>
+</ul>
+<h2 id="страница-crm">Страница CRM</h2>
+<p>Управление интеграцией через <code>CrmView.vue</code> с 8 вкладками: <strong>Подтверждение</strong> (очередь ответов ассистента, открывается первой), <strong>КП</strong> (коммерческие предложения в PIM), <strong>Клиенты</strong> (что ассистент помнит о клиентах), <strong>Мониторинг</strong> (здоровье каналов), <strong>Settings</strong> (настройки), <strong>Kanban</strong> (доска сделок), <strong>Deals</strong> (таблица сделок), <strong>Inbox</strong> (сообщения). «Подтверждение», «КП», «Клиенты» и «Мониторинг» доступны и без подключённого amoCRM.</p>
+<hr />
+<h3 id="вкладка-подтверждение-очередь-ответов">Вкладка: Подтверждение (очередь ответов)</h3>
+<p>Ассистент не отвечает клиенту сам, пока ответ не одобрит человек.</p>
+<p><strong>Режим по каналам.</strong> Для каждого WhatsApp-номера выбирается режим:
+- <strong>Сразу клиенту</strong> (<code>auto</code>, по умолчанию) — как раньше, ответ уходит немедленно.
+- <strong>Подтверждение</strong> (<code>approval</code>) — ответ ассистента ложится в очередь, а клиент сразу получает только <strong>автоответ о приёме</strong> («Здравствуйте! Ваше сообщение получено, менеджер ответит вам в ближайшее время.»). Текст автоответа можно задать свой — без цен, товаров, сроков и обещаний. Он уходит один раз на серию сообщений (не чаще раза в 30 минут на номер).</p>
+<p>Режим переключается сразу, без перезапуска бота.</p>
+<p><strong>Очередь.</strong> Карточка показывает, что написал клиент, и ответ ассистента. Действия:
+- <strong>Отправить</strong> — ответ уходит клиенту в WhatsApp.
+- <strong>Изменить → Отправить с правкой</strong> — уходит исправленный текст; исходный черновик остаётся виден под спойлером.
+- <strong>Отклонить</strong> — клиент ничего не получит.
+- <strong>Удалить</strong> — убрать запись из очереди (только <code>sales:manage</code>).</p>
+<p>Фильтры: ждут / ошибки / отправлены / отклонены / все.</p>
+<p>Особенности:
+- После правки или отклонения история диалога переписывается под то, что клиент реально получил — ассистент не «помнит» черновик, которого клиент не видел.
+- Заметка в сделку amoCRM пишется с отправленным текстом, а не с черновиком.
+- Если доставка не удалась (телефон отключён), запись уходит в «Ошибки» с причиной, её можно отправить ещё раз. Двойное нажатие не отправит ответ дважды.
+- Если бот не смог связаться с оркестратором, он ведёт себя по последнему известному режиму: в режиме подтверждения ничего не отправляет.</p>
+<p>Пока через очередь идёт только WhatsApp; Telegram и виджет — только мониторинг.</p>
+<h3 id="вкладка-кп-коммерческие-предложения">Вкладка: КП (коммерческие предложения)</h3>
+<p>Сами КП живут в PIM клиента (<a href="https://ar-gs.ru" target="_blank" rel="noopener">ar-gs.ru</a>): там номер, PDF и ссылка для клиента. Секретарь отвечает за то, чего PIM не делает: кто подтвердил КП, как оно дошло до клиента и что делать, пока клиент молчит или срок истекает. Подключение задаётся ключом <code>ARGS_PIM_API_KEY</code> в <code>.env</code> (ключ выпускают в PIM: Настройки → API).</p>
+<p><strong>Черновик.</strong> Когда клиент в WhatsApp просит КП («пришлите КП», «выставьте счёт»), ассистент читает переписку, находит позиции в каталоге с ценами и создаёт в PIM <strong>черновик</strong>. Позиции без точного совпадения или без цены в КП не попадают: менеджер видит их отдельным списком «Не вошло в КП». КП можно создать и вручную: кнопка <strong>Новое КП</strong>, позиции вводятся руками или собираются из диалога по ID сессии.</p>
+<p><strong>Подтверждение.</strong> Клиенту ничего не уходит без человека. WhatsApp-КП появляется и здесь, и во вкладке «Подтверждение» с пометкой «КП-00XX». Подтверждение в любом из двух мест — одно и то же действие. Ссылка из PIM подставляется в момент отправки, а просроченное КП отправить нельзя. Способы отправки: WhatsApp (через очередь), письмом из PIM (PDF во вложении) или ссылкой, которую менеджер отправит сам.</p>
+<p><strong>Действия:</strong> изменить текст и способ отправки, сменить срок действия, отклонить, отметить «принято клиентом» или «проиграно», <strong>перевыпустить</strong> с новым сроком и пересчётом цен по каталогу, открыть PDF или КП в PIM, посмотреть историю. Фильтры: на подтверждении / у клиента / истекли / ошибки / приняты / закрыты.</p>
+<p><strong>Срок действия.</strong> Варианты 1, 2 и 3 дня, по умолчанию 3 (меняется в настройках вкладки). «N дней» значит: до сегодняшней даты + N включительно, по времени Казахстана. Истёкшее КП не продлевается молча: его нужно перевыпустить, потому что цены и наличие могли измениться.</p>
+<p><strong>Таймеры</strong> (проверка раз в 10 минут, правила можно добавлять, менять и выключать):</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Таймер по умолчанию</th>
+<th>Когда</th>
+<th>Что делает</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Черновик ждёт подтверждения</td>
+<td>2 ч после создания</td>
+<td>уведомляет менеджера</td>
+</tr>
+<tr>
+<td>Клиент не открыл КП</td>
+<td>12 ч после отправки</td>
+<td>уведомляет менеджера</td>
+</tr>
+<tr>
+<td>Открыл, но не ответил</td>
+<td>12 ч после просмотра</td>
+<td>готовит сообщение клиенту</td>
+</tr>
+<tr>
+<td>Срок заканчивается</td>
+<td>за 6 ч до конца срока</td>
+<td>готовит напоминание клиенту</td>
+</tr>
+<tr>
+<td>КП истекло</td>
+<td>сразу после срока</td>
+<td>«пересчитать и перевыпустить»</td>
+</tr>
+<tr>
+<td>Закрыть как проигранное</td>
+<td>72 ч после срока</td>
+<td>ставит статус «проиграно»</td>
+</tr>
+</tbody>
+</table></div>
+<p>Сообщения клиенту от таймеров тоже ждут подтверждения в очереди. Уведомления менеджеру собираются в блоке «Требуют внимания» и дублируются в Telegram.</p>
+<p><strong>Синхронизация с PIM.</strong> Статусы «отправлено / просмотрено / принято» подтягиваются из PIM. КП, созданные вручную прямо в PIM, тоже попадают во вкладку (за последние 30 дней), и таймеры следят за ними. Если менеджер отправил КП из PIM сам, копия в очереди снимается: дважды КП не уйдёт.</p>
+<p><strong>КП в мессенджере.</strong> Уведомление о новом черновике приходит в Telegram и на служебные WhatsApp-номера (настройки вкладки: «WhatsApp-номера для уведомлений» и номер-отправитель) и содержит сам КП: что просит клиент, что подобрал ассистент (с тем, как клиент назвал каждую позицию), что не вошло в КП и текст, который уйдёт клиенту. Действовать можно прямо оттуда:</p>
+<ul>
+<li><strong>Telegram</strong> — кнопки «✅ Отправить», «✏️ Изменить текст», «❌ Отменить». Для правки бот просит ответить на его сообщение новым текстом и присылает обновлённую карточку.</li>
+<li><strong>WhatsApp</strong> — ответом: «ок 18» (отправить), «текст 18: …» (заменить текст, не отправляя), «отмена 18», «кп» (что ждёт подтверждения). «18» — номер КП без нулей; если черновик один, номер можно не писать.</li>
+</ul>
+<p>Это те же действия, что на вкладке, и отправку клиенту по-прежнему подтверждает человек. Сообщения со служебных номеров ассистенту не передаются — директор не получит консультацию как клиент.</p>
+<p>Каких методов не хватает в API PIM (продление без смены номера, статус «проиграно», удаление черновика, уведомления), описано для разработчика PIM в <a href="https://github.com/ShaerWare/AI_Secretary_System/blob/main/docs/pim-api-for-kp.md" target="_blank" rel="noopener"><code>docs/pim-api-for-kp.md</code></a>. Секретарь начнёт пользоваться этими методами сам, как только они появятся.</p>
+<h3 id="вкладка-клиенты-память-ассистента">Вкладка: Клиенты (память ассистента)</h3>
+<p>Ассистент в WhatsApp больше не начинает каждый разговор с нуля. Когда диалог затихает (по умолчанию на 30 минут), он дописывает в <strong>карточку клиента</strong> то новое, что узнал: кто это, компания и город, что спрашивал, что ему предлагали, о чём договорились и что осталось открытым. В следующем разговоре карточка идёт ассистенту в контекст вместе с <strong>заметками менеджера</strong> и актуальным списком КП этого клиента (номер, статус, срок действия). Карточка привязана к номеру клиента, а не к конкретному диалогу, поэтому переживает и перезапуск бота.</p>
+<p><strong>Цены и наличие в карточку не попадают никогда</strong> — строки с суммами и «в наличии» удаляются автоматически, даже если их вписать руками. Цены ассистент берёт только из свежего поиска по каталогу.</p>
+<p><strong>Включение.</strong> Отдельно для каждого WhatsApp-канала — галочкой в верхнем блоке вкладки; там же время паузы, после которой диалог считается законченным. По умолчанию выключено. Перезапуск бота не нужен.</p>
+<p><strong>Действия с карточкой:</strong> изменить имя, текст карточки и заметки менеджера (заметки ассистент видит, но никогда не переписывает), <strong>Обновить по диалогу</strong> — дописать новые сообщения сразу, не дожидаясь паузы, и <strong>удалить</strong> — ассистент забудет клиента полностью, сами диалоги останутся. Поиск — по имени, номеру и тексту карточки.</p>
+<h3 id="вкладка-мониторинг">Вкладка: Мониторинг</h3>
+<p>Сводка здоровья каналов, обновляется каждые 30 секунд:
+- <strong>Общий статус</strong> и список проблем (бот не запущен, телефон не на связи, диалоги без ответа, просроченная очередь, недоставленные ответы, amoCRM не подключён).
+- <strong>Очередь</strong>: сколько ждёт подтверждения, возраст самого старого, сколько не доставлено и отправлено сегодня.
+- <strong>По каждому WhatsApp-номеру</strong>: работает ли бот, связь телефона (QR-мост), последнее входящее и последний ответ, число диалогов за 72 часа и <strong>диалоги без ответа</strong> — клиент написал, а ответа нет дольше порога. Это ловит ситуацию, когда телефон «на связи», а бот молчит.
+- <strong>Telegram и виджет</strong>: последнее входящее/ответ, диалоги без ответа.
+- <strong>amoCRM</strong>: подключён ли, создаются ли лиды автоматически.
+- <strong>Пороги тревоги</strong>: через сколько минут диалог без ответа считается проблемой (по умолчанию 10) и ответ в очереди — просроченным (30).</p>
+<p>API: <code>GET /admin/outbound/monitor</code>, <code>GET /admin/outbound/messages?status=</code>, <code>PUT /admin/outbound/messages/{id}</code>, <code>POST /admin/outbound/messages/{id}/approve</code> (<code>{"text": "..."}</code> — необязательная правка), <code>POST /admin/outbound/messages/{id}/reject</code>, <code>DELETE /admin/outbound/messages/{id}</code>, <code>GET/PUT /admin/outbound/settings</code>. Права: просмотр — <code>sales:view</code>, действия — <code>sales:edit</code>, настройки и удаление — <code>sales:manage</code>.</p>
+<hr />
+<h3 id="вкладка-kanban-доска-сделок">Вкладка: Kanban (Доска сделок)</h3>
+<p>Визуальная доска сделок в стиле Trello/Kanban (<code>CrmKanban.vue</code>):</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Функция</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Выбор воронки</strong></td>
+<td>Выпадающий список всех pipelines из amoCRM</td>
+</tr>
+<tr>
+<td><strong>Колонки по статусам</strong></td>
+<td>Горизонтальные колонки — каждая соответствует статусу воронки</td>
+</tr>
+<tr>
+<td><strong>Drag &amp; Drop</strong></td>
+<td>Перетаскивание сделок между статусами через <code>vuedraggable@next</code> (SortableJS)</td>
+</tr>
+<tr>
+<td><strong>Изменяемая ширина колонок</strong></td>
+<td>Перетаскивание разделителя между колонками, ширина сохраняется в localStorage</td>
+</tr>
+<tr>
+<td><strong>Сворачивание колонок</strong></td>
+<td>Кнопка ChevronLeft в заголовке сворачивает колонку в узкую вертикальную полоску (48px) с цветной точкой, счётчиком и вертикальным названием. Клик по свёрнутой полоске раскрывает обратно. Состояние сохраняется в localStorage (<code>crm-kanban-collapsed</code>). Разделители ресайза скрываются между свёрнутыми колонками</td>
+</tr>
+<tr>
+<td><strong>Сброс ширины</strong></td>
+<td>Кнопка ↺ сбрасывает все колонки до ширины по умолчанию (288px)</td>
+</tr>
+<tr>
+<td><strong>Горизонтальная прокрутка</strong></td>
+<td>Drag-to-scroll по горизонтали</td>
+</tr>
+<tr>
+<td><strong>Ленивая загрузка</strong></td>
+<td>Карточки подгружаются порциями по 30 шт., IntersectionObserver автоматически загружает ещё при прокрутке</td>
+</tr>
+<tr>
+<td><strong>Неразобранные сделки</strong></td>
+<td>Автоматически подгружаются в первую колонку воронки (статус «Неразобранное»)</td>
+</tr>
+<tr>
+<td><strong>Авто-обновление</strong></td>
+<td>Каждые 30 секунд</td>
+</tr>
+<tr>
+<td><strong>Карточка сделки</strong></td>
+<td>Название, сумма, ответственный, контакт</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="вкладка-deals-таблица-сделок">Вкладка: Deals (Таблица сделок)</h3>
+<p>Табличный вид всех сделок (<code>CrmDeals.vue</code>):</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Функция</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Поиск</strong></td>
+<td>Фильтрация сделок по названию</td>
+</tr>
+<tr>
+<td><strong>Пагинация</strong></td>
+<td>Кнопки «назад/вперёд» в тулбаре (между поиском и кнопкой «Создать»)</td>
+</tr>
+<tr>
+<td><strong>Детали сделки</strong></td>
+<td>Модальное окно: контакты, примечания, теги</td>
+</tr>
+<tr>
+<td><strong>Создание сделки</strong></td>
+<td>Диалог с полями: название, сумма, воронка, статус, контакт</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="вкладка-inbox-единый-хаб-диалогов">Вкладка: Inbox (Единый хаб диалогов)</h3>
+<p>Unified inbox с двумя подвкладками (<code>CrmInbox.vue</code>):</p>
+<h4 id="подвкладка-ai-chats-по-умолчанию">Подвкладка: AI Chats (по умолчанию)</h4>
+<p>Все клиентские диалоги с ИИ-ботами, сгруппированные по источнику:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Функция</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Группировка по источнику</strong></td>
+<td>Сессии разделены на сворачиваемые группы: Telegram, WhatsApp, Widget</td>
+</tr>
+<tr>
+<td><strong>Сворачиваемые группы</strong></td>
+<td>Chevron-toggle (▶/▼) на заголовке группы, со счётчиком сессий</td>
+</tr>
+<tr>
+<td><strong>Поиск</strong></td>
+<td>Фильтрация сессий по названию и тексту последнего сообщения (по всем группам)</td>
+</tr>
+<tr>
+<td><strong>Иконки источника</strong></td>
+<td>Каждый источник отображается своей иконкой: Send (Telegram), MessageCircle (WhatsApp), Globe (Widget)</td>
+</tr>
+<tr>
+<td><strong>Просмотр переписки</strong></td>
+<td>Выбор сессии → сообщения с markdown-рендерингом (<code>marked</code> + <code>DOMPurify</code>)</td>
+</tr>
+<tr>
+<td><strong>Ответ через стриминг</strong></td>
+<td>Ввод текста → <code>chatApi.streamMessage()</code> → streaming AI reply</td>
+</tr>
+<tr>
+<td><strong>Авто-обновление</strong></td>
+<td>Каждые 15 сек — список сессий, каждые 10 сек — сообщения</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Данные</strong>: используется <code>GET /admin/chat/sessions?group_by=source</code> (группы: telegram, whatsapp, widget; admin-чаты исключены).</p>
+</blockquote>
+<h4 id="подвкладка-amocrm-inbox">Подвкладка: amoCRM Inbox</h4>
+<p>Мессенджер-интерфейс для переписки с контактами через Amojo API (<code>CrmInboxAmoCRM.vue</code>). Видна только если настроены Amojo credentials.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Функция</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Список контактов</strong></td>
+<td>Поиск контактов из amoCRM</td>
+</tr>
+<tr>
+<td><strong>Разрешение чата</strong></td>
+<td>Выбор контакта → автоматический запрос <code>getContactChats()</code> → получение UUID чата</td>
+</tr>
+<tr>
+<td><strong>История сообщений</strong></td>
+<td>Загрузка переписки из Amojo API</td>
+</tr>
+<tr>
+<td><strong>Отправка сообщений</strong></td>
+<td>Ввод текста → <code>POST /admin/crm/chats/{chat_id}/messages</code></td>
+</tr>
+<tr>
+<td><strong>Авто-обновление</strong></td>
+<td>Каждые 10 секунд</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Требования</strong>: для amoCRM Inbox необходимо настроить Amojo credentials (Amojo Scope ID, Channel Secret) во вкладке Settings.</p>
+</blockquote>
+<hr />
+<h3 id="вкладка-settings-настройки">Вкладка: Settings (Настройки)</h3>
+<h4 id="connection-status-статус-подключения">Connection Status (Статус подключения)</h4>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Индикатор</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>🟢 Подключено</td>
+<td>OAuth2 токены активны, аккаунт доступен</td>
+</tr>
+<tr>
+<td>🔴 Не подключено</td>
+<td>Нет токенов или истекли</td>
+</tr>
+<tr>
+<td>🟡 Ошибка</td>
+<td>Ошибка при последнем запросе</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="settings-form-настройки">Settings Form (Настройки)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Поле</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Subdomain</strong></td>
+<td>Поддомен amoCRM (например, <code>mycompany</code> для <code>mycompany.amocrm.ru</code>)</td>
+</tr>
+<tr>
+<td><strong>Client ID</strong></td>
+<td>OAuth2 Client ID из настроек интеграции</td>
+</tr>
+<tr>
+<td><strong>Client Secret</strong></td>
+<td>OAuth2 Client Secret</td>
+</tr>
+<tr>
+<td><strong>Redirect URI</strong></td>
+<td>URI для OAuth callback (автозаполняется: <code>https://yourdomain.com/admin/crm/callback</code>)</td>
+</tr>
+<tr>
+<td><strong>Sync Contacts</strong></td>
+<td>Включить синхронизацию контактов</td>
+</tr>
+<tr>
+<td><strong>Sync Leads</strong></td>
+<td>Включить синхронизацию лидов</td>
+</tr>
+<tr>
+<td><strong>Sync Tasks</strong></td>
+<td>Включить синхронизацию задач</td>
+</tr>
+<tr>
+<td><strong>Auto Create Lead</strong></td>
+<td>Автоматически создавать лид при первом обращении</td>
+</tr>
+<tr>
+<td><strong>Lead Pipeline ID</strong></td>
+<td>ID воронки для новых лидов</td>
+</tr>
+<tr>
+<td><strong>Lead Status ID</strong></td>
+<td>ID статуса для новых лидов</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="oauth2-flow">OAuth2 Flow</h3>
+<h4 id="шаг-1-настройка-интеграции-в-amocrm">Шаг 1: Настройка интеграции в amoCRM</h4>
+<ol>
+<li>Зайдите в <strong>Настройки → Интеграции → Создать интеграцию</strong></li>
+<li>Выберите тип <strong>Private app</strong> (для приватного доступа) или <strong>OAuth2</strong> (для публичной интеграции)</li>
+<li>Скопируйте <strong>Client ID</strong> и <strong>Client Secret</strong></li>
+<li>Укажите <strong>Redirect URI</strong>: <code>https://yourdomain.com/admin/crm/callback</code></li>
+<li>Выберите права доступа (scope): <code>crm</code> (контакты, сделки, задачи)</li>
+</ol>
+<h4 id="шаг-2-подключение-в-админ-панели">Шаг 2: Подключение в админ-панели</h4>
+<ol>
+<li>Вставьте <strong>Subdomain</strong>, <strong>Client ID</strong> и <strong>Client Secret</strong> в форму</li>
+<li>Нажмите <strong>"Получить URL авторизации"</strong> → появится кнопка <strong>"Подключить amoCRM"</strong></li>
+<li>Кликните на кнопку → откроется popup с OAuth-страницей amoCRM</li>
+<li>Подтвердите доступ в amoCRM</li>
+<li>После редиректа система получит токены и отобразит статус <strong>"Подключено"</strong></li>
+</ol>
+<h4 id="приватные-интеграции-без-oauth-redirect">Приватные интеграции (без OAuth redirect)</h4>
+<p>Для приватных интеграций amoCRM код авторизации (<code>authorization_code</code>) получается из настроек интеграции:</p>
+<ol>
+<li>Создайте приватную интеграцию в amoCRM</li>
+<li>Скопируйте код авторизации из раздела <strong>"Получить код"</strong></li>
+<li>Используйте этот код вместо OAuth2 flow</li>
+<li>Система автоматически обменяет код на токены</li>
+</ol>
+<h3 id="account-info-информация-об-аккаунте">Account Info (Информация об аккаунте)</h3>
+<p>После подключения отображается:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Поле</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Account Name</strong></td>
+<td>Название аккаунта</td>
+</tr>
+<tr>
+<td><strong>Subdomain</strong></td>
+<td>Поддомен</td>
+</tr>
+<tr>
+<td><strong>User Name</strong></td>
+<td>Имя пользователя</td>
+</tr>
+<tr>
+<td><strong>User Email</strong></td>
+<td>Email пользователя</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sync-controls-управление-синхронизацией">Sync Controls (Управление синхронизацией)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Кнопка</th>
+<th>Действие</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Синхронизировать</strong></td>
+<td>Запустить синхронизацию контактов/лидов</td>
+</tr>
+<tr>
+<td><strong>Отключить</strong></td>
+<td>Отозвать токены OAuth2</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sync-log-лог-синхронизации">Sync Log (Лог синхронизации)</h3>
+<p>История операций синхронизации:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Поле</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Timestamp</strong></td>
+<td>Дата и время</td>
+</tr>
+<tr>
+<td><strong>Operation</strong></td>
+<td>Тип операции (<code>sync_contacts</code>, <code>sync_leads</code>, <code>create_lead</code>)</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>Статус (<code>success</code>, <code>error</code>)</td>
+</tr>
+<tr>
+<td><strong>Details</strong></td>
+<td>Детали (количество синхронизированных записей, ошибки)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="статистика">Статистика</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Метрика</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Contacts Count</strong></td>
+<td>Количество контактов в amoCRM</td>
+</tr>
+<tr>
+<td><strong>Leads Count</strong></td>
+<td>Количество сделок</td>
+</tr>
+<tr>
+<td><strong>Last Sync Time</strong></td>
+<td>Время последней успешной синхронизации</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="crm-dataset-база-знаний-из-amocrm">CRM Dataset (База знаний из amoCRM)</h2>
+<p>Синхронизация данных amoCRM в RAG-коллекцию для поиска по сделкам через LLM. Позволяет ИИ-секретарю отвечать на вопросы про конкретные сделки, клиентов, суммы и менеджеров.</p>
+<h3 id="как-работает">Как работает</h3>
+<ol>
+<li><strong>Сбор данных</strong> — <code>POST /admin/crm/dataset-sync</code> загружает все воронки, сделки, контакты и пользователей из amoCRM</li>
+<li><strong>Обогащение</strong> — контакты дополняются телефонами/email (<code>get_contacts_by_ids()</code>), ответственные менеджеры резолвятся в имена (<code>get_users()</code>)</li>
+<li><strong>Генерация markdown</strong> — по каждой воронке создаётся <code>crm-pipeline-{id}.md</code> + общая сводка <code>crm-summary.md</code></li>
+<li><strong>Индексация</strong> — файлы пишутся в <code>data/crm-dataset/</code>, создаётся коллекция "amoCRM", BM25/embedding индекс обновляется</li>
+</ol>
+<h3 id="содержимое-документов">Содержимое документов</h3>
+<p>Каждая сделка записывается как секция с полными данными для поиска:</p>
+<pre><code class="language-markdown">## Сделка #8847291: Разработка сайта — Переговоры (100 000 ₽)
+- **ID сделки**: 8847291
+- **Сумма**: 100 000 ₽ (100000)
+- **Контакт**: Иванов Пётр | тел: +7 (999) 123-45-67 (79991234567) | email: ivanov@mail.ru
+- **Тип продукта**: Корпоративный сайт
+- **Источник**: Яндекс Директ
+- **Теги**: VIP, срочно
+- **Создана**: 15.01.2026
+- **Обновлена**: 18.02.2026
+- **Ответственный**: Алексей Сидоров
+</code></pre>
+<h3 id="оптимизация-для-поиска-bm25">Оптимизация для поиска (BM25)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Проблема</th>
+<th>Решение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Форматированная цена <code>100 000</code> не матчит запрос <code>100000</code></td>
+<td>Цена дублируется: <code>100 000 ₽ (100000)</code></td>
+</tr>
+<tr>
+<td>Телефон <code>+7 (999) 123-45-67</code> фрагментируется токенизатором</td>
+<td>Digits-only дубль: <code>(79991234567)</code></td>
+</tr>
+<tr>
+<td><code>responsible_user_id</code> — числовой ID</td>
+<td>Резолвится в имя менеджера через <code>get_users()</code></td>
+</tr>
+<tr>
+<td>Кастомные поля (товар, источник) игнорировались</td>
+<td><code>custom_fields_values</code> извлекаются в markdown</td>
+</tr>
+<tr>
+<td>ID сделки не записывался</td>
+<td>Заголовок <code>## Сделка #8847291:</code> + строка <code>**ID сделки**</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="api-эндпоинты">API эндпоинты</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Метод</th>
+<th>Endpoint</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>POST</td>
+<td><code>/admin/crm/dataset-sync</code></td>
+<td>Полная синхронизация: воронки + сделки + контакты + пользователи → markdown → RAG</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/admin/crm/dataset-status</code></td>
+<td>Статус: количество документов, секций, дата последней синхронизации</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/admin/crm/dataset</code></td>
+<td>Очистить датасет (только admin)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="ответ-dataset-sync">Ответ dataset-sync</h3>
+<pre><code class="language-json">{
+  &quot;status&quot;: &quot;ok&quot;,
+  &quot;pipelines&quot;: 3,
+  &quot;leads_total&quot;: 150,
+  &quot;contacts_enriched&quot;: 89,
+  &quot;users_resolved&quot;: 5,
+  &quot;files_written&quot;: 4,
+  &quot;files_removed&quot;: 4,
+  &quot;collection_id&quot;: 2,
+  &quot;synced_at&quot;: &quot;19.02.2026 14:30&quot;
+}
+</code></pre>
+<h3 id="архитектура">Архитектура</h3>
+<pre><code>app/routers/amocrm.py (crm_dataset_sync)
+  ├── get_pipelines()           → воронки + статусы
+  ├── get_all_leads_paginated() → все сделки (250/стр)
+  ├── get_contacts_by_ids()     → контакты с телефонами/email (50/батч)
+  ├── get_users()               → пользователи → {id: имя}
+  └── app/services/crm_dataset_service.py
+        ├── build_pipeline_document()  → markdown по воронке
+        └── build_summary_document()   → сводка + статистика
+</code></pre>
+<blockquote>
+<p><strong>Файлы</strong>: <code>data/crm-dataset/crm-pipeline-*.md</code>, <code>data/crm-dataset/crm-summary.md</code>
+<strong>Коллекция</strong>: slug <code>amocrm</code>, <code>base_dir="data/crm-dataset"</code></p>
+</blockquote>
+<hr />
+<h2 id="dockervpn-proxy">Docker/VPN Proxy</h2>
+<p>Если Docker-контейнер не может напрямую достучаться до amoCRM (например, VPN настроен на хосте), используйте прокси:</p>
+<h3 id="шаг-1-запустить-прокси-на-хосте">Шаг 1: Запустить прокси на хосте</h3>
+<pre><code class="language-bash">python scripts/amocrm_proxy.py
+</code></pre>
+<p>Прокси запустится на порту <code>8888</code> и пробросит запросы к amoCRM.</p>
+<h3 id="шаг-2-указать-прокси-в-docker">Шаг 2: Указать прокси в Docker</h3>
+<p>Добавьте в <code>.env</code>:</p>
+<pre><code class="language-bash">AMOCRM_PROXY=http://172.17.0.1:8888
+</code></pre>
+<p>Где <code>172.17.0.1</code> — IP хост-машины из Docker-сети.</p>
+<h2 id="webhook">Webhook</h2>
+<p>Endpoint для получения событий от amoCRM: <strong><code>POST /webhooks/amocrm</code></strong></p>
+<h3 id="настройка-вебхука-в-amocrm">Настройка вебхука в amoCRM</h3>
+<ol>
+<li>Перейдите в <strong>Настройки → Интеграции → Вебхуки</strong></li>
+<li>Укажите URL: <code>https://yourdomain.com/webhooks/amocrm</code></li>
+<li>Выберите события: <code>add</code>, <code>update</code>, <code>delete</code> для контактов, сделок, задач</li>
+<li>Сохраните</li>
+</ol>
+<h3 id="обрабатываемые-события">Обрабатываемые события</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Событие</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>contacts:add</code></td>
+<td>Создан контакт</td>
+</tr>
+<tr>
+<td><code>contacts:update</code></td>
+<td>Обновлён контакт</td>
+</tr>
+<tr>
+<td><code>leads:add</code></td>
+<td>Создана сделка</td>
+</tr>
+<tr>
+<td><code>leads:update</code></td>
+<td>Обновлена сделка</td>
+</tr>
+<tr>
+<td><code>leads:status</code></td>
+<td>Изменён статус сделки</td>
+</tr>
+<tr>
+<td><code>tasks:add</code></td>
+<td>Создана задача</td>
+</tr>
+<tr>
+<td><code>tasks:update</code></td>
+<td>Обновлена задача</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="автоматическое-создание-лидов">Автоматическое создание лидов</h2>
+<p>Если включено <strong>Auto Create Lead</strong>, при первом обращении пользователя из Telegram бота или виджета:</p>
+<ol>
+<li>Система проверяет, существует ли контакт с этим Telegram User ID</li>
+<li>Если нет — создаёт контакт</li>
+<li>Создаёт сделку (лид) в указанной воронке (<code>Lead Pipeline ID</code>) и статусе (<code>Lead Status ID</code>)</li>
+<li>Связывает сделку с контактом</li>
+</ol>
+<h2 id="api-эндпоинты_1">API эндпоинты</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Метод</th>
+<th>Endpoint</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/admin/crm/config</code></td>
+<td>Получить конфигурацию CRM</td>
+</tr>
+<tr>
+<td>PUT</td>
+<td><code>/admin/crm/config</code></td>
+<td>Обновить конфигурацию</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/admin/crm/auth-url</code></td>
+<td>Получить URL для OAuth2 авторизации</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/admin/crm/callback</code></td>
+<td>OAuth2 callback (обмен кода на токены)</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/admin/crm/status</code></td>
+<td>Статус подключения (токены активны?)</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/admin/crm/disconnect</code></td>
+<td>Отключить amoCRM (отозвать токены)</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/admin/crm/contacts</code></td>
+<td>Список контактов из amoCRM</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/admin/crm/leads</code></td>
+<td>Список сделок из amoCRM</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/admin/crm/pipelines</code></td>
+<td>Список воронок и статусов</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/admin/crm/sync</code></td>
+<td>Запустить синхронизацию</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/admin/crm/sync/log</code></td>
+<td>Получить лог синхронизации</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/admin/crm/account</code></td>
+<td>Информация об аккаунте</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/admin/crm/leads/{id}</code></td>
+<td>Детали сделки</td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code>/admin/crm/leads/{id}</code></td>
+<td>Обновить сделку (статус, pipeline)</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/admin/crm/leads/by-pipeline/{pipeline_id}</code></td>
+<td>Сделки по воронке (для Kanban)</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/admin/crm/events</code></td>
+<td>Лента событий</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/admin/crm/contacts/{id}/chats</code></td>
+<td>Чаты контакта (Amojo)</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/admin/crm/chats/{chat_id}/history</code></td>
+<td>История сообщений чата (Amojo)</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/admin/crm/chats/{chat_id}/messages</code></td>
+<td>Отправить сообщение в чат (Amojo)</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/admin/crm/dataset-sync</code></td>
+<td>Синхронизация данных в RAG-коллекцию</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/admin/crm/dataset-status</code></td>
+<td>Статус CRM-датасета</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/admin/crm/dataset</code></td>
+<td>Очистить CRM-датасет (admin only)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="пример-запроса-получить-контакты">Пример запроса: Получить контакты</h3>
+<pre><code class="language-http">GET /admin/crm/contacts?limit=50&amp;offset=0
+Authorization: Bearer &lt;jwt_token&gt;
+</code></pre>
+<h3 id="пример-ответа-список-контактов">Пример ответа: Список контактов</h3>
+<pre><code class="language-json">{
+  &quot;_embedded&quot;: {
+    &quot;contacts&quot;: [
+      {
+        &quot;id&quot;: 12345,
+        &quot;name&quot;: &quot;Иван Иванов&quot;,
+        &quot;custom_fields_values&quot;: [
+          {
+            &quot;field_code&quot;: &quot;PHONE&quot;,
+            &quot;values&quot;: [{&quot;value&quot;: &quot;+79001234567&quot;}]
+          },
+          {
+            &quot;field_code&quot;: &quot;EMAIL&quot;,
+            &quot;values&quot;: [{&quot;value&quot;: &quot;ivan@example.com&quot;}]
+          }
+        ]
+      }
+    ]
+  }
+}
+</code></pre>
+<h2 id="error-handling-обработка-ошибок">Error Handling (Обработка ошибок)</h2>
+<h3 id="amocrmapierror">AmoCRMAPIError</h3>
+<p>Общая ошибка API amoCRM:</p>
+<pre><code class="language-python">raise AmoCRMAPIError(f&quot;API error: {response.status_code}&quot;)
+</code></pre>
+<h3 id="amocrmtokenexpired">AmoCRMTokenExpired</h3>
+<p>Истёк токен доступа (401):</p>
+<pre><code class="language-python">raise AmoCRMTokenExpired(&quot;Access token expired&quot;)
+</code></pre>
+<p>Система <strong>автоматически</strong> обновляет токен при получении 401 и повторяет запрос.</p>
+<h3 id="rate-limiting-429">Rate Limiting (429)</h3>
+<p>При превышении лимита запросов (429 Too Many Requests):</p>
+<ul>
+<li>Максимум повторов: <strong>3</strong> (<code>MAX_429_RETRIES</code>)</li>
+<li>Задержка между повторами: <strong>1.5 секунды</strong> (<code>RETRY_DELAY_SECONDS</code>)</li>
+<li>Система использует экспоненциальный backoff</li>
+</ul>
+<pre><code class="language-python">if response.status_code == 429 and retry_count &lt; MAX_429_RETRIES:
+    await asyncio.sleep(RETRY_DELAY_SECONDS * (retry_count + 1))
+    return await self._request(...)
+</code></pre>
+<h2 id="redis-кэширование-api">Redis-кэширование API</h2>
+<p>Для снижения нагрузки на amoCRM API (лимит ~7 req/s) используется Redis-кэширование ответов. Kanban-доска обновляется каждые 30 секунд, при этом каждый рефреш вызывает <code>GET /leads/by-pipeline/{id}</code>, который пагинирует все сделки (250/стр). Без кэша это создаёт большое количество запросов к amoCRM.</p>
+<h3 id="кэшируемые-эндпоинты">Кэшируемые эндпоинты</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Эндпоинт</th>
+<th>TTL</th>
+<th>Ключ кэша</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /pipelines</code></td>
+<td>300с (5 мин)</td>
+<td><code>amocrm:pipelines:{subdomain}</code></td>
+</tr>
+<tr>
+<td><code>GET /leads/by-pipeline/{id}</code></td>
+<td>60с (1 мин)</td>
+<td><code>amocrm:pipeline_leads:{subdomain}:{pipeline_id}</code></td>
+</tr>
+<tr>
+<td><code>GET /leads/unsorted</code></td>
+<td>30с</td>
+<td><code>amocrm:unsorted:{subdomain}:{page}:{limit}</code></td>
+</tr>
+<tr>
+<td><code>GET /leads/{id}</code></td>
+<td>120с (2 мин)</td>
+<td><code>amocrm:lead:{subdomain}:{lead_id}</code></td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><code>GET /leads</code> (поиск с query) <strong>не кэшируется</strong> — динамические запросы, низкая частота.</p>
+</blockquote>
+<h3 id="инвалидация-кэша">Инвалидация кэша</h3>
+<p>Кэш автоматически сбрасывается при мутациях:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Мутация</th>
+<th>Что инвалидируется</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PATCH /leads/{id}</code></td>
+<td><code>amocrm:lead:*:{lead_id}</code> + <code>amocrm:pipeline_leads:*</code> + <code>amocrm:unsorted:*</code></td>
+</tr>
+<tr>
+<td><code>POST /leads</code></td>
+<td><code>amocrm:pipeline_leads:*</code> + <code>amocrm:unsorted:*</code></td>
+</tr>
+<tr>
+<td><code>POST /webhooks/amocrm</code> (events: <code>leads[*]</code>)</td>
+<td><code>amocrm:pipeline_leads:*</code> + <code>amocrm:unsorted:*</code> + <code>amocrm:lead:*</code></td>
+</tr>
+<tr>
+<td><code>POST /disconnect</code></td>
+<td><code>amocrm:*</code> (все ключи)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="graceful-fallback">Graceful fallback</h3>
+<p>Redis опционален. Если Redis недоступен — все эндпоинты работают напрямую с amoCRM API, как и до внедрения кэша. При восстановлении Redis кэширование возобновляется автоматически.</p>
+<h3 id="проверка">Проверка</h3>
+<pre><code class="language-bash"># Посмотреть ключи кэша
+redis-cli keys &quot;amocrm:*&quot;
+
+# Очистить весь CRM-кэш
+redis-cli keys &quot;amocrm:*&quot; | xargs redis-cli del
+</code></pre>
+<h2 id="архитектура-сервиса">Архитектура сервиса</h2>
+<pre><code>app/routers/amocrm.py
+  → app/services/amocrm_service.py (AmoCRMService)
+    → AmoCRMService (modules/crm/service.py)
+      → AmoCRMRepository (db/repositories/amocrm.py)
+        → AmoCRMConfig, AmoCRMToken (modules/crm/models.py)
+</code></pre>
+<h3 id="amocrmservice">AmoCRMService</h3>
+<p>Чистый async HTTP-клиент <strong>без прямого DB-доступа</strong>. Методы:</p>
+<ul>
+<li><code>get_contacts(limit, offset)</code> — список контактов</li>
+<li><code>get_contacts_by_ids(contact_ids, batch_size=50)</code> — батч-запрос контактов по ID с телефонами/email</li>
+<li><code>get_leads(limit, offset)</code> — список сделок</li>
+<li><code>get_all_leads_paginated()</code> — все сделки (250/стр, пагинация до конца)</li>
+<li><code>get_users()</code> — все пользователи аккаунта → <code>{id: имя}</code></li>
+<li><code>create_lead(name, price, pipeline_id, status_id, contact_id)</code> — создать сделку</li>
+<li><code>get_pipelines()</code> — список воронок и статусов</li>
+<li><code>refresh_tokens()</code> — обновить токены при 401</li>
+<li><code>exchange_code(code)</code> — обмен <code>authorization_code</code> на токены</li>
+</ul>
+<h3 id="amocrmservice_1">AmoCRMService</h3>
+<p>Доменный сервис в <code>modules/crm/service.py</code> (ранее <code>AsyncAmoCRMManager</code> в <code>db/integration.py</code>) для работы с конфигурацией и токенами в БД:</p>
+<ul>
+<li><code>get_config()</code> — получить конфигурацию</li>
+<li><code>save_config(config)</code> — сохранить конфигурацию</li>
+<li><code>get_tokens()</code> — получить токены</li>
+<li><code>save_tokens(tokens)</code> — сохранить токены</li>
+<li><code>delete_tokens()</code> — удалить токены (отключение)</li>
+</ul>
+<h3 id="proxy-support">Proxy Support</h3>
+<p>Если установлена переменная окружения <strong><code>AMOCRM_PROXY</code></strong>, все запросы проксируются:</p>
+<pre><code class="language-python">proxies = {&quot;http://&quot;: os.getenv(&quot;AMOCRM_PROXY&quot;), &quot;https://&quot;: os.getenv(&quot;AMOCRM_PROXY&quot;)}
+async with httpx.AsyncClient(proxies=proxies) as client:
+    response = await client.get(url)
+</code></pre>
+<h2 id="rbac">RBAC</h2>
+<ul>
+<li><strong>Admin</strong> — полный доступ к CRM-интеграции</li>
+<li><strong>User</strong> — только своя конфигурация (по <code>owner_id</code>)</li>
+<li><strong>Guest</strong> — только чтение</li>
+</ul>
+<hr />
+<p>← <a href="/docs/sales/">Sales (Воронка продаж)</a> | <a href="/docs/usage/">Usage (Статистика)</a> →</p></div><nav class="pn" aria-label="Соседние страницы"><a href="/docs/sales/"><small>← Назад</small>Sales (Воронка продаж)</a><a class="nx" href="/docs/woocommerce/"><small>Дальше →</small>WooCommerce (Интеграция)</a></nav><aside class="dcta">
+  <h2>Попробуйте Секретарь24</h2>
+  <p>Откройте рабочую админку на тестовых данных без регистрации или закажите установку на ваш сервер за один рабочий день.</p>
+  <div class="cta"><a class="btn p" href="/admin/#/demo">Демо админки</a><a class="btn" href="/#lead">Установим за 5 000 ₽</a></div>
+</aside></article><aside class="toc"><b>На странице</b><a href="#скриншот">Скриншот</a><a href="#концепция">Концепция</a><a href="#страница-crm">Страница CRM</a><a href="#статистика">Статистика</a><a href="#crm-dataset-база-знаний-из-amocrm">CRM Dataset (База знаний из amoCRM)</a><a href="#dockervpn-proxy">Docker/VPN Proxy</a><a href="#webhook">Webhook</a><a href="#автоматическое-создание-лидов">Автоматическое создание лидов</a><a href="#api-эндпоинты_1">API эндпоинты</a><a href="#error-handling-обработка-ошибок">Error Handling (Обработка ошибок)</a><a href="#redis-кэширование-api">Redis-кэширование API</a><a href="#архитектура-сервиса">Архитектура сервиса</a><a href="#rbac">RBAC</a></aside></main>
+<footer><div class="wrap">
+  <div class="cols">
+    <div><b>Секретарь24</b><p>ИИ-секретарь для бизнеса с открытым кодом. Звонки, чаты и КП — 24/7.</p></div>
+    <div><b>Продукт</b><a href="/#features">Возможности</a><a href="/#assistants">Ассистенты</a><a href="/#price">Цены</a><a href="https://github.com/ShaerWare/AI_Secretary_System/releases/latest">Android APK</a></div>
+    <div><b>Ресурсы</b><a href="https://github.com/ShaerWare/AI_Secretary_System">GitHub</a><a href="/docs/">Документация</a><a href="/admin/#/login">Вход в кабинет</a><a href="https://t.me/shaerware">Telegram @shaerware</a><a href="tel:+79045460346">+7 904 546-03-46</a><a href="https://wa.me/79045460346" target="_blank" rel="noopener">WhatsApp</a><a href="https://shaerware.ru">shaerware.ru</a></div>
+    <div><b>Правовое</b><a href="/privacy-policy">Политика конфиденциальности</a><a href="/consent">Согласие на обработку данных</a><a href="/terms">Публичная оферта</a><a href="https://github.com/ShaerWare/AI_Secretary_System/blob/main/LICENSE">Лицензия MIT</a></div>
+  </div>
+  <div class="cp">© 2026 Секретарь24 · <span>Разработка —</span> <a style="display:inline" href="https://shaerware.ru">ShaerWare</a><br><span>ИНН 6685218052 · КПП 668501001 · ОГРН 1246600014770</span></div>
+</div></footer>
+
+<div class="cookie" id="cookie" role="dialog" aria-live="polite" aria-label="Cookie">
+  <p><span>Мы используем cookie и Яндекс.Метрику, чтобы понимать, как улучшить сайт.</span> <a href="/privacy-policy">Подробнее</a></p>
+  <button class="btn" type="button" id="ck_no">Отказаться</button>
+  <button class="btn p" type="button" id="ck_ok">Принять</button>
+</div>
+
+<script>
+{
+const SK=['light','dark','night-eyes'];
+const SKI={light:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',dark:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>','night-eyes':'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'};
+const SKN={light:'Светлая',dark:'Тёмная','night-eyes':'Тёплая (Night Eyes)'};
+const skinBtn=document.getElementById('skin');
+function setSkin(s,save){
+ if(!SK.includes(s))s='dark';
+ document.documentElement.dataset.skin=s;
+ skinBtn.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SKI[s]}</svg>`;
+ skinBtn.title=SKN[s];
+ if(save)try{localStorage.setItem('admin_theme',s)}catch(e){}
+}
+skinBtn.addEventListener('click',()=>setSkin(SK[(SK.indexOf(document.documentElement.dataset.skin)+1)%SK.length],true));
+setSkin(document.documentElement.dataset.skin||'dark');
+/* burger */
+const nav=document.querySelector('nav'),burger=document.getElementById('burger');
+const closeNav=()=>{nav.classList.remove('open');burger.setAttribute('aria-expanded','false')};
+burger.addEventListener('click',()=>{const o=nav.classList.toggle('open');burger.setAttribute('aria-expanded',o)});
+document.getElementById('mnav').addEventListener('click',e=>{if(e.target.closest('a'))closeNav()});
+/* cookies: Metrika starts only after "Принять" */
+const ck=document.getElementById('cookie');
+let ckv=null;try{ckv=localStorage.getItem('cookie_ok')}catch(e){}
+if(ckv===null&&location.protocol!=='file:')ck.classList.add('on');
+const ckSet=v=>{try{localStorage.setItem('cookie_ok',v)}catch(e){}ck.classList.remove('on');if(v==='1')window.__ymStart()};
+document.getElementById('ck_ok').addEventListener('click',()=>ckSet('1'));
+document.getElementById('ck_no').addEventListener('click',()=>ckSet('0'));
+if(location.protocol!=='file:'){
+ const w=document.createElement('script');w.defer=true;
+ w.src=/(^|\.)ai-sekretar24\.ru$/.test(location.hostname)?'/local/widget.js?instance=ai-sekretar24':'/widget.js?instance=ai-sekretar24&api=self';
+ document.head.append(w);document.documentElement.classList.add('has-w');
+}
+/* Цели Метрики (тип «JavaScript-событие», id — как в коде):
+   demo, signup, login, download (GitHub), apk, telegram, whatsapp, phone, lead,
+   chat_open / chat_msg (чат-виджет), contact — любой контакт (lead, telegram, whatsapp, phone, chat_msg):
+   на неё удобно оптимизировать Директ. chat_* и contact — не чаще раза за просмотр. */
+const YM=115152122,fired={};
+const goal=(g,once)=>{if(once){if(fired[g])return;fired[g]=1}try{window.ym&&ym(YM,'reachGoal',g)}catch(e){}};
+const contactGoal=g=>{goal(g);goal('contact',true)};
+document.addEventListener('click',e=>{
+ const a=e.target.closest('a[href]');if(!a)return;const h=a.getAttribute('href');
+ const g=/\/admin\/#\/demo/.test(h)?'demo':/signup=1/.test(h)?'signup':/^\/admin\//.test(h)?'login':/(\.apk$|\/releases(\/|$))/.test(h)?'apk':/^https:\/\/github\.com\/ShaerWare\/AI_Secretary_System\/?$/.test(h)?'download':'';
+ const c=/t\.me\/shaerware/.test(h)?'telegram':/^https:\/\/wa\.me\//.test(h)?'whatsapp':/^tel:/.test(h)?'phone':'';
+ if(g)goal(g);if(c)contactGoal(c);
+});
+/* чат-виджет: ловим на документе в фазе захвата — до его собственных обработчиков,
+   пока окно ещё закрыто, а поле ввода не очищено */
+document.addEventListener('click',e=>{
+ if(e.target.closest('.ai-chat-button')&&!document.querySelector('.ai-chat-window.open'))goal('chat_open',true);
+ if(e.target.closest('.ai-chat-send')&&(document.querySelector('.ai-chat-input')||{}).value?.trim()){goal('chat_msg',true);goal('contact',true)}
+},true);
+document.addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&!e.shiftKey&&e.target.matches?.('.ai-chat-input')&&e.target.value.trim()){goal('chat_msg',true);goal('contact',true)}
+},true);
+
+/* Откуда пришёл посетитель — уходит вместе с заявкой (POST /widget/lead → Telegram), чтобы
+   сопоставить заявку с кампанией и загрузить офлайн-конверсии в Метрику по ClientID.
+   Последний рекламный заход (utm/yclid/gclid) перезаписывает прежний, обычный — нет; хранится 30 дней. */
+const SRCK='s24_src',SRC_TTL=30*864e5;
+const src=(()=>{
+ let cur=null;try{cur=JSON.parse(localStorage.getItem(SRCK)||'null')}catch(e){}
+ if(cur&&!(Date.now()-cur.ts<SRC_TTL))cur=null;
+ const q=new URLSearchParams(location.search),n={};
+ ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','yclid','gclid'].forEach(k=>{const v=q.get(k);if(v)n[k]=v.slice(0,300)});
+ const ref=document.referrer&&!document.referrer.startsWith(location.origin)?document.referrer.slice(0,300):'';
+ if(Object.keys(n).length||!cur){
+  cur=Object.assign(n,{landing:(location.pathname+location.search).slice(0,300),ts:Date.now()});
+  if(ref)cur.referrer=ref;
+  try{localStorage.setItem(SRCK,JSON.stringify(cur))}catch(e){}
+ }
+ return cur;
+})();
+const ymClientId=()=>new Promise(r=>{if(!window.ym)return r('');const t=setTimeout(()=>r(''),400);try{ym(YM,'getClientID',id=>{clearTimeout(t);r(id?String(id):'')})}catch(e){clearTimeout(t);r('')}});
+
+}
+</script>
+</body>
+</html>
