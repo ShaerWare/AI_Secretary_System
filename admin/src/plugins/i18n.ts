@@ -51,6 +51,11 @@ const messages = {
       installError: "Не удалось установить компоненты",
       checkError: "Проверка не удалась",
     },
+    demoBanner: {
+      text: "Это демо на тестовых данных. Установим Секретарь24 на ваш сервер за один день — 5 000 ₽ разово.",
+      cta: "Оставить заявку",
+      close: "Скрыть",
+    },
     // Navigation
     nav: {
       dashboard: "Панель управления",
@@ -2095,6 +2100,11 @@ const messages = {
       installError: "Failed to install components",
       checkError: "Check failed",
     },
+    demoBanner: {
+      text: "This is a demo with sample data. We will install Secretary24 on your server in one day — 5,000 ₽ one-off.",
+      cta: "Request installation",
+      close: "Hide",
+    },
     // Navigation
     nav: {
       dashboard: "Dashboard",
@@ -4134,6 +4144,11 @@ const messages = {
       installed: "Компоненттер орнатылды",
       installError: "Компоненттерді орнату сәтсіз",
       checkError: "Тексеру сәтсіз",
+    },
+    demoBanner: {
+      text: "Бұл — тест деректеріндегі демо. Секретарь24-ті сіздің серверіңізге бір күнде орнатамыз — бір реттік 5 000 ₽.",
+      cta: "Өтінім қалдыру",
+      close: "Жасыру",
     },
     // Navigation
     nav: {

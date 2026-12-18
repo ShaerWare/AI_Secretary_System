@@ -29,6 +29,7 @@ import SearchPalette from './components/SearchPalette.vue'
 import ThemeToggle from './components/ThemeToggle.vue'
 import ErrorBoundary from './components/ErrorBoundary.vue'
 import AccordionNav from './components/AccordionNav.vue'
+import DemoBanner from './components/DemoBanner.vue'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -285,6 +286,7 @@ const localeTitle: Record<string, string> = { ru: 'Переключить язы
 
         <!-- Main Content -->
         <main class="flex-1 flex flex-col overflow-hidden">
+          <DemoBanner />
           <!-- Header -->
           <header v-if="!isFullscreenChat" class="flex items-center justify-between h-16 px-4 md:px-6 border-b border-border bg-card">
             <div class="flex items-center gap-3">
