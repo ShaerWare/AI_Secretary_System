@@ -89,7 +89,7 @@ try{if(localStorage.getItem('cookie_ok')==='1')window.__ymStart()}catch(e){}
 <style>
 :root,[data-skin=dark]{color-scheme:dark;
 --bg:#020817;--bg2:#0a1428;--card:#0b1630;--line:#1e293b;--line2:#273449;
---ink:#f8fafc;--mut:#94a3b8;--soft:#cbd5e1;--pri:#3b82f6;--pri2:#60a5fa;--prh:#2563eb;--onp:#fff;--hi:#0d1f44;--term:#010510;--nav:rgba(2,8,23,.82)}
+--ink:#f8fafc;--mut:#94a3b8;--soft:#cbd5e1;--pri:#2563eb;--pri2:#60a5fa;--prh:#1d4ed8;--onp:#fff;--hi:#0d1f44;--term:#010510;--nav:rgba(2,8,23,.82)}
 [data-skin=night-eyes]{color-scheme:dark;
 --bg:#17120e;--bg2:#1f1913;--card:#231c16;--line:#352b22;--line2:#45392d;
 --ink:#ece1d3;--mut:#a8977f;--soft:#d6c8b5;--pri:#e8a03a;--pri2:#f0b558;--prh:#d18a22;--onp:#1a130c;--hi:#2e2214;--term:#0f0b08;--nav:rgba(23,18,14,.85)}
@@ -172,7 +172,7 @@ nav.open .mnav{display:block}
 .ph-h small{display:block;color:#8696a0;font-size:12px}
 .ph-b{padding:16px;display:grid;gap:8px;font-size:14px;line-height:1.45}
 .m{max-width:85%;padding:8px 12px;border-radius:10px;background:#202c33}
-.m.me{justify-self:end;background:#005c4b}
+.m.me{justify-self:end;background:#005c4b}.m.me small{color:#b8d4cc}
 .m small{display:block;text-align:right;color:#8696a0;font-size:11px;margin-top:2px}
 .kp{background:var(--card);border:1px solid var(--line2);border-radius:14px;padding:16px;font-size:14px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
 .kp-h{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-weight:600}
@@ -245,7 +245,7 @@ ul.ch li::before{content:"";position:absolute;left:0;top:5px;width:18px;height:1
 .row:last-child{border:0}
 .row span:first-child{flex:1}
 .term{background:var(--term);border:1px solid var(--line);border-radius:12px;padding:16px 18px;font:14px/1.7 var(--mono);color:#cbd5e1;overflow-x:auto;white-space:pre}
-.term .c{color:#64748b}
+.term .c{color:#7c8ba1}
 .req{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
 .req div{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:16px}
 .req b{display:block;font:700 16px Manrope,sans-serif;margin-bottom:6px}
@@ -328,6 +328,9 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 .cookie{position:fixed;left:16px;right:16px;bottom:16px;z-index:9;max-width:720px;margin:0 auto;display:none;gap:14px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line2);border-radius:14px;padding:14px 18px;box-shadow:0 20px 60px rgba(0,0,0,.35);font-size:14px;color:var(--soft)}
 .cookie.on{display:flex}.cookie p{flex:1 1 300px}.cookie .btn{min-height:40px;padding:0 16px;font-size:14px}
 @media(max-width:880px){.has-w .cookie{bottom:92px}}
+/* мобильная панель действий: после первого экрана, прячется у формы заявки и под cookie-баннером; справа место под кнопку чат-виджета */
+.mcta{display:none}
+@media(max-width:760px){.mcta{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:8;display:flex;gap:8px;padding:8px;background:var(--card);border:1px solid var(--line2);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.35);transform:translateY(140%);transition:transform .25s}.has-w .mcta{right:84px}.mcta.on{transform:none}.cookie.on~.mcta{display:none}.mcta .btn{min-height:44px;padding:0 12px;font-size:15px;white-space:nowrap}.mcta .btn.p{flex:1}.mcta .btn:not(.p){width:44px;padding:0}body:has(.mcta) footer{padding-bottom:84px}}
 @media(max-width:620px){.cookie{left:8px;right:8px;bottom:8px;padding:12px 14px;gap:10px;font-size:13px}.cookie p{flex-basis:100%}.cookie .btn{flex:1}}
 </style>
 <style>
