@@ -30,7 +30,7 @@
    "inLanguage": "ru",
    "url": "https://ai-sekretar24.ru/docs/services/",
    "dateModified": "2026-03-03",
-   "image": "https://ai-sekretar24.ru/og-image.png",
+   "image": "https://ai-sekretar24.ru/img/docs/services.webp",
    "author": {
     "@id": "https://ai-sekretar24.ru/#org"
    },
@@ -373,6 +373,9 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 .prose th,.prose td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
 .prose th{color:var(--ink);background:var(--bg2)}
 .prose tr:last-child td{border-bottom:0}
+.shot{margin:28px 0 0}.shot+.shot{margin-top:20px}
+.shot img{display:block;width:100%;height:auto;border:1px solid var(--line2);border-radius:12px;box-shadow:0 16px 48px rgba(0,0,0,.28)}
+.shot figcaption{margin-top:8px;font-size:13.5px;color:var(--mut);text-align:center}
 .pn{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:48px}
 .pn a{display:block;border:1px solid var(--line);border-radius:12px;padding:14px 16px;text-decoration:none;color:var(--ink)}
 .pn a:hover{border-color:var(--pri)}.pn small{display:block;color:var(--mut)}.pn .nx{text-align:right;grid-column:2}
@@ -419,6 +422,8 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
   <div class="cta"><a class="btn" href="/admin/#/login">Войти</a><a class="btn p" href="/admin/#/demo">Демо админки</a></div>
 </div></nav>
 <main class="docs"><nav class="side" aria-label="Разделы документации"><details><summary>Разделы документации</summary><div><b>Главная</b><a href="/docs/">Обзор</a><a href="/docs/architecture/">Architecture (Архитектура)</a><a href="/docs/landing-site/">Landing Site (site/v2/)</a><b>Мониторинг</b><a href="/docs/dashboard/">Dashboard (Главная панель)</a><a href="/docs/monitoring/">Monitoring (Мониторинг)</a><a href="/docs/services/" aria-current="page">Services (Сервисы)</a><a href="/docs/audit/">Audit (Аудит)</a><a href="/docs/usage/">Usage (Статистика)</a><b>ИИ и модели</b><a href="/docs/llm/">LLM (Языковые модели)</a><a href="/docs/tts/">TTS (Синтез речи)</a><a href="/docs/models/">Models (Модели)</a><a href="/docs/finetune/">Finetune (Дообучение)</a><a href="/docs/personas/">Personas (Персоны ассистента)</a><a href="/docs/prompts/">Prompts (Системные промпты)</a><b>Каналы</b><a href="/docs/chat/">Чаты с Ассистентами (Chats with Assistants)</a><a href="/docs/chat-sharing/">Chat Sharing (Совместный доступ к чатам)</a><a href="/docs/telegram/">Telegram (Боты)</a><a href="/docs/workroom/">Рабочее пространство в Telegram</a><a href="/docs/whatsapp/">WhatsApp (Боты)</a><a href="/docs/widget/">Widget (Веб-виджеты)</a><a href="/docs/mobile-app/">Mobile App (Мобильное приложение)</a><a href="/docs/gsm/">GSM Телефония</a><b>Бизнес</b><a href="/docs/kp/">КП — коммерческие предложения из переписки</a><a href="/docs/faq/">FAQ (Быстрые ответы)</a><a href="/docs/sales/">Sales (Воронка продаж)</a><a href="/docs/crm/">CRM (amoCRM)</a><a href="/docs/woocommerce/">WooCommerce (Интеграция)</a><a href="/docs/product-search/">Единый поиск товара</a><a href="/docs/payments/">Payments (Платежи)</a><a href="/docs/kanban/">Kanban (Задачи)</a><b>Система</b><a href="/docs/users/">Users (Управление пользователями)</a><a href="/docs/settings/">Settings (Настройки)</a><a href="/docs/backup/">Backup (Резервное копирование)</a><a href="/docs/wiki-rag/">Wiki RAG (База знаний)</a><a href="/docs/deployment-profiles/">Deployment Profiles (Профили развёртывания)</a><a href="/docs/internet-access/">Доступ из интернета (секретарь на своём компьютере)</a><b>Интеграции</b><a href="/docs/cloud-llm-providers/">Cloud LLM Providers (Облачные провайдеры)</a><a href="/docs/claude-code/">Claude Code (Web UI)</a><a href="/docs/vector-search/">Vector Search (Векторный поиск)</a><a href="/docs/vless-proxy/">VLESS Proxy (Прокси для Gemini)</a><b>Безопасность</b><a href="/docs/registration/">Регистрация и восстановление доступа</a><a href="/docs/data-privacy/">Data Privacy (Конфиденциальность данных)</a><a href="/docs/rbac/">RBAC (Роли и права доступа)</a><b>Справка</b><a href="/docs/installation/">Установка AI Secretary System</a><a href="/docs/cloud-ai-training/">Cloud AI — Датасет и обучение облачных ИИ</a><a href="/docs/response-pipeline/">Response Pipeline (Цепочка ответов)</a><a href="/docs/api-reference/">API Reference (Справочник API)</a><a href="/docs/troubleshooting/">Troubleshooting (Решение проблем)</a><b>Ещё</b><a href="/docs/agentic-rag/">Agentic RAG (Умный поиск по базе знаний)</a><a href="/docs/database/">Database (База данных)</a><a href="/docs/tasks/">Tasks (Задачи)</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/">Секретарь24</a> › <a href="/docs/">Документация</a> › <span>Services (Сервисы)</span></div><h1>Services (Сервисы)</h1><p class="upd">Обновлено 03.03.2026</p><div class="prose"><p>Управление фоновыми сервисами системы: запуск, остановка, перезапуск, мониторинг статуса и просмотр логов.</p>
+<figure class="shot"><a href="/img/docs/services.webp" target="_blank" rel="noopener"><img src="/img/docs/services.webp" alt="Управление сервисами: запуск, остановка, логи" width="1440" height="900" loading="lazy" decoding="async"></a><figcaption>Управление сервисами: запуск, остановка, логи</figcaption></figure>
+
 <blockquote>
 <p><strong>Видимость:</strong> Скрыта в режиме <code>cloud</code> и для роли <code>web</code> (нет локальных сервисов).</p>
 </blockquote>

@@ -45,6 +45,56 @@ SKIP = {"README", "_Sidebar", "_Footer"}
 # Hosts that must not be published (old production servers)
 SCRUB = {"155.212.231.7": "your-server", "178.208.81.231": "your-server"}
 
+# Admin panel screenshots for the pages (site/v2/img/docs/<file>.webp, served at /img/docs/…).
+# Taken from the offline demo (#/demo, mock data only — never production) in the light theme,
+# 1440×900: scripts/docs_screenshots.py. They go in right after the page's lead paragraph.
+SHOTS_DIR = SITE / "img" / "docs"
+SHOTS: dict[str, list[tuple[str, str]]] = {
+    "Dashboard": [("dashboard", "Панель управления: сервисы, GPU, запросы")],
+    "Monitoring": [("monitoring", "Мониторинг: CPU, RAM, GPU, здоровье сервисов")],
+    "Services": [("services", "Управление сервисами: запуск, остановка, логи")],
+    "Audit": [("audit", "Журнал аудита с фильтрами и экспортом")],
+    "Usage": [("usage", "Использование и лимиты по TTS, STT и LLM")],
+    "LLM": [("llm", "Раздел LLM: локальная модель и облачные провайдеры")],
+    "Personas": [("personas", "Персоны секретарей в разделе LLM")],
+    "Prompts": [("personas", "Персоны — системные промпты и параметры генерации")],
+    "Cloud-LLM-Providers": [("llm", "Облачные провайдеры в разделе LLM")],
+    "TTS": [("tts", "Выбор голоса и параметры XTTS")],
+    "Models": [("models", "Локальные модели и загрузка с HuggingFace")],
+    "Finetune": [("finetune", "Дообучение: датасет из проекта и LoRA")],
+    "Cloud-AI-Training": [("cloud-ai-training", "Cloud AI: база знаний, коллекции, RSS")],
+    "Wiki-RAG": [
+        ("cloud-ai-training", "База знаний: индекс и коллекции"),
+        ("wiki-rag", "Документы базы знаний"),
+    ],
+    "Chat": [("chat", "Чат с ассистентом в админ-панели")],
+    "Telegram": [("telegram", "Telegram-боты: статус, доступ, настройки")],
+    "WhatsApp": [("whatsapp", "WhatsApp-боты: подключение и настройки")],
+    "Widget": [
+        ("widget", "Виджет для сайта: настройки"),
+        ("widget-appearance", "Виджет: внешний вид"),
+    ],
+    "Mobile-App": [("mobile-app", "Ассистенты мобильного приложения")],
+    "GSM": [("gsm", "GSM-телефония: статус модуля, звонки, SMS")],
+    "KP": [
+        ("kp", "Коммерческие предложения: сроки, позиции, отправка клиенту"),
+        ("crm", "Очередь подтверждения ответов клиентам"),
+    ],
+    "CRM": [
+        ("crm", "CRM: режим ответов по каналам и очередь подтверждения"),
+        ("crm-clients", "Память о клиентах — карточки клиентов"),
+    ],
+    "Sales": [("sales", "Продажи: воронка, сегменты, квиз, отзывы")],
+    "WooCommerce": [("woocommerce", "Подключение WooCommerce и синхронизация базы знаний")],
+    "Kanban": [("kanban", "Канбан-доска задач")],
+    "Users": [("users", "Участники рабочего пространства и приглашения")],
+    "RBAC": [("users", "Роли участников в разделе «Участники»")],
+    "Settings": [("settings", "Настройки: профиль, общие, доступ из интернета, экспорт")],
+    "Backup": [("backup", "Экспорт и импорт конфигурации")],
+    "Internet-Access": [("internet-access", "Режимы доступа из интернета в настройках")],
+    "Registration": [("registration", "Регистрация на странице входа")],
+}
+
 
 def esc(s: str) -> str:
     return html.escape(s, quote=True)
@@ -183,6 +233,32 @@ def rewrite_links(md_text: str, titles: dict[str, str]) -> str:
     return t
 
 
+def shot_html(file: str, caption: str) -> str:
+    src = f"/img/docs/{file}.webp"
+    return (
+        f'<figure class="shot"><a href="{src}" target="_blank" rel="noopener">'
+        f'<img src="{src}" alt="{esc(caption)}" width="1440" height="900" loading="lazy" '
+        f'decoding="async"></a><figcaption>{esc(caption)}</figcaption></figure>'
+    )
+
+
+def add_shots(md_text: str, name: str) -> str:
+    """Put the page's screenshots after its lead paragraph (or at the top, if it opens
+    with a heading)."""
+    shots = [(f, c) for f, c in SHOTS.get(name, []) if (SHOTS_DIR / f"{f}.webp").is_file()]
+    if not shots:
+        return md_text
+    figs = "\n\n".join(shot_html(f, c) for f, c in shots)
+    blocks = re.split(r"(\n\s*\n)", md_text.lstrip("\n"))
+    for i in range(0, len(blocks), 2):
+        b = blocks[i].strip()
+        if not b:
+            continue
+        at = i if b.startswith("#") else i + 1
+        return "".join(blocks[:at]) + f"\n\n{figs}\n\n" + "".join(blocks[at:])
+    return f"{figs}\n\n{md_text}"
+
+
 def render(md_text: str) -> tuple[str, list[tuple[str, str]]]:
     md = markdown.Markdown(
         extensions=[
@@ -290,6 +366,9 @@ DOCS_CSS = """<style>
 .prose th,.prose td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
 .prose th{color:var(--ink);background:var(--bg2)}
 .prose tr:last-child td{border-bottom:0}
+.shot{margin:28px 0 0}.shot+.shot{margin-top:20px}
+.shot img{display:block;width:100%;height:auto;border:1px solid var(--line2);border-radius:12px;box-shadow:0 16px 48px rgba(0,0,0,.28)}
+.shot figcaption{margin-top:8px;font-size:13.5px;color:var(--mut);text-align:center}
 .pn{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:48px}
 .pn a{display:block;border:1px solid var(--line);border-radius:12px;padding:14px 16px;text-decoration:none;color:var(--ink)}
 .pn a:hover{border-color:var(--pri)}.pn small{display:block;color:var(--mut)}.pn .nx{text-align:right;grid-column:2}
@@ -432,7 +511,7 @@ def build(wiki: Path, base: str) -> None:
         is_home = n == "Home"
         url = base + url_of(n)
         mod = last_modified(wiki, n)
-        body, toc = render(rewrite_links(body_md, titles))
+        body, toc = render(add_shots(rewrite_links(body_md, titles), n))
         h1 = "Документация Секретарь24" if is_home else title
         page_title = (
             "Документация Секретарь24 — установка, настройка, каналы и интеграции"
@@ -459,7 +538,9 @@ def build(wiki: Path, base: str) -> None:
                 "inLanguage": "ru",
                 "url": url,
                 "dateModified": mod,
-                "image": f"{base}/og-image.png",
+                "image": f"{base}/img/docs/{SHOTS[n][0][0]}.webp"
+                if n in SHOTS
+                else f"{base}/og-image.png",
                 "author": org,
                 "publisher": org,
                 "isPartOf": {"@id": f"{base}/#website"},
