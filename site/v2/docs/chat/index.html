@@ -2,7 +2,7 @@
 <html lang="ru" data-skin="dark"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Чаты с Ассистентами (Chats with Assistants) — Секретарь24</title>
+<title>Чат с ИИ-ассистентом: голос, файлы, ветки диалога — Секретарь24</title>
 <meta name="description" content="Полнофункциональный чат с ИИ-ассистентом: стриминг, голосовой ввод/вывод, ветвление диалогов (branching), markdown-рендеринг, управление сессиями, контекстные…">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <link rel="canonical" href="https://ai-sekretar24.ru/docs/chat/">
@@ -10,14 +10,22 @@
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Секретарь24">
-<meta property="og:title" content="Чаты с Ассистентами (Chats with Assistants) — Секретарь24">
+<meta property="og:title" content="Чат с ИИ-ассистентом: голос, файлы, ветки диалога — Секретарь24">
 <meta property="og:description" content="Полнофункциональный чат с ИИ-ассистентом: стриминг, голосовой ввод/вывод, ветвление диалогов (branching), markdown-рендеринг, управление сессиями, контекстные…">
 <meta property="og:url" content="https://ai-sekretar24.ru/docs/chat/">
 <meta property="og:image" content="https://ai-sekretar24.ru/og-image.png">
+<meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Секретарь24 — ИИ-секретарь с открытым кодом">
 <meta property="og:locale" content="ru_RU">
+<meta property="article:published_time" content="2026-01-30">
+<meta property="article:modified_time" content="2026-12-16">
+<meta property="article:section" content="Каналы">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Чат с ИИ-ассистентом: голос, файлы, ветки диалога — Секретарь24">
+<meta name="twitter:description" content="Полнофункциональный чат с ИИ-ассистентом: стриминг, голосовой ввод/вывод, ветвление диалогов (branching), markdown-рендеринг, управление сессиями, контекстные…">
+<meta name="twitter:image" content="https://ai-sekretar24.ru/og-image.png">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -25,10 +33,13 @@
   {
    "@type": "TechArticle",
    "@id": "https://ai-sekretar24.ru/docs/chat/#article",
-   "headline": "Чаты с Ассистентами (Chats with Assistants)",
+   "headline": "Чаты с ассистентами",
+   "name": "Чат с ИИ-ассистентом: голос, файлы, ветки диалога — Секретарь24",
    "description": "Полнофункциональный чат с ИИ-ассистентом: стриминг, голосовой ввод/вывод, ветвление диалогов (branching), markdown-рендеринг, управление сессиями, контекстные…",
    "inLanguage": "ru",
    "url": "https://ai-sekretar24.ru/docs/chat/",
+   "mainEntityOfPage": "https://ai-sekretar24.ru/docs/chat/",
+   "datePublished": "2026-01-30",
    "dateModified": "2026-12-16",
    "image": "https://ai-sekretar24.ru/img/docs/chat.webp",
    "author": {
@@ -62,7 +73,7 @@
     {
      "@type": "ListItem",
      "position": 3,
-     "name": "Чаты с Ассистентами (Chats with Assistants)",
+     "name": "Чаты с ассистентами",
      "item": "https://ai-sekretar24.ru/docs/chat/"
     }
    ]
@@ -106,8 +117,8 @@ try{if(localStorage.getItem('cookie_ok')==='1')window.__ymStart()}catch(e){}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Manrope,Inter,sans-serif;line-height:1.08;margin:0;letter-spacing:-.01em}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,Inter-fb,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Manrope,Manrope-fb,Inter,Inter-fb,sans-serif;line-height:1.08;margin:0;letter-spacing:-.01em}
 h1{font-size:clamp(34px,5.2vw,54px);font-weight:800}
 h2{font-size:clamp(28px,3.8vw,42px);font-weight:800}
 h3{font-size:19px;font-weight:700;line-height:1.25}
@@ -116,12 +127,16 @@ a{color:var(--pri2)}
 /* свои шрифты (site/v2/fonts, OFL): variable WOFF2, латиница + вся кириллица, ₽ и ₸ — без Google Fonts */
 @font-face{font-family:Inter;src:url(/fonts/inter.woff2) format('woff2');font-weight:400 600;font-display:swap}
 @font-face{font-family:Manrope;src:url(/fonts/manrope.woff2) format('woff2');font-weight:600 800;font-display:swap}
+/* запасные шрифты с метриками Inter/Manrope (fontTools по нашим woff2 против Arial/Liberation Sans):
+   пока грузится свой шрифт, строки уже стоят на месте — подмена не сдвигает вёрстку (CLS) */
+@font-face{font-family:Inter-fb;src:local('Arial'),local('Liberation Sans'),local('Helvetica');size-adjust:106.87%;ascent-override:90.65%;descent-override:22.57%;line-gap-override:0%}
+@font-face{font-family:Manrope-fb;src:local('Arial Bold'),local('Liberation Sans Bold'),local('Arial'),local('Liberation Sans');size-adjust:104.78%;ascent-override:101.74%;descent-override:28.63%;line-gap-override:0%}
 :root{--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace}
 code,.mono{font-family:var(--mono)}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
 section{padding:88px 0;border-top:1px solid var(--line)}
 .lead{color:var(--mut);font-size:18px;max-width:64ch}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:10px;font:600 16px Inter,sans-serif;text-decoration:none;border:1px solid var(--line2);color:var(--ink);background:var(--bg2);cursor:pointer;transition:.15s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:10px;font:600 16px Inter,Inter-fb,sans-serif;text-decoration:none;border:1px solid var(--line2);color:var(--ink);background:var(--bg2);cursor:pointer;transition:.15s}
 .btn:hover{border-color:var(--pri)}
 .btn:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--pri2);outline-offset:2px}
 .btn.p{background:var(--pri);border-color:var(--pri);color:var(--onp)}
@@ -137,15 +152,15 @@ section{padding:88px 0;border-top:1px solid var(--line)}
 /* nav */
 nav{position:sticky;top:0;z-index:5;background:var(--nav);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;align-items:center;gap:16px;height:64px}
-.logo{display:flex;align-items:center;gap:10px;font:800 19px Manrope,sans-serif;color:var(--ink);text-decoration:none;margin-right:auto;white-space:nowrap}
+.logo{display:flex;align-items:center;gap:10px;font:800 19px Manrope,Manrope-fb,sans-serif;color:var(--ink);text-decoration:none;margin-right:auto;white-space:nowrap}
 .logo svg{width:30px;height:30px;fill:var(--pri)}
 nav .links{display:flex;gap:20px}
 nav .links a{color:var(--mut);text-decoration:none;font-size:15px}
 nav .links a:hover{color:var(--ink)}
 nav .btn{min-height:40px;padding:0 14px;font-size:15px}
 .seg{display:flex;border:1px solid var(--line2);border-radius:9px;overflow:hidden}
-.seg button{background:none;border:0;color:var(--mut);font:600 13px Inter,sans-serif;min-width:36px;height:36px;padding:0 8px;cursor:pointer}
-.seg a{display:grid;place-items:center;color:var(--mut);font:600 13px Inter,sans-serif;min-width:36px;height:36px;padding:0 8px;text-decoration:none}
+.seg button{background:none;border:0;color:var(--mut);font:600 13px Inter,Inter-fb,sans-serif;min-width:36px;height:36px;padding:0 8px;cursor:pointer}
+.seg a{display:grid;place-items:center;color:var(--mut);font:600 13px Inter,Inter-fb,sans-serif;min-width:36px;height:36px;padding:0 8px;text-decoration:none}
 .seg a[aria-current=page]{background:var(--pri);color:var(--onp)}
 .tbtn{width:40px;height:40px;flex:none;display:grid;place-items:center;border:1px solid var(--line2);border-radius:9px;background:none;color:var(--ink);cursor:pointer}
 .tbtn:hover{border-color:var(--pri)}
@@ -198,7 +213,7 @@ nav.open .mnav{display:block}
 /* flow */
 .flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:40px}
 .flow div{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:20px;position:relative}
-.flow b{display:block;font:700 17px Manrope,sans-serif;margin-bottom:6px}
+.flow b{display:block;font:700 17px Manrope,Manrope-fb,sans-serif;margin-bottom:6px}
 .flow p{color:var(--mut);font-size:15px}
 .flow div:not(:last-child)::after{content:"→";position:absolute;right:-12px;top:50%;transform:translate(50%,-50%);color:var(--pri2);font-size:20px;z-index:1}
 @media(max-width:860px){.flow{grid-template-columns:minmax(0,1fr)}.flow div:not(:last-child)::after{content:"↓";right:50%;top:auto;bottom:-12px;transform:translate(50%,50%)}}
@@ -254,7 +269,7 @@ ul.ch li::before{content:"";position:absolute;left:0;top:5px;width:18px;height:1
 .term .c{color:#7c8ba1}
 .req{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
 .req div{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:16px}
-.req b{display:block;font:700 16px Manrope,sans-serif;margin-bottom:6px}
+.req b{display:block;font:700 16px Manrope,Manrope-fb,sans-serif;margin-bottom:6px}
 .req p{font-size:14px;color:var(--mut)}
 .req strong{color:var(--ink)}
 @media(max-width:520px){.req{grid-template-columns:minmax(0,1fr)}}
@@ -278,7 +293,7 @@ ul.ch li::before{content:"";position:absolute;left:0;top:5px;width:18px;height:1
 @media(max-width:900px){.plans{grid-template-columns:minmax(0,1fr)}}
 .pl{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:14px}
 .pl.hl{border-color:var(--pri);box-shadow:0 0 0 1px var(--pri),0 20px 60px color-mix(in srgb,var(--pri) 15%,transparent)}
-.pr{font:800 40px Manrope,sans-serif;line-height:1}
+.pr{font:800 40px Manrope,Manrope-fb,sans-serif;line-height:1}
 .pr small{font-size:16px;color:var(--mut);font-weight:600}
 .pl p{color:var(--mut);font-size:15px}
 .pl ul.ch{margin:4px 0 8px;flex:1}
@@ -287,7 +302,7 @@ ul.ch li::before{content:"";position:absolute;left:0;top:5px;width:18px;height:1
 /* form */
 form{display:grid;gap:12px}
 label{font-size:14px;color:var(--mut);display:grid;gap:6px}
-input,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line2);border-radius:10px;min-height:48px;padding:0 14px;width:100%}
+input,select{font:16px Inter,Inter-fb,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line2);border-radius:10px;min-height:48px;padding:0 14px;width:100%}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .ok{display:none;padding:18px;border-radius:12px;background:rgba(34,197,94,.14);border:1px solid rgba(34,197,94,.4)}
 .ok.on{display:block}
@@ -343,7 +358,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 .docs{display:grid;grid-template-columns:250px minmax(0,1fr) 220px;gap:40px;padding:36px 20px 72px;max-width:1240px;margin:0 auto}
 .side{position:sticky;top:84px;align-self:start;max-height:calc(100vh - 100px);overflow-y:auto;font-size:14px;padding-right:6px}
 .side summary{display:none}
-.side b{display:block;margin:18px 0 6px;color:var(--ink);font:700 13px Manrope,Inter,sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.side b{display:block;margin:18px 0 6px;color:var(--ink);font:700 13px Manrope,Manrope-fb,Inter,Inter-fb,sans-serif;text-transform:uppercase;letter-spacing:.04em}
 .side b:first-of-type{margin-top:0}
 .side a{display:block;padding:5px 10px;border-radius:7px;color:var(--mut);text-decoration:none;line-height:1.35}
 .side a:hover{color:var(--ink);background:var(--bg2)}
@@ -360,7 +375,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 .prose>*+*{margin-top:16px}
 .prose h2{font-size:26px;margin-top:44px;color:var(--ink);scroll-margin-top:80px}
 .prose h3{font-size:19px;margin-top:30px;color:var(--ink);scroll-margin-top:80px}
-.prose h4{font:700 16px Manrope,Inter,sans-serif;margin-top:22px;color:var(--ink)}
+.prose h4{font:700 16px Manrope,Manrope-fb,Inter,Inter-fb,sans-serif;margin-top:22px;color:var(--ink)}
 .prose strong{color:var(--ink)}
 .prose ul,.prose ol{padding-left:22px}.prose li+li{margin-top:6px}
 .prose code{font-size:.88em;background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
@@ -421,7 +436,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
   <a href="/docs/" aria-current="page">Документация</a>
   <div class="cta"><a class="btn" href="/admin/#/login">Войти</a><a class="btn p" href="/admin/#/demo">Демо админки</a></div>
 </div></nav>
-<main class="docs"><nav class="side" aria-label="Разделы документации"><details><summary>Разделы документации</summary><div><b>Главная</b><a href="/docs/">Обзор</a><a href="/docs/architecture/">Architecture (Архитектура)</a><a href="/docs/landing-site/">Landing Site (site/v2/)</a><b>Мониторинг</b><a href="/docs/dashboard/">Dashboard (Главная панель)</a><a href="/docs/monitoring/">Monitoring (Мониторинг)</a><a href="/docs/services/">Services (Сервисы)</a><a href="/docs/audit/">Audit (Аудит)</a><a href="/docs/usage/">Usage (Статистика)</a><b>ИИ и модели</b><a href="/docs/llm/">LLM (Языковые модели)</a><a href="/docs/tts/">TTS (Синтез речи)</a><a href="/docs/models/">Models (Модели)</a><a href="/docs/finetune/">Finetune (Дообучение)</a><a href="/docs/personas/">Personas (Персоны ассистента)</a><a href="/docs/prompts/">Prompts (Системные промпты)</a><b>Каналы</b><a href="/docs/chat/" aria-current="page">Чаты с Ассистентами (Chats with Assistants)</a><a href="/docs/chat-sharing/">Chat Sharing (Совместный доступ к чатам)</a><a href="/docs/telegram/">Telegram (Боты)</a><a href="/docs/workroom/">Рабочее пространство в Telegram</a><a href="/docs/whatsapp/">WhatsApp (Боты)</a><a href="/docs/widget/">Widget (Веб-виджеты)</a><a href="/docs/mobile-app/">Mobile App (Мобильное приложение)</a><a href="/docs/gsm/">GSM Телефония</a><b>Бизнес</b><a href="/docs/kp/">КП — коммерческие предложения из переписки</a><a href="/docs/faq/">FAQ (Быстрые ответы)</a><a href="/docs/sales/">Sales (Воронка продаж)</a><a href="/docs/crm/">CRM (amoCRM)</a><a href="/docs/woocommerce/">WooCommerce (Интеграция)</a><a href="/docs/product-search/">Единый поиск товара</a><a href="/docs/payments/">Payments (Платежи)</a><a href="/docs/kanban/">Kanban (Задачи)</a><b>Система</b><a href="/docs/users/">Users (Управление пользователями)</a><a href="/docs/settings/">Settings (Настройки)</a><a href="/docs/backup/">Backup (Резервное копирование)</a><a href="/docs/wiki-rag/">Wiki RAG (База знаний)</a><a href="/docs/deployment-profiles/">Deployment Profiles (Профили развёртывания)</a><a href="/docs/internet-access/">Доступ из интернета (секретарь на своём компьютере)</a><b>Интеграции</b><a href="/docs/cloud-llm-providers/">Cloud LLM Providers (Облачные провайдеры)</a><a href="/docs/claude-code/">Claude Code (Web UI)</a><a href="/docs/vector-search/">Vector Search (Векторный поиск)</a><a href="/docs/vless-proxy/">VLESS Proxy (Прокси для Gemini)</a><b>Безопасность</b><a href="/docs/registration/">Регистрация и восстановление доступа</a><a href="/docs/data-privacy/">Data Privacy (Конфиденциальность данных)</a><a href="/docs/rbac/">RBAC (Роли и права доступа)</a><b>Справка</b><a href="/docs/installation/">Установка AI Secretary System</a><a href="/docs/cloud-ai-training/">Cloud AI — Датасет и обучение облачных ИИ</a><a href="/docs/response-pipeline/">Response Pipeline (Цепочка ответов)</a><a href="/docs/api-reference/">API Reference (Справочник API)</a><a href="/docs/troubleshooting/">Troubleshooting (Решение проблем)</a><b>Ещё</b><a href="/docs/agentic-rag/">Agentic RAG (Умный поиск по базе знаний)</a><a href="/docs/database/">Database (База данных)</a><a href="/docs/tasks/">Tasks (Задачи)</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/">Секретарь24</a> › <a href="/docs/">Документация</a> › <span>Чаты с Ассистентами (Chats with Assistants)</span></div><h1>Чаты с Ассистентами (Chats with Assistants)</h1><p class="upd">Обновлено 16.12.2026</p><div class="prose"><p>Полнофункциональный чат с ИИ-ассистентом: стриминг, голосовой ввод/вывод, ветвление диалогов (branching), markdown-рендеринг, управление сессиями, контекстные файлы, выбор LLM и RAG-коллекций.</p>
+<main class="docs"><nav class="side" aria-label="Разделы документации"><details><summary>Разделы документации</summary><div><b>Главная</b><a href="/docs/">Обзор</a><a href="/docs/architecture/">Архитектура системы</a><a href="/docs/landing-site/">Лендинг: устройство и сборка</a><b>Мониторинг</b><a href="/docs/dashboard/">Главная панель</a><a href="/docs/monitoring/">Мониторинг сервера</a><a href="/docs/services/">Сервисы системы</a><a href="/docs/audit/">Журнал аудита</a><a href="/docs/usage/">Статистика и лимиты</a><b>ИИ и модели</b><a href="/docs/llm/">Языковые модели</a><a href="/docs/tts/">Синтез речи и голоса</a><a href="/docs/models/">Локальные модели</a><a href="/docs/finetune/">Дообучение моделей (LoRA)</a><a href="/docs/personas/">Персоны ассистента</a><a href="/docs/prompts/">Системные промпты</a><b>Каналы</b><a href="/docs/chat/" aria-current="page">Чаты с ассистентами</a><a href="/docs/chat-sharing/">Совместный доступ к чатам</a><a href="/docs/telegram/">Telegram-боты</a><a href="/docs/workroom/">Рабочее пространство в Telegram</a><a href="/docs/whatsapp/">WhatsApp-боты</a><a href="/docs/widget/">Чат-виджет для сайта</a><a href="/docs/mobile-app/">Мобильное приложение</a><a href="/docs/gsm/">GSM-телефония</a><b>Бизнес</b><a href="/docs/kp/">КП — коммерческие предложения из переписки</a><a href="/docs/faq/">Быстрые ответы (FAQ)</a><a href="/docs/sales/">Воронка продаж в Telegram</a><a href="/docs/crm/">CRM и amoCRM</a><a href="/docs/woocommerce/">Интеграция с WooCommerce</a><a href="/docs/product-search/">Единый поиск товара</a><a href="/docs/payments/">Приём платежей в ботах</a><a href="/docs/kanban/">Канбан-доска задач</a><b>Система</b><a href="/docs/users/">Пользователи и приглашения</a><a href="/docs/settings/">Настройки</a><a href="/docs/backup/">Резервное копирование и перенос настроек</a><a href="/docs/wiki-rag/">База знаний (RAG)</a><a href="/docs/deployment-profiles/">Профили развёртывания</a><a href="/docs/internet-access/">Доступ из интернета (секретарь на своём компьютере)</a><b>Интеграции</b><a href="/docs/cloud-llm-providers/">Облачные языковые модели</a><a href="/docs/claude-code/">Claude Code в админке</a><a href="/docs/vector-search/">Векторный поиск</a><a href="/docs/vless-proxy/">Прокси VLESS для Gemini</a><b>Безопасность</b><a href="/docs/registration/">Регистрация и восстановление доступа</a><a href="/docs/data-privacy/">Конфиденциальность данных</a><a href="/docs/rbac/">Роли и права доступа</a><b>Справка</b><a href="/docs/installation/">Установка Секретарь24</a><a href="/docs/cloud-ai-training/">Облачный ИИ: датасет и обучение</a><a href="/docs/response-pipeline/">Как ассистент формирует ответ</a><a href="/docs/api-reference/">Справочник API</a><a href="/docs/troubleshooting/">Решение проблем</a><b>Ещё</b><a href="/docs/agentic-rag/">Агентный поиск по базе знаний</a><a href="/docs/database/">База данных</a><a href="/docs/tasks/">Задачи: канбан и диаграмма Ганта</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/">Секретарь24</a> › <a href="/docs/">Документация</a> › <span>Чаты с ассистентами</span></div><h1>Чаты с ассистентами</h1><p class="upd">Обновлено 16.12.2026</p><div class="prose"><p>Полнофункциональный чат с ИИ-ассистентом: стриминг, голосовой ввод/вывод, ветвление диалогов (branching), markdown-рендеринг, управление сессиями, контекстные файлы, выбор LLM и RAG-коллекций.</p>
 <figure class="shot"><a href="/img/docs/chat.webp" target="_blank" rel="noopener"><img src="/img/docs/chat.webp" alt="Чат с ассистентом в админ-панели" width="1440" height="900" loading="lazy" decoding="async"></a><figcaption>Чат с ассистентом в админ-панели</figcaption></figure>
 
 <h2 id="основные-функции">Основные функции</h2>
@@ -469,13 +484,15 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <li>Enter — сохранить, Esc — отменить</li>
 </ul>
 <h3 id="информация-о-контексте-token-usage">Информация о контексте (Token Usage)</h3>
-<p>Под названием — строка с метриками:
-- Количество сообщений
-- Метка <code>(custom prompt)</code> если задан кастомный промпт
-- <strong>Шкала токенов</strong> — прогресс-бар использования контекстного окна:
-  - Зелёный — &lt; 70%
-  - Жёлтый — 70–90%
-  - Красный — &gt; 90% (с предупреждением «Контекст почти заполнен»)</p>
+<p>Под названием — строка с метриками:</p>
+<ul>
+<li>Количество сообщений</li>
+<li>Метка <code>(custom prompt)</code> если задан кастомный промпт</li>
+<li><strong>Шкала токенов</strong> — прогресс-бар использования контекстного окна:</li>
+<li>Зелёный — &lt; 70%</li>
+<li>Жёлтый — 70–90%</li>
+<li>Красный — &gt; 90% (с предупреждением «Контекст почти заполнен»)</li>
+</ul>
 <h3 id="кнопки-заголовка">Кнопки заголовка</h3>
 <div class="tw"><table>
 <thead>
@@ -705,19 +722,23 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </tbody>
 </table></div>
 <h3 id="сохранение-ответа-в-контекст">Сохранение ответа в контекст</h3>
-<p>Кнопка <strong>«В контекст»</strong> (FileOutput) на сообщениях ассистента:
-1. Создаёт контекстный файл с именем <code>response_YYYY-MM-DD_HH:MM.md</code>
-2. Содержимое — полный текст ответа
-3. Файл сразу сохраняется на сервере и появляется в настройках → «Файлы контекста»
-4. При следующем запросе текст файла будет подставлен в системный промпт
-5. Показывает тост «Сохранено в контекст»</p>
+<p>Кнопка <strong>«В контекст»</strong> (FileOutput) на сообщениях ассистента:</p>
+<ol>
+<li>Создаёт контекстный файл с именем <code>response_YYYY-MM-DD_HH:MM.md</code></li>
+<li>Содержимое — полный текст ответа</li>
+<li>Файл сразу сохраняется на сервере и появляется в настройках → «Файлы контекста»</li>
+<li>При следующем запросе текст файла будет подставлен в системный промпт</li>
+<li>Показывает тост «Сохранено в контекст»</li>
+</ol>
 <p>Удобно для закрепления важных инструкций, выводов и результатов анализа прямо из чата.</p>
 <h3 id="итоги-ветки-summarize-branch">Итоги ветки (Summarize Branch)</h3>
-<p>Кнопка <strong>ListChecks</strong> отправляет <code>POST /admin/chat/sessions/{id}/messages/{msg_id}/summarize</code>:
-1. Сервер анализирует весь диалог до указанного сообщения
-2. Генерирует краткое резюме через LLM
-3. Результат автоматически сохраняется как контекстный файл <code>summary_YYYY-MM-DD_HH:MM.md</code>
-4. Во время генерации на кнопке вращается спиннер</p>
+<p>Кнопка <strong>ListChecks</strong> отправляет <code>POST /admin/chat/sessions/{id}/messages/{msg_id}/summarize</code>:</p>
+<ol>
+<li>Сервер анализирует весь диалог до указанного сообщения</li>
+<li>Генерирует краткое резюме через LLM</li>
+<li>Результат автоматически сохраняется как контекстный файл <code>summary_YYYY-MM-DD_HH:MM.md</code></li>
+<li>Во время генерации на кнопке вращается спиннер</li>
+</ol>
 <h2 id="панель-настроек">Панель настроек</h2>
 <p>Выдвижная панель справа (не модальное окно), переключается кнопкой Settings2 в заголовке чата. Ширина изменяется перетаскиванием разделителя (300–800px, сохраняется в localStorage). Содержит две вкладки.</p>
 <h3 id="вкладка-промпт-сессии">Вкладка «Промпт сессии»</h3>
@@ -739,8 +760,10 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <li><strong>«Только для этого чата»</strong> — копирует текст в промпт текущей сессии, персону не трогает</li>
 <li><strong>«Вернуть промпт персоны»</strong> — убирает локальное переопределение, чат снова следует за персоной</li>
 </ul>
-<p><strong>Эндпоинт списка персон:</strong> <code>GET /admin/chat/personas</code> (права <code>chat:view</code>, чтобы пикер работал и без доступа к разделу LLM)
-- Активация и сохранение применяются при следующем запросе, существующие ответы не пересчитываются</p>
+<p><strong>Эндпоинт списка персон:</strong> <code>GET /admin/chat/personas</code> (права <code>chat:view</code>, чтобы пикер работал и без доступа к разделу LLM)</p>
+<ul>
+<li>Активация и сохранение применяются при следующем запросе, существующие ответы не пересчитываются</li>
+</ul>
 <p><strong>Эндпоинты:</strong> <code>GET/POST /admin/chat/sessions/{id}/prompts</code>, <code>PATCH /admin/chat/sessions/{id}/prompts/{pid}</code>, <code>POST /admin/chat/sessions/{id}/prompts/{pid}/activate</code>, <code>DELETE /admin/chat/sessions/{id}/prompts/{pid}</code>. Активный промпт зеркалится в <code>ChatSession.system_prompt</code> — это позволяет сохранить простую модель «один system_prompt на сессию» в стриминг-пайплайне и одновременно дать пользователю переключение ролей.</p>
 <h3 id="вкладка-файлы-контекста">Вкладка «Файлы контекста»</h3>
 <p>Файлы, содержимое которых подставляется в системный промпт при каждом запросе:</p>
@@ -772,17 +795,21 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </tr>
 </tbody>
 </table></div>
-<p><strong>Источники контекстных файлов:</strong>
-- Загрузка с диска (кнопка «Загрузить файл»)
-- Ручное создание (кнопка «Пустой файл»)
-- Суммаризация ветки (кнопка ListChecks на сообщении → <code>summary_*.md</code>)
-- Сохранение ответа (кнопка FileOutput на сообщении ассистента → <code>response_*.md</code>)</p>
+<p><strong>Источники контекстных файлов:</strong></p>
+<ul>
+<li>Загрузка с диска (кнопка «Загрузить файл»)</li>
+<li>Ручное создание (кнопка «Пустой файл»)</li>
+<li>Суммаризация ветки (кнопка ListChecks на сообщении → <code>summary_*.md</code>)</li>
+<li>Сохранение ответа (кнопка FileOutput на сообщении ассистента → <code>response_*.md</code>)</li>
+</ul>
 <h2 id="ветвление-диалогов-branching">Ветвление диалогов (Branching)</h2>
 <p>Система ветвления в стиле OpenWebUI — не-деструктивное редактирование и регенерация ответов.</p>
 <h3 id="как-работает">Как работает</h3>
-<p>Каждое сообщение (<code>ChatMessage</code>) имеет:
-- <code>parent_id</code> — ссылка на родительское сообщение
-- <code>is_active</code> — активна ли эта версия</p>
+<p>Каждое сообщение (<code>ChatMessage</code>) имеет:</p>
+<ul>
+<li><code>parent_id</code> — ссылка на родительское сообщение</li>
+<li><code>is_active</code> — активна ли эта версия</li>
+</ul>
 <h3 id="редактирование-сообщения">Редактирование сообщения</h3>
 <ol>
 <li>Нажмите иконку редактирования на сообщении</li>
@@ -799,10 +826,12 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </ol>
 <h3 id="новая-ветка-с-чистого-листа">Новая ветка с чистого листа</h3>
 <p>Кнопка <strong>«Новая ветка»</strong> (Plus) создаёт свежую ветку диалога в рамках той же сессии — сохраняет system_prompt + файлы контекста, но начинает с пустой историей (0 токенов из старых веток).</p>
-<p>Кнопка доступна в <strong>трёх местах</strong>:
-1. <strong>Заголовок чата</strong> — рядом с кнопкой дерева веток
-2. <strong>Панель Branch Tree</strong> — в заголовке панели
-3. <strong>Каждое сообщение</strong> — в панели действий (рядом с «удалить»)</p>
+<p>Кнопка доступна в <strong>трёх местах</strong>:</p>
+<ol>
+<li><strong>Заголовок чата</strong> — рядом с кнопкой дерева веток</li>
+<li><strong>Панель Branch Tree</strong> — в заголовке панели</li>
+<li><strong>Каждое сообщение</strong> — в панели действий (рядом с «удалить»)</li>
+</ol>
 <p>Механика: <code>POST /admin/chat/sessions/{id}/branches/new</code> деактивирует все <code>is_active</code> сообщения → следующее отправленное сообщение автоматически становится новым корнем.</p>
 <h3 id="переключение-ветки">Переключение ветки</h3>
 <p>Клик по узлу в дереве веток (или стрелки <code>&lt; 1/3 &gt;</code> на сообщении) вызывает <code>POST /admin/chat/sessions/{id}/branches/switch</code>. Сервер активирует путь <strong>цель → все предки → дальше по цепочке самых свежих потомков</strong>, а расходящиеся ветки гасит на каждом уровне пути к корню — включая отдельные корневые цепочки, созданные кнопкой «Новая ветка». Поэтому после переключения на экране остаётся ровно одна ветка.</p>
@@ -898,19 +927,23 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </tbody>
 </table></div>
 <h3 id="режим-выбора-selection-mode">Режим выбора (Selection Mode)</h3>
-<p>Активируется кнопкой ListChecks в заголовке боковой панели:
-- У каждого чата появляется чекбокс
-- Тулбар показывает количество выбранных
-- <strong>Выбрать все</strong> — отметить все чаты
-- <strong>Снять выделение</strong> — убрать все отметки
-- <strong>Удалить выбранные</strong> — массовое удаление с подтверждением (<code>POST /admin/chat/sessions/bulk-delete</code>)</p>
+<p>Активируется кнопкой ListChecks в заголовке боковой панели:</p>
+<ul>
+<li>У каждого чата появляется чекбокс</li>
+<li>Тулбар показывает количество выбранных</li>
+<li><strong>Выбрать все</strong> — отметить все чаты</li>
+<li><strong>Снять выделение</strong> — убрать все отметки</li>
+<li><strong>Удалить выбранные</strong> — массовое удаление с подтверждением (<code>POST /admin/chat/sessions/bulk-delete</code>)</li>
+</ul>
 <h2 id="системный-промпт">Системный промпт</h2>
-<p>Промпт сессии определяется по приоритету (<code>modules/chat/facade.py:_build_prompt</code>):
-1. Явный оверрайд из запроса (<code>llm_override.system_prompt</code>, промпт виджета/мобильного инстанса)
-2. Кастомный промпт сессии (панель настроек, вкладка «Промпт сессии»)
-3. Промпт привязанной персоны — см. <a href="/docs/personas/">Personas (Персоны ассистента)</a>
-4. <code>prompts/platform-agent.md</code> (путь переопределяется через <code>PLATFORM_AGENT_PROMPT_FILE</code>)
-5. Промпт LLM-сервиса, затем код-fallback <code>_DEFAULT_RAG_PROMPT</code></p>
+<p>Промпт сессии определяется по приоритету (<code>modules/chat/facade.py:_build_prompt</code>):</p>
+<ol>
+<li>Явный оверрайд из запроса (<code>llm_override.system_prompt</code>, промпт виджета/мобильного инстанса)</li>
+<li>Кастомный промпт сессии (панель настроек, вкладка «Промпт сессии»)</li>
+<li>Промпт привязанной персоны — см. <a href="/docs/personas/">Персоны ассистента</a></li>
+<li><code>prompts/platform-agent.md</code> (путь переопределяется через <code>PLATFORM_AGENT_PROMPT_FILE</code>)</li>
+<li>Промпт LLM-сервиса, затем код-fallback <code>_DEFAULT_RAG_PROMPT</code></li>
+</ol>
 <p>Персона сидит <strong>ниже</strong> промпта чата (локальная правка всегда побеждает) и <strong>выше</strong> platform-agent — поэтому привязка персоны реально меняет поведение ассистента. Параметры генерации (<code>temperature</code>, <code>max_tokens</code>, <code>top_p</code>, <code>repetition_penalty</code>) при наличии персоны берутся из неё и передаются в модель на каждый вызов.</p>
 <p>Плюс Wiki RAG контекст добавляется автоматически (если Wiki RAG инициализирован).</p>
 <h3 id="архитектура-генерации-chatservice-facade">Архитектура генерации (ChatService facade)</h3>
@@ -1050,7 +1083,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </tr>
 </tbody>
 </table></div>
-<p>Подробнее о системе прав: <a href="/docs/rbac/">RBAC (Роли и права доступа)</a></p>
+<p>Подробнее о системе прав: <a href="/docs/rbac/">Роли и права доступа</a></p>
 <h2 id="zen-режим-полноэкранный">Zen-режим (полноэкранный)</h2>
 <p>Полноэкранный режим для сосредоточенной работы с чатом. Активируется кнопкой Maximize2 в заголовке чата или в сайдбаре (свёрнутый режим). Выход — <code>Esc</code> или кнопка Minimize2.</p>
 <h3 id="вертикальная-панель-иконок-activity-bar">Вертикальная панель иконок (Activity Bar)</h3>
@@ -1187,9 +1220,9 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </tbody>
 </table></div>
 <hr />
-<p>← <a href="/docs/dashboard/">Dashboard (Главная панель)</a> | <a href="/docs/services/">Services (Сервисы)</a> →</p>
+<p>← <a href="/docs/dashboard/">Главная панель</a> | <a href="/docs/services/">Сервисы системы</a> →</p>
 <h2 id="фото-ассистент-видит-изображение">Фото: ассистент видит изображение</h2>
-<p>Картинка, приложенная к сообщению, уходит модели как изображение, а не только как распознанный текст (OCR). Работает для провайдеров Claude (в том числе через Claude bridge) и OpenAI; для остальных остаётся OCR. Изображение уменьшается до 1568 px по длинной стороне, в одном сообщении до 8 фото. Модель видит фото только в текущем сообщении, в истории остаётся её описание. Включить или выключить для провайдера: <code>"supports_vision": true|false</code> в его config.</p></div><nav class="pn" aria-label="Соседние страницы"><a href="/docs/prompts/"><small>← Назад</small>Prompts (Системные промпты)</a><a class="nx" href="/docs/chat-sharing/"><small>Дальше →</small>Chat Sharing (Совместный доступ к чатам)</a></nav><aside class="dcta">
+<p>Картинка, приложенная к сообщению, уходит модели как изображение, а не только как распознанный текст (OCR). Работает для провайдеров Claude (в том числе через Claude bridge) и OpenAI; для остальных остаётся OCR. Изображение уменьшается до 1568 px по длинной стороне, в одном сообщении до 8 фото. Модель видит фото только в текущем сообщении, в истории остаётся её описание. Включить или выключить для провайдера: <code>"supports_vision": true|false</code> в его config.</p></div><nav class="pn" aria-label="Соседние страницы"><a href="/docs/prompts/"><small>← Назад</small>Системные промпты</a><a class="nx" href="/docs/chat-sharing/"><small>Дальше →</small>Совместный доступ к чатам</a></nav><aside class="dcta">
   <h2>Попробуйте Секретарь24</h2>
   <p>Откройте рабочую админку на тестовых данных без регистрации или закажите установку на ваш сервер за один рабочий день.</p>
   <div class="cta"><a class="btn p" href="/admin/#/demo">Демо админки</a><a class="btn" href="/#lead">Установим за 5 000 ₽</a></div>

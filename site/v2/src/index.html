@@ -45,8 +45,8 @@ try{if(localStorage.getItem('cookie_ok')==='1')window.__ymStart()}catch(e){}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Manrope,Inter,sans-serif;line-height:1.08;margin:0;letter-spacing:-.01em}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,Inter-fb,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Manrope,Manrope-fb,Inter,Inter-fb,sans-serif;line-height:1.08;margin:0;letter-spacing:-.01em}
 h1{font-size:clamp(34px,5.2vw,54px);font-weight:800}
 h2{font-size:clamp(28px,3.8vw,42px);font-weight:800}
 h3{font-size:19px;font-weight:700;line-height:1.25}
@@ -55,12 +55,16 @@ a{color:var(--pri2)}
 /* свои шрифты (site/v2/fonts, OFL): variable WOFF2, латиница + вся кириллица, ₽ и ₸ — без Google Fonts */
 @font-face{font-family:Inter;src:url(/fonts/inter.woff2) format('woff2');font-weight:400 600;font-display:swap}
 @font-face{font-family:Manrope;src:url(/fonts/manrope.woff2) format('woff2');font-weight:600 800;font-display:swap}
+/* запасные шрифты с метриками Inter/Manrope (fontTools по нашим woff2 против Arial/Liberation Sans):
+   пока грузится свой шрифт, строки уже стоят на месте — подмена не сдвигает вёрстку (CLS) */
+@font-face{font-family:Inter-fb;src:local('Arial'),local('Liberation Sans'),local('Helvetica');size-adjust:106.87%;ascent-override:90.65%;descent-override:22.57%;line-gap-override:0%}
+@font-face{font-family:Manrope-fb;src:local('Arial Bold'),local('Liberation Sans Bold'),local('Arial'),local('Liberation Sans');size-adjust:104.78%;ascent-override:101.74%;descent-override:28.63%;line-gap-override:0%}
 :root{--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace}
 code,.mono{font-family:var(--mono)}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
 section{padding:88px 0;border-top:1px solid var(--line)}
 .lead{color:var(--mut);font-size:18px;max-width:64ch}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:10px;font:600 16px Inter,sans-serif;text-decoration:none;border:1px solid var(--line2);color:var(--ink);background:var(--bg2);cursor:pointer;transition:.15s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:10px;font:600 16px Inter,Inter-fb,sans-serif;text-decoration:none;border:1px solid var(--line2);color:var(--ink);background:var(--bg2);cursor:pointer;transition:.15s}
 .btn:hover{border-color:var(--pri)}
 .btn:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--pri2);outline-offset:2px}
 .btn.p{background:var(--pri);border-color:var(--pri);color:var(--onp)}
@@ -76,15 +80,15 @@ section{padding:88px 0;border-top:1px solid var(--line)}
 /* nav */
 nav{position:sticky;top:0;z-index:5;background:var(--nav);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;align-items:center;gap:16px;height:64px}
-.logo{display:flex;align-items:center;gap:10px;font:800 19px Manrope,sans-serif;color:var(--ink);text-decoration:none;margin-right:auto;white-space:nowrap}
+.logo{display:flex;align-items:center;gap:10px;font:800 19px Manrope,Manrope-fb,sans-serif;color:var(--ink);text-decoration:none;margin-right:auto;white-space:nowrap}
 .logo svg{width:30px;height:30px;fill:var(--pri)}
 nav .links{display:flex;gap:20px}
 nav .links a{color:var(--mut);text-decoration:none;font-size:15px}
 nav .links a:hover{color:var(--ink)}
 nav .btn{min-height:40px;padding:0 14px;font-size:15px}
 .seg{display:flex;border:1px solid var(--line2);border-radius:9px;overflow:hidden}
-.seg button{background:none;border:0;color:var(--mut);font:600 13px Inter,sans-serif;min-width:36px;height:36px;padding:0 8px;cursor:pointer}
-.seg a{display:grid;place-items:center;color:var(--mut);font:600 13px Inter,sans-serif;min-width:36px;height:36px;padding:0 8px;text-decoration:none}
+.seg button{background:none;border:0;color:var(--mut);font:600 13px Inter,Inter-fb,sans-serif;min-width:36px;height:36px;padding:0 8px;cursor:pointer}
+.seg a{display:grid;place-items:center;color:var(--mut);font:600 13px Inter,Inter-fb,sans-serif;min-width:36px;height:36px;padding:0 8px;text-decoration:none}
 .seg a[aria-current=page]{background:var(--pri);color:var(--onp)}
 .tbtn{width:40px;height:40px;flex:none;display:grid;place-items:center;border:1px solid var(--line2);border-radius:9px;background:none;color:var(--ink);cursor:pointer}
 .tbtn:hover{border-color:var(--pri)}
@@ -137,7 +141,7 @@ nav.open .mnav{display:block}
 /* flow */
 .flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:40px}
 .flow div{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:20px;position:relative}
-.flow b{display:block;font:700 17px Manrope,sans-serif;margin-bottom:6px}
+.flow b{display:block;font:700 17px Manrope,Manrope-fb,sans-serif;margin-bottom:6px}
 .flow p{color:var(--mut);font-size:15px}
 .flow div:not(:last-child)::after{content:"→";position:absolute;right:-12px;top:50%;transform:translate(50%,-50%);color:var(--pri2);font-size:20px;z-index:1}
 @media(max-width:860px){.flow{grid-template-columns:minmax(0,1fr)}.flow div:not(:last-child)::after{content:"↓";right:50%;top:auto;bottom:-12px;transform:translate(50%,50%)}}
@@ -193,7 +197,7 @@ ul.ch li::before{content:"";position:absolute;left:0;top:5px;width:18px;height:1
 .term .c{color:#7c8ba1}
 .req{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
 .req div{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:16px}
-.req b{display:block;font:700 16px Manrope,sans-serif;margin-bottom:6px}
+.req b{display:block;font:700 16px Manrope,Manrope-fb,sans-serif;margin-bottom:6px}
 .req p{font-size:14px;color:var(--mut)}
 .req strong{color:var(--ink)}
 @media(max-width:520px){.req{grid-template-columns:minmax(0,1fr)}}
@@ -217,7 +221,7 @@ ul.ch li::before{content:"";position:absolute;left:0;top:5px;width:18px;height:1
 @media(max-width:900px){.plans{grid-template-columns:minmax(0,1fr)}}
 .pl{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:14px}
 .pl.hl{border-color:var(--pri);box-shadow:0 0 0 1px var(--pri),0 20px 60px color-mix(in srgb,var(--pri) 15%,transparent)}
-.pr{font:800 40px Manrope,sans-serif;line-height:1}
+.pr{font:800 40px Manrope,Manrope-fb,sans-serif;line-height:1}
 .pr small{font-size:16px;color:var(--mut);font-weight:600}
 .pl p{color:var(--mut);font-size:15px}
 .pl ul.ch{margin:4px 0 8px;flex:1}
@@ -226,7 +230,7 @@ ul.ch li::before{content:"";position:absolute;left:0;top:5px;width:18px;height:1
 /* form */
 form{display:grid;gap:12px}
 label{font-size:14px;color:var(--mut);display:grid;gap:6px}
-input,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line2);border-radius:10px;min-height:48px;padding:0 14px;width:100%}
+input,select{font:16px Inter,Inter-fb,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line2);border-radius:10px;min-height:48px;padding:0 14px;width:100%}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .ok{display:none;padding:18px;border-radius:12px;background:rgba(34,197,94,.14);border:1px solid rgba(34,197,94,.4)}
 .ok.on{display:block}

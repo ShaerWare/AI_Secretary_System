@@ -2,7 +2,7 @@
 <html lang="ru" data-skin="dark"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wiki RAG (База знаний) — документация Секретарь24</title>
+<title>База знаний для ИИ-ассистента по вашим документам — Секретарь24</title>
 <meta name="description" content="Система контекстного поиска по документации с автоматической инжекцией в системный промпт LLM. Документация Секретарь24 — ИИ-секретаря с открытым кодом.">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <link rel="canonical" href="https://ai-sekretar24.ru/docs/wiki-rag/">
@@ -10,14 +10,22 @@
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Секретарь24">
-<meta property="og:title" content="Wiki RAG (База знаний) — документация Секретарь24">
+<meta property="og:title" content="База знаний для ИИ-ассистента по вашим документам — Секретарь24">
 <meta property="og:description" content="Система контекстного поиска по документации с автоматической инжекцией в системный промпт LLM. Документация Секретарь24 — ИИ-секретаря с открытым кодом.">
 <meta property="og:url" content="https://ai-sekretar24.ru/docs/wiki-rag/">
 <meta property="og:image" content="https://ai-sekretar24.ru/og-image.png">
+<meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Секретарь24 — ИИ-секретарь с открытым кодом">
 <meta property="og:locale" content="ru_RU">
+<meta property="article:published_time" content="2026-02-11">
+<meta property="article:modified_time" content="2026-10-26">
+<meta property="article:section" content="Система">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="База знаний для ИИ-ассистента по вашим документам — Секретарь24">
+<meta name="twitter:description" content="Система контекстного поиска по документации с автоматической инжекцией в системный промпт LLM. Документация Секретарь24 — ИИ-секретаря с открытым кодом.">
+<meta name="twitter:image" content="https://ai-sekretar24.ru/og-image.png">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -25,10 +33,13 @@
   {
    "@type": "TechArticle",
    "@id": "https://ai-sekretar24.ru/docs/wiki-rag/#article",
-   "headline": "Wiki RAG (База знаний)",
+   "headline": "База знаний (RAG)",
+   "name": "База знаний для ИИ-ассистента по вашим документам — Секретарь24",
    "description": "Система контекстного поиска по документации с автоматической инжекцией в системный промпт LLM. Документация Секретарь24 — ИИ-секретаря с открытым кодом.",
    "inLanguage": "ru",
    "url": "https://ai-sekretar24.ru/docs/wiki-rag/",
+   "mainEntityOfPage": "https://ai-sekretar24.ru/docs/wiki-rag/",
+   "datePublished": "2026-02-11",
    "dateModified": "2026-10-26",
    "image": "https://ai-sekretar24.ru/img/docs/cloud-ai-training.webp",
    "author": {
@@ -62,7 +73,7 @@
     {
      "@type": "ListItem",
      "position": 3,
-     "name": "Wiki RAG (База знаний)",
+     "name": "База знаний (RAG)",
      "item": "https://ai-sekretar24.ru/docs/wiki-rag/"
     }
    ]
@@ -106,8 +117,8 @@ try{if(localStorage.getItem('cookie_ok')==='1')window.__ymStart()}catch(e){}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Manrope,Inter,sans-serif;line-height:1.08;margin:0;letter-spacing:-.01em}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,Inter-fb,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Manrope,Manrope-fb,Inter,Inter-fb,sans-serif;line-height:1.08;margin:0;letter-spacing:-.01em}
 h1{font-size:clamp(34px,5.2vw,54px);font-weight:800}
 h2{font-size:clamp(28px,3.8vw,42px);font-weight:800}
 h3{font-size:19px;font-weight:700;line-height:1.25}
@@ -116,12 +127,16 @@ a{color:var(--pri2)}
 /* свои шрифты (site/v2/fonts, OFL): variable WOFF2, латиница + вся кириллица, ₽ и ₸ — без Google Fonts */
 @font-face{font-family:Inter;src:url(/fonts/inter.woff2) format('woff2');font-weight:400 600;font-display:swap}
 @font-face{font-family:Manrope;src:url(/fonts/manrope.woff2) format('woff2');font-weight:600 800;font-display:swap}
+/* запасные шрифты с метриками Inter/Manrope (fontTools по нашим woff2 против Arial/Liberation Sans):
+   пока грузится свой шрифт, строки уже стоят на месте — подмена не сдвигает вёрстку (CLS) */
+@font-face{font-family:Inter-fb;src:local('Arial'),local('Liberation Sans'),local('Helvetica');size-adjust:106.87%;ascent-override:90.65%;descent-override:22.57%;line-gap-override:0%}
+@font-face{font-family:Manrope-fb;src:local('Arial Bold'),local('Liberation Sans Bold'),local('Arial'),local('Liberation Sans');size-adjust:104.78%;ascent-override:101.74%;descent-override:28.63%;line-gap-override:0%}
 :root{--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace}
 code,.mono{font-family:var(--mono)}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
 section{padding:88px 0;border-top:1px solid var(--line)}
 .lead{color:var(--mut);font-size:18px;max-width:64ch}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:10px;font:600 16px Inter,sans-serif;text-decoration:none;border:1px solid var(--line2);color:var(--ink);background:var(--bg2);cursor:pointer;transition:.15s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:10px;font:600 16px Inter,Inter-fb,sans-serif;text-decoration:none;border:1px solid var(--line2);color:var(--ink);background:var(--bg2);cursor:pointer;transition:.15s}
 .btn:hover{border-color:var(--pri)}
 .btn:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--pri2);outline-offset:2px}
 .btn.p{background:var(--pri);border-color:var(--pri);color:var(--onp)}
@@ -137,15 +152,15 @@ section{padding:88px 0;border-top:1px solid var(--line)}
 /* nav */
 nav{position:sticky;top:0;z-index:5;background:var(--nav);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;align-items:center;gap:16px;height:64px}
-.logo{display:flex;align-items:center;gap:10px;font:800 19px Manrope,sans-serif;color:var(--ink);text-decoration:none;margin-right:auto;white-space:nowrap}
+.logo{display:flex;align-items:center;gap:10px;font:800 19px Manrope,Manrope-fb,sans-serif;color:var(--ink);text-decoration:none;margin-right:auto;white-space:nowrap}
 .logo svg{width:30px;height:30px;fill:var(--pri)}
 nav .links{display:flex;gap:20px}
 nav .links a{color:var(--mut);text-decoration:none;font-size:15px}
 nav .links a:hover{color:var(--ink)}
 nav .btn{min-height:40px;padding:0 14px;font-size:15px}
 .seg{display:flex;border:1px solid var(--line2);border-radius:9px;overflow:hidden}
-.seg button{background:none;border:0;color:var(--mut);font:600 13px Inter,sans-serif;min-width:36px;height:36px;padding:0 8px;cursor:pointer}
-.seg a{display:grid;place-items:center;color:var(--mut);font:600 13px Inter,sans-serif;min-width:36px;height:36px;padding:0 8px;text-decoration:none}
+.seg button{background:none;border:0;color:var(--mut);font:600 13px Inter,Inter-fb,sans-serif;min-width:36px;height:36px;padding:0 8px;cursor:pointer}
+.seg a{display:grid;place-items:center;color:var(--mut);font:600 13px Inter,Inter-fb,sans-serif;min-width:36px;height:36px;padding:0 8px;text-decoration:none}
 .seg a[aria-current=page]{background:var(--pri);color:var(--onp)}
 .tbtn{width:40px;height:40px;flex:none;display:grid;place-items:center;border:1px solid var(--line2);border-radius:9px;background:none;color:var(--ink);cursor:pointer}
 .tbtn:hover{border-color:var(--pri)}
@@ -198,7 +213,7 @@ nav.open .mnav{display:block}
 /* flow */
 .flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:40px}
 .flow div{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:20px;position:relative}
-.flow b{display:block;font:700 17px Manrope,sans-serif;margin-bottom:6px}
+.flow b{display:block;font:700 17px Manrope,Manrope-fb,sans-serif;margin-bottom:6px}
 .flow p{color:var(--mut);font-size:15px}
 .flow div:not(:last-child)::after{content:"→";position:absolute;right:-12px;top:50%;transform:translate(50%,-50%);color:var(--pri2);font-size:20px;z-index:1}
 @media(max-width:860px){.flow{grid-template-columns:minmax(0,1fr)}.flow div:not(:last-child)::after{content:"↓";right:50%;top:auto;bottom:-12px;transform:translate(50%,50%)}}
@@ -254,7 +269,7 @@ ul.ch li::before{content:"";position:absolute;left:0;top:5px;width:18px;height:1
 .term .c{color:#7c8ba1}
 .req{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
 .req div{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:16px}
-.req b{display:block;font:700 16px Manrope,sans-serif;margin-bottom:6px}
+.req b{display:block;font:700 16px Manrope,Manrope-fb,sans-serif;margin-bottom:6px}
 .req p{font-size:14px;color:var(--mut)}
 .req strong{color:var(--ink)}
 @media(max-width:520px){.req{grid-template-columns:minmax(0,1fr)}}
@@ -278,7 +293,7 @@ ul.ch li::before{content:"";position:absolute;left:0;top:5px;width:18px;height:1
 @media(max-width:900px){.plans{grid-template-columns:minmax(0,1fr)}}
 .pl{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:14px}
 .pl.hl{border-color:var(--pri);box-shadow:0 0 0 1px var(--pri),0 20px 60px color-mix(in srgb,var(--pri) 15%,transparent)}
-.pr{font:800 40px Manrope,sans-serif;line-height:1}
+.pr{font:800 40px Manrope,Manrope-fb,sans-serif;line-height:1}
 .pr small{font-size:16px;color:var(--mut);font-weight:600}
 .pl p{color:var(--mut);font-size:15px}
 .pl ul.ch{margin:4px 0 8px;flex:1}
@@ -287,7 +302,7 @@ ul.ch li::before{content:"";position:absolute;left:0;top:5px;width:18px;height:1
 /* form */
 form{display:grid;gap:12px}
 label{font-size:14px;color:var(--mut);display:grid;gap:6px}
-input,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line2);border-radius:10px;min-height:48px;padding:0 14px;width:100%}
+input,select{font:16px Inter,Inter-fb,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line2);border-radius:10px;min-height:48px;padding:0 14px;width:100%}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .ok{display:none;padding:18px;border-radius:12px;background:rgba(34,197,94,.14);border:1px solid rgba(34,197,94,.4)}
 .ok.on{display:block}
@@ -343,7 +358,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 .docs{display:grid;grid-template-columns:250px minmax(0,1fr) 220px;gap:40px;padding:36px 20px 72px;max-width:1240px;margin:0 auto}
 .side{position:sticky;top:84px;align-self:start;max-height:calc(100vh - 100px);overflow-y:auto;font-size:14px;padding-right:6px}
 .side summary{display:none}
-.side b{display:block;margin:18px 0 6px;color:var(--ink);font:700 13px Manrope,Inter,sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.side b{display:block;margin:18px 0 6px;color:var(--ink);font:700 13px Manrope,Manrope-fb,Inter,Inter-fb,sans-serif;text-transform:uppercase;letter-spacing:.04em}
 .side b:first-of-type{margin-top:0}
 .side a{display:block;padding:5px 10px;border-radius:7px;color:var(--mut);text-decoration:none;line-height:1.35}
 .side a:hover{color:var(--ink);background:var(--bg2)}
@@ -360,7 +375,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 .prose>*+*{margin-top:16px}
 .prose h2{font-size:26px;margin-top:44px;color:var(--ink);scroll-margin-top:80px}
 .prose h3{font-size:19px;margin-top:30px;color:var(--ink);scroll-margin-top:80px}
-.prose h4{font:700 16px Manrope,Inter,sans-serif;margin-top:22px;color:var(--ink)}
+.prose h4{font:700 16px Manrope,Manrope-fb,Inter,Inter-fb,sans-serif;margin-top:22px;color:var(--ink)}
 .prose strong{color:var(--ink)}
 .prose ul,.prose ol{padding-left:22px}.prose li+li{margin-top:6px}
 .prose code{font-size:.88em;background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
@@ -421,7 +436,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
   <a href="/docs/" aria-current="page">Документация</a>
   <div class="cta"><a class="btn" href="/admin/#/login">Войти</a><a class="btn p" href="/admin/#/demo">Демо админки</a></div>
 </div></nav>
-<main class="docs"><nav class="side" aria-label="Разделы документации"><details><summary>Разделы документации</summary><div><b>Главная</b><a href="/docs/">Обзор</a><a href="/docs/architecture/">Architecture (Архитектура)</a><a href="/docs/landing-site/">Landing Site (site/v2/)</a><b>Мониторинг</b><a href="/docs/dashboard/">Dashboard (Главная панель)</a><a href="/docs/monitoring/">Monitoring (Мониторинг)</a><a href="/docs/services/">Services (Сервисы)</a><a href="/docs/audit/">Audit (Аудит)</a><a href="/docs/usage/">Usage (Статистика)</a><b>ИИ и модели</b><a href="/docs/llm/">LLM (Языковые модели)</a><a href="/docs/tts/">TTS (Синтез речи)</a><a href="/docs/models/">Models (Модели)</a><a href="/docs/finetune/">Finetune (Дообучение)</a><a href="/docs/personas/">Personas (Персоны ассистента)</a><a href="/docs/prompts/">Prompts (Системные промпты)</a><b>Каналы</b><a href="/docs/chat/">Чаты с Ассистентами (Chats with Assistants)</a><a href="/docs/chat-sharing/">Chat Sharing (Совместный доступ к чатам)</a><a href="/docs/telegram/">Telegram (Боты)</a><a href="/docs/workroom/">Рабочее пространство в Telegram</a><a href="/docs/whatsapp/">WhatsApp (Боты)</a><a href="/docs/widget/">Widget (Веб-виджеты)</a><a href="/docs/mobile-app/">Mobile App (Мобильное приложение)</a><a href="/docs/gsm/">GSM Телефония</a><b>Бизнес</b><a href="/docs/kp/">КП — коммерческие предложения из переписки</a><a href="/docs/faq/">FAQ (Быстрые ответы)</a><a href="/docs/sales/">Sales (Воронка продаж)</a><a href="/docs/crm/">CRM (amoCRM)</a><a href="/docs/woocommerce/">WooCommerce (Интеграция)</a><a href="/docs/product-search/">Единый поиск товара</a><a href="/docs/payments/">Payments (Платежи)</a><a href="/docs/kanban/">Kanban (Задачи)</a><b>Система</b><a href="/docs/users/">Users (Управление пользователями)</a><a href="/docs/settings/">Settings (Настройки)</a><a href="/docs/backup/">Backup (Резервное копирование)</a><a href="/docs/wiki-rag/" aria-current="page">Wiki RAG (База знаний)</a><a href="/docs/deployment-profiles/">Deployment Profiles (Профили развёртывания)</a><a href="/docs/internet-access/">Доступ из интернета (секретарь на своём компьютере)</a><b>Интеграции</b><a href="/docs/cloud-llm-providers/">Cloud LLM Providers (Облачные провайдеры)</a><a href="/docs/claude-code/">Claude Code (Web UI)</a><a href="/docs/vector-search/">Vector Search (Векторный поиск)</a><a href="/docs/vless-proxy/">VLESS Proxy (Прокси для Gemini)</a><b>Безопасность</b><a href="/docs/registration/">Регистрация и восстановление доступа</a><a href="/docs/data-privacy/">Data Privacy (Конфиденциальность данных)</a><a href="/docs/rbac/">RBAC (Роли и права доступа)</a><b>Справка</b><a href="/docs/installation/">Установка AI Secretary System</a><a href="/docs/cloud-ai-training/">Cloud AI — Датасет и обучение облачных ИИ</a><a href="/docs/response-pipeline/">Response Pipeline (Цепочка ответов)</a><a href="/docs/api-reference/">API Reference (Справочник API)</a><a href="/docs/troubleshooting/">Troubleshooting (Решение проблем)</a><b>Ещё</b><a href="/docs/agentic-rag/">Agentic RAG (Умный поиск по базе знаний)</a><a href="/docs/database/">Database (База данных)</a><a href="/docs/tasks/">Tasks (Задачи)</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/">Секретарь24</a> › <a href="/docs/">Документация</a> › <span>Wiki RAG (База знаний)</span></div><h1>Wiki RAG (База знаний)</h1><p class="upd">Обновлено 26.10.2026</p><div class="prose"><p>Система контекстного поиска по документации с автоматической инжекцией в системный промпт LLM.</p>
+<main class="docs"><nav class="side" aria-label="Разделы документации"><details><summary>Разделы документации</summary><div><b>Главная</b><a href="/docs/">Обзор</a><a href="/docs/architecture/">Архитектура системы</a><a href="/docs/landing-site/">Лендинг: устройство и сборка</a><b>Мониторинг</b><a href="/docs/dashboard/">Главная панель</a><a href="/docs/monitoring/">Мониторинг сервера</a><a href="/docs/services/">Сервисы системы</a><a href="/docs/audit/">Журнал аудита</a><a href="/docs/usage/">Статистика и лимиты</a><b>ИИ и модели</b><a href="/docs/llm/">Языковые модели</a><a href="/docs/tts/">Синтез речи и голоса</a><a href="/docs/models/">Локальные модели</a><a href="/docs/finetune/">Дообучение моделей (LoRA)</a><a href="/docs/personas/">Персоны ассистента</a><a href="/docs/prompts/">Системные промпты</a><b>Каналы</b><a href="/docs/chat/">Чаты с ассистентами</a><a href="/docs/chat-sharing/">Совместный доступ к чатам</a><a href="/docs/telegram/">Telegram-боты</a><a href="/docs/workroom/">Рабочее пространство в Telegram</a><a href="/docs/whatsapp/">WhatsApp-боты</a><a href="/docs/widget/">Чат-виджет для сайта</a><a href="/docs/mobile-app/">Мобильное приложение</a><a href="/docs/gsm/">GSM-телефония</a><b>Бизнес</b><a href="/docs/kp/">КП — коммерческие предложения из переписки</a><a href="/docs/faq/">Быстрые ответы (FAQ)</a><a href="/docs/sales/">Воронка продаж в Telegram</a><a href="/docs/crm/">CRM и amoCRM</a><a href="/docs/woocommerce/">Интеграция с WooCommerce</a><a href="/docs/product-search/">Единый поиск товара</a><a href="/docs/payments/">Приём платежей в ботах</a><a href="/docs/kanban/">Канбан-доска задач</a><b>Система</b><a href="/docs/users/">Пользователи и приглашения</a><a href="/docs/settings/">Настройки</a><a href="/docs/backup/">Резервное копирование и перенос настроек</a><a href="/docs/wiki-rag/" aria-current="page">База знаний (RAG)</a><a href="/docs/deployment-profiles/">Профили развёртывания</a><a href="/docs/internet-access/">Доступ из интернета (секретарь на своём компьютере)</a><b>Интеграции</b><a href="/docs/cloud-llm-providers/">Облачные языковые модели</a><a href="/docs/claude-code/">Claude Code в админке</a><a href="/docs/vector-search/">Векторный поиск</a><a href="/docs/vless-proxy/">Прокси VLESS для Gemini</a><b>Безопасность</b><a href="/docs/registration/">Регистрация и восстановление доступа</a><a href="/docs/data-privacy/">Конфиденциальность данных</a><a href="/docs/rbac/">Роли и права доступа</a><b>Справка</b><a href="/docs/installation/">Установка Секретарь24</a><a href="/docs/cloud-ai-training/">Облачный ИИ: датасет и обучение</a><a href="/docs/response-pipeline/">Как ассистент формирует ответ</a><a href="/docs/api-reference/">Справочник API</a><a href="/docs/troubleshooting/">Решение проблем</a><b>Ещё</b><a href="/docs/agentic-rag/">Агентный поиск по базе знаний</a><a href="/docs/database/">База данных</a><a href="/docs/tasks/">Задачи: канбан и диаграмма Ганта</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/">Секретарь24</a> › <a href="/docs/">Документация</a> › <span>База знаний (RAG)</span></div><h1>База знаний (RAG)</h1><p class="upd">Обновлено 26.10.2026</p><div class="prose"><p>Система контекстного поиска по документации с автоматической инжекцией в системный промпт LLM.</p>
 <figure class="shot"><a href="/img/docs/cloud-ai-training.webp" target="_blank" rel="noopener"><img src="/img/docs/cloud-ai-training.webp" alt="База знаний: индекс и коллекции" width="1440" height="900" loading="lazy" decoding="async"></a><figcaption>База знаний: индекс и коллекции</figcaption></figure>
 
 <figure class="shot"><a href="/img/docs/wiki-rag.webp" target="_blank" rel="noopener"><img src="/img/docs/wiki-rag.webp" alt="Документы базы знаний" width="1440" height="900" loading="lazy" decoding="async"></a><figcaption>Документы базы знаний</figcaption></figure>
@@ -429,17 +444,16 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <blockquote>
 <p><strong>Workspace-фильтрация:</strong> Коллекции и документы фильтруются по <code>workspace_id</code> из JWT. In-memory BM25/embedding индексы остаются глобальными — фильтрация применяется на уровне API-эндпоинтов.</p>
 </blockquote>
-<h2 id="скриншот">Скриншот</h2>
-<!-- Вставьте скриншот страницы Wiki RAG -->
-
 <h2 id="концепция">Концепция</h2>
-<p>Wiki RAG — это двухуровневая поисковая система по markdown-документам, встроенная в ИИ-секретаря:
-- <strong>Semantic Embeddings</strong> (если доступен провайдер) — понимает смысл: «сколько стоит» → находит «тарифы и цены»
-- <strong>BM25 Okapi</strong> (всегда доступен) — морфологический поиск с русским/английским стеммингом
-- Автоматически индексирует все файлы <code>.md</code> из каталога <code>wiki-pages/</code>
-- Разбивает документы на секции по заголовкам <code>##</code> и <code>###</code>
-- При запросе к LLM автоматически инжектит релевантные секции документации в системный промпт
-- <strong>Минимальные зависимости</strong> — BM25 работает без GPU и без внешних API</p>
+<p>Wiki RAG — это двухуровневая поисковая система по markdown-документам, встроенная в ИИ-секретаря:</p>
+<ul>
+<li><strong>Semantic Embeddings</strong> (если доступен провайдер) — понимает смысл: «сколько стоит» → находит «тарифы и цены»</li>
+<li><strong>BM25 Okapi</strong> (всегда доступен) — морфологический поиск с русским/английским стеммингом</li>
+<li>Автоматически индексирует все файлы <code>.md</code> из каталога <code>wiki-pages/</code></li>
+<li>Разбивает документы на секции по заголовкам <code>##</code> и <code>###</code></li>
+<li>При запросе к LLM автоматически инжектит релевантные секции документации в системный промпт</li>
+<li><strong>Минимальные зависимости</strong> — BM25 работает без GPU и без внешних API</li>
+</ul>
 <h2 id="как-это-работает">Как это работает</h2>
 <h3 id="индексация">Индексация</h3>
 <pre><code>1. Парсинг markdown по заголовкам ## и ###
@@ -491,10 +505,12 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 7. LLM отвечает с учётом найденной документации
 </code></pre>
 <h3 id="bm25-okapi">BM25 Okapi</h3>
-<p>BM25 — это алгоритм ранжирования, улучшающий TF-IDF за счёт:
-- <strong>Насыщение TF</strong> (k1=1.5) — 10-е повторение слова не так важно, как 1-е
-- <strong>Нормализация по длине</strong> (b=0.75) — короткие точные секции не проигрывают длинным
-- <strong>Стемминг</strong> — "настройки", "настройка", "настроить" → одна основа "настройк"</p>
+<p>BM25 — это алгоритм ранжирования, улучшающий TF-IDF за счёт:</p>
+<ul>
+<li><strong>Насыщение TF</strong> (k1=1.5) — 10-е повторение слова не так важно, как 1-е</li>
+<li><strong>Нормализация по длине</strong> (b=0.75) — короткие точные секции не проигрывают длинным</li>
+<li><strong>Стемминг</strong> — "настройки", "настройка", "настроить" → одна основа "настройк"</li>
+</ul>
 <h3 id="semantic-embeddings">Semantic Embeddings</h3>
 <p>Поверх BM25 работает семантический поиск на основе embedding-векторов:</p>
 <div class="tw"><table>
@@ -541,22 +557,32 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </ul>
 <h3 id="готовые-коллекции-digitax--legalaccountancy">Готовые коллекции (DigiTax + Legal/Accountancy)</h3>
 <p>Через скрипт <code>scripts/scrape_digitax/</code> собраны фиксированные корпуса для готовых ассистентов:</p>
-<p><strong>Бухгалтер Ireland (DigiTax)</strong> — 7 коллекций, 3670 MD:
-- <code>irish-tax</code> (revenue.ie), <code>chartered-accountants-ie</code>, <code>cpa-ireland</code>, <code>accounting-technicians-ie</code>
-- <code>boards-ie-accountancy</code>, <code>accountant-forums-ireland</code> (Q&amp;A форумы)
-- <code>icaew-ireland</code> (стандарты)</p>
-<p><strong>Бухгалтер РФ (УСН)</strong> — 3 коллекции:
-- <code>ru-fns-usn</code> (nalog.gov.ru), <code>ru-nk-rf-glava-26-2</code> (НК РФ), <code>ru-moedelo-usn</code> (МоёДело)</p>
-<p><strong>Юрист РФ</strong> — 10 кодексов с consultant.ru, ~5450 MD:
-- <code>ru-uk-rf</code> (УК), <code>ru-koap-rf</code> (КоАП), <code>ru-upk-rf</code> (УПК)
-- <code>ru-gk-rf-1</code>/<code>-2</code>/<code>-3</code>/<code>-4</code> (ГК ч.1–4)
-- <code>ru-tk-rf</code> (ТК), <code>ru-sk-rf</code> (СК), <code>ru-zhk-rf</code> (ЖК)</p>
-<p><strong>Юрист РК / Бухгалтер РК</strong> — 7 кодексов с adilet.zan.kz, 21 MD:
-- <code>kz-nk-rk</code> (НК), <code>kz-uk-rk</code> (УК), <code>kz-koap-rk</code> (КоАП), <code>kz-upk-rk</code> (УПК)
-- <code>kz-tk-rk</code> (ТК), <code>kz-gk-rk-general</code>/<code>-special</code> (ГК общая+особенная)</p>
-<p><strong>Dev-architecture</strong> — <code>dev-architecture</code> (slug, <code>base_dir=wiki-pages/dev-architecture</code>), внутренняя коллекция для дев-чат-сессий: помогает ассистенту отвечать про архитектуру проекта по реальному коду. Содержит:
-- <code>CLAUDE.md</code> (копия корневого <code>/CLAUDE.md</code> — главный контекст-файл проекта)
-- <code>Code-Patterns.md</code> — концентрат паттернов с «как делать / как НЕ делать» (модульная структура, RBAC через <code>require_permission</code>, EventBus, <code>createSSE()</code> вместо raw EventSource и т.п.)</p>
+<p><strong>Бухгалтер Ireland (DigiTax)</strong> — 7 коллекций, 3670 MD:</p>
+<ul>
+<li><code>irish-tax</code> (revenue.ie), <code>chartered-accountants-ie</code>, <code>cpa-ireland</code>, <code>accounting-technicians-ie</code></li>
+<li><code>boards-ie-accountancy</code>, <code>accountant-forums-ireland</code> (Q&amp;A форумы)</li>
+<li><code>icaew-ireland</code> (стандарты)</li>
+</ul>
+<p><strong>Бухгалтер РФ (УСН)</strong> — 3 коллекции:</p>
+<ul>
+<li><code>ru-fns-usn</code> (nalog.gov.ru), <code>ru-nk-rf-glava-26-2</code> (НК РФ), <code>ru-moedelo-usn</code> (МоёДело)</li>
+</ul>
+<p><strong>Юрист РФ</strong> — 10 кодексов с consultant.ru, ~5450 MD:</p>
+<ul>
+<li><code>ru-uk-rf</code> (УК), <code>ru-koap-rf</code> (КоАП), <code>ru-upk-rf</code> (УПК)</li>
+<li><code>ru-gk-rf-1</code>/<code>-2</code>/<code>-3</code>/<code>-4</code> (ГК ч.1–4)</li>
+<li><code>ru-tk-rf</code> (ТК), <code>ru-sk-rf</code> (СК), <code>ru-zhk-rf</code> (ЖК)</li>
+</ul>
+<p><strong>Юрист РК / Бухгалтер РК</strong> — 7 кодексов с adilet.zan.kz, 21 MD:</p>
+<ul>
+<li><code>kz-nk-rk</code> (НК), <code>kz-uk-rk</code> (УК), <code>kz-koap-rk</code> (КоАП), <code>kz-upk-rk</code> (УПК)</li>
+<li><code>kz-tk-rk</code> (ТК), <code>kz-gk-rk-general</code>/<code>-special</code> (ГК общая+особенная)</li>
+</ul>
+<p><strong>Dev-architecture</strong> — <code>dev-architecture</code> (slug, <code>base_dir=wiki-pages/dev-architecture</code>), внутренняя коллекция для дев-чат-сессий: помогает ассистенту отвечать про архитектуру проекта по реальному коду. Содержит:</p>
+<ul>
+<li><code>CLAUDE.md</code> (копия корневого <code>/CLAUDE.md</code> — главный контекст-файл проекта)</li>
+<li><code>Code-Patterns.md</code> — концентрат паттернов с «как делать / как НЕ делать» (модульная структура, RBAC через <code>require_permission</code>, EventBus, <code>createSSE()</code> вместо raw EventSource и т.п.)</li>
+</ul>
 <p>Bootstrap: <code>scripts/setup_dev_architecture_rag.sh</code> копирует файлы, создаёт <code>KnowledgeCollection</code> + <code>KnowledgeDocument</code> записи. <strong>После изменений в <code>CLAUDE.md</code> или <code>Code-Patterns.md</code> — повторно запустить скрипт + <code>systemctl restart ai-secretary</code></strong>, иначе коллекция уйдёт в дрейф относительно реального кода.</p>
 <p>Готовые системные промпты для виджет-инстансов лежат в <a href="https://github.com/ShaerWare/AI_Secretary_System/tree/main/prompts" target="_blank" rel="noopener"><code>prompts/</code></a>:
 <code>lawyer-ru.md</code>, <code>lawyer-kz.md</code>, <code>accountant-kz.md</code> + <code>README-roles.md</code> с картой <code>slug → роль</code>.</p>
@@ -590,10 +616,12 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </tbody>
 </table></div>
 <h3 id="мульти-коллекционный-поиск">Мульти-коллекционный поиск</h3>
-<p>Функция <code>retrieve_multi(query, collection_ids, top_k, max_chars)</code>:
-- Запрашивает каждую коллекцию независимо
-- Объединяет результаты по скору
-- Возвращает top_k лучших секций из всех коллекций</p>
+<p>Функция <code>retrieve_multi(query, collection_ids, top_k, max_chars)</code>:</p>
+<ul>
+<li>Запрашивает каждую коллекцию независимо</li>
+<li>Объединяет результаты по скору</li>
+<li>Возвращает top_k лучших секций из всех коллекций</li>
+</ul>
 <p>Стандартный <code>retrieve()</code> и <code>search()</code> принимают опциональный <code>collection_id</code> для поиска в конкретной коллекции.</p>
 <h3 id="per-instance-rag-конфигурация">Per-Instance RAG конфигурация</h3>
 <p>Каждый бот, виджет и WhatsApp-инстанс может иметь собственную настройку RAG:</p>
@@ -618,13 +646,15 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </tr>
 </tbody>
 </table></div>
-<p><strong>Приоритет разрешения RAG-конфигурации</strong> (в <code>_resolve_rag_config()</code>):
-1. Переопределение в запросе (<code>LLMOverrideConfig</code>)
-2. Настройки виджета (<code>WidgetInstance</code>)
-3. Настройки Telegram-бота (<code>BotInstance</code>)
-4. Настройки WhatsApp-бота (<code>WhatsAppInstance</code>)
-5. Настройки сессии (<code>ChatSession</code>)
-6. По умолчанию: <code>"all"</code> + все включённые коллекции</p>
+<p><strong>Приоритет разрешения RAG-конфигурации</strong> (в <code>_resolve_rag_config()</code>):</p>
+<ol>
+<li>Переопределение в запросе (<code>LLMOverrideConfig</code>)</li>
+<li>Настройки виджета (<code>WidgetInstance</code>)</li>
+<li>Настройки Telegram-бота (<code>BotInstance</code>)</li>
+<li>Настройки WhatsApp-бота (<code>WhatsAppInstance</code>)</li>
+<li>Настройки сессии (<code>ChatSession</code>)</li>
+<li>По умолчанию: <code>"all"</code> + все включённые коллекции</li>
+</ol>
 <p>Во фронтенде: RAG mode dropdown + multi-select чекбоксы коллекций в формах редактирования Widget, Telegram и WhatsApp инстансов. В ChatView — селектор RAG mode (сохраняется в localStorage).</p>
 <h3 id="api-коллекций">API коллекций</h3>
 <div class="tw"><table>
@@ -677,13 +707,15 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <h2 id="rss-подписки-второй-слой-знаний">RSS-подписки (второй слой знаний)</h2>
 <p>Коллекции знаний можно автоматически наполнять новостными RSS-лентами. Парсинг кодексов и справочников остаётся для статичной базы, RSS добавляет свежий слой обновлений.</p>
 <h3 id="концепция_2">Концепция</h3>
-<p>Каждая RSS-лента (<code>RSSFeed</code>) привязана к одной коллекции. Раз в час фоновая задача <code>rss-sync</code>:
-1. Тянет фид через <code>feedparser</code> с поддержкой ETag/Last-Modified (304 Not Modified пропускается)
-2. Дедуплицирует записи по <code>guid</code> через таблицу <code>rss_feed_items</code>
-3. Опционально (<code>fetch_full_text=true</code>) скачивает полную HTML-страницу статьи (до 1.5 МБ), очищает мусор (nav/footer/share/cookie-баннеры) и конвертирует в markdown через lxml
-4. Записывает один <code>.md</code>-файл на статью в <code>wiki-pages/</code> коллекции
-5. Создаёт запись <code>KnowledgeDocument</code>
-6. Прямо вызывает <code>wiki_rag.reload_collection()</code> + <code>sync_collection_to_vector_search()</code> — минуя <code>DatasetSynced</code>, чтобы не «осиротить» FK <code>rss_feed_items.document_id</code></p>
+<p>Каждая RSS-лента (<code>RSSFeed</code>) привязана к одной коллекции. Раз в час фоновая задача <code>rss-sync</code>:</p>
+<ol>
+<li>Тянет фид через <code>feedparser</code> с поддержкой ETag/Last-Modified (304 Not Modified пропускается)</li>
+<li>Дедуплицирует записи по <code>guid</code> через таблицу <code>rss_feed_items</code></li>
+<li>Опционально (<code>fetch_full_text=true</code>) скачивает полную HTML-страницу статьи (до 1.5 МБ), очищает мусор (nav/footer/share/cookie-баннеры) и конвертирует в markdown через lxml</li>
+<li>Записывает один <code>.md</code>-файл на статью в <code>wiki-pages/</code> коллекции</li>
+<li>Создаёт запись <code>KnowledgeDocument</code></li>
+<li>Прямо вызывает <code>wiki_rag.reload_collection()</code> + <code>sync_collection_to_vector_search()</code> — минуя <code>DatasetSynced</code>, чтобы не «осиротить» FK <code>rss_feed_items.document_id</code></li>
+</ol>
 <p>Лимиты на синхронизацию: <code>MAX_ITEMS_PER_FEED=50</code>, <code>MAX_FULL_TEXT_BYTES=1.5MB</code>. Задача <code>rss-sync</code> запускается каждый час с initial_delay=120s.</p>
 <h3 id="управление-лентами">Управление лентами</h3>
 <p>UI находится во вкладке <strong>Fine-tune → Wiki</strong>, секция «RSS-подписки» (под коллекциями). Поля при создании:</p>
@@ -819,10 +851,12 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <li>Документ сохраняется в <code>wiki-pages/</code> и индексируется автоматически</li>
 </ol>
 <h3 id="синхронизация-с-диском">Синхронизация с диском</h3>
-<p>При первом обращении к API система автоматически сканирует <code>wiki-pages/</code>:
-- Новые файлы на диске → добавляются в БД
-- Файлы в БД, но отсутствующие на диске → помечаются как недоступные
-- Изменённые файлы (по timestamp) → переиндексируются</p>
+<p>При первом обращении к API система автоматически сканирует <code>wiki-pages/</code>:</p>
+<ul>
+<li>Новые файлы на диске → добавляются в БД</li>
+<li>Файлы в БД, но отсутствующие на диске → помечаются как недоступные</li>
+<li>Изменённые файлы (по timestamp) → переиндексируются</li>
+</ul>
 <h3 id="редактирование">Редактирование</h3>
 <ol>
 <li>Выберите документ из списка</li>
@@ -830,9 +864,11 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <li>Сохраните — индекс обновится автоматически</li>
 </ol>
 <h3 id="удаление">Удаление</h3>
-<p>Удаление документа:
-- <strong>Из БД</strong> — запись удаляется
-- <strong>С диска</strong> — файл удаляется физически из <code>wiki-pages/</code></p>
+<p>Удаление документа:</p>
+<ul>
+<li><strong>Из БД</strong> — запись удаляется</li>
+<li><strong>С диска</strong> — файл удаляется физически из <code>wiki-pages/</code></li>
+</ul>
 <h2 id="поиск-и-контекст">Поиск и контекст</h2>
 <h3 id="поиск-search">Поиск (Search)</h3>
 <p>API: <code>POST /admin/wiki-rag/search</code></p>
@@ -890,7 +926,7 @@ YooMoney webhook принимает POST /webhooks/yoomoney...
 }
 </code></pre>
 <p>Если эмбеддинги не доступны, <code>"engine": "bm25"</code>, <code>"embedding_engine": null</code>, <code>"embedding_sections": 0</code>.</p>
-<p>Если Vector Search подключен, в <code>engine</code> добавляется <code>+vector_search</code>, и появляются поля <code>vector_search_available</code> и <code>vector_search_url</code>. См. <a href="/docs/vector-search/">Vector Search (Векторный поиск)</a> для подробностей.</p>
+<p>Если Vector Search подключен, в <code>engine</code> добавляется <code>+vector_search</code>, и появляются поля <code>vector_search_available</code> и <code>vector_search_url</code>. См. <a href="/docs/vector-search/">Векторный поиск</a> для подробностей.</p>
 <h3 id="перезагрузка-индекса">Перезагрузка индекса</h3>
 <p>API: <code>POST /admin/wiki-rag/reload</code></p>
 <p>Пересканирует все файлы в <code>wiki-pages/</code> и перестраивает индекс.</p>
@@ -1062,12 +1098,12 @@ TF_norm(t, d) = (tf × (k1 + 1)) / (tf + k1 × (1 - b + b × |d| / avg_dl))
 <h3 id="обучение-персонала">Обучение персонала</h3>
 <p>Новые сотрудники задают вопросы ИИ-ассистенту, который ищет информацию в корпоративной wiki.</p>
 <hr />
-<p>← <a href="/docs/faq/">FAQ (Быстрые ответы)</a> | <a href="/docs/agentic-rag/">Agentic RAG (Умный поиск по базе знаний)</a> | <a href="/docs/personas/">Personas (Персоны ассистента)</a> →</p>
-<p><strong>См. также:</strong> <a href="/docs/agentic-rag/">Agentic RAG (Умный поиск по базе знаний)</a> — режим, в котором LLM сам решает когда и что искать в базе знаний (tool calling).</p></div><nav class="pn" aria-label="Соседние страницы"><a href="/docs/backup/"><small>← Назад</small>Backup (Резервное копирование)</a><a class="nx" href="/docs/deployment-profiles/"><small>Дальше →</small>Deployment Profiles (Профили развёртывания)</a></nav><aside class="dcta">
+<p>← <a href="/docs/faq/">Быстрые ответы (FAQ)</a> | <a href="/docs/agentic-rag/">Агентный поиск по базе знаний</a> | <a href="/docs/personas/">Персоны ассистента</a> →</p>
+<p><strong>См. также:</strong> <a href="/docs/agentic-rag/">Агентный поиск по базе знаний</a> — режим, в котором LLM сам решает когда и что искать в базе знаний (tool calling).</p></div><nav class="pn" aria-label="Соседние страницы"><a href="/docs/backup/"><small>← Назад</small>Резервное копирование и перенос настроек</a><a class="nx" href="/docs/deployment-profiles/"><small>Дальше →</small>Профили развёртывания</a></nav><aside class="dcta">
   <h2>Попробуйте Секретарь24</h2>
   <p>Откройте рабочую админку на тестовых данных без регистрации или закажите установку на ваш сервер за один рабочий день.</p>
   <div class="cta"><a class="btn p" href="/admin/#/demo">Демо админки</a><a class="btn" href="/#lead">Установим за 5 000 ₽</a></div>
-</aside></article><aside class="toc"><b>На странице</b><a href="#скриншот">Скриншот</a><a href="#концепция">Концепция</a><a href="#как-это-работает">Как это работает</a><a href="#коллекции-знаний">Коллекции знаний</a><a href="#rss-подписки-второй-слой-знаний">RSS-подписки (второй слой знаний)</a><a href="#google-диск-документы-с-суточной-проверкой">Google Диск (документы с суточной проверкой)</a><a href="#управление-документами">Управление документами</a><a href="#поиск-и-контекст">Поиск и контекст</a><a href="#статистика-и-перезагрузка">Статистика и перезагрузка</a><a href="#api-эндпоинты">API эндпоинты</a><a href="#rbac">RBAC</a><a href="#технические-детали">Технические детали</a><a href="#интеграция-с-llm">Интеграция с LLM</a><a href="#примеры-использования">Примеры использования</a></aside></main>
+</aside></article><aside class="toc"><b>На странице</b><a href="#концепция">Концепция</a><a href="#как-это-работает">Как это работает</a><a href="#коллекции-знаний">Коллекции знаний</a><a href="#rss-подписки-второй-слой-знаний">RSS-подписки (второй слой знаний)</a><a href="#google-диск-документы-с-суточной-проверкой">Google Диск (документы с суточной проверкой)</a><a href="#управление-документами">Управление документами</a><a href="#поиск-и-контекст">Поиск и контекст</a><a href="#статистика-и-перезагрузка">Статистика и перезагрузка</a><a href="#api-эндпоинты">API эндпоинты</a><a href="#rbac">RBAC</a><a href="#технические-детали">Технические детали</a><a href="#интеграция-с-llm">Интеграция с LLM</a><a href="#примеры-использования">Примеры использования</a></aside></main>
 <footer><div class="wrap">
   <div class="cols">
     <div><b>Секретарь24</b><p>ИИ-секретарь для бизнеса с открытым кодом. Звонки, чаты и КП — 24/7.</p></div>

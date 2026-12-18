@@ -2,22 +2,30 @@
 <html lang="ru" data-skin="dark"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Architecture (Архитектура) — документация Секретарь24</title>
-<meta name="description" content="Техническая архитектура AI Secretary System: текущее состояние, модульная инфраструктура и план миграции.">
+<title>Архитектура системы — документация Секретарь24</title>
+<meta name="description" content="Техническая архитектура Секретарь24: текущее состояние, модульная инфраструктура и план миграции. Документация Секретарь24 — ИИ-секретаря с открытым кодом.">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <link rel="canonical" href="https://ai-sekretar24.ru/docs/architecture/">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#020817">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Секретарь24">
-<meta property="og:title" content="Architecture (Архитектура) — документация Секретарь24">
-<meta property="og:description" content="Техническая архитектура AI Secretary System: текущее состояние, модульная инфраструктура и план миграции.">
+<meta property="og:title" content="Архитектура системы — документация Секретарь24">
+<meta property="og:description" content="Техническая архитектура Секретарь24: текущее состояние, модульная инфраструктура и план миграции. Документация Секретарь24 — ИИ-секретаря с открытым кодом.">
 <meta property="og:url" content="https://ai-sekretar24.ru/docs/architecture/">
 <meta property="og:image" content="https://ai-sekretar24.ru/og-image.png">
+<meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Секретарь24 — ИИ-секретарь с открытым кодом">
 <meta property="og:locale" content="ru_RU">
+<meta property="article:published_time" content="2026-03-03">
+<meta property="article:modified_time" content="2026-03-31">
+<meta property="article:section" content="Главная">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Архитектура системы — документация Секретарь24">
+<meta name="twitter:description" content="Техническая архитектура Секретарь24: текущее состояние, модульная инфраструктура и план миграции. Документация Секретарь24 — ИИ-секретаря с открытым кодом.">
+<meta name="twitter:image" content="https://ai-sekretar24.ru/og-image.png">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -25,10 +33,13 @@
   {
    "@type": "TechArticle",
    "@id": "https://ai-sekretar24.ru/docs/architecture/#article",
-   "headline": "Architecture (Архитектура)",
-   "description": "Техническая архитектура AI Secretary System: текущее состояние, модульная инфраструктура и план миграции.",
+   "headline": "Архитектура системы",
+   "name": "Архитектура системы — документация Секретарь24",
+   "description": "Техническая архитектура Секретарь24: текущее состояние, модульная инфраструктура и план миграции. Документация Секретарь24 — ИИ-секретаря с открытым кодом.",
    "inLanguage": "ru",
    "url": "https://ai-sekretar24.ru/docs/architecture/",
+   "mainEntityOfPage": "https://ai-sekretar24.ru/docs/architecture/",
+   "datePublished": "2026-03-03",
    "dateModified": "2026-03-31",
    "image": "https://ai-sekretar24.ru/og-image.png",
    "author": {
@@ -62,7 +73,7 @@
     {
      "@type": "ListItem",
      "position": 3,
-     "name": "Architecture (Архитектура)",
+     "name": "Архитектура системы",
      "item": "https://ai-sekretar24.ru/docs/architecture/"
     }
    ]
@@ -106,8 +117,8 @@ try{if(localStorage.getItem('cookie_ok')==='1')window.__ymStart()}catch(e){}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Manrope,Inter,sans-serif;line-height:1.08;margin:0;letter-spacing:-.01em}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,Inter-fb,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Manrope,Manrope-fb,Inter,Inter-fb,sans-serif;line-height:1.08;margin:0;letter-spacing:-.01em}
 h1{font-size:clamp(34px,5.2vw,54px);font-weight:800}
 h2{font-size:clamp(28px,3.8vw,42px);font-weight:800}
 h3{font-size:19px;font-weight:700;line-height:1.25}
@@ -116,12 +127,16 @@ a{color:var(--pri2)}
 /* свои шрифты (site/v2/fonts, OFL): variable WOFF2, латиница + вся кириллица, ₽ и ₸ — без Google Fonts */
 @font-face{font-family:Inter;src:url(/fonts/inter.woff2) format('woff2');font-weight:400 600;font-display:swap}
 @font-face{font-family:Manrope;src:url(/fonts/manrope.woff2) format('woff2');font-weight:600 800;font-display:swap}
+/* запасные шрифты с метриками Inter/Manrope (fontTools по нашим woff2 против Arial/Liberation Sans):
+   пока грузится свой шрифт, строки уже стоят на месте — подмена не сдвигает вёрстку (CLS) */
+@font-face{font-family:Inter-fb;src:local('Arial'),local('Liberation Sans'),local('Helvetica');size-adjust:106.87%;ascent-override:90.65%;descent-override:22.57%;line-gap-override:0%}
+@font-face{font-family:Manrope-fb;src:local('Arial Bold'),local('Liberation Sans Bold'),local('Arial'),local('Liberation Sans');size-adjust:104.78%;ascent-override:101.74%;descent-override:28.63%;line-gap-override:0%}
 :root{--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace}
 code,.mono{font-family:var(--mono)}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
 section{padding:88px 0;border-top:1px solid var(--line)}
 .lead{color:var(--mut);font-size:18px;max-width:64ch}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:10px;font:600 16px Inter,sans-serif;text-decoration:none;border:1px solid var(--line2);color:var(--ink);background:var(--bg2);cursor:pointer;transition:.15s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:10px;font:600 16px Inter,Inter-fb,sans-serif;text-decoration:none;border:1px solid var(--line2);color:var(--ink);background:var(--bg2);cursor:pointer;transition:.15s}
 .btn:hover{border-color:var(--pri)}
 .btn:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--pri2);outline-offset:2px}
 .btn.p{background:var(--pri);border-color:var(--pri);color:var(--onp)}
@@ -137,15 +152,15 @@ section{padding:88px 0;border-top:1px solid var(--line)}
 /* nav */
 nav{position:sticky;top:0;z-index:5;background:var(--nav);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;align-items:center;gap:16px;height:64px}
-.logo{display:flex;align-items:center;gap:10px;font:800 19px Manrope,sans-serif;color:var(--ink);text-decoration:none;margin-right:auto;white-space:nowrap}
+.logo{display:flex;align-items:center;gap:10px;font:800 19px Manrope,Manrope-fb,sans-serif;color:var(--ink);text-decoration:none;margin-right:auto;white-space:nowrap}
 .logo svg{width:30px;height:30px;fill:var(--pri)}
 nav .links{display:flex;gap:20px}
 nav .links a{color:var(--mut);text-decoration:none;font-size:15px}
 nav .links a:hover{color:var(--ink)}
 nav .btn{min-height:40px;padding:0 14px;font-size:15px}
 .seg{display:flex;border:1px solid var(--line2);border-radius:9px;overflow:hidden}
-.seg button{background:none;border:0;color:var(--mut);font:600 13px Inter,sans-serif;min-width:36px;height:36px;padding:0 8px;cursor:pointer}
-.seg a{display:grid;place-items:center;color:var(--mut);font:600 13px Inter,sans-serif;min-width:36px;height:36px;padding:0 8px;text-decoration:none}
+.seg button{background:none;border:0;color:var(--mut);font:600 13px Inter,Inter-fb,sans-serif;min-width:36px;height:36px;padding:0 8px;cursor:pointer}
+.seg a{display:grid;place-items:center;color:var(--mut);font:600 13px Inter,Inter-fb,sans-serif;min-width:36px;height:36px;padding:0 8px;text-decoration:none}
 .seg a[aria-current=page]{background:var(--pri);color:var(--onp)}
 .tbtn{width:40px;height:40px;flex:none;display:grid;place-items:center;border:1px solid var(--line2);border-radius:9px;background:none;color:var(--ink);cursor:pointer}
 .tbtn:hover{border-color:var(--pri)}
@@ -198,7 +213,7 @@ nav.open .mnav{display:block}
 /* flow */
 .flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:40px}
 .flow div{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:20px;position:relative}
-.flow b{display:block;font:700 17px Manrope,sans-serif;margin-bottom:6px}
+.flow b{display:block;font:700 17px Manrope,Manrope-fb,sans-serif;margin-bottom:6px}
 .flow p{color:var(--mut);font-size:15px}
 .flow div:not(:last-child)::after{content:"→";position:absolute;right:-12px;top:50%;transform:translate(50%,-50%);color:var(--pri2);font-size:20px;z-index:1}
 @media(max-width:860px){.flow{grid-template-columns:minmax(0,1fr)}.flow div:not(:last-child)::after{content:"↓";right:50%;top:auto;bottom:-12px;transform:translate(50%,50%)}}
@@ -254,7 +269,7 @@ ul.ch li::before{content:"";position:absolute;left:0;top:5px;width:18px;height:1
 .term .c{color:#7c8ba1}
 .req{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
 .req div{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:16px}
-.req b{display:block;font:700 16px Manrope,sans-serif;margin-bottom:6px}
+.req b{display:block;font:700 16px Manrope,Manrope-fb,sans-serif;margin-bottom:6px}
 .req p{font-size:14px;color:var(--mut)}
 .req strong{color:var(--ink)}
 @media(max-width:520px){.req{grid-template-columns:minmax(0,1fr)}}
@@ -278,7 +293,7 @@ ul.ch li::before{content:"";position:absolute;left:0;top:5px;width:18px;height:1
 @media(max-width:900px){.plans{grid-template-columns:minmax(0,1fr)}}
 .pl{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:14px}
 .pl.hl{border-color:var(--pri);box-shadow:0 0 0 1px var(--pri),0 20px 60px color-mix(in srgb,var(--pri) 15%,transparent)}
-.pr{font:800 40px Manrope,sans-serif;line-height:1}
+.pr{font:800 40px Manrope,Manrope-fb,sans-serif;line-height:1}
 .pr small{font-size:16px;color:var(--mut);font-weight:600}
 .pl p{color:var(--mut);font-size:15px}
 .pl ul.ch{margin:4px 0 8px;flex:1}
@@ -287,7 +302,7 @@ ul.ch li::before{content:"";position:absolute;left:0;top:5px;width:18px;height:1
 /* form */
 form{display:grid;gap:12px}
 label{font-size:14px;color:var(--mut);display:grid;gap:6px}
-input,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line2);border-radius:10px;min-height:48px;padding:0 14px;width:100%}
+input,select{font:16px Inter,Inter-fb,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line2);border-radius:10px;min-height:48px;padding:0 14px;width:100%}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .ok{display:none;padding:18px;border-radius:12px;background:rgba(34,197,94,.14);border:1px solid rgba(34,197,94,.4)}
 .ok.on{display:block}
@@ -343,7 +358,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 .docs{display:grid;grid-template-columns:250px minmax(0,1fr) 220px;gap:40px;padding:36px 20px 72px;max-width:1240px;margin:0 auto}
 .side{position:sticky;top:84px;align-self:start;max-height:calc(100vh - 100px);overflow-y:auto;font-size:14px;padding-right:6px}
 .side summary{display:none}
-.side b{display:block;margin:18px 0 6px;color:var(--ink);font:700 13px Manrope,Inter,sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.side b{display:block;margin:18px 0 6px;color:var(--ink);font:700 13px Manrope,Manrope-fb,Inter,Inter-fb,sans-serif;text-transform:uppercase;letter-spacing:.04em}
 .side b:first-of-type{margin-top:0}
 .side a{display:block;padding:5px 10px;border-radius:7px;color:var(--mut);text-decoration:none;line-height:1.35}
 .side a:hover{color:var(--ink);background:var(--bg2)}
@@ -360,7 +375,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 .prose>*+*{margin-top:16px}
 .prose h2{font-size:26px;margin-top:44px;color:var(--ink);scroll-margin-top:80px}
 .prose h3{font-size:19px;margin-top:30px;color:var(--ink);scroll-margin-top:80px}
-.prose h4{font:700 16px Manrope,Inter,sans-serif;margin-top:22px;color:var(--ink)}
+.prose h4{font:700 16px Manrope,Manrope-fb,Inter,Inter-fb,sans-serif;margin-top:22px;color:var(--ink)}
 .prose strong{color:var(--ink)}
 .prose ul,.prose ol{padding-left:22px}.prose li+li{margin-top:6px}
 .prose code{font-size:.88em;background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
@@ -421,7 +436,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
   <a href="/docs/" aria-current="page">Документация</a>
   <div class="cta"><a class="btn" href="/admin/#/login">Войти</a><a class="btn p" href="/admin/#/demo">Демо админки</a></div>
 </div></nav>
-<main class="docs"><nav class="side" aria-label="Разделы документации"><details><summary>Разделы документации</summary><div><b>Главная</b><a href="/docs/">Обзор</a><a href="/docs/architecture/" aria-current="page">Architecture (Архитектура)</a><a href="/docs/landing-site/">Landing Site (site/v2/)</a><b>Мониторинг</b><a href="/docs/dashboard/">Dashboard (Главная панель)</a><a href="/docs/monitoring/">Monitoring (Мониторинг)</a><a href="/docs/services/">Services (Сервисы)</a><a href="/docs/audit/">Audit (Аудит)</a><a href="/docs/usage/">Usage (Статистика)</a><b>ИИ и модели</b><a href="/docs/llm/">LLM (Языковые модели)</a><a href="/docs/tts/">TTS (Синтез речи)</a><a href="/docs/models/">Models (Модели)</a><a href="/docs/finetune/">Finetune (Дообучение)</a><a href="/docs/personas/">Personas (Персоны ассистента)</a><a href="/docs/prompts/">Prompts (Системные промпты)</a><b>Каналы</b><a href="/docs/chat/">Чаты с Ассистентами (Chats with Assistants)</a><a href="/docs/chat-sharing/">Chat Sharing (Совместный доступ к чатам)</a><a href="/docs/telegram/">Telegram (Боты)</a><a href="/docs/workroom/">Рабочее пространство в Telegram</a><a href="/docs/whatsapp/">WhatsApp (Боты)</a><a href="/docs/widget/">Widget (Веб-виджеты)</a><a href="/docs/mobile-app/">Mobile App (Мобильное приложение)</a><a href="/docs/gsm/">GSM Телефония</a><b>Бизнес</b><a href="/docs/kp/">КП — коммерческие предложения из переписки</a><a href="/docs/faq/">FAQ (Быстрые ответы)</a><a href="/docs/sales/">Sales (Воронка продаж)</a><a href="/docs/crm/">CRM (amoCRM)</a><a href="/docs/woocommerce/">WooCommerce (Интеграция)</a><a href="/docs/product-search/">Единый поиск товара</a><a href="/docs/payments/">Payments (Платежи)</a><a href="/docs/kanban/">Kanban (Задачи)</a><b>Система</b><a href="/docs/users/">Users (Управление пользователями)</a><a href="/docs/settings/">Settings (Настройки)</a><a href="/docs/backup/">Backup (Резервное копирование)</a><a href="/docs/wiki-rag/">Wiki RAG (База знаний)</a><a href="/docs/deployment-profiles/">Deployment Profiles (Профили развёртывания)</a><a href="/docs/internet-access/">Доступ из интернета (секретарь на своём компьютере)</a><b>Интеграции</b><a href="/docs/cloud-llm-providers/">Cloud LLM Providers (Облачные провайдеры)</a><a href="/docs/claude-code/">Claude Code (Web UI)</a><a href="/docs/vector-search/">Vector Search (Векторный поиск)</a><a href="/docs/vless-proxy/">VLESS Proxy (Прокси для Gemini)</a><b>Безопасность</b><a href="/docs/registration/">Регистрация и восстановление доступа</a><a href="/docs/data-privacy/">Data Privacy (Конфиденциальность данных)</a><a href="/docs/rbac/">RBAC (Роли и права доступа)</a><b>Справка</b><a href="/docs/installation/">Установка AI Secretary System</a><a href="/docs/cloud-ai-training/">Cloud AI — Датасет и обучение облачных ИИ</a><a href="/docs/response-pipeline/">Response Pipeline (Цепочка ответов)</a><a href="/docs/api-reference/">API Reference (Справочник API)</a><a href="/docs/troubleshooting/">Troubleshooting (Решение проблем)</a><b>Ещё</b><a href="/docs/agentic-rag/">Agentic RAG (Умный поиск по базе знаний)</a><a href="/docs/database/">Database (База данных)</a><a href="/docs/tasks/">Tasks (Задачи)</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/">Секретарь24</a> › <a href="/docs/">Документация</a> › <span>Architecture (Архитектура)</span></div><h1>Architecture (Архитектура)</h1><p class="upd">Обновлено 31.03.2026</p><div class="prose"><p>Техническая архитектура AI Secretary System: текущее состояние, модульная инфраструктура и план миграции.</p>
+<main class="docs"><nav class="side" aria-label="Разделы документации"><details><summary>Разделы документации</summary><div><b>Главная</b><a href="/docs/">Обзор</a><a href="/docs/architecture/" aria-current="page">Архитектура системы</a><a href="/docs/landing-site/">Лендинг: устройство и сборка</a><b>Мониторинг</b><a href="/docs/dashboard/">Главная панель</a><a href="/docs/monitoring/">Мониторинг сервера</a><a href="/docs/services/">Сервисы системы</a><a href="/docs/audit/">Журнал аудита</a><a href="/docs/usage/">Статистика и лимиты</a><b>ИИ и модели</b><a href="/docs/llm/">Языковые модели</a><a href="/docs/tts/">Синтез речи и голоса</a><a href="/docs/models/">Локальные модели</a><a href="/docs/finetune/">Дообучение моделей (LoRA)</a><a href="/docs/personas/">Персоны ассистента</a><a href="/docs/prompts/">Системные промпты</a><b>Каналы</b><a href="/docs/chat/">Чаты с ассистентами</a><a href="/docs/chat-sharing/">Совместный доступ к чатам</a><a href="/docs/telegram/">Telegram-боты</a><a href="/docs/workroom/">Рабочее пространство в Telegram</a><a href="/docs/whatsapp/">WhatsApp-боты</a><a href="/docs/widget/">Чат-виджет для сайта</a><a href="/docs/mobile-app/">Мобильное приложение</a><a href="/docs/gsm/">GSM-телефония</a><b>Бизнес</b><a href="/docs/kp/">КП — коммерческие предложения из переписки</a><a href="/docs/faq/">Быстрые ответы (FAQ)</a><a href="/docs/sales/">Воронка продаж в Telegram</a><a href="/docs/crm/">CRM и amoCRM</a><a href="/docs/woocommerce/">Интеграция с WooCommerce</a><a href="/docs/product-search/">Единый поиск товара</a><a href="/docs/payments/">Приём платежей в ботах</a><a href="/docs/kanban/">Канбан-доска задач</a><b>Система</b><a href="/docs/users/">Пользователи и приглашения</a><a href="/docs/settings/">Настройки</a><a href="/docs/backup/">Резервное копирование и перенос настроек</a><a href="/docs/wiki-rag/">База знаний (RAG)</a><a href="/docs/deployment-profiles/">Профили развёртывания</a><a href="/docs/internet-access/">Доступ из интернета (секретарь на своём компьютере)</a><b>Интеграции</b><a href="/docs/cloud-llm-providers/">Облачные языковые модели</a><a href="/docs/claude-code/">Claude Code в админке</a><a href="/docs/vector-search/">Векторный поиск</a><a href="/docs/vless-proxy/">Прокси VLESS для Gemini</a><b>Безопасность</b><a href="/docs/registration/">Регистрация и восстановление доступа</a><a href="/docs/data-privacy/">Конфиденциальность данных</a><a href="/docs/rbac/">Роли и права доступа</a><b>Справка</b><a href="/docs/installation/">Установка Секретарь24</a><a href="/docs/cloud-ai-training/">Облачный ИИ: датасет и обучение</a><a href="/docs/response-pipeline/">Как ассистент формирует ответ</a><a href="/docs/api-reference/">Справочник API</a><a href="/docs/troubleshooting/">Решение проблем</a><b>Ещё</b><a href="/docs/agentic-rag/">Агентный поиск по базе знаний</a><a href="/docs/database/">База данных</a><a href="/docs/tasks/">Задачи: канбан и диаграмма Ганта</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/">Секретарь24</a> › <a href="/docs/">Документация</a> › <span>Архитектура системы</span></div><h1>Архитектура системы</h1><p class="upd">Обновлено 31.03.2026</p><div class="prose"><p>Техническая архитектура Секретарь24: текущее состояние, модульная инфраструктура и план миграции.</p>
 <h2 id="обзор">Обзор</h2>
 <pre><code>┌──────────────────────────────────────────────────────────────┐
 │                  Orchestrator (port 8002)                     │
@@ -534,11 +549,13 @@ modules/chat/schemas.py         ← SessionInfo, MessageInfo, ShareInfo, StreamC
 <hr />
 <h3 id="eventbus">EventBus</h3>
 <p>In-process асинхронная шина событий для развязки межмодульного взаимодействия.</p>
-<p><strong>Принципы:</strong>
-- Обработчики — async callable, выполняются конкурентно через <code>asyncio.gather</code>
-- Ошибки обработчиков <strong>логируются</strong>, но <strong>не пробрасываются</strong> к издателю
-- <code>publish()</code> ожидает завершения всех обработчиков (не fire-and-forget)
-- Типизированная маршрутизация — обработчик получает только события своего типа</p>
+<p><strong>Принципы:</strong></p>
+<ul>
+<li>Обработчики — async callable, выполняются конкурентно через <code>asyncio.gather</code></li>
+<li>Ошибки обработчиков <strong>логируются</strong>, но <strong>не пробрасываются</strong> к издателю</li>
+<li><code>publish()</code> ожидает завершения всех обработчиков (не fire-and-forget)</li>
+<li>Типизированная маршрутизация — обработчик получает только события своего типа</li>
+</ul>
 <p><strong>API:</strong></p>
 <div class="tw"><table>
 <thead>
@@ -661,9 +678,11 @@ await bus.publish(UserCreated(user_id=42, username=&quot;alice&quot;))
 <hr />
 <h3 id="taskregistry">TaskRegistry</h3>
 <p>Реестр именованных фоновых задач с управлением жизненным циклом.</p>
-<p><strong>Два типа задач:</strong>
-- <strong>Периодические</strong> (<code>interval=N</code>) — выполняются в цикле: run → sleep N секунд → repeat
-- <strong>Одноразовые</strong> (<code>interval=None</code>) — выполняются один раз и завершаются</p>
+<p><strong>Два типа задач:</strong></p>
+<ul>
+<li><strong>Периодические</strong> (<code>interval=N</code>) — выполняются в цикле: run → sleep N секунд → repeat</li>
+<li><strong>Одноразовые</strong> (<code>interval=None</code>) — выполняются один раз и завершаются</li>
+</ul>
 <p><strong>Статусы:</strong> <code>pending</code> → <code>running</code> → <code>completed</code> | <code>failed</code> | <code>cancelled</code></p>
 <p><strong>API:</strong></p>
 <div class="tw"><table>
@@ -692,10 +711,12 @@ await bus.publish(UserCreated(user_id=42, username=&quot;alice&quot;))
 </tr>
 </tbody>
 </table></div>
-<p><strong>Поведение при ошибках:</strong>
-- Периодическая задача: ошибка логируется, задача продолжает работать
-- Одноразовая задача: ошибка логируется, статус <code>failed</code>
-- <code>CancelledError</code>: статус <code>cancelled</code>, исключение пробрасывается (корректное завершение)</p>
+<p><strong>Поведение при ошибках:</strong></p>
+<ul>
+<li>Периодическая задача: ошибка логируется, задача продолжает работать</li>
+<li>Одноразовая задача: ошибка логируется, статус <code>failed</code></li>
+<li><code>CancelledError</code>: статус <code>cancelled</code>, исключение пробрасывается (корректное завершение)</li>
+</ul>
 <p><strong>Пример:</strong></p>
 <pre><code class="language-python">from modules.core import TaskRegistry
 
@@ -719,10 +740,12 @@ await registry.cancel_all()  # graceful shutdown
 <hr />
 <h3 id="healthregistry">HealthRegistry</h3>
 <p>Реестр модульных health check-ов с агрегацией статусов.</p>
-<p><strong>Логика агрегации:</strong>
-- Все <code>ok</code> → общий статус <code>ok</code>
-- Хотя бы один <code>degraded</code> → общий статус <code>degraded</code>
-- Хотя бы один <code>error</code> → общий статус <code>error</code></p>
+<p><strong>Логика агрегации:</strong></p>
+<ul>
+<li>Все <code>ok</code> → общий статус <code>ok</code></li>
+<li>Хотя бы один <code>degraded</code> → общий статус <code>degraded</code></li>
+<li>Хотя бы один <code>error</code> → общий статус <code>error</code></li>
+</ul>
 <p><strong>Защита:</strong> каждый check выполняется с индивидуальным timeout (<code>asyncio.wait_for</code>). Таймаут или исключение → <code>error</code>.</p>
 <p><strong>API:</strong></p>
 <div class="tw"><table>
@@ -966,15 +989,17 @@ kanban_project_service = KanbanProjectService()
 </tr>
 </tbody>
 </table></div>
-<p>Замены импортов:
-- <code>async_audit_logger</code> → <code>audit_service</code> из <code>modules.monitoring.service</code>
-- <code>async_knowledge_collection_manager</code> → <code>knowledge_collection_service</code> из <code>modules.knowledge.service</code>
-- <code>async_knowledge_doc_manager</code> → <code>knowledge_doc_service</code> из <code>modules.knowledge.service</code>
-- <code>async_woocommerce_manager</code> → <code>woocommerce_service</code> из <code>modules.ecommerce.service</code>
-- <code>async_amocrm_manager</code> → <code>amocrm_service</code> из <code>modules.crm.service</code>
-- <code>async_preset_manager</code> → <code>preset_service</code> из <code>modules.speech.service</code>
-- <code>async_config_manager</code> (inline) → <code>config_service</code> из <code>modules.core.service</code>
-- <code>async_gsm_manager</code> (inline) → <code>gsm_service</code> из <code>modules.telephony.service</code></p>
+<p>Замены импортов:</p>
+<ul>
+<li><code>async_audit_logger</code> → <code>audit_service</code> из <code>modules.monitoring.service</code></li>
+<li><code>async_knowledge_collection_manager</code> → <code>knowledge_collection_service</code> из <code>modules.knowledge.service</code></li>
+<li><code>async_knowledge_doc_manager</code> → <code>knowledge_doc_service</code> из <code>modules.knowledge.service</code></li>
+<li><code>async_woocommerce_manager</code> → <code>woocommerce_service</code> из <code>modules.ecommerce.service</code></li>
+<li><code>async_amocrm_manager</code> → <code>amocrm_service</code> из <code>modules.crm.service</code></li>
+<li><code>async_preset_manager</code> → <code>preset_service</code> из <code>modules.speech.service</code></li>
+<li><code>async_config_manager</code> (inline) → <code>config_service</code> из <code>modules.core.service</code></li>
+<li><code>async_gsm_manager</code> (inline) → <code>gsm_service</code> из <code>modules.telephony.service</code></li>
+</ul>
 <hr />
 <h3 id="phase-33-роутеры--kanban-claude_code-knowledge">Phase 3.3: Роутеры — kanban, claude_code, knowledge</h3>
 <blockquote>
@@ -1017,20 +1042,24 @@ kanban_project_service = KanbanProjectService()
 </tr>
 </tbody>
 </table></div>
-<p>Замены импортов:
-- <code>async_audit_logger</code> → <code>audit_service</code> из <code>modules.monitoring.service</code>
-- <code>async_faq_manager</code> → <code>faq_service</code> из <code>modules.knowledge.service</code>
-- <code>async_knowledge_collection_manager</code> → <code>knowledge_collection_service</code> из <code>modules.knowledge.service</code>
-- <code>async_knowledge_doc_manager</code> → <code>knowledge_doc_service</code> из <code>modules.knowledge.service</code>
-- <code>async_github_repo_project_manager</code> → <code>github_repo_project_service</code> из <code>modules.knowledge.service</code>
-- <code>async_kanban_manager</code> → <code>kanban_service</code> из <code>modules.kanban.service</code>
-- <code>async_kanban_project_manager</code> → <code>kanban_project_service</code> из <code>modules.kanban.service</code>
-- <code>async_claude_code_manager</code> → <code>claude_code_service</code> из <code>modules.claude_code.service</code>
-- <code>async_claude_code_project_manager</code> → <code>claude_code_project_service</code> из <code>modules.claude_code.service</code></p>
-<p>Нюансы:
-- <strong>claude_code.py</strong> — все 8 inline <code>from db.integration import</code> внутри функций заменены на 2 top-level import из доменного сервиса
-- <strong>kanban.py</strong> — кросс-доменные зависимости: kanban → claude_code (cc-sessions), kanban → knowledge (dataset-sync/status/clear)
-- <strong>Lazy imports</strong> из <code>app.services.*</code> и <code>app.dependencies</code> оставлены lazy (не часть Phase 3)</p>
+<p>Замены импортов:</p>
+<ul>
+<li><code>async_audit_logger</code> → <code>audit_service</code> из <code>modules.monitoring.service</code></li>
+<li><code>async_faq_manager</code> → <code>faq_service</code> из <code>modules.knowledge.service</code></li>
+<li><code>async_knowledge_collection_manager</code> → <code>knowledge_collection_service</code> из <code>modules.knowledge.service</code></li>
+<li><code>async_knowledge_doc_manager</code> → <code>knowledge_doc_service</code> из <code>modules.knowledge.service</code></li>
+<li><code>async_github_repo_project_manager</code> → <code>github_repo_project_service</code> из <code>modules.knowledge.service</code></li>
+<li><code>async_kanban_manager</code> → <code>kanban_service</code> из <code>modules.kanban.service</code></li>
+<li><code>async_kanban_project_manager</code> → <code>kanban_project_service</code> из <code>modules.kanban.service</code></li>
+<li><code>async_claude_code_manager</code> → <code>claude_code_service</code> из <code>modules.claude_code.service</code></li>
+<li><code>async_claude_code_project_manager</code> → <code>claude_code_project_service</code> из <code>modules.claude_code.service</code></li>
+</ul>
+<p>Нюансы:</p>
+<ul>
+<li><strong>claude_code.py</strong> — все 8 inline <code>from db.integration import</code> внутри функций заменены на 2 top-level import из доменного сервиса</li>
+<li><strong>kanban.py</strong> — кросс-доменные зависимости: kanban → claude_code (cc-sessions), kanban → knowledge (dataset-sync/status/clear)</li>
+<li><strong>Lazy imports</strong> из <code>app.services.*</code> и <code>app.dependencies</code> оставлены lazy (не часть Phase 3)</li>
+</ul>
 <hr />
 <h3 id="phase-34-роутеры--channels--sales">Phase 3.4: Роутеры — channels + sales</h3>
 <blockquote>
@@ -1073,20 +1102,24 @@ kanban_project_service = KanbanProjectService()
 </tr>
 </tbody>
 </table></div>
-<p>Замены импортов:
-- <code>async_audit_logger</code> → <code>audit_service</code> из <code>modules.monitoring.service</code>
-- <code>async_bot_instance_manager</code> → <code>bot_instance_service</code> из <code>modules.channels.telegram.service</code>
-- <code>async_config_manager</code> → <code>config_service</code> из <code>modules.core.service</code>
-- <code>async_payment_manager</code> → <code>payment_service</code> из <code>modules.monitoring.service</code>
-- <code>async_resource_share_manager</code> → <code>resource_share_service</code> из <code>modules.admin.service</code>
-- <code>async_telegram_manager</code> → <code>telegram_session_service</code> из <code>modules.channels.telegram.service</code>
-- <code>async_whatsapp_instance_manager</code> → <code>whatsapp_instance_service</code> из <code>modules.channels.whatsapp.service</code>
-- <code>async_widget_instance_manager</code> → <code>widget_instance_service</code> из <code>modules.channels.widget.service</code></p>
-<p>Нюансы:
-- <strong>bot_sales.py</strong> — 13 прямых импортов из <code>db.repositories.*</code> оставлены как есть (не <code>db.integration</code>, вне скоупа Phase 3)
-- <strong>yoomoney_webhook.py</strong> — 1 прямой импорт <code>BotInstanceRepository</code> оставлен как есть
-- <strong>Lazy imports</strong> (<code>app.services.yoomoney_service</code>, <code>fastapi.responses.HTMLResponse</code>) оставлены lazy
-- <strong>Non-db imports</strong> (<code>multi_bot_manager</code>, <code>whatsapp_manager</code>, <code>app.cors_middleware</code>) оставлены без изменений</p>
+<p>Замены импортов:</p>
+<ul>
+<li><code>async_audit_logger</code> → <code>audit_service</code> из <code>modules.monitoring.service</code></li>
+<li><code>async_bot_instance_manager</code> → <code>bot_instance_service</code> из <code>modules.channels.telegram.service</code></li>
+<li><code>async_config_manager</code> → <code>config_service</code> из <code>modules.core.service</code></li>
+<li><code>async_payment_manager</code> → <code>payment_service</code> из <code>modules.monitoring.service</code></li>
+<li><code>async_resource_share_manager</code> → <code>resource_share_service</code> из <code>modules.admin.service</code></li>
+<li><code>async_telegram_manager</code> → <code>telegram_session_service</code> из <code>modules.channels.telegram.service</code></li>
+<li><code>async_whatsapp_instance_manager</code> → <code>whatsapp_instance_service</code> из <code>modules.channels.whatsapp.service</code></li>
+<li><code>async_widget_instance_manager</code> → <code>widget_instance_service</code> из <code>modules.channels.widget.service</code></li>
+</ul>
+<p>Нюансы:</p>
+<ul>
+<li><strong>bot_sales.py</strong> — 13 прямых импортов из <code>db.repositories.*</code> оставлены как есть (не <code>db.integration</code>, вне скоупа Phase 3)</li>
+<li><strong>yoomoney_webhook.py</strong> — 1 прямой импорт <code>BotInstanceRepository</code> оставлен как есть</li>
+<li><strong>Lazy imports</strong> (<code>app.services.yoomoney_service</code>, <code>fastapi.responses.HTMLResponse</code>) оставлены lazy</li>
+<li><strong>Non-db imports</strong> (<code>multi_bot_manager</code>, <code>whatsapp_manager</code>, <code>app.cors_middleware</code>) оставлены без изменений</li>
+</ul>
 <hr />
 <h3 id="phase-35-роутеры--core--admin">Phase 3.5: Роутеры — core + admin</h3>
 <blockquote>
@@ -1134,17 +1167,21 @@ kanban_project_service = KanbanProjectService()
 </tr>
 </tbody>
 </table></div>
-<p>Замены импортов:
-- <code>async_audit_logger</code> → <code>audit_service</code> из <code>modules.monitoring.service</code>
-- <code>async_session_manager</code> → <code>user_session_service</code> из <code>modules.core.service</code>
-- <code>async_user_manager</code> → <code>user_service</code> из <code>modules.core.service</code>
-- <code>async_role_manager</code> → <code>role_service</code> из <code>modules.core.service</code>
-- <code>async_workspace_manager</code> → <code>workspace_service</code> из <code>modules.core.service</code>
-- <code>async_kanban_project_manager</code> → <code>kanban_project_service</code> из <code>modules.kanban.service</code></p>
-<p>Нюансы:
-- <strong>backup.py</strong> — 0 импортов из <code>db.integration</code>, использует <code>app.services.backup_service</code> — чистый перенос без изменений
-- <strong>legal.py</strong> — 1 inline <code>from db.integration import async_audit_logger</code> внутри <code>admin_gdpr_delete_data</code>, заменён на <code>from modules.monitoring.service import audit_service</code>
-- <strong>github_webhook.py</strong> — 1 inline <code>from db.integration import async_kanban_project_manager</code> внутри <code>_handle_issue_event</code>, заменён на <code>from modules.kanban.service import kanban_project_service</code></p>
+<p>Замены импортов:</p>
+<ul>
+<li><code>async_audit_logger</code> → <code>audit_service</code> из <code>modules.monitoring.service</code></li>
+<li><code>async_session_manager</code> → <code>user_session_service</code> из <code>modules.core.service</code></li>
+<li><code>async_user_manager</code> → <code>user_service</code> из <code>modules.core.service</code></li>
+<li><code>async_role_manager</code> → <code>role_service</code> из <code>modules.core.service</code></li>
+<li><code>async_workspace_manager</code> → <code>workspace_service</code> из <code>modules.core.service</code></li>
+<li><code>async_kanban_project_manager</code> → <code>kanban_project_service</code> из <code>modules.kanban.service</code></li>
+</ul>
+<p>Нюансы:</p>
+<ul>
+<li><strong>backup.py</strong> — 0 импортов из <code>db.integration</code>, использует <code>app.services.backup_service</code> — чистый перенос без изменений</li>
+<li><strong>legal.py</strong> — 1 inline <code>from db.integration import async_audit_logger</code> внутри <code>admin_gdpr_delete_data</code>, заменён на <code>from modules.monitoring.service import audit_service</code></li>
+<li><strong>github_webhook.py</strong> — 1 inline <code>from db.integration import async_kanban_project_manager</code> внутри <code>_handle_issue_event</code>, заменён на <code>from modules.kanban.service import kanban_project_service</code></li>
+</ul>
 <hr />
 <h3 id="phase-36-роутеры--monitoring-chat-llm">Phase 3.6: Роутеры — monitoring, chat, llm</h3>
 <blockquote>
@@ -1187,20 +1224,24 @@ kanban_project_service = KanbanProjectService()
 </tr>
 </tbody>
 </table></div>
-<p>Замены импортов (9):
-- <code>async_chat_manager</code> → <code>chat_service</code> из <code>modules.chat.service</code>
-- <code>async_chat_share_manager</code> → <code>chat_share_service</code> из <code>modules.chat.service</code>
-- <code>async_bot_instance_manager</code> → <code>bot_instance_service</code> из <code>modules.channels.telegram.service</code>
-- <code>async_whatsapp_instance_manager</code> → <code>whatsapp_instance_service</code> из <code>modules.channels.whatsapp.service</code>
-- <code>async_widget_instance_manager</code> → <code>widget_instance_service</code> из <code>modules.channels.widget.service</code>
-- <code>async_cloud_provider_manager</code> → <code>cloud_provider_service</code> из <code>modules.llm.service</code>
-- <code>async_knowledge_collection_manager</code> → <code>knowledge_collection_service</code> из <code>modules.knowledge.service</code>
-- <code>async_audit_logger</code> → <code>audit_service</code> из <code>modules.monitoring.service</code></p>
-<p>Нюансы:
-- <strong>audit.py, usage.py, monitor.py</strong> — 0 импортов из <code>db.integration</code>, чистый перенос
-- <strong>chat.py</strong> — SSE streaming + RAG логика, 7 кросс-доменных импортов (telegram, whatsapp, widget, knowledge, llm)
-- <strong>llm.py</strong> — крупнейший роутер (1633 строки, 37 routes), inline <code>db.repositories</code> / <code>db.database</code> импорты оставлены как есть
-- <strong>monitor.py</strong> — условная регистрация в cloud mode, условие остаётся в <code>orchestrator.py</code></p>
+<p>Замены импортов (9):</p>
+<ul>
+<li><code>async_chat_manager</code> → <code>chat_service</code> из <code>modules.chat.service</code></li>
+<li><code>async_chat_share_manager</code> → <code>chat_share_service</code> из <code>modules.chat.service</code></li>
+<li><code>async_bot_instance_manager</code> → <code>bot_instance_service</code> из <code>modules.channels.telegram.service</code></li>
+<li><code>async_whatsapp_instance_manager</code> → <code>whatsapp_instance_service</code> из <code>modules.channels.whatsapp.service</code></li>
+<li><code>async_widget_instance_manager</code> → <code>widget_instance_service</code> из <code>modules.channels.widget.service</code></li>
+<li><code>async_cloud_provider_manager</code> → <code>cloud_provider_service</code> из <code>modules.llm.service</code></li>
+<li><code>async_knowledge_collection_manager</code> → <code>knowledge_collection_service</code> из <code>modules.knowledge.service</code></li>
+<li><code>async_audit_logger</code> → <code>audit_service</code> из <code>modules.monitoring.service</code></li>
+</ul>
+<p>Нюансы:</p>
+<ul>
+<li><strong>audit.py, usage.py, monitor.py</strong> — 0 импортов из <code>db.integration</code>, чистый перенос</li>
+<li><strong>chat.py</strong> — SSE streaming + RAG логика, 7 кросс-доменных импортов (telegram, whatsapp, widget, knowledge, llm)</li>
+<li><strong>llm.py</strong> — крупнейший роутер (1633 строки, 37 routes), inline <code>db.repositories</code> / <code>db.database</code> импорты оставлены как есть</li>
+<li><strong>monitor.py</strong> — условная регистрация в cloud mode, условие остаётся в <code>orchestrator.py</code></li>
+</ul>
 <hr />
 <h2 id="phase-4-декомпозиция-orchestratorpy">Phase 4: Декомпозиция orchestrator.py</h2>
 <h3 id="phase-41-streamingttsmanager--modulesspeechstreamingpy">Phase 4.1: StreamingTTSManager → modules/speech/streaming.py</h3>
@@ -1208,11 +1249,13 @@ kanban_project_service = KanbanProjectService()
 <p><strong>Статус:</strong> реализовано (PR <a href="https://github.com/ShaerWare/AI_Secretary_System/pull/564" target="_blank" rel="noopener">#564</a>, issue <a href="https://github.com/ShaerWare/AI_Secretary_System/issues/546" target="_blank" rel="noopener">#546</a>)</p>
 </blockquote>
 <p>Класс <code>StreamingTTSManager</code> (220 строк) извлечён из <code>orchestrator.py</code> в <code>modules/speech/streaming.py</code>. Менеджер обеспечивает параллельный синтез TTS во время streaming LLM: накапливает текст, разбивает на предложения, синтезирует в <code>ThreadPoolExecutor</code>, кэширует склеенное аудио.</p>
-<p><strong>Ключевые решения:</strong>
-- <code>numpy</code> — lazy import внутри <code>_cache_full_audio()</code> (избегает ошибок импорта в cloud mode без GPU)
-- Глобальная переменная <code>streaming_tts_manager</code> перенесена в <code>ServiceContainer</code> (Phase 4.7b)
-- <code>synthesize_with_current_voice()</code> перенесена в <code>modules/compat/router.py</code> в Phase 4.3 (переписана на <code>get_container()</code>)
-- 5 неиспользуемых импортов удалены из orchestrator (<code>hashlib</code>, <code>re</code>, <code>OrderedDict</code>, <code>ThreadPoolExecutor</code>, <code>numpy</code>)</p>
+<p><strong>Ключевые решения:</strong></p>
+<ul>
+<li><code>numpy</code> — lazy import внутри <code>_cache_full_audio()</code> (избегает ошибок импорта в cloud mode без GPU)</li>
+<li>Глобальная переменная <code>streaming_tts_manager</code> перенесена в <code>ServiceContainer</code> (Phase 4.7b)</li>
+<li><code>synthesize_with_current_voice()</code> перенесена в <code>modules/compat/router.py</code> в Phase 4.3 (переписана на <code>get_container()</code>)</li>
+<li>5 неиспользуемых импортов удалены из orchestrator (<code>hashlib</code>, <code>re</code>, <code>OrderedDict</code>, <code>ThreadPoolExecutor</code>, <code>numpy</code>)</li>
+</ul>
 <p><strong>Результат:</strong> orchestrator.py: 4287 → 4062 строк (−225)</p>
 <hr />
 <h3 id="phase-42-widget-public-endpoints--moduleschannelswidgetrouter_publicpy">Phase 4.2: Widget public endpoints → modules/channels/widget/router_public.py</h3>
@@ -1220,18 +1263,22 @@ kanban_project_service = KanbanProjectService()
 <p><strong>Статус:</strong> реализовано (PR <a href="https://github.com/ShaerWare/AI_Secretary_System/pull/566" target="_blank" rel="noopener">#566</a>, issue <a href="https://github.com/ShaerWare/AI_Secretary_System/issues/547" target="_blank" rel="noopener">#547</a>)</p>
 </blockquote>
 <p>6 публичных (без auth) widget endpoints + 4 helper-функции извлечены из <code>orchestrator.py</code> в <code>modules/channels/widget/router_public.py</code>.</p>
-<p><strong>Endpoints:</strong>
-- <code>GET /widget.js</code> — динамическая генерация JS-скрипта
-- <code>GET /widget/status</code> — проверка enabled
-- <code>POST /widget/chat/session</code> — создание сессии
-- <code>GET /widget/chat/session/{id}</code> — получение с историей
-- <code>POST /widget/chat/session/{id}/stream</code> — SSE стриминг ответа
-- <code>POST /widget/chat/session/{id}/contacts</code> — контакты → amoCRM</p>
-<p><strong>Ключевые решения:</strong>
-- Импорты модернизированы: <code>async_*_manager</code> → domain singletons (<code>widget_instance_service</code>, <code>chat_service</code>, <code>config_service</code>, <code>cloud_provider_service</code>, <code>user_identity_service</code>)
-- amoCRM helpers оставлены lazy (try/except) для graceful degradation
-- Widget path: <code>Path(__file__).parents[3]</code> (учитывает глубину модуля)
-- 4 неиспользуемых импорта удалены из orchestrator</p>
+<p><strong>Endpoints:</strong></p>
+<ul>
+<li><code>GET /widget.js</code> — динамическая генерация JS-скрипта</li>
+<li><code>GET /widget/status</code> — проверка enabled</li>
+<li><code>POST /widget/chat/session</code> — создание сессии</li>
+<li><code>GET /widget/chat/session/{id}</code> — получение с историей</li>
+<li><code>POST /widget/chat/session/{id}/stream</code> — SSE стриминг ответа</li>
+<li><code>POST /widget/chat/session/{id}/contacts</code> — контакты → amoCRM</li>
+</ul>
+<p><strong>Ключевые решения:</strong></p>
+<ul>
+<li>Импорты модернизированы: <code>async_*_manager</code> → domain singletons (<code>widget_instance_service</code>, <code>chat_service</code>, <code>config_service</code>, <code>cloud_provider_service</code>, <code>user_identity_service</code>)</li>
+<li>amoCRM helpers оставлены lazy (try/except) для graceful degradation</li>
+<li>Widget path: <code>Path(__file__).parents[3]</code> (учитывает глубину модуля)</li>
+<li>4 неиспользуемых импорта удалены из orchestrator</li>
+</ul>
 <p><strong>Результат:</strong> orchestrator.py: 4062 → 3544 строк (−518)</p>
 <hr />
 <h3 id="phase-43-legacycompat--core-health--modulescompat--modulescore">Phase 4.3: Legacy/compat + core health → modules/compat/ + modules/core/</h3>
@@ -1239,19 +1286,25 @@ kanban_project_service = KanbanProjectService()
 <p><strong>Статус:</strong> реализовано (PR <a href="https://github.com/ShaerWare/AI_Secretary_System/pull/568" target="_blank" rel="noopener">#568</a>, issue <a href="https://github.com/ShaerWare/AI_Secretary_System/issues/548" target="_blank" rel="noopener">#548</a>)</p>
 </blockquote>
 <p>Извлечены legacy telephony, OpenAI-compatible и core health endpoints из <code>orchestrator.py</code>.</p>
-<p><strong>modules/compat/router.py</strong> (~510 строк):
-- 5 Pydantic-моделей (<code>ConversationRequest</code>, <code>TTSRequest</code>, <code>OpenAISpeechRequest</code>, <code>ChatMessage</code>, <code>ChatCompletionRequest</code>)
-- <code>synthesize_with_current_voice()</code> — хелпер выбора TTS-движка (переписан на <code>get_container()</code>)
-- 5 legacy telephony endpoints: <code>POST /tts</code>, <code>POST /stt</code>, <code>POST /chat</code>, <code>POST /process_call</code>, <code>POST /reset_conversation</code>
-- 4 OpenAI-compatible endpoints: <code>GET /v1/models</code>, <code>GET /v1/voices</code>, <code>POST /v1/audio/speech</code>, <code>POST /v1/chat/completions</code></p>
-<p><strong>modules/core/router_health.py</strong> (~110 строк):
-- <code>GET /</code> — root status
-- <code>GET /health</code> — полная диагностика (services, database, internet monitor, streaming TTS stats)
-- <code>GET /admin/deployment-mode</code> — текущий профиль</p>
-<p><strong>Ключевые решения:</strong>
-- Все обращения к глобальным переменным (<code>voice_service</code>, <code>llm_service</code>, <code>stt_service</code> и т.д.) заменены на <code>get_container()</code> → <code>container.*</code>
-- Удалены 4 мёртвых дубликата (3 auth endpoints + <code>/admin/status</code>), которые были перекрыты роутерами, зарегистрированными раньше
-- <code>DEPLOYMENT_MODE</code> читается из <code>os.getenv()</code> в каждом модуле (без зависимости от глобала в orchestrator)</p>
+<p><strong>modules/compat/router.py</strong> (~510 строк):</p>
+<ul>
+<li>5 Pydantic-моделей (<code>ConversationRequest</code>, <code>TTSRequest</code>, <code>OpenAISpeechRequest</code>, <code>ChatMessage</code>, <code>ChatCompletionRequest</code>)</li>
+<li><code>synthesize_with_current_voice()</code> — хелпер выбора TTS-движка (переписан на <code>get_container()</code>)</li>
+<li>5 legacy telephony endpoints: <code>POST /tts</code>, <code>POST /stt</code>, <code>POST /chat</code>, <code>POST /process_call</code>, <code>POST /reset_conversation</code></li>
+<li>4 OpenAI-compatible endpoints: <code>GET /v1/models</code>, <code>GET /v1/voices</code>, <code>POST /v1/audio/speech</code>, <code>POST /v1/chat/completions</code></li>
+</ul>
+<p><strong>modules/core/router_health.py</strong> (~110 строк):</p>
+<ul>
+<li><code>GET /</code> — root status</li>
+<li><code>GET /health</code> — полная диагностика (services, database, internet monitor, streaming TTS stats)</li>
+<li><code>GET /admin/deployment-mode</code> — текущий профиль</li>
+</ul>
+<p><strong>Ключевые решения:</strong></p>
+<ul>
+<li>Все обращения к глобальным переменным (<code>voice_service</code>, <code>llm_service</code>, <code>stt_service</code> и т.д.) заменены на <code>get_container()</code> → <code>container.*</code></li>
+<li>Удалены 4 мёртвых дубликата (3 auth endpoints + <code>/admin/status</code>), которые были перекрыты роутерами, зарегистрированными раньше</li>
+<li><code>DEPLOYMENT_MODE</code> читается из <code>os.getenv()</code> в каждом модуле (без зависимости от глобала в orchestrator)</li>
+</ul>
 <p><strong>Результат:</strong> orchestrator.py: 3544 → 2875 строк (−669)</p>
 <hr />
 <h3 id="phase-44-finetune-endpoints--modulesllm--modulesspeech">Phase 4.4: Finetune endpoints → modules/llm/ + modules/speech/</h3>
@@ -1259,45 +1312,61 @@ kanban_project_service = KanbanProjectService()
 <p><strong>Статус:</strong> реализовано (PR <a href="https://github.com/ShaerWare/AI_Secretary_System/pull/570" target="_blank" rel="noopener">#570</a>, issue <a href="https://github.com/ShaerWare/AI_Secretary_System/issues/549" target="_blank" rel="noopener">#549</a>)</p>
 </blockquote>
 <p>Извлечены все LLM и TTS finetune endpoints из <code>orchestrator.py</code>.</p>
-<p><strong>modules/llm/router_finetune.py</strong> (~260 строк):
-- 4 Pydantic-модели (<code>DatasetProcessRequest</code>, <code>GenerateProjectDatasetRequest</code>, <code>FinetuneConfigRequest</code>, <code>AdapterRequest</code>)
-- 17 эндпоинтов: dataset (upload, process, config, stats, list, augment, generate-project), training (config, start, stop, status, log), adapters (list, activate, delete)
-- Prefix: <code>/admin/finetune</code></p>
-<p><strong>modules/speech/router_finetune.py</strong> (~150 строк):
-- 13 эндпоинтов: config, samples (list, upload, delete, transcript), transcribe, prepare, processing-status, train (start, stop, status, log), models
-- Prefix: <code>/admin/tts-finetune</code>
-- <code>tts_finetune_manager</code> — optional import (try/except)</p>
-<p><strong>Ключевые решения:</strong>
-- Оба роутера регистрируются только при <code>DEPLOYMENT_MODE != "cloud"</code> (GPU-only), внутри существующего <code>if</code>-блока
-- Эндпоинты не зависят от глобальных сервисов (<code>voice_service</code>, <code>llm_service</code>) — работают через свои менеджеры
-- Удалены из orchestrator: <code>get_finetune_manager</code>, <code>get_tts_finetune_manager</code>, <code>TTS_FINETUNE_AVAILABLE</code>, <code>File</code>, <code>UploadFile</code></p>
+<p><strong>modules/llm/router_finetune.py</strong> (~260 строк):</p>
+<ul>
+<li>4 Pydantic-модели (<code>DatasetProcessRequest</code>, <code>GenerateProjectDatasetRequest</code>, <code>FinetuneConfigRequest</code>, <code>AdapterRequest</code>)</li>
+<li>17 эндпоинтов: dataset (upload, process, config, stats, list, augment, generate-project), training (config, start, stop, status, log), adapters (list, activate, delete)</li>
+<li>Prefix: <code>/admin/finetune</code></li>
+</ul>
+<p><strong>modules/speech/router_finetune.py</strong> (~150 строк):</p>
+<ul>
+<li>13 эндпоинтов: config, samples (list, upload, delete, transcript), transcribe, prepare, processing-status, train (start, stop, status, log), models</li>
+<li>Prefix: <code>/admin/tts-finetune</code></li>
+<li><code>tts_finetune_manager</code> — optional import (try/except)</li>
+</ul>
+<p><strong>Ключевые решения:</strong></p>
+<ul>
+<li>Оба роутера регистрируются только при <code>DEPLOYMENT_MODE != "cloud"</code> (GPU-only), внутри существующего <code>if</code>-блока</li>
+<li>Эндпоинты не зависят от глобальных сервисов (<code>voice_service</code>, <code>llm_service</code>) — работают через свои менеджеры</li>
+<li>Удалены из orchestrator: <code>get_finetune_manager</code>, <code>get_tts_finetune_manager</code>, <code>TTS_FINETUNE_AVAILABLE</code>, <code>File</code>, <code>UploadFile</code></li>
+</ul>
 <p><strong>Результат:</strong> orchestrator.py: 2875 → 2471 строк (−404)</p>
 <h3 id="phase-45-remaining-admin-endpoints--modulesspeech--modulesllm--modulesmonitoring">Phase 4.5: Remaining admin endpoints → modules/speech/ + modules/llm/ + modules/monitoring/</h3>
 <blockquote>
 <p><strong>Статус:</strong> реализовано (PR <a href="https://github.com/ShaerWare/AI_Secretary_System/pull/572" target="_blank" rel="noopener">#572</a>, issue <a href="https://github.com/ShaerWare/AI_Secretary_System/issues/550" target="_blank" rel="noopener">#550</a>)</p>
 </blockquote>
 <p>Извлечены ВСЕ оставшиеся inline-эндпоинты из <code>orchestrator.py</code>. После этой фазы в файле <strong>ноль</strong> <code>@app.get/post/put/delete</code> — остались только <code>@app.on_event("startup")</code> и <code>@app.on_event("shutdown")</code>.</p>
-<p><strong>modules/speech/router_voices.py</strong> (~205 строк):
-- <code>VoiceRequest</code> Pydantic-модель
-- 4 эндпоинта: <code>GET /admin/voices</code>, <code>GET /admin/voice</code>, <code>POST /admin/voice</code>, <code>POST /admin/voice/test</code>
-- Все используют <code>get_container()</code> вместо глобальных переменных</p>
-<p><strong>modules/llm/router_models.py</strong> (~113 строк):
-- 10 эндпоинтов: list, scan (start/cancel/status), download (start/cancel/status), delete, search, details
-- Prefix: <code>/admin/models</code>
-- Использует <code>get_model_manager()</code></p>
-<p><strong>modules/monitoring/router_logs.py</strong> (~53 строки):
-- 3 эндпоинта: list, read, stream (SSE)
-- Prefix: <code>/admin/logs</code>
-- SSE streaming использует <code>require_permission("system", "view")</code></p>
-<p><strong>Что удалено из orchestrator.py:</strong>
-- 52 inline-эндпоинта (35 мёртвых дубликатов + 17 уникальных)
-- 18 Pydantic-моделей (все продублированы в модульных роутерах)
-- <code>get_current_tts_service()</code> helper
-- 16 неиспользуемых импортов</p>
-<p><strong>Ключевые решения:</strong>
-- <code>router_voices.py</code> и <code>router_models.py</code> регистрируются внутри <code>if DEPLOYMENT_MODE != "cloud"</code> (GPU-only)
-- <code>router_logs.py</code> регистрируется безусловно (доступен во всех режимах)
-- 35 из 52 эндпоинтов были мёртвыми дубликатами (shadowed модульными роутерами, зарегистрированными ранее)</p>
+<p><strong>modules/speech/router_voices.py</strong> (~205 строк):</p>
+<ul>
+<li><code>VoiceRequest</code> Pydantic-модель</li>
+<li>4 эндпоинта: <code>GET /admin/voices</code>, <code>GET /admin/voice</code>, <code>POST /admin/voice</code>, <code>POST /admin/voice/test</code></li>
+<li>Все используют <code>get_container()</code> вместо глобальных переменных</li>
+</ul>
+<p><strong>modules/llm/router_models.py</strong> (~113 строк):</p>
+<ul>
+<li>10 эндпоинтов: list, scan (start/cancel/status), download (start/cancel/status), delete, search, details</li>
+<li>Prefix: <code>/admin/models</code></li>
+<li>Использует <code>get_model_manager()</code></li>
+</ul>
+<p><strong>modules/monitoring/router_logs.py</strong> (~53 строки):</p>
+<ul>
+<li>3 эндпоинта: list, read, stream (SSE)</li>
+<li>Prefix: <code>/admin/logs</code></li>
+<li>SSE streaming использует <code>require_permission("system", "view")</code></li>
+</ul>
+<p><strong>Что удалено из orchestrator.py:</strong></p>
+<ul>
+<li>52 inline-эндпоинта (35 мёртвых дубликатов + 17 уникальных)</li>
+<li>18 Pydantic-моделей (все продублированы в модульных роутерах)</li>
+<li><code>get_current_tts_service()</code> helper</li>
+<li>16 неиспользуемых импортов</li>
+</ul>
+<p><strong>Ключевые решения:</strong></p>
+<ul>
+<li><code>router_voices.py</code> и <code>router_models.py</code> регистрируются внутри <code>if DEPLOYMENT_MODE != "cloud"</code> (GPU-only)</li>
+<li><code>router_logs.py</code> регистрируется безусловно (доступен во всех режимах)</li>
+<li>35 из 52 эндпоинтов были мёртвыми дубликатами (shadowed модульными роутерами, зарегистрированными ранее)</li>
+</ul>
 <p><strong>Результат:</strong> orchestrator.py: 2471 → 1121 строк (−1350). Содержит: импорты, middleware, регистрацию роутеров, startup/shutdown lifecycle, раздачу статических файлов.</p>
 <h3 id="phase-46-background-tasks--taskregistry">Phase 4.6: Background tasks → TaskRegistry</h3>
 <blockquote>
@@ -1336,11 +1405,13 @@ kanban_project_service = KanbanProjectService()
 </tr>
 </tbody>
 </table></div>
-<p><strong>Ключевые решения:</strong>
-- WooCommerce sync зарегистрирован как one-shot (управляет своим расписанием внутри), т.к. TaskRegistry не поддерживает cron
-- Wiki RAG задачи используют <code>functools.partial(fn, wiki_rag)</code> для передачи сервиса
-- Core maintenance в отдельном <code>maintenance.py</code> (не <code>tasks.py</code>), чтобы не путать с инфраструктурой TaskRegistry
-- <code>task_registry.cancel_all()</code> добавлен в <code>shutdown_event()</code> для graceful shutdown</p>
+<p><strong>Ключевые решения:</strong></p>
+<ul>
+<li>WooCommerce sync зарегистрирован как one-shot (управляет своим расписанием внутри), т.к. TaskRegistry не поддерживает cron</li>
+<li>Wiki RAG задачи используют <code>functools.partial(fn, wiki_rag)</code> для передачи сервиса</li>
+<li>Core maintenance в отдельном <code>maintenance.py</code> (не <code>tasks.py</code>), чтобы не путать с инфраструктурой TaskRegistry</li>
+<li><code>task_registry.cancel_all()</code> добавлен в <code>shutdown_event()</code> для graceful shutdown</li>
+</ul>
 <p><strong>Результат:</strong> orchestrator.py: 1121 → 1030 строк (−91). Удалены <code>asyncio</code>, <code>datetime</code>, <code>timedelta</code> из импортов.</p>
 <h3 id="phase-47a-startup-helpers--modulesstartuppy--graceful-shutdown">Phase 4.7a: Startup helpers → modules/*/startup.py + graceful shutdown</h3>
 <blockquote>
@@ -1382,10 +1453,12 @@ kanban_project_service = KanbanProjectService()
 </tr>
 </tbody>
 </table></div>
-<p><strong>Ключевые решения:</strong>
-- <code>reload_llm_faq</code> и <code>reload_voice_presets</code> принимают <code>container</code> как аргумент (вместо глобальных переменных), вызываются после заполнения контейнера
-- Graceful shutdown в <code>shutdown_event()</code>: <code>multi_bot_manager.stop_all()</code>, <code>whatsapp_manager.stop_all()</code>, <code>bridge_manager.stop()</code> — каждый в try/except
-- 5 неиспользуемых импортов удалены из <code>db.integration</code></p>
+<p><strong>Ключевые решения:</strong></p>
+<ul>
+<li><code>reload_llm_faq</code> и <code>reload_voice_presets</code> принимают <code>container</code> как аргумент (вместо глобальных переменных), вызываются после заполнения контейнера</li>
+<li>Graceful shutdown в <code>shutdown_event()</code>: <code>multi_bot_manager.stop_all()</code>, <code>whatsapp_manager.stop_all()</code>, <code>bridge_manager.stop()</code> — каждый в try/except</li>
+<li>5 неиспользуемых импортов удалены из <code>db.integration</code></li>
+</ul>
 <p><strong>Результат:</strong> orchestrator.py: 1030 → 805 строк (−225, −22%).</p>
 <h3 id="phase-47b-модульная-инициализация-сервисов--удаление-глобалов">Phase 4.7b: Модульная инициализация сервисов + удаление глобалов</h3>
 <blockquote>
@@ -1423,11 +1496,13 @@ kanban_project_service = KanbanProjectService()
 </tr>
 </tbody>
 </table></div>
-<p><strong>Ключевые решения:</strong>
-- <code>_switch_llm</code> callback переделан в фабрику замыканий <code>create_llm_switch_callback(container)</code> — записывает только в <code>container.llm_service</code> и <code>os.environ["LLM_BACKEND"]</code>, глобальные переменные не используются
-- Optional imports (<code>VLLM_AVAILABLE</code>, <code>PIPER_AVAILABLE</code>, <code>XTTS_AVAILABLE</code>, <code>OPENVOICE_AVAILABLE</code>) перенесены в соответствующие domain startup модули
-- <code>init_tts_services()</code> возвращает dict с ключами, совпадающими с атрибутами <code>ServiceContainer</code>
-- <code>init_llm_service()</code> возвращает кортеж <code>(service, updated_backend)</code> для обновления <code>os.environ</code></p>
+<p><strong>Ключевые решения:</strong></p>
+<ul>
+<li><code>_switch_llm</code> callback переделан в фабрику замыканий <code>create_llm_switch_callback(container)</code> — записывает только в <code>container.llm_service</code> и <code>os.environ["LLM_BACKEND"]</code>, глобальные переменные не используются</li>
+<li>Optional imports (<code>VLLM_AVAILABLE</code>, <code>PIPER_AVAILABLE</code>, <code>XTTS_AVAILABLE</code>, <code>OPENVOICE_AVAILABLE</code>) перенесены в соответствующие domain startup модули</li>
+<li><code>init_tts_services()</code> возвращает dict с ключами, совпадающими с атрибутами <code>ServiceContainer</code></li>
+<li><code>init_llm_service()</code> возвращает кортеж <code>(service, updated_backend)</code> для обновления <code>os.environ</code></li>
+</ul>
 <p><strong>Удалённые глобальные переменные:</strong> <code>voice_service</code>, <code>anna_voice_service</code>, <code>piper_service</code>, <code>openvoice_service</code>, <code>stt_service</code>, <code>llm_service</code>, <code>streaming_tts_manager</code>, <code>current_voice_config</code>.</p>
 <p><strong>Результат:</strong> orchestrator.py: 805 → 321 строку (−60%). Чистый wiring: импорты, middleware, регистрация роутеров, вызовы доменных init-функций, static files.</p>
 <hr />
@@ -1437,11 +1512,13 @@ kanban_project_service = KanbanProjectService()
 <p><strong>Статус:</strong> реализовано (PR <a href="https://github.com/ShaerWare/AI_Secretary_System/pull/623" target="_blank" rel="noopener">#623</a>, issue <a href="https://github.com/ShaerWare/AI_Secretary_System/issues/617" target="_blank" rel="noopener">#617</a>)</p>
 </blockquote>
 <p>Первая реализация EventBus-паттерна в продакшене: инфраструктура (singleton в контейнере, setup_event_subscriptions) + два реальных события.</p>
-<p><strong>Инфраструктура:</strong>
-- <code>event_bus: EventBus</code> добавлен в <code>ServiceContainer</code> (<code>app/dependencies.py</code>)
-- <code>setup_event_subscriptions(event_bus)</code> в <code>modules/core/startup.py</code> — вызывается в <code>orchestrator.py</code> startup, регистрирует обработчики
-- <code>InternetMonitor</code> теперь получает <code>container.event_bus</code> (раньше <code>None</code>)
-- <code>ConnectivityStatus</code> и <code>InternetStatusChanged</code> перенесены из <code>internet_monitor.py</code> в <code>modules/core/events.py</code></p>
+<p><strong>Инфраструктура:</strong></p>
+<ul>
+<li><code>event_bus: EventBus</code> добавлен в <code>ServiceContainer</code> (<code>app/dependencies.py</code>)</li>
+<li><code>setup_event_subscriptions(event_bus)</code> в <code>modules/core/startup.py</code> — вызывается в <code>orchestrator.py</code> startup, регистрирует обработчики</li>
+<li><code>InternetMonitor</code> теперь получает <code>container.event_bus</code> (раньше <code>None</code>)</li>
+<li><code>ConnectivityStatus</code> и <code>InternetStatusChanged</code> перенесены из <code>internet_monitor.py</code> в <code>modules/core/events.py</code></li>
+</ul>
 <p><strong>События:</strong></p>
 <div class="tw"><table>
 <thead>
@@ -1464,14 +1541,18 @@ kanban_project_service = KanbanProjectService()
 </tr>
 </tbody>
 </table></div>
-<p><strong>Что убрано:</strong>
-- Прямые вызовы <code>_member_role_cache.invalidate_user()</code> и <code>revoke_all_user_sessions()</code> из <code>router_workspace.py</code>
-- Прямой вызов <code>auth_manager.revoke_all_user_sessions()</code> из <code>UserService._revoke_user_sessions()</code>
-- Метод <code>UserService._revoke_user_sessions()</code> заменён на <code>_publish_session_revoked()</code></p>
-<p><strong>Конвенция для следующих Phase 5.x:</strong>
-- События определяются в <code>modules/{domain}/events.py</code> (или <code>modules/core/events.py</code> для core)
-- Подписки регистрируются в <code>setup_events()</code> функции в <code>startup.py</code> домена
-- Издатель получает bus через <code>get_container().event_bus</code> (lazy import)</p>
+<p><strong>Что убрано:</strong></p>
+<ul>
+<li>Прямые вызовы <code>_member_role_cache.invalidate_user()</code> и <code>revoke_all_user_sessions()</code> из <code>router_workspace.py</code></li>
+<li>Прямой вызов <code>auth_manager.revoke_all_user_sessions()</code> из <code>UserService._revoke_user_sessions()</code></li>
+<li>Метод <code>UserService._revoke_user_sessions()</code> заменён на <code>_publish_session_revoked()</code></li>
+</ul>
+<p><strong>Конвенция для следующих Phase 5.x:</strong></p>
+<ul>
+<li>События определяются в <code>modules/{domain}/events.py</code> (или <code>modules/core/events.py</code> для core)</li>
+<li>Подписки регистрируются в <code>setup_events()</code> функции в <code>startup.py</code> домена</li>
+<li>Издатель получает bus через <code>get_container().event_bus</code> (lazy import)</li>
+</ul>
 <h3 id="phase-52-knowledgeupdated-event--faq-cache-reload">Phase 5.2: KnowledgeUpdated event — FAQ cache reload</h3>
 <blockquote>
 <p><strong>Статус:</strong> реализовано (PR <a href="https://github.com/ShaerWare/AI_Secretary_System/pull/625" target="_blank" rel="noopener">#625</a>, issue <a href="https://github.com/ShaerWare/AI_Secretary_System/issues/618" target="_blank" rel="noopener">#618</a>)</p>
@@ -1500,11 +1581,13 @@ class KnowledgeUpdated(BaseEvent):
 </tr>
 </tbody>
 </table></div>
-<p><strong>Ключевые решения:</strong>
-- Startup FAQ reload (<code>modules/knowledge/startup.py:reload_llm_faq</code>) остаётся прямым вызовом — надёжность при инициализации
-- Обработчик живёт в <code>modules/llm/startup.py</code> (рядом с LLM логикой), вызывается из <code>setup_event_subscriptions()</code>
-- <code>/reload</code> и <code>/test</code> endpoints по-прежнему читают <code>container.llm_service</code> напрямую (view-layer, не coupling)
-- Event generic — в будущем wiki/collection updates могут переиспользовать <code>KnowledgeUpdated</code></p>
+<p><strong>Ключевые решения:</strong></p>
+<ul>
+<li>Startup FAQ reload (<code>modules/knowledge/startup.py:reload_llm_faq</code>) остаётся прямым вызовом — надёжность при инициализации</li>
+<li>Обработчик живёт в <code>modules/llm/startup.py</code> (рядом с LLM логикой), вызывается из <code>setup_event_subscriptions()</code></li>
+<li><code>/reload</code> и <code>/test</code> endpoints по-прежнему читают <code>container.llm_service</code> напрямую (view-layer, не coupling)</li>
+<li>Event generic — в будущем wiki/collection updates могут переиспользовать <code>KnowledgeUpdated</code></li>
+</ul>
 <h3 id="phase-53-datasetsynced--развязка-crmecommercekanban-от-knowledge">Phase 5.3: DatasetSynced — развязка CRM/ecommerce/kanban от knowledge</h3>
 <blockquote>
 <p><strong>Статус:</strong> реализовано (PR <a href="https://github.com/ShaerWare/AI_Secretary_System/pull/627" target="_blank" rel="noopener">#627</a>, issue <a href="https://github.com/ShaerWare/AI_Secretary_System/issues/619" target="_blank" rel="noopener">#619</a>)</p>
@@ -1538,10 +1621,12 @@ class DatasetSynced(BaseEvent):
 </tr>
 </tbody>
 </table></div>
-<p><strong>Ключевые решения:</strong>
-- Издатели сохраняют файл на диск и публикуют событие — knowledge-обработчик забирает файл
-- <code>DatasetCleared</code> — тот же <code>DatasetSynced</code> с <code>record_count=0</code> и пустым <code>file_path</code>
-- Knowledge handler в <code>modules/knowledge/startup.py</code> — создаёт коллекцию, парсит файл, создаёт документы</p>
+<p><strong>Ключевые решения:</strong></p>
+<ul>
+<li>Издатели сохраняют файл на диск и публикуют событие — knowledge-обработчик забирает файл</li>
+<li><code>DatasetCleared</code> — тот же <code>DatasetSynced</code> с <code>record_count=0</code> и пустым <code>file_path</code></li>
+<li>Knowledge handler в <code>modules/knowledge/startup.py</code> — создаёт коллекцию, парсит файл, создаёт документы</li>
+</ul>
 <h3 id="phase-54-widget--crm-events-widgetsessioncreated-widgetmessagesent-widgetcontactsubmitted">Phase 5.4: Widget → CRM events (WidgetSessionCreated, WidgetMessageSent, WidgetContactSubmitted)</h3>
 <blockquote>
 <p><strong>Статус:</strong> реализовано (PR <a href="https://github.com/ShaerWare/AI_Secretary_System/pull/629" target="_blank" rel="noopener">#629</a>, issue <a href="https://github.com/ShaerWare/AI_Secretary_System/issues/620" target="_blank" rel="noopener">#620</a>)</p>
@@ -1596,11 +1681,13 @@ class WidgetContactSubmitted(BaseEvent):
 </tr>
 </tbody>
 </table></div>
-<p><strong>Ключевые решения:</strong>
-- <code>WidgetSessionCreated</code> и <code>WidgetMessageSent</code> публикуются через <code>asyncio.create_task()</code> (fire-and-forget) — не блокируют SSE-стрим
-- <code>WidgetContactSubmitted</code> публикуется через <code>await</code> — синхронно, но endpoint возвращает <code>{"ok": True}</code> без CRM-статуса
-- CRM-обработчики используют lazy import <code>from app.services import amocrm_service</code> и оборачивают всё в try/except
-- Удалены: <code>_save_amocrm_lead_id()</code>, <code>_widget_create_amocrm_lead()</code>, <code>_widget_add_note_to_lead()</code> из router_public.py</p>
+<p><strong>Ключевые решения:</strong></p>
+<ul>
+<li><code>WidgetSessionCreated</code> и <code>WidgetMessageSent</code> публикуются через <code>asyncio.create_task()</code> (fire-and-forget) — не блокируют SSE-стрим</li>
+<li><code>WidgetContactSubmitted</code> публикуется через <code>await</code> — синхронно, но endpoint возвращает <code>{"ok": True}</code> без CRM-статуса</li>
+<li>CRM-обработчики используют lazy import <code>from app.services import amocrm_service</code> и оборачивают всё в try/except</li>
+<li>Удалены: <code>_save_amocrm_lead_id()</code>, <code>_widget_create_amocrm_lead()</code>, <code>_widget_add_note_to_lead()</code> из router_public.py</li>
+</ul>
 <h3 id="phase-55-botprocessdied--process-watcher--auto-restart">Phase 5.5: BotProcessDied — process watcher + auto-restart</h3>
 <blockquote>
 <p><strong>Статус:</strong> реализовано (PR <a href="https://github.com/ShaerWare/AI_Secretary_System/pull/633" target="_blank" rel="noopener">#633</a>, issue <a href="https://github.com/ShaerWare/AI_Secretary_System/issues/621" target="_blank" rel="noopener">#621</a>)</p>
@@ -1975,7 +2062,7 @@ class ConfigChanged(BaseEvent):
 <li><strong>Параллельная разработка</strong> — каждую фазу делает одна машина, мелкие PR с чёткими границами</li>
 </ol>
 <hr />
-<p>← <a href="/docs/database/">Database (База данных)</a> | <a href="/docs/deployment-profiles/">Deployment Profiles (Профили развёртывания)</a> →</p></div><nav class="pn" aria-label="Соседние страницы"><a href="/docs/"><small>← Назад</small>Обзор</a><a class="nx" href="/docs/landing-site/"><small>Дальше →</small>Landing Site (site/v2/)</a></nav><aside class="dcta">
+<p>← <a href="/docs/database/">База данных</a> | <a href="/docs/deployment-profiles/">Профили развёртывания</a> →</p></div><nav class="pn" aria-label="Соседние страницы"><a href="/docs/"><small>← Назад</small>Обзор</a><a class="nx" href="/docs/landing-site/"><small>Дальше →</small>Лендинг: устройство и сборка</a></nav><aside class="dcta">
   <h2>Попробуйте Секретарь24</h2>
   <p>Откройте рабочую админку на тестовых данных без регистрации или закажите установку на ваш сервер за один рабочий день.</p>
   <div class="cta"><a class="btn p" href="/admin/#/demo">Демо админки</a><a class="btn" href="/#lead">Установим за 5 000 ₽</a></div>

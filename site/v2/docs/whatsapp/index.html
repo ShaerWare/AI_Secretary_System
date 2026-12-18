@@ -2,22 +2,30 @@
 <html lang="ru" data-skin="dark"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WhatsApp (Боты) — документация Секретарь24</title>
-<meta name="description" content="⭐ КП из WhatsApp-диалога. Клиент просит КП — ассистент сам собирает черновик по каталогу, менеджер утверждает его командой «ок 18» со служебного…">
+<title>WhatsApp-бот с ИИ: Cloud API или телефон по QR — Секретарь24</title>
+<meta name="description" content="WhatsApp-бот с ИИ для бизнеса: подключение через Meta Cloud API или обычный телефон по QR-коду, свои настройки ответов, КП по каталогу с одобрением менеджера.">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <link rel="canonical" href="https://ai-sekretar24.ru/docs/whatsapp/">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#020817">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Секретарь24">
-<meta property="og:title" content="WhatsApp (Боты) — документация Секретарь24">
-<meta property="og:description" content="⭐ КП из WhatsApp-диалога. Клиент просит КП — ассистент сам собирает черновик по каталогу, менеджер утверждает его командой «ок 18» со служебного…">
+<meta property="og:title" content="WhatsApp-бот с ИИ: Cloud API или телефон по QR — Секретарь24">
+<meta property="og:description" content="WhatsApp-бот с ИИ для бизнеса: подключение через Meta Cloud API или обычный телефон по QR-коду, свои настройки ответов, КП по каталогу с одобрением менеджера.">
 <meta property="og:url" content="https://ai-sekretar24.ru/docs/whatsapp/">
 <meta property="og:image" content="https://ai-sekretar24.ru/og-image.png">
+<meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Секретарь24 — ИИ-секретарь с открытым кодом">
 <meta property="og:locale" content="ru_RU">
+<meta property="article:published_time" content="2026-02-12">
+<meta property="article:modified_time" content="2026-11-02">
+<meta property="article:section" content="Каналы">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="WhatsApp-бот с ИИ: Cloud API или телефон по QR — Секретарь24">
+<meta name="twitter:description" content="WhatsApp-бот с ИИ для бизнеса: подключение через Meta Cloud API или обычный телефон по QR-коду, свои настройки ответов, КП по каталогу с одобрением менеджера.">
+<meta name="twitter:image" content="https://ai-sekretar24.ru/og-image.png">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -25,10 +33,13 @@
   {
    "@type": "TechArticle",
    "@id": "https://ai-sekretar24.ru/docs/whatsapp/#article",
-   "headline": "WhatsApp (Боты)",
-   "description": "⭐ КП из WhatsApp-диалога. Клиент просит КП — ассистент сам собирает черновик по каталогу, менеджер утверждает его командой «ок 18» со служебного…",
+   "headline": "WhatsApp-боты",
+   "name": "WhatsApp-бот с ИИ: Cloud API или телефон по QR — Секретарь24",
+   "description": "WhatsApp-бот с ИИ для бизнеса: подключение через Meta Cloud API или обычный телефон по QR-коду, свои настройки ответов, КП по каталогу с одобрением менеджера.",
    "inLanguage": "ru",
    "url": "https://ai-sekretar24.ru/docs/whatsapp/",
+   "mainEntityOfPage": "https://ai-sekretar24.ru/docs/whatsapp/",
+   "datePublished": "2026-02-12",
    "dateModified": "2026-11-02",
    "image": "https://ai-sekretar24.ru/img/docs/whatsapp.webp",
    "author": {
@@ -62,7 +73,7 @@
     {
      "@type": "ListItem",
      "position": 3,
-     "name": "WhatsApp (Боты)",
+     "name": "WhatsApp-боты",
      "item": "https://ai-sekretar24.ru/docs/whatsapp/"
     }
    ]
@@ -106,8 +117,8 @@ try{if(localStorage.getItem('cookie_ok')==='1')window.__ymStart()}catch(e){}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Manrope,Inter,sans-serif;line-height:1.08;margin:0;letter-spacing:-.01em}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,Inter-fb,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Manrope,Manrope-fb,Inter,Inter-fb,sans-serif;line-height:1.08;margin:0;letter-spacing:-.01em}
 h1{font-size:clamp(34px,5.2vw,54px);font-weight:800}
 h2{font-size:clamp(28px,3.8vw,42px);font-weight:800}
 h3{font-size:19px;font-weight:700;line-height:1.25}
@@ -116,12 +127,16 @@ a{color:var(--pri2)}
 /* свои шрифты (site/v2/fonts, OFL): variable WOFF2, латиница + вся кириллица, ₽ и ₸ — без Google Fonts */
 @font-face{font-family:Inter;src:url(/fonts/inter.woff2) format('woff2');font-weight:400 600;font-display:swap}
 @font-face{font-family:Manrope;src:url(/fonts/manrope.woff2) format('woff2');font-weight:600 800;font-display:swap}
+/* запасные шрифты с метриками Inter/Manrope (fontTools по нашим woff2 против Arial/Liberation Sans):
+   пока грузится свой шрифт, строки уже стоят на месте — подмена не сдвигает вёрстку (CLS) */
+@font-face{font-family:Inter-fb;src:local('Arial'),local('Liberation Sans'),local('Helvetica');size-adjust:106.87%;ascent-override:90.65%;descent-override:22.57%;line-gap-override:0%}
+@font-face{font-family:Manrope-fb;src:local('Arial Bold'),local('Liberation Sans Bold'),local('Arial'),local('Liberation Sans');size-adjust:104.78%;ascent-override:101.74%;descent-override:28.63%;line-gap-override:0%}
 :root{--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace}
 code,.mono{font-family:var(--mono)}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
 section{padding:88px 0;border-top:1px solid var(--line)}
 .lead{color:var(--mut);font-size:18px;max-width:64ch}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:10px;font:600 16px Inter,sans-serif;text-decoration:none;border:1px solid var(--line2);color:var(--ink);background:var(--bg2);cursor:pointer;transition:.15s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:10px;font:600 16px Inter,Inter-fb,sans-serif;text-decoration:none;border:1px solid var(--line2);color:var(--ink);background:var(--bg2);cursor:pointer;transition:.15s}
 .btn:hover{border-color:var(--pri)}
 .btn:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--pri2);outline-offset:2px}
 .btn.p{background:var(--pri);border-color:var(--pri);color:var(--onp)}
@@ -137,15 +152,15 @@ section{padding:88px 0;border-top:1px solid var(--line)}
 /* nav */
 nav{position:sticky;top:0;z-index:5;background:var(--nav);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;align-items:center;gap:16px;height:64px}
-.logo{display:flex;align-items:center;gap:10px;font:800 19px Manrope,sans-serif;color:var(--ink);text-decoration:none;margin-right:auto;white-space:nowrap}
+.logo{display:flex;align-items:center;gap:10px;font:800 19px Manrope,Manrope-fb,sans-serif;color:var(--ink);text-decoration:none;margin-right:auto;white-space:nowrap}
 .logo svg{width:30px;height:30px;fill:var(--pri)}
 nav .links{display:flex;gap:20px}
 nav .links a{color:var(--mut);text-decoration:none;font-size:15px}
 nav .links a:hover{color:var(--ink)}
 nav .btn{min-height:40px;padding:0 14px;font-size:15px}
 .seg{display:flex;border:1px solid var(--line2);border-radius:9px;overflow:hidden}
-.seg button{background:none;border:0;color:var(--mut);font:600 13px Inter,sans-serif;min-width:36px;height:36px;padding:0 8px;cursor:pointer}
-.seg a{display:grid;place-items:center;color:var(--mut);font:600 13px Inter,sans-serif;min-width:36px;height:36px;padding:0 8px;text-decoration:none}
+.seg button{background:none;border:0;color:var(--mut);font:600 13px Inter,Inter-fb,sans-serif;min-width:36px;height:36px;padding:0 8px;cursor:pointer}
+.seg a{display:grid;place-items:center;color:var(--mut);font:600 13px Inter,Inter-fb,sans-serif;min-width:36px;height:36px;padding:0 8px;text-decoration:none}
 .seg a[aria-current=page]{background:var(--pri);color:var(--onp)}
 .tbtn{width:40px;height:40px;flex:none;display:grid;place-items:center;border:1px solid var(--line2);border-radius:9px;background:none;color:var(--ink);cursor:pointer}
 .tbtn:hover{border-color:var(--pri)}
@@ -198,7 +213,7 @@ nav.open .mnav{display:block}
 /* flow */
 .flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:40px}
 .flow div{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:20px;position:relative}
-.flow b{display:block;font:700 17px Manrope,sans-serif;margin-bottom:6px}
+.flow b{display:block;font:700 17px Manrope,Manrope-fb,sans-serif;margin-bottom:6px}
 .flow p{color:var(--mut);font-size:15px}
 .flow div:not(:last-child)::after{content:"→";position:absolute;right:-12px;top:50%;transform:translate(50%,-50%);color:var(--pri2);font-size:20px;z-index:1}
 @media(max-width:860px){.flow{grid-template-columns:minmax(0,1fr)}.flow div:not(:last-child)::after{content:"↓";right:50%;top:auto;bottom:-12px;transform:translate(50%,50%)}}
@@ -254,7 +269,7 @@ ul.ch li::before{content:"";position:absolute;left:0;top:5px;width:18px;height:1
 .term .c{color:#7c8ba1}
 .req{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
 .req div{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:16px}
-.req b{display:block;font:700 16px Manrope,sans-serif;margin-bottom:6px}
+.req b{display:block;font:700 16px Manrope,Manrope-fb,sans-serif;margin-bottom:6px}
 .req p{font-size:14px;color:var(--mut)}
 .req strong{color:var(--ink)}
 @media(max-width:520px){.req{grid-template-columns:minmax(0,1fr)}}
@@ -278,7 +293,7 @@ ul.ch li::before{content:"";position:absolute;left:0;top:5px;width:18px;height:1
 @media(max-width:900px){.plans{grid-template-columns:minmax(0,1fr)}}
 .pl{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:14px}
 .pl.hl{border-color:var(--pri);box-shadow:0 0 0 1px var(--pri),0 20px 60px color-mix(in srgb,var(--pri) 15%,transparent)}
-.pr{font:800 40px Manrope,sans-serif;line-height:1}
+.pr{font:800 40px Manrope,Manrope-fb,sans-serif;line-height:1}
 .pr small{font-size:16px;color:var(--mut);font-weight:600}
 .pl p{color:var(--mut);font-size:15px}
 .pl ul.ch{margin:4px 0 8px;flex:1}
@@ -287,7 +302,7 @@ ul.ch li::before{content:"";position:absolute;left:0;top:5px;width:18px;height:1
 /* form */
 form{display:grid;gap:12px}
 label{font-size:14px;color:var(--mut);display:grid;gap:6px}
-input,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line2);border-radius:10px;min-height:48px;padding:0 14px;width:100%}
+input,select{font:16px Inter,Inter-fb,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line2);border-radius:10px;min-height:48px;padding:0 14px;width:100%}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .ok{display:none;padding:18px;border-radius:12px;background:rgba(34,197,94,.14);border:1px solid rgba(34,197,94,.4)}
 .ok.on{display:block}
@@ -343,7 +358,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 .docs{display:grid;grid-template-columns:250px minmax(0,1fr) 220px;gap:40px;padding:36px 20px 72px;max-width:1240px;margin:0 auto}
 .side{position:sticky;top:84px;align-self:start;max-height:calc(100vh - 100px);overflow-y:auto;font-size:14px;padding-right:6px}
 .side summary{display:none}
-.side b{display:block;margin:18px 0 6px;color:var(--ink);font:700 13px Manrope,Inter,sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.side b{display:block;margin:18px 0 6px;color:var(--ink);font:700 13px Manrope,Manrope-fb,Inter,Inter-fb,sans-serif;text-transform:uppercase;letter-spacing:.04em}
 .side b:first-of-type{margin-top:0}
 .side a{display:block;padding:5px 10px;border-radius:7px;color:var(--mut);text-decoration:none;line-height:1.35}
 .side a:hover{color:var(--ink);background:var(--bg2)}
@@ -360,7 +375,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 .prose>*+*{margin-top:16px}
 .prose h2{font-size:26px;margin-top:44px;color:var(--ink);scroll-margin-top:80px}
 .prose h3{font-size:19px;margin-top:30px;color:var(--ink);scroll-margin-top:80px}
-.prose h4{font:700 16px Manrope,Inter,sans-serif;margin-top:22px;color:var(--ink)}
+.prose h4{font:700 16px Manrope,Manrope-fb,Inter,Inter-fb,sans-serif;margin-top:22px;color:var(--ink)}
 .prose strong{color:var(--ink)}
 .prose ul,.prose ol{padding-left:22px}.prose li+li{margin-top:6px}
 .prose code{font-size:.88em;background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
@@ -421,7 +436,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
   <a href="/docs/" aria-current="page">Документация</a>
   <div class="cta"><a class="btn" href="/admin/#/login">Войти</a><a class="btn p" href="/admin/#/demo">Демо админки</a></div>
 </div></nav>
-<main class="docs"><nav class="side" aria-label="Разделы документации"><details><summary>Разделы документации</summary><div><b>Главная</b><a href="/docs/">Обзор</a><a href="/docs/architecture/">Architecture (Архитектура)</a><a href="/docs/landing-site/">Landing Site (site/v2/)</a><b>Мониторинг</b><a href="/docs/dashboard/">Dashboard (Главная панель)</a><a href="/docs/monitoring/">Monitoring (Мониторинг)</a><a href="/docs/services/">Services (Сервисы)</a><a href="/docs/audit/">Audit (Аудит)</a><a href="/docs/usage/">Usage (Статистика)</a><b>ИИ и модели</b><a href="/docs/llm/">LLM (Языковые модели)</a><a href="/docs/tts/">TTS (Синтез речи)</a><a href="/docs/models/">Models (Модели)</a><a href="/docs/finetune/">Finetune (Дообучение)</a><a href="/docs/personas/">Personas (Персоны ассистента)</a><a href="/docs/prompts/">Prompts (Системные промпты)</a><b>Каналы</b><a href="/docs/chat/">Чаты с Ассистентами (Chats with Assistants)</a><a href="/docs/chat-sharing/">Chat Sharing (Совместный доступ к чатам)</a><a href="/docs/telegram/">Telegram (Боты)</a><a href="/docs/workroom/">Рабочее пространство в Telegram</a><a href="/docs/whatsapp/" aria-current="page">WhatsApp (Боты)</a><a href="/docs/widget/">Widget (Веб-виджеты)</a><a href="/docs/mobile-app/">Mobile App (Мобильное приложение)</a><a href="/docs/gsm/">GSM Телефония</a><b>Бизнес</b><a href="/docs/kp/">КП — коммерческие предложения из переписки</a><a href="/docs/faq/">FAQ (Быстрые ответы)</a><a href="/docs/sales/">Sales (Воронка продаж)</a><a href="/docs/crm/">CRM (amoCRM)</a><a href="/docs/woocommerce/">WooCommerce (Интеграция)</a><a href="/docs/product-search/">Единый поиск товара</a><a href="/docs/payments/">Payments (Платежи)</a><a href="/docs/kanban/">Kanban (Задачи)</a><b>Система</b><a href="/docs/users/">Users (Управление пользователями)</a><a href="/docs/settings/">Settings (Настройки)</a><a href="/docs/backup/">Backup (Резервное копирование)</a><a href="/docs/wiki-rag/">Wiki RAG (База знаний)</a><a href="/docs/deployment-profiles/">Deployment Profiles (Профили развёртывания)</a><a href="/docs/internet-access/">Доступ из интернета (секретарь на своём компьютере)</a><b>Интеграции</b><a href="/docs/cloud-llm-providers/">Cloud LLM Providers (Облачные провайдеры)</a><a href="/docs/claude-code/">Claude Code (Web UI)</a><a href="/docs/vector-search/">Vector Search (Векторный поиск)</a><a href="/docs/vless-proxy/">VLESS Proxy (Прокси для Gemini)</a><b>Безопасность</b><a href="/docs/registration/">Регистрация и восстановление доступа</a><a href="/docs/data-privacy/">Data Privacy (Конфиденциальность данных)</a><a href="/docs/rbac/">RBAC (Роли и права доступа)</a><b>Справка</b><a href="/docs/installation/">Установка AI Secretary System</a><a href="/docs/cloud-ai-training/">Cloud AI — Датасет и обучение облачных ИИ</a><a href="/docs/response-pipeline/">Response Pipeline (Цепочка ответов)</a><a href="/docs/api-reference/">API Reference (Справочник API)</a><a href="/docs/troubleshooting/">Troubleshooting (Решение проблем)</a><b>Ещё</b><a href="/docs/agentic-rag/">Agentic RAG (Умный поиск по базе знаний)</a><a href="/docs/database/">Database (База данных)</a><a href="/docs/tasks/">Tasks (Задачи)</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/">Секретарь24</a> › <a href="/docs/">Документация</a> › <span>WhatsApp (Боты)</span></div><h1>WhatsApp (Боты)</h1><p class="upd">Обновлено 02.11.2026</p><div class="prose"><blockquote>
+<main class="docs"><nav class="side" aria-label="Разделы документации"><details><summary>Разделы документации</summary><div><b>Главная</b><a href="/docs/">Обзор</a><a href="/docs/architecture/">Архитектура системы</a><a href="/docs/landing-site/">Лендинг: устройство и сборка</a><b>Мониторинг</b><a href="/docs/dashboard/">Главная панель</a><a href="/docs/monitoring/">Мониторинг сервера</a><a href="/docs/services/">Сервисы системы</a><a href="/docs/audit/">Журнал аудита</a><a href="/docs/usage/">Статистика и лимиты</a><b>ИИ и модели</b><a href="/docs/llm/">Языковые модели</a><a href="/docs/tts/">Синтез речи и голоса</a><a href="/docs/models/">Локальные модели</a><a href="/docs/finetune/">Дообучение моделей (LoRA)</a><a href="/docs/personas/">Персоны ассистента</a><a href="/docs/prompts/">Системные промпты</a><b>Каналы</b><a href="/docs/chat/">Чаты с ассистентами</a><a href="/docs/chat-sharing/">Совместный доступ к чатам</a><a href="/docs/telegram/">Telegram-боты</a><a href="/docs/workroom/">Рабочее пространство в Telegram</a><a href="/docs/whatsapp/" aria-current="page">WhatsApp-боты</a><a href="/docs/widget/">Чат-виджет для сайта</a><a href="/docs/mobile-app/">Мобильное приложение</a><a href="/docs/gsm/">GSM-телефония</a><b>Бизнес</b><a href="/docs/kp/">КП — коммерческие предложения из переписки</a><a href="/docs/faq/">Быстрые ответы (FAQ)</a><a href="/docs/sales/">Воронка продаж в Telegram</a><a href="/docs/crm/">CRM и amoCRM</a><a href="/docs/woocommerce/">Интеграция с WooCommerce</a><a href="/docs/product-search/">Единый поиск товара</a><a href="/docs/payments/">Приём платежей в ботах</a><a href="/docs/kanban/">Канбан-доска задач</a><b>Система</b><a href="/docs/users/">Пользователи и приглашения</a><a href="/docs/settings/">Настройки</a><a href="/docs/backup/">Резервное копирование и перенос настроек</a><a href="/docs/wiki-rag/">База знаний (RAG)</a><a href="/docs/deployment-profiles/">Профили развёртывания</a><a href="/docs/internet-access/">Доступ из интернета (секретарь на своём компьютере)</a><b>Интеграции</b><a href="/docs/cloud-llm-providers/">Облачные языковые модели</a><a href="/docs/claude-code/">Claude Code в админке</a><a href="/docs/vector-search/">Векторный поиск</a><a href="/docs/vless-proxy/">Прокси VLESS для Gemini</a><b>Безопасность</b><a href="/docs/registration/">Регистрация и восстановление доступа</a><a href="/docs/data-privacy/">Конфиденциальность данных</a><a href="/docs/rbac/">Роли и права доступа</a><b>Справка</b><a href="/docs/installation/">Установка Секретарь24</a><a href="/docs/cloud-ai-training/">Облачный ИИ: датасет и обучение</a><a href="/docs/response-pipeline/">Как ассистент формирует ответ</a><a href="/docs/api-reference/">Справочник API</a><a href="/docs/troubleshooting/">Решение проблем</a><b>Ещё</b><a href="/docs/agentic-rag/">Агентный поиск по базе знаний</a><a href="/docs/database/">База данных</a><a href="/docs/tasks/">Задачи: канбан и диаграмма Ганта</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/">Секретарь24</a> › <a href="/docs/">Документация</a> › <span>WhatsApp-боты</span></div><h1>WhatsApp-боты</h1><p class="upd">Обновлено 02.11.2026</p><div class="prose"><blockquote>
 <p>⭐ <strong>КП из WhatsApp-диалога.</strong> Клиент просит КП — ассистент сам собирает черновик по каталогу, менеджер утверждает его командой «ок 18» со служебного WhatsApp-номера или кнопкой в Telegram. Подробно: <a href="/docs/kp/">КП — коммерческие предложения из переписки</a>.</p>
 </blockquote>
 <figure class="shot"><a href="/img/docs/whatsapp.webp" target="_blank" rel="noopener"><img src="/img/docs/whatsapp.webp" alt="WhatsApp-боты: подключение и настройки" width="1440" height="900" loading="lazy" decoding="async"></a><figcaption>WhatsApp-боты: подключение и настройки</figcaption></figure>
@@ -452,17 +467,16 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </tbody>
 </table></div>
 <p>Второй вариант — <a href="#свой-провайдер--подключение-телефона-по-qr">собственный мост</a> на нашем хосте; он заменяет сторонние сервисы вроде Wazzup / Green API / Radist. Переписка не уходит третьей стороне.</p>
-<h2 id="скриншот">Скриншот</h2>
-<!-- Вставьте скриншот страницы WhatsApp -->
-
 <h2 id="концепция">Концепция</h2>
-<p>Система поддерживает <strong>несколько WhatsApp ботов одновременно</strong>. Каждый бот:
-- Запускается как <strong>отдельный субпроцесс</strong> Python (аналогично Telegram ботам)
-- Использует <strong>WhatsApp Cloud API</strong> (Meta Business Platform)
-- Имеет независимый LLM бэкенд, персону и системный промпт
-- Может иметь свою воронку продаж (квиз, сегменты, агентские промпты)
-- Поддерживает интерактивные сообщения (quick reply, list messages)
-- Управляется (start/stop/restart) из админ-панели</p>
+<p>Система поддерживает <strong>несколько WhatsApp ботов одновременно</strong>. Каждый бот:</p>
+<ul>
+<li>Запускается как <strong>отдельный субпроцесс</strong> Python (аналогично Telegram ботам)</li>
+<li>Использует <strong>WhatsApp Cloud API</strong> (Meta Business Platform)</li>
+<li>Имеет независимый LLM бэкенд, персону и системный промпт</li>
+<li>Может иметь свою воронку продаж (квиз, сегменты, агентские промпты)</li>
+<li>Поддерживает интерактивные сообщения (quick reply, list messages)</li>
+<li>Управляется (start/stop/restart) из админ-панели</li>
+</ul>
 <h2 id="свой-провайдер--подключение-телефона-по-qr">Свой провайдер — подключение телефона по QR</h2>
 <p>Вариант без Meta и без посредников. Сервис <code>services/whatsapp-bridge/</code> (Node + <a href="https://github.com/WhiskeySockets/Baileys" target="_blank" rel="noopener">Baileys</a>) держит связь с телефоном по протоколу multi-device — ровно так же, как WhatsApp Web, — и отдаёт боту обычный REST + вебхуки.</p>
 <pre><code>телефон ──QR──► whatsapp-bridge (:8005) ──вебхук──► whatsapp_bot (:8003)
@@ -608,16 +622,20 @@ WHATSAPP_BRIDGE_CALLBACK_HOST=127.0.0.1    # куда мост стучится 
 <h3 id="шаг-2-настройка-webhook">Шаг 2: Настройка Webhook</h3>
 <p>WhatsApp требует публичный HTTPS URL для вебхука:</p>
 <ol>
-<li>Используйте ngrok или Cloudflare Tunnel:
+<li>
+<p>Используйте ngrok или Cloudflare Tunnel:
    <code>bash
-   ngrok http 8003  # порт webhook бота</code></li>
-<li>В Meta Developer Portal → WhatsApp → Configuration:
+   ngrok http 8003  # порт webhook бота</code></p>
+</li>
+<li>
+<p>В Meta Developer Portal → WhatsApp → Configuration:
    - Callback URL: <code>https://your-tunnel.ngrok.io/webhook</code>
    - Verify Token: тот же, что в настройках бота
-   - Подписка на: <code>messages</code></li>
+   - Подписка на: <code>messages</code></p>
+</li>
 </ol>
 <h2 id="подтверждение-ответов">Подтверждение ответов</h2>
-<p>Для любого WhatsApp-номера можно включить режим, в котором ассистент не отвечает клиенту сам: ответы копятся в очереди на странице CRM → вкладка <strong>Подтверждение</strong>, а клиент сразу получает только автоответ о приёме. Там же, во вкладке <strong>Мониторинг</strong>, видно, работает ли бот, на связи ли телефон и есть ли диалоги без ответа. Подробнее — <a href="/docs/crm/">CRM (amoCRM)</a>.</p>
+<p>Для любого WhatsApp-номера можно включить режим, в котором ассистент не отвечает клиенту сам: ответы копятся в очереди на странице CRM → вкладка <strong>Подтверждение</strong>, а клиент сразу получает только автоответ о приёме. Там же, во вкладке <strong>Мониторинг</strong>, видно, работает ли бот, на связи ли телефон и есть ли диалоги без ответа. Подробнее — <a href="/docs/crm/">CRM и amoCRM</a>.</p>
 <h2 id="список-ботов">Список ботов</h2>
 <p>Левая панель отображает все инстансы:</p>
 <div class="tw"><table>
@@ -856,14 +874,18 @@ WHATSAPP_BRIDGE_CALLBACK_HOST=127.0.0.1    # куда мост стучится 
 </tbody>
 </table></div>
 <h3 id="платежи">Платежи</h3>
-<p>WhatsApp не поддерживает встроенные платежи (как Telegram Stars), поэтому:
-- YooMoney: ссылка на оплату в тексте сообщения
-- Контактная информация для связи с менеджером</p>
+<p>WhatsApp не поддерживает встроенные платежи (как Telegram Stars), поэтому:</p>
+<ul>
+<li>YooMoney: ссылка на оплату в тексте сообщения</li>
+<li>Контактная информация для связи с менеджером</li>
+</ul>
 <h3 id="faq">FAQ</h3>
-<p>FAQ-разделы идентичны Telegram:
-- <strong>Продукт</strong> (5 вопросов): <code>what_is</code>, <code>offline</code>, <code>security</code>, <code>vs_cloud</code>, <code>cloud_models</code>
-- <strong>Установка</strong> (3 вопроса): <code>hardware</code>, <code>install</code>, <code>integrations</code>
-- <strong>Цены и поддержка</strong> (3 вопроса): <code>price</code>, <code>support</code>, <code>free_trial</code></p>
+<p>FAQ-разделы идентичны Telegram:</p>
+<ul>
+<li><strong>Продукт</strong> (5 вопросов): <code>what_is</code>, <code>offline</code>, <code>security</code>, <code>vs_cloud</code>, <code>cloud_models</code></li>
+<li><strong>Установка</strong> (3 вопроса): <code>hardware</code>, <code>install</code>, <code>integrations</code></li>
+<li><strong>Цены и поддержка</strong> (3 вопроса): <code>price</code>, <code>support</code>, <code>free_trial</code></li>
+</ul>
 <p>Навигация: <code>faq:cat_*</code> → раздел, <code>faq:{key}</code> → ответ, <code>faq:back_*</code> → назад к разделу.</p>
 <h3 id="особенности-whatsapp">Особенности WhatsApp</h3>
 <div class="tw"><table>
@@ -923,14 +945,16 @@ WHATSAPP_BRIDGE_CALLBACK_HOST=127.0.0.1    # куда мост стучится 
 <h3 id="auto-start">Auto-Start</h3>
 <p>Боты с <code>auto_start = true</code> <strong>автоматически запускаются</strong> при старте оркестратора. Флаг устанавливается при первом запуске и снимается при остановке.</p>
 <h3 id="process-watcher-и-auto-restart">Process Watcher и Auto-Restart</h3>
-<p>Периодический task <code>bot-process-watcher</code> (каждые 30с) обнаруживает завершённые бот-процессы и через EventBus:
-1. <strong>Логирует</strong> — событие <code>process_died</code> в Audit (канал, exit_code, uptime)
-2. <strong>Перезапускает</strong> — автоматически при crash (exit_code ≠ 0) с экспоненциальным backoff:
+<p>Периодический task <code>bot-process-watcher</code> (каждые 30с) обнаруживает завершённые бот-процессы и через EventBus:</p>
+<ol>
+<li><strong>Логирует</strong> — событие <code>process_died</code> в Audit (канал, exit_code, uptime)</li>
+<li><strong>Перезапускает</strong> — автоматически при crash (exit_code ≠ 0) с экспоненциальным backoff:
    - 3 попытки: 10с → 20с → 30с
    - Счётчик рестартов сбрасывается после стабильной работы &gt;60с
-   - После исчерпания попыток — только аудит, статус "failed"
-3. <strong>Пропускает</strong> — graceful stop (exit_code = 0) не перезапускается</p>
-<p>Подробнее о событиях: <a href="/docs/audit/#process_died">Audit (Аудит)</a></p>
+   - После исчерпания попыток — только аудит, статус "failed"</li>
+<li><strong>Пропускает</strong> — graceful stop (exit_code = 0) не перезапускается</li>
+</ol>
+<p>Подробнее о событиях: <a href="/docs/audit/#process_died">Журнал аудита</a></p>
 <h3 id="логи">Логи</h3>
 <ul>
 <li>Просмотр последних 100 строк лога бота</li>
@@ -943,11 +967,13 @@ WHATSAPP_BRIDGE_CALLBACK_HOST=127.0.0.1    # куда мост стучится 
     → ENV: WA_INSTANCE_ID={id}, WA_INTERNAL_TOKEN={jwt}
     → Логи: logs/whatsapp_bot_{id}.log
 </code></pre>
-<p>Внутри субпроцесса:
-1. Бот загружает конфиг через API оркестратора (используя <code>WA_INTERNAL_TOKEN</code>)
-2. Запускает webhook-сервер на указанном порту
-3. Принимает входящие сообщения от WhatsApp Cloud API
-4. Маршрутизирует: приветствия → воронка, FAQ → ответы, остальное → LLM</p>
+<p>Внутри субпроцесса:</p>
+<ol>
+<li>Бот загружает конфиг через API оркестратора (используя <code>WA_INTERNAL_TOKEN</code>)</li>
+<li>Запускает webhook-сервер на указанном порту</li>
+<li>Принимает входящие сообщения от WhatsApp Cloud API</li>
+<li>Маршрутизирует: приветствия → воронка, FAQ → ответы, остальное → LLM</li>
+</ol>
 <h3 id="обработка-сообщений">Обработка сообщений</h3>
 <pre><code>Incoming webhook → Signature verification (X-Hub-Signature-256)
   → Text message:
@@ -962,11 +988,13 @@ WHATSAPP_BRIDGE_CALLBACK_HOST=127.0.0.1    # куда мост стучится 
       nav:*   → Общая навигация
 </code></pre>
 <h3 id="база-данных-воронки">База данных воронки</h3>
-<p>Каждый WhatsApp бот хранит данные воронки в отдельной SQLite БД:
-- Файл: <code>data/wa_sales_{instance_id}.db</code>
-- Таблицы: <code>users</code>, <code>events</code>, <code>custom_discovery</code>
-- Ключ пользователя: номер телефона (TEXT)
-- Колонка <code>funnel_state</code> для отслеживания состояния свободного ввода</p>
+<p>Каждый WhatsApp бот хранит данные воронки в отдельной SQLite БД:</p>
+<ul>
+<li>Файл: <code>data/wa_sales_{instance_id}.db</code></li>
+<li>Таблицы: <code>users</code>, <code>events</code>, <code>custom_discovery</code></li>
+<li>Ключ пользователя: номер телефона (TEXT)</li>
+<li>Колонка <code>funnel_state</code> для отслеживания состояния свободного ввода</li>
+</ul>
 <h2 id="api-эндпоинты">API эндпоинты</h2>
 <h3 id="управление-инстансами">Управление инстансами</h3>
 <div class="tw"><table>
@@ -1098,11 +1126,11 @@ python scripts/migrate_whatsapp_provider.py  # добавляет provider / bri
 </code></pre>
 <p>Вторая миграция идемпотентна и пришпиливает все существующие инстансы к <code>provider='cloud'</code> — транспорт под работающим ботом не меняется.</p>
 <hr />
-<p>← <a href="/docs/telegram/">Telegram (Боты)</a> | <a href="/docs/gsm/">GSM Телефония</a> →</p></div><nav class="pn" aria-label="Соседние страницы"><a href="/docs/workroom/"><small>← Назад</small>Рабочее пространство в Telegram</a><a class="nx" href="/docs/widget/"><small>Дальше →</small>Widget (Веб-виджеты)</a></nav><aside class="dcta">
+<p>← <a href="/docs/telegram/">Telegram-боты</a> | <a href="/docs/gsm/">GSM-телефония</a> →</p></div><nav class="pn" aria-label="Соседние страницы"><a href="/docs/workroom/"><small>← Назад</small>Рабочее пространство в Telegram</a><a class="nx" href="/docs/widget/"><small>Дальше →</small>Чат-виджет для сайта</a></nav><aside class="dcta">
   <h2>Попробуйте Секретарь24</h2>
   <p>Откройте рабочую админку на тестовых данных без регистрации или закажите установку на ваш сервер за один рабочий день.</p>
   <div class="cta"><a class="btn p" href="/admin/#/demo">Демо админки</a><a class="btn" href="/#lead">Установим за 5 000 ₽</a></div>
-</aside></article><aside class="toc"><b>На странице</b><a href="#скриншот">Скриншот</a><a href="#концепция">Концепция</a><a href="#свой-провайдер--подключение-телефона-по-qr">Свой провайдер — подключение телефона по QR</a><a href="#предварительная-настройка-cloud-api">Предварительная настройка (Cloud API)</a><a href="#подтверждение-ответов">Подтверждение ответов</a><a href="#список-ботов">Список ботов</a><a href="#создание-бота">Создание бота</a><a href="#настройки-бота">Настройки бота</a><a href="#воронка-продаж">Воронка продаж</a><a href="#управление-ботом">Управление ботом</a><a href="#архитектура-субпроцесса">Архитектура субпроцесса</a><a href="#api-эндпоинты">API эндпоинты</a><a href="#rbac">RBAC</a><a href="#миграция">Миграция</a></aside></main>
+</aside></article><aside class="toc"><b>На странице</b><a href="#концепция">Концепция</a><a href="#свой-провайдер--подключение-телефона-по-qr">Свой провайдер — подключение телефона по QR</a><a href="#предварительная-настройка-cloud-api">Предварительная настройка (Cloud API)</a><a href="#подтверждение-ответов">Подтверждение ответов</a><a href="#список-ботов">Список ботов</a><a href="#создание-бота">Создание бота</a><a href="#настройки-бота">Настройки бота</a><a href="#воронка-продаж">Воронка продаж</a><a href="#управление-ботом">Управление ботом</a><a href="#архитектура-субпроцесса">Архитектура субпроцесса</a><a href="#api-эндпоинты">API эндпоинты</a><a href="#rbac">RBAC</a><a href="#миграция">Миграция</a></aside></main>
 <footer><div class="wrap">
   <div class="cols">
     <div><b>Секретарь24</b><p>ИИ-секретарь для бизнеса с открытым кодом. Звонки, чаты и КП — 24/7.</p></div>

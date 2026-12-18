@@ -6,8 +6,8 @@ Idempotent:
   - if it exists, only updates `config.fallback_models` + `model_name`
     (API key, enabled, is_default are preserved)
 
-The chain is the project's default for «после триала Claude → бесплатные мощные
-модели OpenRouter»: при недоступности первой (HTTP 402/404/429/5xx —
+The chain is the project's free cloud default («бесплатные мощные модели
+OpenRouter»): при недоступности первой (HTTP 402/404/429/5xx —
 `_RETRIABLE_STATUSES` в `cloud_llm_service.py`) бридж автоматически переходит
 к следующей. Все позиции — `:free` варианты на OpenRouter.
 
@@ -99,7 +99,7 @@ async def main() -> None:
             enabled=False,  # disabled until admin pastes API key
             is_default=False,
             description=(
-                "Бесплатные мощные модели OpenRouter — fallback после триала Claude. "
+                "Бесплатные мощные модели OpenRouter — бесплатный облачный backend. "
                 "Цепочка от мощных к слабым: при недоступности первой модели "
                 "(rate-limit/402/5xx) бридж автоматически переходит к следующей. "
                 "Нужно: вставить API key (https://openrouter.ai/keys) и включить."
