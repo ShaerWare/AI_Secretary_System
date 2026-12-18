@@ -2,7 +2,7 @@
 <html lang="ru" data-skin="dark"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RBAC (Роли и права доступа) — документация Секретарь24</title>
+<title>Роли и права доступа — документация Секретарь24</title>
 <meta name="description" content="Динамическая система ролей с матрицей прав: 16 модулей × 3 уровня доступа. Документация Секретарь24 — ИИ-секретаря с открытым кодом.">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <link rel="canonical" href="https://ai-sekretar24.ru/docs/rbac/">
@@ -10,14 +10,22 @@
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Секретарь24">
-<meta property="og:title" content="RBAC (Роли и права доступа) — документация Секретарь24">
+<meta property="og:title" content="Роли и права доступа — документация Секретарь24">
 <meta property="og:description" content="Динамическая система ролей с матрицей прав: 16 модулей × 3 уровня доступа. Документация Секретарь24 — ИИ-секретаря с открытым кодом.">
 <meta property="og:url" content="https://ai-sekretar24.ru/docs/rbac/">
 <meta property="og:image" content="https://ai-sekretar24.ru/og-image.png">
+<meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Секретарь24 — ИИ-секретарь с открытым кодом">
 <meta property="og:locale" content="ru_RU">
+<meta property="article:published_time" content="2026-02-22">
+<meta property="article:modified_time" content="2026-03-16">
+<meta property="article:section" content="Безопасность">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Роли и права доступа — документация Секретарь24">
+<meta name="twitter:description" content="Динамическая система ролей с матрицей прав: 16 модулей × 3 уровня доступа. Документация Секретарь24 — ИИ-секретаря с открытым кодом.">
+<meta name="twitter:image" content="https://ai-sekretar24.ru/og-image.png">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -25,10 +33,13 @@
   {
    "@type": "TechArticle",
    "@id": "https://ai-sekretar24.ru/docs/rbac/#article",
-   "headline": "RBAC (Роли и права доступа)",
+   "headline": "Роли и права доступа",
+   "name": "Роли и права доступа — документация Секретарь24",
    "description": "Динамическая система ролей с матрицей прав: 16 модулей × 3 уровня доступа. Документация Секретарь24 — ИИ-секретаря с открытым кодом.",
    "inLanguage": "ru",
    "url": "https://ai-sekretar24.ru/docs/rbac/",
+   "mainEntityOfPage": "https://ai-sekretar24.ru/docs/rbac/",
+   "datePublished": "2026-02-22",
    "dateModified": "2026-03-16",
    "image": "https://ai-sekretar24.ru/img/docs/users.webp",
    "author": {
@@ -62,7 +73,7 @@
     {
      "@type": "ListItem",
      "position": 3,
-     "name": "RBAC (Роли и права доступа)",
+     "name": "Роли и права доступа",
      "item": "https://ai-sekretar24.ru/docs/rbac/"
     }
    ]
@@ -106,8 +117,8 @@ try{if(localStorage.getItem('cookie_ok')==='1')window.__ymStart()}catch(e){}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Manrope,Inter,sans-serif;line-height:1.08;margin:0;letter-spacing:-.01em}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,Inter-fb,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Manrope,Manrope-fb,Inter,Inter-fb,sans-serif;line-height:1.08;margin:0;letter-spacing:-.01em}
 h1{font-size:clamp(34px,5.2vw,54px);font-weight:800}
 h2{font-size:clamp(28px,3.8vw,42px);font-weight:800}
 h3{font-size:19px;font-weight:700;line-height:1.25}
@@ -116,12 +127,16 @@ a{color:var(--pri2)}
 /* свои шрифты (site/v2/fonts, OFL): variable WOFF2, латиница + вся кириллица, ₽ и ₸ — без Google Fonts */
 @font-face{font-family:Inter;src:url(/fonts/inter.woff2) format('woff2');font-weight:400 600;font-display:swap}
 @font-face{font-family:Manrope;src:url(/fonts/manrope.woff2) format('woff2');font-weight:600 800;font-display:swap}
+/* запасные шрифты с метриками Inter/Manrope (fontTools по нашим woff2 против Arial/Liberation Sans):
+   пока грузится свой шрифт, строки уже стоят на месте — подмена не сдвигает вёрстку (CLS) */
+@font-face{font-family:Inter-fb;src:local('Arial'),local('Liberation Sans'),local('Helvetica');size-adjust:106.87%;ascent-override:90.65%;descent-override:22.57%;line-gap-override:0%}
+@font-face{font-family:Manrope-fb;src:local('Arial Bold'),local('Liberation Sans Bold'),local('Arial'),local('Liberation Sans');size-adjust:104.78%;ascent-override:101.74%;descent-override:28.63%;line-gap-override:0%}
 :root{--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace}
 code,.mono{font-family:var(--mono)}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
 section{padding:88px 0;border-top:1px solid var(--line)}
 .lead{color:var(--mut);font-size:18px;max-width:64ch}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:10px;font:600 16px Inter,sans-serif;text-decoration:none;border:1px solid var(--line2);color:var(--ink);background:var(--bg2);cursor:pointer;transition:.15s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:10px;font:600 16px Inter,Inter-fb,sans-serif;text-decoration:none;border:1px solid var(--line2);color:var(--ink);background:var(--bg2);cursor:pointer;transition:.15s}
 .btn:hover{border-color:var(--pri)}
 .btn:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--pri2);outline-offset:2px}
 .btn.p{background:var(--pri);border-color:var(--pri);color:var(--onp)}
@@ -137,15 +152,15 @@ section{padding:88px 0;border-top:1px solid var(--line)}
 /* nav */
 nav{position:sticky;top:0;z-index:5;background:var(--nav);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;align-items:center;gap:16px;height:64px}
-.logo{display:flex;align-items:center;gap:10px;font:800 19px Manrope,sans-serif;color:var(--ink);text-decoration:none;margin-right:auto;white-space:nowrap}
+.logo{display:flex;align-items:center;gap:10px;font:800 19px Manrope,Manrope-fb,sans-serif;color:var(--ink);text-decoration:none;margin-right:auto;white-space:nowrap}
 .logo svg{width:30px;height:30px;fill:var(--pri)}
 nav .links{display:flex;gap:20px}
 nav .links a{color:var(--mut);text-decoration:none;font-size:15px}
 nav .links a:hover{color:var(--ink)}
 nav .btn{min-height:40px;padding:0 14px;font-size:15px}
 .seg{display:flex;border:1px solid var(--line2);border-radius:9px;overflow:hidden}
-.seg button{background:none;border:0;color:var(--mut);font:600 13px Inter,sans-serif;min-width:36px;height:36px;padding:0 8px;cursor:pointer}
-.seg a{display:grid;place-items:center;color:var(--mut);font:600 13px Inter,sans-serif;min-width:36px;height:36px;padding:0 8px;text-decoration:none}
+.seg button{background:none;border:0;color:var(--mut);font:600 13px Inter,Inter-fb,sans-serif;min-width:36px;height:36px;padding:0 8px;cursor:pointer}
+.seg a{display:grid;place-items:center;color:var(--mut);font:600 13px Inter,Inter-fb,sans-serif;min-width:36px;height:36px;padding:0 8px;text-decoration:none}
 .seg a[aria-current=page]{background:var(--pri);color:var(--onp)}
 .tbtn{width:40px;height:40px;flex:none;display:grid;place-items:center;border:1px solid var(--line2);border-radius:9px;background:none;color:var(--ink);cursor:pointer}
 .tbtn:hover{border-color:var(--pri)}
@@ -198,7 +213,7 @@ nav.open .mnav{display:block}
 /* flow */
 .flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:40px}
 .flow div{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:20px;position:relative}
-.flow b{display:block;font:700 17px Manrope,sans-serif;margin-bottom:6px}
+.flow b{display:block;font:700 17px Manrope,Manrope-fb,sans-serif;margin-bottom:6px}
 .flow p{color:var(--mut);font-size:15px}
 .flow div:not(:last-child)::after{content:"→";position:absolute;right:-12px;top:50%;transform:translate(50%,-50%);color:var(--pri2);font-size:20px;z-index:1}
 @media(max-width:860px){.flow{grid-template-columns:minmax(0,1fr)}.flow div:not(:last-child)::after{content:"↓";right:50%;top:auto;bottom:-12px;transform:translate(50%,50%)}}
@@ -254,7 +269,7 @@ ul.ch li::before{content:"";position:absolute;left:0;top:5px;width:18px;height:1
 .term .c{color:#7c8ba1}
 .req{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
 .req div{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:16px}
-.req b{display:block;font:700 16px Manrope,sans-serif;margin-bottom:6px}
+.req b{display:block;font:700 16px Manrope,Manrope-fb,sans-serif;margin-bottom:6px}
 .req p{font-size:14px;color:var(--mut)}
 .req strong{color:var(--ink)}
 @media(max-width:520px){.req{grid-template-columns:minmax(0,1fr)}}
@@ -278,7 +293,7 @@ ul.ch li::before{content:"";position:absolute;left:0;top:5px;width:18px;height:1
 @media(max-width:900px){.plans{grid-template-columns:minmax(0,1fr)}}
 .pl{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:14px}
 .pl.hl{border-color:var(--pri);box-shadow:0 0 0 1px var(--pri),0 20px 60px color-mix(in srgb,var(--pri) 15%,transparent)}
-.pr{font:800 40px Manrope,sans-serif;line-height:1}
+.pr{font:800 40px Manrope,Manrope-fb,sans-serif;line-height:1}
 .pr small{font-size:16px;color:var(--mut);font-weight:600}
 .pl p{color:var(--mut);font-size:15px}
 .pl ul.ch{margin:4px 0 8px;flex:1}
@@ -287,7 +302,7 @@ ul.ch li::before{content:"";position:absolute;left:0;top:5px;width:18px;height:1
 /* form */
 form{display:grid;gap:12px}
 label{font-size:14px;color:var(--mut);display:grid;gap:6px}
-input,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line2);border-radius:10px;min-height:48px;padding:0 14px;width:100%}
+input,select{font:16px Inter,Inter-fb,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line2);border-radius:10px;min-height:48px;padding:0 14px;width:100%}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .ok{display:none;padding:18px;border-radius:12px;background:rgba(34,197,94,.14);border:1px solid rgba(34,197,94,.4)}
 .ok.on{display:block}
@@ -343,7 +358,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 .docs{display:grid;grid-template-columns:250px minmax(0,1fr) 220px;gap:40px;padding:36px 20px 72px;max-width:1240px;margin:0 auto}
 .side{position:sticky;top:84px;align-self:start;max-height:calc(100vh - 100px);overflow-y:auto;font-size:14px;padding-right:6px}
 .side summary{display:none}
-.side b{display:block;margin:18px 0 6px;color:var(--ink);font:700 13px Manrope,Inter,sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.side b{display:block;margin:18px 0 6px;color:var(--ink);font:700 13px Manrope,Manrope-fb,Inter,Inter-fb,sans-serif;text-transform:uppercase;letter-spacing:.04em}
 .side b:first-of-type{margin-top:0}
 .side a{display:block;padding:5px 10px;border-radius:7px;color:var(--mut);text-decoration:none;line-height:1.35}
 .side a:hover{color:var(--ink);background:var(--bg2)}
@@ -360,7 +375,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 .prose>*+*{margin-top:16px}
 .prose h2{font-size:26px;margin-top:44px;color:var(--ink);scroll-margin-top:80px}
 .prose h3{font-size:19px;margin-top:30px;color:var(--ink);scroll-margin-top:80px}
-.prose h4{font:700 16px Manrope,Inter,sans-serif;margin-top:22px;color:var(--ink)}
+.prose h4{font:700 16px Manrope,Manrope-fb,Inter,Inter-fb,sans-serif;margin-top:22px;color:var(--ink)}
 .prose strong{color:var(--ink)}
 .prose ul,.prose ol{padding-left:22px}.prose li+li{margin-top:6px}
 .prose code{font-size:.88em;background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
@@ -421,7 +436,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
   <a href="/docs/" aria-current="page">Документация</a>
   <div class="cta"><a class="btn" href="/admin/#/login">Войти</a><a class="btn p" href="/admin/#/demo">Демо админки</a></div>
 </div></nav>
-<main class="docs"><nav class="side" aria-label="Разделы документации"><details><summary>Разделы документации</summary><div><b>Главная</b><a href="/docs/">Обзор</a><a href="/docs/architecture/">Architecture (Архитектура)</a><a href="/docs/landing-site/">Landing Site (site/v2/)</a><b>Мониторинг</b><a href="/docs/dashboard/">Dashboard (Главная панель)</a><a href="/docs/monitoring/">Monitoring (Мониторинг)</a><a href="/docs/services/">Services (Сервисы)</a><a href="/docs/audit/">Audit (Аудит)</a><a href="/docs/usage/">Usage (Статистика)</a><b>ИИ и модели</b><a href="/docs/llm/">LLM (Языковые модели)</a><a href="/docs/tts/">TTS (Синтез речи)</a><a href="/docs/models/">Models (Модели)</a><a href="/docs/finetune/">Finetune (Дообучение)</a><a href="/docs/personas/">Personas (Персоны ассистента)</a><a href="/docs/prompts/">Prompts (Системные промпты)</a><b>Каналы</b><a href="/docs/chat/">Чаты с Ассистентами (Chats with Assistants)</a><a href="/docs/chat-sharing/">Chat Sharing (Совместный доступ к чатам)</a><a href="/docs/telegram/">Telegram (Боты)</a><a href="/docs/workroom/">Рабочее пространство в Telegram</a><a href="/docs/whatsapp/">WhatsApp (Боты)</a><a href="/docs/widget/">Widget (Веб-виджеты)</a><a href="/docs/mobile-app/">Mobile App (Мобильное приложение)</a><a href="/docs/gsm/">GSM Телефония</a><b>Бизнес</b><a href="/docs/kp/">КП — коммерческие предложения из переписки</a><a href="/docs/faq/">FAQ (Быстрые ответы)</a><a href="/docs/sales/">Sales (Воронка продаж)</a><a href="/docs/crm/">CRM (amoCRM)</a><a href="/docs/woocommerce/">WooCommerce (Интеграция)</a><a href="/docs/product-search/">Единый поиск товара</a><a href="/docs/payments/">Payments (Платежи)</a><a href="/docs/kanban/">Kanban (Задачи)</a><b>Система</b><a href="/docs/users/">Users (Управление пользователями)</a><a href="/docs/settings/">Settings (Настройки)</a><a href="/docs/backup/">Backup (Резервное копирование)</a><a href="/docs/wiki-rag/">Wiki RAG (База знаний)</a><a href="/docs/deployment-profiles/">Deployment Profiles (Профили развёртывания)</a><a href="/docs/internet-access/">Доступ из интернета (секретарь на своём компьютере)</a><b>Интеграции</b><a href="/docs/cloud-llm-providers/">Cloud LLM Providers (Облачные провайдеры)</a><a href="/docs/claude-code/">Claude Code (Web UI)</a><a href="/docs/vector-search/">Vector Search (Векторный поиск)</a><a href="/docs/vless-proxy/">VLESS Proxy (Прокси для Gemini)</a><b>Безопасность</b><a href="/docs/registration/">Регистрация и восстановление доступа</a><a href="/docs/data-privacy/">Data Privacy (Конфиденциальность данных)</a><a href="/docs/rbac/" aria-current="page">RBAC (Роли и права доступа)</a><b>Справка</b><a href="/docs/installation/">Установка AI Secretary System</a><a href="/docs/cloud-ai-training/">Cloud AI — Датасет и обучение облачных ИИ</a><a href="/docs/response-pipeline/">Response Pipeline (Цепочка ответов)</a><a href="/docs/api-reference/">API Reference (Справочник API)</a><a href="/docs/troubleshooting/">Troubleshooting (Решение проблем)</a><b>Ещё</b><a href="/docs/agentic-rag/">Agentic RAG (Умный поиск по базе знаний)</a><a href="/docs/database/">Database (База данных)</a><a href="/docs/tasks/">Tasks (Задачи)</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/">Секретарь24</a> › <a href="/docs/">Документация</a> › <span>RBAC (Роли и права доступа)</span></div><h1>RBAC (Роли и права доступа)</h1><p class="upd">Обновлено 16.03.2026</p><div class="prose"><p>Динамическая система ролей с матрицей прав: 16 модулей × 3 уровня доступа.</p>
+<main class="docs"><nav class="side" aria-label="Разделы документации"><details><summary>Разделы документации</summary><div><b>Главная</b><a href="/docs/">Обзор</a><a href="/docs/architecture/">Архитектура системы</a><a href="/docs/landing-site/">Лендинг: устройство и сборка</a><b>Мониторинг</b><a href="/docs/dashboard/">Главная панель</a><a href="/docs/monitoring/">Мониторинг сервера</a><a href="/docs/services/">Сервисы системы</a><a href="/docs/audit/">Журнал аудита</a><a href="/docs/usage/">Статистика и лимиты</a><b>ИИ и модели</b><a href="/docs/llm/">Языковые модели</a><a href="/docs/tts/">Синтез речи и голоса</a><a href="/docs/models/">Локальные модели</a><a href="/docs/finetune/">Дообучение моделей (LoRA)</a><a href="/docs/personas/">Персоны ассистента</a><a href="/docs/prompts/">Системные промпты</a><b>Каналы</b><a href="/docs/chat/">Чаты с ассистентами</a><a href="/docs/chat-sharing/">Совместный доступ к чатам</a><a href="/docs/telegram/">Telegram-боты</a><a href="/docs/workroom/">Рабочее пространство в Telegram</a><a href="/docs/whatsapp/">WhatsApp-боты</a><a href="/docs/widget/">Чат-виджет для сайта</a><a href="/docs/mobile-app/">Мобильное приложение</a><a href="/docs/gsm/">GSM-телефония</a><b>Бизнес</b><a href="/docs/kp/">КП — коммерческие предложения из переписки</a><a href="/docs/faq/">Быстрые ответы (FAQ)</a><a href="/docs/sales/">Воронка продаж в Telegram</a><a href="/docs/crm/">CRM и amoCRM</a><a href="/docs/woocommerce/">Интеграция с WooCommerce</a><a href="/docs/product-search/">Единый поиск товара</a><a href="/docs/payments/">Приём платежей в ботах</a><a href="/docs/kanban/">Канбан-доска задач</a><b>Система</b><a href="/docs/users/">Пользователи и приглашения</a><a href="/docs/settings/">Настройки</a><a href="/docs/backup/">Резервное копирование и перенос настроек</a><a href="/docs/wiki-rag/">База знаний (RAG)</a><a href="/docs/deployment-profiles/">Профили развёртывания</a><a href="/docs/internet-access/">Доступ из интернета (секретарь на своём компьютере)</a><b>Интеграции</b><a href="/docs/cloud-llm-providers/">Облачные языковые модели</a><a href="/docs/claude-code/">Claude Code в админке</a><a href="/docs/vector-search/">Векторный поиск</a><a href="/docs/vless-proxy/">Прокси VLESS для Gemini</a><b>Безопасность</b><a href="/docs/registration/">Регистрация и восстановление доступа</a><a href="/docs/data-privacy/">Конфиденциальность данных</a><a href="/docs/rbac/" aria-current="page">Роли и права доступа</a><b>Справка</b><a href="/docs/installation/">Установка Секретарь24</a><a href="/docs/cloud-ai-training/">Облачный ИИ: датасет и обучение</a><a href="/docs/response-pipeline/">Как ассистент формирует ответ</a><a href="/docs/api-reference/">Справочник API</a><a href="/docs/troubleshooting/">Решение проблем</a><b>Ещё</b><a href="/docs/agentic-rag/">Агентный поиск по базе знаний</a><a href="/docs/database/">База данных</a><a href="/docs/tasks/">Задачи: канбан и диаграмма Ганта</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/">Секретарь24</a> › <a href="/docs/">Документация</a> › <span>Роли и права доступа</span></div><h1>Роли и права доступа</h1><p class="upd">Обновлено 16.03.2026</p><div class="prose"><p>Динамическая система ролей с матрицей прав: 16 модулей × 3 уровня доступа.</p>
 <figure class="shot"><a href="/img/docs/users.webp" target="_blank" rel="noopener"><img src="/img/docs/users.webp" alt="Роли участников в разделе «Участники»" width="1440" height="900" loading="lazy" decoding="async"></a><figcaption>Роли участников в разделе «Участники»</figcaption></figure>
 
 <p><strong>Доступ:</strong> admin (управление ролями) / все (просмотр своих прав)</p>
@@ -1017,14 +1032,16 @@ Content-Type: application/json
 </tbody>
 </table></div>
 <p>Все существующие записи заполнены значением <code>workspace_id = 1</code> (default workspace). Фильтрация по <code>workspace_id</code> в WHERE-запросах — этап 6c (#365).</p>
-<p><strong>Прогресс 6c:</strong>
-- [x] <strong>6c-0</strong>: Инфраструктура — <code>BaseRepository._apply_workspace_filter()</code>, <code>workspace_context()</code> (#376, PR #383)
-- [x] <strong>6c-1</strong>: <strong>Chat</strong> — первый модуль с workspace-фильтрацией, эталон для остальных (#377, PR #385)
-- [x] <strong>6c-2</strong>: <strong>Channels</strong> — Telegram, WhatsApp, Widget (#378, PR #387)
-- [x] <strong>6c-3</strong>: <strong>AI/LLM</strong> — Cloud LLM Providers + TTS Presets (#379, PR #389)
-- [x] <strong>6c-4</strong>: <strong>Knowledge/FAQ</strong> — Knowledge Documents, Collections, FAQ Entries (#380, PR #391)
-- [x] <strong>6c-5</strong>: <strong>System/Kanban/amoCRM</strong> — Kanban Tasks &amp; Projects, Claude Code Sessions, amoCRM Config (#381, PR #393). Audit excluded (no workspace_id)
-- [x] <strong>6c-6</strong>: Финализация — аудит, gate-check на мутациях, документация (#382, PR #395)</p>
+<p><strong>Прогресс 6c:</strong></p>
+<ul>
+<li>[x] <strong>6c-0</strong>: Инфраструктура — <code>BaseRepository._apply_workspace_filter()</code>, <code>workspace_context()</code> (#376, PR #383)</li>
+<li>[x] <strong>6c-1</strong>: <strong>Chat</strong> — первый модуль с workspace-фильтрацией, эталон для остальных (#377, PR #385)</li>
+<li>[x] <strong>6c-2</strong>: <strong>Channels</strong> — Telegram, WhatsApp, Widget (#378, PR #387)</li>
+<li>[x] <strong>6c-3</strong>: <strong>AI/LLM</strong> — Cloud LLM Providers + TTS Presets (#379, PR #389)</li>
+<li>[x] <strong>6c-4</strong>: <strong>Knowledge/FAQ</strong> — Knowledge Documents, Collections, FAQ Entries (#380, PR #391)</li>
+<li>[x] <strong>6c-5</strong>: <strong>System/Kanban/amoCRM</strong> — Kanban Tasks &amp; Projects, Claude Code Sessions, amoCRM Config (#381, PR #393). Audit excluded (no workspace_id)</li>
+<li>[x] <strong>6c-6</strong>: Финализация — аудит, gate-check на мутациях, документация (#382, PR #395)</li>
+</ul>
 <p>Bot-scoped таблицы (<code>telegram_sessions</code>, <code>bot_agent_prompts</code>, <code>bot_quiz_questions</code> и др.) <strong>не</strong> содержат <code>workspace_id</code> — они фильтруются через <code>bot_instances.workspace_id</code>.</p>
 <h3 id="этап-8-инвайт-система--ui-workspace-330">Этап 8: Инвайт-система + UI workspace (#330)</h3>
 <p><strong>8-1: Управление участниками workspace</strong> (PR #406, Issue #398) — ✅ Done</p>
@@ -1065,24 +1082,30 @@ Content-Type: application/json
 </tr>
 </tbody>
 </table></div>
-<p>Бизнес-правила:
-- Нельзя менять роль себе и owner
-- Нельзя удалить себя и owner
-- Валидация <code>role_name</code> через <code>async_role_manager.get_by_name()</code>
-- Инвалидация <code>MemberRoleCache</code> после смены роли
-- <code>revoke_all_user_sessions()</code> после удаления участника
-- Audit log на все мутации</p>
-<p>Frontend — <code>UsersView.vue</code> (<code>/admin/#/users</code>):
-- Карточка workspace (название, количество участников, дата создания)
-- Таблица участников: имя, логин, роль (dropdown для manage), дата входа, статус (active/inactive)
-- Crown-бейдж на владельце, dropdown и remove disabled для self и owner
-- Demo-мок: <code>admin/src/api/demo/workspace.ts</code>
-- i18n: ru/en/kk (секция <code>users</code>)</p>
+<p>Бизнес-правила:</p>
+<ul>
+<li>Нельзя менять роль себе и owner</li>
+<li>Нельзя удалить себя и owner</li>
+<li>Валидация <code>role_name</code> через <code>async_role_manager.get_by_name()</code></li>
+<li>Инвалидация <code>MemberRoleCache</code> после смены роли</li>
+<li><code>revoke_all_user_sessions()</code> после удаления участника</li>
+<li>Audit log на все мутации</li>
+</ul>
+<p>Frontend — <code>UsersView.vue</code> (<code>/admin/#/users</code>):</p>
+<ul>
+<li>Карточка workspace (название, количество участников, дата создания)</li>
+<li>Таблица участников: имя, логин, роль (dropdown для manage), дата входа, статус (active/inactive)</li>
+<li>Crown-бейдж на владельце, dropdown и remove disabled для self и owner</li>
+<li>Demo-мок: <code>admin/src/api/demo/workspace.ts</code></li>
+<li>i18n: ru/en/kk (секция <code>users</code>)</li>
+</ul>
 <p><strong>8-2: Инвайт-система</strong> (PR #408, Issue #399) — ✅ Done</p>
 <p>Миграция: <code>0012</code> — <code>max_uses</code> (nullable) и <code>used_count</code> на <code>workspace_invites</code>.</p>
-<p>Модель <code>WorkspaceInvite</code>:
-- <code>to_dict()</code> — сериализация с <code>is_valid</code>
-- <code>@property is_valid</code> — проверка expiry + max_uses</p>
+<p>Модель <code>WorkspaceInvite</code>:</p>
+<ul>
+<li><code>to_dict()</code> — сериализация с <code>is_valid</code></li>
+<li><code>@property is_valid</code> — проверка expiry + max_uses</li>
+</ul>
 <p>Backend — 5 новых эндпоинтов в <code>app/routers/workspace.py</code>:</p>
 <div class="tw"><table>
 <thead>
@@ -1126,18 +1149,22 @@ Content-Type: application/json
 </tr>
 </tbody>
 </table></div>
-<p>Бизнес-правила:
-- Нельзя создать инвайт на роль "owner"
-- Accept: валидация username (regex <code>^[a-zA-Z0-9_.\-]+$</code>), пароль min 6 символов
-- Rate limit на accept (RATE_LIMIT_AUTH)
-- Accept возвращает JWT — auto-login, redirect на <code>/chat</code>
-- Invite code: <code>secrets.token_urlsafe(32)</code> (256 бит)</p>
-<p>Frontend:
-- <code>InviteDialog.vue</code> — модалка создания инвайта (роль, email, max_uses, expires), копирование URL
-- <code>InviteView.vue</code> — публичная страница <code>/invite/:code</code> (регистрация)
-- Секция "Invites" в <code>UsersView.vue</code> — таблица инвайтов, создание, удаление, копирование ссылки
-- Demo-мок: invite CRUD, info, accept
-- i18n: ru/en/kk (секции <code>invites</code> + <code>invite</code>)</p>
+<p>Бизнес-правила:</p>
+<ul>
+<li>Нельзя создать инвайт на роль "owner"</li>
+<li>Accept: валидация username (regex <code>^[a-zA-Z0-9_.\-]+$</code>), пароль min 6 символов</li>
+<li>Rate limit на accept (RATE_LIMIT_AUTH)</li>
+<li>Accept возвращает JWT — auto-login, redirect на <code>/chat</code></li>
+<li>Invite code: <code>secrets.token_urlsafe(32)</code> (256 бит)</li>
+</ul>
+<p>Frontend:</p>
+<ul>
+<li><code>InviteDialog.vue</code> — модалка создания инвайта (роль, email, max_uses, expires), копирование URL</li>
+<li><code>InviteView.vue</code> — публичная страница <code>/invite/:code</code> (регистрация)</li>
+<li>Секция "Invites" в <code>UsersView.vue</code> — таблица инвайтов, создание, удаление, копирование ссылки</li>
+<li>Demo-мок: invite CRUD, info, accept</li>
+<li>i18n: ru/en/kk (секции <code>invites</code> + <code>invite</code>)</li>
+</ul>
 <p><strong>Этап 8 завершён. Вся RBAC-система (#322) полностью реализована.</strong></p>
 <h3 id="security-фиксы-аудита-pr-418-issue-411">Security-фиксы аудита (PR #418, Issue #411)</h3>
 <p>Быстрые исправления по результатам аудита #315:</p>
@@ -1228,11 +1255,13 @@ Content-Type: application/json
 </tr>
 </tbody>
 </table></div>
-<p><strong>Изменения в логике:</strong>
-- Фильтр видимости: <code>KanbanTask.owner_id == user.id</code> (вместо <code>created_by == username</code>)
-- Проверка владения при редактировании: <code>existing["owner_id"] != user.id</code> (вместо строкового сравнения)
-- Проверка приватности при создании зависимостей: <code>target["owner_id"] != user.id</code>
-- Создание задачи: <code>owner_id=user.id</code> передаётся вместе с <code>created_by=user.username</code></p>
+<p><strong>Изменения в логике:</strong></p>
+<ul>
+<li>Фильтр видимости: <code>KanbanTask.owner_id == user.id</code> (вместо <code>created_by == username</code>)</li>
+<li>Проверка владения при редактировании: <code>existing["owner_id"] != user.id</code> (вместо строкового сравнения)</li>
+<li>Проверка приватности при создании зависимостей: <code>target["owner_id"] != user.id</code></li>
+<li>Создание задачи: <code>owner_id=user.id</code> передаётся вместе с <code>created_by=user.username</code></li>
+</ul>
 <p><strong>GitHub-синхронизированные задачи:</strong> <code>owner_id=NULL</code> (нет локального пользователя), <code>created_by</code> — GitHub username. Эти задачи видны всем (т.к. <code>is_private=False</code>).</p>
 <p><strong>Миграция 0013:</strong> Добавляет колонку + FK + индекс, бэкфиллит <code>owner_id</code> из <code>created_by → users.username</code>.</p>
 <h3 id="gdpr-cascade-delete-pr-426-issue-415">GDPR cascade delete (PR #426, Issue #415)</h3>
@@ -1301,12 +1330,14 @@ Content-Type: application/json
 </tr>
 </tbody>
 </table></div>
-<p><strong>Ключевые решения:</strong>
-- <code>audit_log</code> и <code>payment_log</code> <strong>анонимизируются</strong>, не удаляются — требование бухгалтерского и аудит-учёта
-- Ресурсы (боты, виджеты, провайдеры) <strong>сохраняются</strong> с <code>owner_id=NULL</code> — рабочая конфигурация не теряется
-- Для контактов: <code>user_consents.user_id</code> может быть в разных форматах (<code>"123"</code>, <code>"telegram:123"</code>), удаление пробует все варианты
-- Защита от самоудаления: нельзя удалить текущего пользователя
-- Событие логируется в <code>audit_log</code> <strong>до</strong> удаления данных</p>
+<p><strong>Ключевые решения:</strong></p>
+<ul>
+<li><code>audit_log</code> и <code>payment_log</code> <strong>анонимизируются</strong>, не удаляются — требование бухгалтерского и аудит-учёта</li>
+<li>Ресурсы (боты, виджеты, провайдеры) <strong>сохраняются</strong> с <code>owner_id=NULL</code> — рабочая конфигурация не теряется</li>
+<li>Для контактов: <code>user_consents.user_id</code> может быть в разных форматах (<code>"123"</code>, <code>"telegram:123"</code>), удаление пробует все варианты</li>
+<li>Защита от самоудаления: нельзя удалить текущего пользователя</li>
+<li>Событие логируется в <code>audit_log</code> <strong>до</strong> удаления данных</li>
+</ul>
 <p><strong>Сервис:</strong> <code>app/services/gdpr_service.py</code> — две функции <code>delete_admin_user_data()</code> и <code>delete_contact_data()</code>, возвращают отчёт <code>{table: count}</code>.</p>
 <h3 id="deployment-mode--формализация-в-модели-доступа-pr-428-issue-416">Deployment mode — формализация в модели доступа (PR #428, Issue #416)</h3>
 <p><code>DEPLOYMENT_MODE</code> (full/cloud/local) ограничивает доступ к hardware-модулям ортогонально RBAC-ролям. Три уровня защиты:</p>
@@ -1400,15 +1431,19 @@ Content-Type: application/json
 </tr>
 </tbody>
 </table></div>
-<p><strong>Исключения из паттерна:</strong>
-- <code>ClaudeCodeSession</code> — <code>owner_id</code> NOT NULL, всегда заполнен
-- <code>KanbanTask</code> — всегда <code>owner_id=user.id</code> (включая админов), видимость через <code>is_admin</code> параметр в <code>get_visible_tasks()</code></p>
+<p><strong>Исключения из паттерна:</strong></p>
+<ul>
+<li><code>ClaudeCodeSession</code> — <code>owner_id</code> NOT NULL, всегда заполнен</li>
+<li><code>KanbanTask</code> — всегда <code>owner_id=user.id</code> (включая админов), видимость через <code>is_admin</code> параметр в <code>get_visible_tasks()</code></li>
+</ul>
 <p><strong>Известное ограничение:</strong> админ не может создать приватный ресурс (виден только ему) — всё, что создаёт manage-level пользователь, автоматически shared в workspace. При текущем деплое (один workspace, 1-2 админа) это не проблема.</p>
-<p><strong>Почему оставлено as-is:</strong>
-- Безопасность обеспечена <code>workspace_id</code> (изоляция между тенантами)
-- Утечек между пользователями нет
-- Альтернативы (добавление <code>is_shared</code> или <code>visibility</code> enum) требуют миграции 7 таблиц и изменения ~15 файлов — несоразмерно выгоде
-- При появлении multi-admin сценария с приватными ресурсами — пересмотреть</p>
+<p><strong>Почему оставлено as-is:</strong></p>
+<ul>
+<li>Безопасность обеспечена <code>workspace_id</code> (изоляция между тенантами)</li>
+<li>Утечек между пользователями нет</li>
+<li>Альтернативы (добавление <code>is_shared</code> или <code>visibility</code> enum) требуют миграции 7 таблиц и изменения ~15 файлов — несоразмерно выгоде</li>
+<li>При появлении multi-admin сценария с приватными ресурсами — пересмотреть</li>
+</ul>
 <h3 id="security-фиксы-аудита--csp-pr-422-issue-413">Security-фиксы аудита — CSP (PR #422, Issue #413)</h3>
 <p>JWT хранится в <code>localStorage</code> — доступен любому JS на странице. CSP-заголовок блокирует инъекцию скриптов через XSS, даже если DOMPurify обойдут.</p>
 <p><strong>Content-Security-Policy</strong> добавлен в <code>SecurityHeadersMiddleware</code> (<code>app/security_headers.py</code>):</p>
@@ -1451,10 +1486,12 @@ frame-ancestors 'none'; object-src 'none'; base-uri 'self'
 <p>Существующая XSS-защита (без изменений): все 9 мест с <code>v-html</code> проходят через <code>DOMPurify.sanitize(marked.parse(...))</code>. DOMPurify 3.3.1, marked 17.0.2.</p>
 <h3 id="внешние-контакты--user_identities">Внешние контакты — user_identities</h3>
 <p>Контакты из Telegram, WhatsApp и виджетов автоматически становятся пользователями с привязанными <code>user_identities</code> (миграция <code>0011</code>, PR #370).</p>
-<p><strong>Как работает:</strong>
-- При первом сообщении из канала вызывается <code>find_or_create(provider, provider_uid)</code> → создаётся пользователь с <code>username=NULL, password_hash=NULL, role=contact</code> и запись в <code>user_identities</code>
-- При повторных сообщениях — обновляется <code>last_seen</code> и <code>display_name</code>/<code>metadata</code>
-- Контактные пользователи <strong>не могут</strong> логиниться (<code>get_by_username</code> возвращает <code>None</code> для NULL username)</p>
+<p><strong>Как работает:</strong></p>
+<ul>
+<li>При первом сообщении из канала вызывается <code>find_or_create(provider, provider_uid)</code> → создаётся пользователь с <code>username=NULL, password_hash=NULL, role=contact</code> и запись в <code>user_identities</code></li>
+<li>При повторных сообщениях — обновляется <code>last_seen</code> и <code>display_name</code>/<code>metadata</code></li>
+<li>Контактные пользователи <strong>не могут</strong> логиниться (<code>get_by_username</code> возвращает <code>None</code> для NULL username)</li>
+</ul>
 <p><strong>Точки интеграции:</strong></p>
 <div class="tw"><table>
 <thead>
@@ -1539,15 +1576,19 @@ frame-ancestors 'none'; object-src 'none'; base-uri 'self'
 </tbody>
 </table></div>
 <p>Уникальный constraint: <code>(provider, provider_uid)</code>. Индексы: <code>(user_id)</code>, <code>(provider, provider_uid)</code>.</p>
-<p><strong>Изменения в таблице <code>users</code></strong> (миграция <code>0011</code>):
-- <code>username</code> — стал nullable (contact-only users без логина)
-- <code>password_hash</code> — стал nullable
-- <code>email</code> — новая колонка (VARCHAR(255), nullable, unique)</p>
-<p><strong>Код:</strong>
-- Модель: <code>UserIdentity</code> в <code>db/models.py</code>, связь <code>User.identities</code> (one-to-many)
-- Репозиторий: <code>UserIdentityRepository</code> в <code>db/repositories/user_identity.py</code>
-- Сервис: <code>UserIdentityService</code> в <code>modules/core/service.py</code> (синглтон <code>async_user_identity_manager</code> в <code>db/integration.py</code>)
-- <code>VALID_ROLES</code> в <code>user.py</code>: <code>("guest", "web", "user", "admin", "contact")</code></p>
+<p><strong>Изменения в таблице <code>users</code></strong> (миграция <code>0011</code>):</p>
+<ul>
+<li><code>username</code> — стал nullable (contact-only users без логина)</li>
+<li><code>password_hash</code> — стал nullable</li>
+<li><code>email</code> — новая колонка (VARCHAR(255), nullable, unique)</li>
+</ul>
+<p><strong>Код:</strong></p>
+<ul>
+<li>Модель: <code>UserIdentity</code> в <code>db/models.py</code>, связь <code>User.identities</code> (one-to-many)</li>
+<li>Репозиторий: <code>UserIdentityRepository</code> в <code>db/repositories/user_identity.py</code></li>
+<li>Сервис: <code>UserIdentityService</code> в <code>modules/core/service.py</code> (синглтон <code>async_user_identity_manager</code> в <code>db/integration.py</code>)</li>
+<li><code>VALID_ROLES</code> в <code>user.py</code>: <code>("guest", "web", "user", "admin", "contact")</code></li>
+</ul>
 <h2 id="статус-миграции-эндпоинтов">Статус миграции эндпоинтов</h2>
 <p>Миграция роутеров с legacy <code>get_current_user</code> / <code>require_admin</code> на <code>require_permission()</code> + <code>user_has_level()</code>.</p>
 <div class="tw"><table>
@@ -2111,13 +2152,15 @@ frame-ancestors 'none'; object-src 'none'; base-uri 'self'
 </table></div>
 <p>7 публичных эндпоинтов без авторизации: GET/POST consent grant/grant-bulk/grant-required (виджеты/боты), GET privacy-policy, GET terms, GET consent-types.</p>
 <h3 id="authpy--инфраструктурный-роутер">auth.py — инфраструктурный роутер</h3>
-<p>9 эндпоинтов. С PR #366:
-- <code>POST /login</code> — передаёт <code>workspace_id=1</code> в <code>create_session()</code>
-- <code>GET /me</code> — возвращает <code>workspace_id</code> в ответе
-- <code>PUT /profile</code> — использует <code>require_permission("settings", "edit")</code> Depends
-- <code>POST /change-password</code> — использует <code>require_permission("settings", "edit")</code> Depends, передаёт <code>workspace_id</code> в новый токен, rate-limit <code>RATE_LIMIT_AUTH</code> (PR #418)
-- <code>DELETE /sessions/{jti}</code> — inline <code>level_gte(user.permissions.get("users", ""), "manage")</code>
-- Остальные (<code>GET /sessions</code>, <code>GET /permissions</code>, <code>GET /status</code>, <code>GET /profile</code>) — <code>get_current_user</code> без RBAC-gate</p>
+<p>9 эндпоинтов. С PR #366:</p>
+<ul>
+<li><code>POST /login</code> — передаёт <code>workspace_id=1</code> в <code>create_session()</code></li>
+<li><code>GET /me</code> — возвращает <code>workspace_id</code> в ответе</li>
+<li><code>PUT /profile</code> — использует <code>require_permission("settings", "edit")</code> Depends</li>
+<li><code>POST /change-password</code> — использует <code>require_permission("settings", "edit")</code> Depends, передаёт <code>workspace_id</code> в новый токен, rate-limit <code>RATE_LIMIT_AUTH</code> (PR #418)</li>
+<li><code>DELETE /sessions/{jti}</code> — inline <code>level_gte(user.permissions.get("users", ""), "manage")</code></li>
+<li>Остальные (<code>GET /sessions</code>, <code>GET /permissions</code>, <code>GET /status</code>, <code>GET /profile</code>) — <code>get_current_user</code> без RBAC-gate</li>
+</ul>
 <h3 id="матрица-прав-roles-rolespy">Матрица прав roles (roles.py)</h3>
 <div class="tw"><table>
 <thead>
@@ -2179,9 +2222,11 @@ frame-ancestors 'none'; object-src 'none'; base-uri 'self'
 { path: '/llm', meta: { module: 'llm' } }  // minLevel по умолчанию = 'view'
 { path: '/settings', meta: {} }              // без module-gate (self-service)
 </code></pre>
-<p>Navigation guard проверяет:
-1. <code>localOnly</code> + <code>isCloudMode</code> → redirect на <code>/chat</code>
-2. <code>module</code> → <code>permissions[module]</code> ≥ <code>minLevel</code> (по умолчанию <code>view</code>)</p>
+<p>Navigation guard проверяет:</p>
+<ol>
+<li><code>localOnly</code> + <code>isCloudMode</code> → redirect на <code>/chat</code></li>
+<li><code>module</code> → <code>permissions[module]</code> ≥ <code>minLevel</code> (по умолчанию <code>view</code>)</li>
+</ol>
 <h3 id="навигация-accordionnavvue">Навигация (<code>AccordionNav.vue</code>)</h3>
 <p>Nav items используют <code>module</code>/<code>minLevel</code>/<code>localOnly</code> — фильтруются через <code>isVisible()</code>:</p>
 <pre><code class="language-typescript">function isVisible(item: { module?: string; minLevel?: string; localOnly?: boolean }): boolean {
@@ -2354,7 +2399,7 @@ async def delete_session(jti: str, user: User = Depends(get_current_user)):
 </tbody>
 </table></div>
 <hr />
-<p>← <a href="/docs/settings/">Settings (Настройки)</a> | <a href="/docs/">Обзор</a> | <a href="/docs/api-reference/">API Reference (Справочник API)</a> →</p></div><nav class="pn" aria-label="Соседние страницы"><a href="/docs/data-privacy/"><small>← Назад</small>Data Privacy (Конфиденциальность данных)</a><a class="nx" href="/docs/installation/"><small>Дальше →</small>Установка AI Secretary System</a></nav><aside class="dcta">
+<p>← <a href="/docs/settings/">Настройки</a> | <a href="/docs/">Обзор</a> | <a href="/docs/api-reference/">Справочник API</a> →</p></div><nav class="pn" aria-label="Соседние страницы"><a href="/docs/data-privacy/"><small>← Назад</small>Конфиденциальность данных</a><a class="nx" href="/docs/installation/"><small>Дальше →</small>Установка Секретарь24</a></nav><aside class="dcta">
   <h2>Попробуйте Секретарь24</h2>
   <p>Откройте рабочую админку на тестовых данных без регистрации или закажите установку на ваш сервер за один рабочий день.</p>
   <div class="cta"><a class="btn p" href="/admin/#/demo">Демо админки</a><a class="btn" href="/#lead">Установим за 5 000 ₽</a></div>

@@ -2,7 +2,7 @@
 <html lang="ru" data-skin="dark"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Troubleshooting (Решение проблем) — документация Секретарь24</title>
+<title>Решение проблем — документация Секретарь24</title>
 <meta name="description" content="Часто встречающиеся проблемы, их причины и способы устранения. Документация Секретарь24 — ИИ-секретаря с открытым кодом.">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <link rel="canonical" href="https://ai-sekretar24.ru/docs/troubleshooting/">
@@ -10,14 +10,22 @@
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Секретарь24">
-<meta property="og:title" content="Troubleshooting (Решение проблем) — документация Секретарь24">
+<meta property="og:title" content="Решение проблем — документация Секретарь24">
 <meta property="og:description" content="Часто встречающиеся проблемы, их причины и способы устранения. Документация Секретарь24 — ИИ-секретаря с открытым кодом.">
 <meta property="og:url" content="https://ai-sekretar24.ru/docs/troubleshooting/">
 <meta property="og:image" content="https://ai-sekretar24.ru/og-image.png">
+<meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Секретарь24 — ИИ-секретарь с открытым кодом">
 <meta property="og:locale" content="ru_RU">
+<meta property="article:published_time" content="2026-02-11">
+<meta property="article:modified_time" content="2026-03-04">
+<meta property="article:section" content="Справка">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Решение проблем — документация Секретарь24">
+<meta name="twitter:description" content="Часто встречающиеся проблемы, их причины и способы устранения. Документация Секретарь24 — ИИ-секретаря с открытым кодом.">
+<meta name="twitter:image" content="https://ai-sekretar24.ru/og-image.png">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -25,10 +33,13 @@
   {
    "@type": "TechArticle",
    "@id": "https://ai-sekretar24.ru/docs/troubleshooting/#article",
-   "headline": "Troubleshooting (Решение проблем)",
+   "headline": "Решение проблем",
+   "name": "Решение проблем — документация Секретарь24",
    "description": "Часто встречающиеся проблемы, их причины и способы устранения. Документация Секретарь24 — ИИ-секретаря с открытым кодом.",
    "inLanguage": "ru",
    "url": "https://ai-sekretar24.ru/docs/troubleshooting/",
+   "mainEntityOfPage": "https://ai-sekretar24.ru/docs/troubleshooting/",
+   "datePublished": "2026-02-11",
    "dateModified": "2026-03-04",
    "image": "https://ai-sekretar24.ru/og-image.png",
    "author": {
@@ -62,7 +73,7 @@
     {
      "@type": "ListItem",
      "position": 3,
-     "name": "Troubleshooting (Решение проблем)",
+     "name": "Решение проблем",
      "item": "https://ai-sekretar24.ru/docs/troubleshooting/"
     }
    ]
@@ -106,8 +117,8 @@ try{if(localStorage.getItem('cookie_ok')==='1')window.__ymStart()}catch(e){}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Manrope,Inter,sans-serif;line-height:1.08;margin:0;letter-spacing:-.01em}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,Inter-fb,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Manrope,Manrope-fb,Inter,Inter-fb,sans-serif;line-height:1.08;margin:0;letter-spacing:-.01em}
 h1{font-size:clamp(34px,5.2vw,54px);font-weight:800}
 h2{font-size:clamp(28px,3.8vw,42px);font-weight:800}
 h3{font-size:19px;font-weight:700;line-height:1.25}
@@ -116,12 +127,16 @@ a{color:var(--pri2)}
 /* свои шрифты (site/v2/fonts, OFL): variable WOFF2, латиница + вся кириллица, ₽ и ₸ — без Google Fonts */
 @font-face{font-family:Inter;src:url(/fonts/inter.woff2) format('woff2');font-weight:400 600;font-display:swap}
 @font-face{font-family:Manrope;src:url(/fonts/manrope.woff2) format('woff2');font-weight:600 800;font-display:swap}
+/* запасные шрифты с метриками Inter/Manrope (fontTools по нашим woff2 против Arial/Liberation Sans):
+   пока грузится свой шрифт, строки уже стоят на месте — подмена не сдвигает вёрстку (CLS) */
+@font-face{font-family:Inter-fb;src:local('Arial'),local('Liberation Sans'),local('Helvetica');size-adjust:106.87%;ascent-override:90.65%;descent-override:22.57%;line-gap-override:0%}
+@font-face{font-family:Manrope-fb;src:local('Arial Bold'),local('Liberation Sans Bold'),local('Arial'),local('Liberation Sans');size-adjust:104.78%;ascent-override:101.74%;descent-override:28.63%;line-gap-override:0%}
 :root{--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace}
 code,.mono{font-family:var(--mono)}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
 section{padding:88px 0;border-top:1px solid var(--line)}
 .lead{color:var(--mut);font-size:18px;max-width:64ch}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:10px;font:600 16px Inter,sans-serif;text-decoration:none;border:1px solid var(--line2);color:var(--ink);background:var(--bg2);cursor:pointer;transition:.15s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:10px;font:600 16px Inter,Inter-fb,sans-serif;text-decoration:none;border:1px solid var(--line2);color:var(--ink);background:var(--bg2);cursor:pointer;transition:.15s}
 .btn:hover{border-color:var(--pri)}
 .btn:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--pri2);outline-offset:2px}
 .btn.p{background:var(--pri);border-color:var(--pri);color:var(--onp)}
@@ -137,15 +152,15 @@ section{padding:88px 0;border-top:1px solid var(--line)}
 /* nav */
 nav{position:sticky;top:0;z-index:5;background:var(--nav);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;align-items:center;gap:16px;height:64px}
-.logo{display:flex;align-items:center;gap:10px;font:800 19px Manrope,sans-serif;color:var(--ink);text-decoration:none;margin-right:auto;white-space:nowrap}
+.logo{display:flex;align-items:center;gap:10px;font:800 19px Manrope,Manrope-fb,sans-serif;color:var(--ink);text-decoration:none;margin-right:auto;white-space:nowrap}
 .logo svg{width:30px;height:30px;fill:var(--pri)}
 nav .links{display:flex;gap:20px}
 nav .links a{color:var(--mut);text-decoration:none;font-size:15px}
 nav .links a:hover{color:var(--ink)}
 nav .btn{min-height:40px;padding:0 14px;font-size:15px}
 .seg{display:flex;border:1px solid var(--line2);border-radius:9px;overflow:hidden}
-.seg button{background:none;border:0;color:var(--mut);font:600 13px Inter,sans-serif;min-width:36px;height:36px;padding:0 8px;cursor:pointer}
-.seg a{display:grid;place-items:center;color:var(--mut);font:600 13px Inter,sans-serif;min-width:36px;height:36px;padding:0 8px;text-decoration:none}
+.seg button{background:none;border:0;color:var(--mut);font:600 13px Inter,Inter-fb,sans-serif;min-width:36px;height:36px;padding:0 8px;cursor:pointer}
+.seg a{display:grid;place-items:center;color:var(--mut);font:600 13px Inter,Inter-fb,sans-serif;min-width:36px;height:36px;padding:0 8px;text-decoration:none}
 .seg a[aria-current=page]{background:var(--pri);color:var(--onp)}
 .tbtn{width:40px;height:40px;flex:none;display:grid;place-items:center;border:1px solid var(--line2);border-radius:9px;background:none;color:var(--ink);cursor:pointer}
 .tbtn:hover{border-color:var(--pri)}
@@ -198,7 +213,7 @@ nav.open .mnav{display:block}
 /* flow */
 .flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:40px}
 .flow div{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:20px;position:relative}
-.flow b{display:block;font:700 17px Manrope,sans-serif;margin-bottom:6px}
+.flow b{display:block;font:700 17px Manrope,Manrope-fb,sans-serif;margin-bottom:6px}
 .flow p{color:var(--mut);font-size:15px}
 .flow div:not(:last-child)::after{content:"→";position:absolute;right:-12px;top:50%;transform:translate(50%,-50%);color:var(--pri2);font-size:20px;z-index:1}
 @media(max-width:860px){.flow{grid-template-columns:minmax(0,1fr)}.flow div:not(:last-child)::after{content:"↓";right:50%;top:auto;bottom:-12px;transform:translate(50%,50%)}}
@@ -254,7 +269,7 @@ ul.ch li::before{content:"";position:absolute;left:0;top:5px;width:18px;height:1
 .term .c{color:#7c8ba1}
 .req{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
 .req div{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:16px}
-.req b{display:block;font:700 16px Manrope,sans-serif;margin-bottom:6px}
+.req b{display:block;font:700 16px Manrope,Manrope-fb,sans-serif;margin-bottom:6px}
 .req p{font-size:14px;color:var(--mut)}
 .req strong{color:var(--ink)}
 @media(max-width:520px){.req{grid-template-columns:minmax(0,1fr)}}
@@ -278,7 +293,7 @@ ul.ch li::before{content:"";position:absolute;left:0;top:5px;width:18px;height:1
 @media(max-width:900px){.plans{grid-template-columns:minmax(0,1fr)}}
 .pl{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:14px}
 .pl.hl{border-color:var(--pri);box-shadow:0 0 0 1px var(--pri),0 20px 60px color-mix(in srgb,var(--pri) 15%,transparent)}
-.pr{font:800 40px Manrope,sans-serif;line-height:1}
+.pr{font:800 40px Manrope,Manrope-fb,sans-serif;line-height:1}
 .pr small{font-size:16px;color:var(--mut);font-weight:600}
 .pl p{color:var(--mut);font-size:15px}
 .pl ul.ch{margin:4px 0 8px;flex:1}
@@ -287,7 +302,7 @@ ul.ch li::before{content:"";position:absolute;left:0;top:5px;width:18px;height:1
 /* form */
 form{display:grid;gap:12px}
 label{font-size:14px;color:var(--mut);display:grid;gap:6px}
-input,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line2);border-radius:10px;min-height:48px;padding:0 14px;width:100%}
+input,select{font:16px Inter,Inter-fb,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line2);border-radius:10px;min-height:48px;padding:0 14px;width:100%}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .ok{display:none;padding:18px;border-radius:12px;background:rgba(34,197,94,.14);border:1px solid rgba(34,197,94,.4)}
 .ok.on{display:block}
@@ -343,7 +358,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 .docs{display:grid;grid-template-columns:250px minmax(0,1fr) 220px;gap:40px;padding:36px 20px 72px;max-width:1240px;margin:0 auto}
 .side{position:sticky;top:84px;align-self:start;max-height:calc(100vh - 100px);overflow-y:auto;font-size:14px;padding-right:6px}
 .side summary{display:none}
-.side b{display:block;margin:18px 0 6px;color:var(--ink);font:700 13px Manrope,Inter,sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.side b{display:block;margin:18px 0 6px;color:var(--ink);font:700 13px Manrope,Manrope-fb,Inter,Inter-fb,sans-serif;text-transform:uppercase;letter-spacing:.04em}
 .side b:first-of-type{margin-top:0}
 .side a{display:block;padding:5px 10px;border-radius:7px;color:var(--mut);text-decoration:none;line-height:1.35}
 .side a:hover{color:var(--ink);background:var(--bg2)}
@@ -360,7 +375,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 .prose>*+*{margin-top:16px}
 .prose h2{font-size:26px;margin-top:44px;color:var(--ink);scroll-margin-top:80px}
 .prose h3{font-size:19px;margin-top:30px;color:var(--ink);scroll-margin-top:80px}
-.prose h4{font:700 16px Manrope,Inter,sans-serif;margin-top:22px;color:var(--ink)}
+.prose h4{font:700 16px Manrope,Manrope-fb,Inter,Inter-fb,sans-serif;margin-top:22px;color:var(--ink)}
 .prose strong{color:var(--ink)}
 .prose ul,.prose ol{padding-left:22px}.prose li+li{margin-top:6px}
 .prose code{font-size:.88em;background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
@@ -421,13 +436,15 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
   <a href="/docs/" aria-current="page">Документация</a>
   <div class="cta"><a class="btn" href="/admin/#/login">Войти</a><a class="btn p" href="/admin/#/demo">Демо админки</a></div>
 </div></nav>
-<main class="docs"><nav class="side" aria-label="Разделы документации"><details><summary>Разделы документации</summary><div><b>Главная</b><a href="/docs/">Обзор</a><a href="/docs/architecture/">Architecture (Архитектура)</a><a href="/docs/landing-site/">Landing Site (site/v2/)</a><b>Мониторинг</b><a href="/docs/dashboard/">Dashboard (Главная панель)</a><a href="/docs/monitoring/">Monitoring (Мониторинг)</a><a href="/docs/services/">Services (Сервисы)</a><a href="/docs/audit/">Audit (Аудит)</a><a href="/docs/usage/">Usage (Статистика)</a><b>ИИ и модели</b><a href="/docs/llm/">LLM (Языковые модели)</a><a href="/docs/tts/">TTS (Синтез речи)</a><a href="/docs/models/">Models (Модели)</a><a href="/docs/finetune/">Finetune (Дообучение)</a><a href="/docs/personas/">Personas (Персоны ассистента)</a><a href="/docs/prompts/">Prompts (Системные промпты)</a><b>Каналы</b><a href="/docs/chat/">Чаты с Ассистентами (Chats with Assistants)</a><a href="/docs/chat-sharing/">Chat Sharing (Совместный доступ к чатам)</a><a href="/docs/telegram/">Telegram (Боты)</a><a href="/docs/workroom/">Рабочее пространство в Telegram</a><a href="/docs/whatsapp/">WhatsApp (Боты)</a><a href="/docs/widget/">Widget (Веб-виджеты)</a><a href="/docs/mobile-app/">Mobile App (Мобильное приложение)</a><a href="/docs/gsm/">GSM Телефония</a><b>Бизнес</b><a href="/docs/kp/">КП — коммерческие предложения из переписки</a><a href="/docs/faq/">FAQ (Быстрые ответы)</a><a href="/docs/sales/">Sales (Воронка продаж)</a><a href="/docs/crm/">CRM (amoCRM)</a><a href="/docs/woocommerce/">WooCommerce (Интеграция)</a><a href="/docs/product-search/">Единый поиск товара</a><a href="/docs/payments/">Payments (Платежи)</a><a href="/docs/kanban/">Kanban (Задачи)</a><b>Система</b><a href="/docs/users/">Users (Управление пользователями)</a><a href="/docs/settings/">Settings (Настройки)</a><a href="/docs/backup/">Backup (Резервное копирование)</a><a href="/docs/wiki-rag/">Wiki RAG (База знаний)</a><a href="/docs/deployment-profiles/">Deployment Profiles (Профили развёртывания)</a><a href="/docs/internet-access/">Доступ из интернета (секретарь на своём компьютере)</a><b>Интеграции</b><a href="/docs/cloud-llm-providers/">Cloud LLM Providers (Облачные провайдеры)</a><a href="/docs/claude-code/">Claude Code (Web UI)</a><a href="/docs/vector-search/">Vector Search (Векторный поиск)</a><a href="/docs/vless-proxy/">VLESS Proxy (Прокси для Gemini)</a><b>Безопасность</b><a href="/docs/registration/">Регистрация и восстановление доступа</a><a href="/docs/data-privacy/">Data Privacy (Конфиденциальность данных)</a><a href="/docs/rbac/">RBAC (Роли и права доступа)</a><b>Справка</b><a href="/docs/installation/">Установка AI Secretary System</a><a href="/docs/cloud-ai-training/">Cloud AI — Датасет и обучение облачных ИИ</a><a href="/docs/response-pipeline/">Response Pipeline (Цепочка ответов)</a><a href="/docs/api-reference/">API Reference (Справочник API)</a><a href="/docs/troubleshooting/" aria-current="page">Troubleshooting (Решение проблем)</a><b>Ещё</b><a href="/docs/agentic-rag/">Agentic RAG (Умный поиск по базе знаний)</a><a href="/docs/database/">Database (База данных)</a><a href="/docs/tasks/">Tasks (Задачи)</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/">Секретарь24</a> › <a href="/docs/">Документация</a> › <span>Troubleshooting (Решение проблем)</span></div><h1>Troubleshooting (Решение проблем)</h1><p class="upd">Обновлено 04.03.2026</p><div class="prose"><p>Часто встречающиеся проблемы, их причины и способы устранения.</p>
+<main class="docs"><nav class="side" aria-label="Разделы документации"><details><summary>Разделы документации</summary><div><b>Главная</b><a href="/docs/">Обзор</a><a href="/docs/architecture/">Архитектура системы</a><a href="/docs/landing-site/">Лендинг: устройство и сборка</a><b>Мониторинг</b><a href="/docs/dashboard/">Главная панель</a><a href="/docs/monitoring/">Мониторинг сервера</a><a href="/docs/services/">Сервисы системы</a><a href="/docs/audit/">Журнал аудита</a><a href="/docs/usage/">Статистика и лимиты</a><b>ИИ и модели</b><a href="/docs/llm/">Языковые модели</a><a href="/docs/tts/">Синтез речи и голоса</a><a href="/docs/models/">Локальные модели</a><a href="/docs/finetune/">Дообучение моделей (LoRA)</a><a href="/docs/personas/">Персоны ассистента</a><a href="/docs/prompts/">Системные промпты</a><b>Каналы</b><a href="/docs/chat/">Чаты с ассистентами</a><a href="/docs/chat-sharing/">Совместный доступ к чатам</a><a href="/docs/telegram/">Telegram-боты</a><a href="/docs/workroom/">Рабочее пространство в Telegram</a><a href="/docs/whatsapp/">WhatsApp-боты</a><a href="/docs/widget/">Чат-виджет для сайта</a><a href="/docs/mobile-app/">Мобильное приложение</a><a href="/docs/gsm/">GSM-телефония</a><b>Бизнес</b><a href="/docs/kp/">КП — коммерческие предложения из переписки</a><a href="/docs/faq/">Быстрые ответы (FAQ)</a><a href="/docs/sales/">Воронка продаж в Telegram</a><a href="/docs/crm/">CRM и amoCRM</a><a href="/docs/woocommerce/">Интеграция с WooCommerce</a><a href="/docs/product-search/">Единый поиск товара</a><a href="/docs/payments/">Приём платежей в ботах</a><a href="/docs/kanban/">Канбан-доска задач</a><b>Система</b><a href="/docs/users/">Пользователи и приглашения</a><a href="/docs/settings/">Настройки</a><a href="/docs/backup/">Резервное копирование и перенос настроек</a><a href="/docs/wiki-rag/">База знаний (RAG)</a><a href="/docs/deployment-profiles/">Профили развёртывания</a><a href="/docs/internet-access/">Доступ из интернета (секретарь на своём компьютере)</a><b>Интеграции</b><a href="/docs/cloud-llm-providers/">Облачные языковые модели</a><a href="/docs/claude-code/">Claude Code в админке</a><a href="/docs/vector-search/">Векторный поиск</a><a href="/docs/vless-proxy/">Прокси VLESS для Gemini</a><b>Безопасность</b><a href="/docs/registration/">Регистрация и восстановление доступа</a><a href="/docs/data-privacy/">Конфиденциальность данных</a><a href="/docs/rbac/">Роли и права доступа</a><b>Справка</b><a href="/docs/installation/">Установка Секретарь24</a><a href="/docs/cloud-ai-training/">Облачный ИИ: датасет и обучение</a><a href="/docs/response-pipeline/">Как ассистент формирует ответ</a><a href="/docs/api-reference/">Справочник API</a><a href="/docs/troubleshooting/" aria-current="page">Решение проблем</a><b>Ещё</b><a href="/docs/agentic-rag/">Агентный поиск по базе знаний</a><a href="/docs/database/">База данных</a><a href="/docs/tasks/">Задачи: канбан и диаграмма Ганта</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/">Секретарь24</a> › <a href="/docs/">Документация</a> › <span>Решение проблем</span></div><h1>Решение проблем</h1><p class="upd">Обновлено 04.03.2026</p><div class="prose"><p>Часто встречающиеся проблемы, их причины и способы устранения.</p>
 <h2 id="vllm--llm">vLLM / LLM</h2>
 <h3 id="vllm-не-запускается">vLLM не запускается</h3>
-<p><strong>Симптомы:</strong>
-- Ошибка "CUDA out of memory"
-- Контейнер vllm падает при старте
-- Таймаут при обращении к vLLM API</p>
+<p><strong>Симптомы:</strong></p>
+<ul>
+<li>Ошибка "CUDA out of memory"</li>
+<li>Контейнер vllm падает при старте</li>
+<li>Таймаут при обращении к vLLM API</li>
+</ul>
 <p><strong>Причины и решения:</strong></p>
 <div class="tw"><table>
 <thead>
@@ -463,10 +480,12 @@ docker logs ai-secretary-vllm
 curl http://localhost:11434/v1/models
 </code></pre>
 <h3 id="cloud-llm-не-отвечает">Cloud LLM не отвечает</h3>
-<p><strong>Симптомы:</strong>
-- Таймаут при запросе к облачному провайдеру
-- Ошибка "API key invalid"
-- 429 Too Many Requests</p>
+<p><strong>Симптомы:</strong></p>
+<ul>
+<li>Таймаут при запросе к облачному провайдеру</li>
+<li>Ошибка "API key invalid"</li>
+<li>429 Too Many Requests</li>
+</ul>
 <p><strong>Решения:</strong></p>
 <div class="tw"><table>
 <thead>
@@ -486,7 +505,7 @@ curl http://localhost:11434/v1/models
 </tr>
 <tr>
 <td>Gemini заблокирован</td>
-<td>Настройте VLESS прокси (см. <a href="/docs/vless-proxy/">VLESS Proxy (Прокси для Gemini)</a>)</td>
+<td>Настройте VLESS прокси (см. <a href="/docs/vless-proxy/">Прокси VLESS для Gemini</a>)</td>
 </tr>
 <tr>
 <td>Превышен лимит</td>
@@ -500,20 +519,26 @@ curl -X POST http://localhost:8002/admin/cloud-llm/test/1 \
   -H &quot;Authorization: Bearer &lt;token&gt;&quot;
 </code></pre>
 <h3 id="медленные-ответы-от-llm">Медленные ответы от LLM</h3>
-<p><strong>Причины:</strong>
-- Модель слишком большая (&gt;7B параметров)
-- GPU загружен другими задачами
-- Высокая температура / max_tokens</p>
-<p><strong>Решения:</strong>
-1. Переключитесь на более быструю модель (Qwen2.5-3B вместо 7B)
-2. Проверьте GPU utilization в Admin Panel → Monitoring
-3. Уменьшите <code>max_tokens</code> в настройках LLM (2048 → 1024)
-4. Снизьте <code>temperature</code> для более предсказуемых ответов</p>
+<p><strong>Причины:</strong></p>
+<ul>
+<li>Модель слишком большая (&gt;7B параметров)</li>
+<li>GPU загружен другими задачами</li>
+<li>Высокая температура / max_tokens</li>
+</ul>
+<p><strong>Решения:</strong></p>
+<ol>
+<li>Переключитесь на более быструю модель (Qwen2.5-3B вместо 7B)</li>
+<li>Проверьте GPU utilization в Admin Panel → Monitoring</li>
+<li>Уменьшите <code>max_tokens</code> в настройках LLM (2048 → 1024)</li>
+<li>Снизьте <code>temperature</code> для более предсказуемых ответов</li>
+</ol>
 <h2 id="tts-синтез-речи">TTS (синтез речи)</h2>
 <h3 id="xtts-ошибка-cuda">XTTS ошибка CUDA</h3>
-<p><strong>Симптомы:</strong>
-- "RuntimeError: CUDA error: no kernel image is available"
-- TTS не работает после переключения на XTTS</p>
+<p><strong>Симптомы:</strong></p>
+<ul>
+<li>"RuntimeError: CUDA error: no kernel image is available"</li>
+<li>TTS не работает после переключения на XTTS</li>
+</ul>
 <p><strong>Причина:</strong> XTTS требует GPU с Compute Capability &gt;= 7.0</p>
 <div class="tw"><table>
 <thead>
@@ -548,10 +573,12 @@ curl -X POST http://localhost:8002/admin/cloud-llm/test/1 \
 </table></div>
 <p><strong>Решение:</strong> Переключитесь на OpenVoice или Piper в Admin Panel → Services → TTS</p>
 <h3 id="нет-звука-в-чате">Нет звука в чате</h3>
-<p><strong>Проверка:</strong>
-1. Admin Panel → Services → TTS → выберите TTS engine (XTTS, OpenVoice, Piper)
-2. Admin Panel → Services → TTS → выберите voice preset
-3. Протестируйте голос: введите текст → "Test Voice"</p>
+<p><strong>Проверка:</strong></p>
+<ol>
+<li>Admin Panel → Services → TTS → выберите TTS engine (XTTS, OpenVoice, Piper)</li>
+<li>Admin Panel → Services → TTS → выберите voice preset</li>
+<li>Протестируйте голос: введите текст → "Test Voice"</li>
+</ol>
 <p><strong>Возможные причины:</strong></p>
 <div class="tw"><table>
 <thead>
@@ -576,20 +603,26 @@ curl -X POST http://localhost:8002/admin/cloud-llm/test/1 \
 </tbody>
 </table></div>
 <h3 id="gpu-out-of-memory-при-tts">GPU out of memory при TTS</h3>
-<p><strong>Симптомы:</strong>
-- XTTS работает, но через время падает с OOM
-- После синтеза нескольких аудио система зависает</p>
+<p><strong>Симптомы:</strong></p>
+<ul>
+<li>XTTS работает, но через время падает с OOM</li>
+<li>После синтеза нескольких аудио система зависает</li>
+</ul>
 <p><strong>Причина:</strong> vLLM (50%, ~6GB) + XTTS (~5GB) не помещаются в 12GB GPU</p>
-<p><strong>Решения:</strong>
-1. Используйте XTTS только для коротких фраз (&lt;100 символов)
-2. Переключитесь на Piper (работает на CPU, 0 GPU памяти)
-3. Уменьшите vLLM <code>gpu_memory_utilization</code> до 0.4 в <code>docker-compose.yml</code>
-4. Используйте OpenVoice (требует меньше GPU памяти)</p>
+<p><strong>Решения:</strong></p>
+<ol>
+<li>Используйте XTTS только для коротких фраз (&lt;100 символов)</li>
+<li>Переключитесь на Piper (работает на CPU, 0 GPU памяти)</li>
+<li>Уменьшите vLLM <code>gpu_memory_utilization</code> до 0.4 в <code>docker-compose.yml</code></li>
+<li>Используйте OpenVoice (требует меньше GPU памяти)</li>
+</ol>
 <h2 id="telegram-боты">Telegram боты</h2>
 <h3 id="бот-не-запускается">Бот не запускается</h3>
-<p><strong>Симптомы:</strong>
-- Статус "stopped" в Admin Panel → Telegram Bots
-- Ошибка в логах: "Unauthorized"</p>
+<p><strong>Симптомы:</strong></p>
+<ul>
+<li>Статус "stopped" в Admin Panel → Telegram Bots</li>
+<li>Ошибка в логах: "Unauthorized"</li>
+</ul>
 <p><strong>Проверка:</strong></p>
 <pre><code class="language-bash"># Логи бота (ID из админки)
 cat logs/telegram_bot_1.log
@@ -651,9 +684,11 @@ curl -X POST http://localhost:8002/admin/telegram/bots/1/test \
 </ol>
 <h2 id="виджеты">Виджеты</h2>
 <h3 id="виджет-не-отображается-на-сайте">Виджет не отображается на сайте</h3>
-<p><strong>Симптомы:</strong>
-- Скрипт <code>ai-chat-widget.js</code> загружается, но иконка не появляется
-- Консоль браузера: "Widget instance disabled"</p>
+<p><strong>Симптомы:</strong></p>
+<ul>
+<li>Скрипт <code>ai-chat-widget.js</code> загружается, но иконка не появляется</li>
+<li>Консоль браузера: "Widget instance disabled"</li>
+</ul>
 <p><strong>Причины:</strong></p>
 <div class="tw"><table>
 <thead>
@@ -682,9 +717,11 @@ curl -X POST http://localhost:8002/admin/telegram/bots/1/test \
 # Ответ: {&quot;enabled&quot;: true, &quot;name&quot;: &quot;My Widget&quot;}
 </code></pre>
 <h3 id="cors-ошибки">CORS ошибки</h3>
-<p><strong>Симптомы:</strong>
-- Браузер блокирует запросы к API
-- Ошибка "Access-Control-Allow-Origin"</p>
+<p><strong>Симптомы:</strong></p>
+<ul>
+<li>Браузер блокирует запросы к API</li>
+<li>Ошибка "Access-Control-Allow-Origin"</li>
+</ul>
 <p><strong>Решение:</strong> <code>ai-chat-widget.js</code> автоматически добавляет заголовок <code>Access-Control-Allow-Origin: *</code>. Если проблема сохраняется:</p>
 <ol>
 <li>Проверьте, что используете актуальную версию виджета</li>
@@ -693,10 +730,12 @@ curl -X POST http://localhost:8002/admin/telegram/bots/1/test \
 </ol>
 <h2 id="amocrm">amoCRM</h2>
 <h3 id="не-удаётся-подключиться-к-amocrm">Не удаётся подключиться к amoCRM</h3>
-<p><strong>Симптомы:</strong>
-- OAuth redirect не работает
-- Ошибка "invalid_client"
-- Таймаут при тесте подключения</p>
+<p><strong>Симптомы:</strong></p>
+<ul>
+<li>OAuth redirect не работает</li>
+<li>Ошибка "invalid_client"</li>
+<li>Таймаут при тесте подключения</li>
+</ul>
 <p><strong>Решения:</strong></p>
 <div class="tw"><table>
 <thead>
@@ -720,14 +759,18 @@ curl -X POST http://localhost:8002/admin/telegram/bots/1/test \
 </tr>
 </tbody>
 </table></div>
-<p><strong>Для частных интеграций:</strong>
-1. Получите код авторизации из настроек интеграции в amoCRM
-2. Вставьте в Admin Panel → Services → amoCRM → "Authorization Code"
-3. Нажмите "Сохранить" — система обменяет код на токены</p>
+<p><strong>Для частных интеграций:</strong></p>
+<ol>
+<li>Получите код авторизации из настроек интеграции в amoCRM</li>
+<li>Вставьте в Admin Panel → Services → amoCRM → "Authorization Code"</li>
+<li>Нажмите "Сохранить" — система обменяет код на токены</li>
+</ol>
 <h3 id="docker-не-видит-amocrm-vpn-на-хосте">Docker не видит amoCRM (VPN на хосте)</h3>
-<p><strong>Симптомы:</strong>
-- amoCRM API доступен с хоста, но не из Docker контейнера
-- Ошибка "Connection timeout"</p>
+<p><strong>Симптомы:</strong></p>
+<ul>
+<li>amoCRM API доступен с хоста, но не из Docker контейнера</li>
+<li>Ошибка "Connection timeout"</li>
+</ul>
 <p><strong>Причина:</strong> VPN настроен только на хосте, Docker bridge не имеет доступа</p>
 <p><strong>Решение:</strong> Запустите прокси на хосте</p>
 <ol>
@@ -749,9 +792,11 @@ curl -X POST http://localhost:8002/admin/telegram/bots/1/test \
 <p>Теперь все запросы к amoCRM будут идти через хост-прокси с доступом к VPN.</p>
 <h2 id="docker">Docker</h2>
 <h3 id="modulenotfounderror-при-запуске-контейнера">ModuleNotFoundError при запуске контейнера</h3>
-<p><strong>Симптомы:</strong>
-- Контейнер падает сразу после старта
-- Ошибка: <code>ModuleNotFoundError: No module named 'modules'</code> или <code>No module named 'modules.claude_code.router'</code></p>
+<p><strong>Симптомы:</strong></p>
+<ul>
+<li>Контейнер падает сразу после старта</li>
+<li>Ошибка: <code>ModuleNotFoundError: No module named 'modules'</code> или <code>No module named 'modules.claude_code.router'</code></li>
+</ul>
 <p><strong>Причина:</strong> Директории <code>modules/</code> и <code>whatsapp_bot/</code> отсутствуют в Docker образе — не прописаны в <code>COPY</code> инструкциях Dockerfile.</p>
 <p><strong>Решение:</strong> Убедитесь, что в Dockerfile (в обоих стадиях — GPU и CPU) есть строки:</p>
 <pre><code class="language-dockerfile">COPY modules/ ./modules/
@@ -761,9 +806,11 @@ COPY whatsapp_bot/ ./whatsapp_bot/
 <pre><code class="language-bash">docker compose up -d --build
 </code></pre>
 <h3 id="cpu-build-openai-whisper-не-собирается">CPU build: openai-whisper не собирается</h3>
-<p><strong>Симптомы:</strong>
-- <code>pip install</code> падает с <code>ModuleNotFoundError: No module named 'pkg_resources'</code>
-- Ошибка при сборке Docker образа в CPU stage</p>
+<p><strong>Симптомы:</strong></p>
+<ul>
+<li><code>pip install</code> падает с <code>ModuleNotFoundError: No module named 'pkg_resources'</code></li>
+<li>Ошибка при сборке Docker образа в CPU stage</li>
+</ul>
 <p><strong>Причина:</strong> Пакет <code>openai-whisper</code> несовместим с новыми версиями setuptools в Docker CPU образе.</p>
 <p><strong>Решение:</strong> В CPU стадии Dockerfile замените строку установки requirements:</p>
 <pre><code class="language-dockerfile"># Вместо:
@@ -774,9 +821,11 @@ COPY whatsapp_bot/ ./whatsapp_bot/
 <p>Whisper не нужен в CPU режиме — используется Vosk для STT.</p>
 <h2 id="общие-проблемы">Общие проблемы</h2>
 <h3 id="vosk-модель-не-найдена">Vosk модель не найдена</h3>
-<p><strong>Симптомы:</strong>
-- STT не работает
-- Ошибка "Model path not found"</p>
+<p><strong>Симптомы:</strong></p>
+<ul>
+<li>STT не работает</li>
+<li>Ошибка "Model path not found"</li>
+</ul>
 <p><strong>Решение:</strong> Скачайте модель Vosk:</p>
 <pre><code class="language-bash">mkdir -p models/vosk
 cd models/vosk
@@ -786,18 +835,22 @@ mv vosk-model-small-ru-0.22 model
 </code></pre>
 <p>Путь должен быть: <code>models/vosk/model/am/</code>, <code>models/vosk/model/graph/</code>, и т.д.</p>
 <h3 id="openwebui-не-подключается-к-vllm">OpenWebUI не подключается к vLLM</h3>
-<p><strong>Симптомы:</strong>
-- OpenWebUI не видит модели
-- Ошибка "Connection refused"</p>
+<p><strong>Симптомы:</strong></p>
+<ul>
+<li>OpenWebUI не видит модели</li>
+<li>Ошибка "Connection refused"</li>
+</ul>
 <p><strong>Причина:</strong> В Docker используется <code>localhost</code>, который указывает внутрь контейнера</p>
 <p><strong>Решение:</strong> В настройках OpenWebUI укажите:</p>
 <pre><code>http://172.17.0.1:11434
 </code></pre>
 <p>Это IP Docker bridge, доступный из контейнеров.</p>
 <h3 id="база-данных-ошибка">База данных ошибка</h3>
-<p><strong>Симптомы:</strong>
-- "database is locked"
-- "unable to open database file"</p>
+<p><strong>Симптомы:</strong></p>
+<ul>
+<li>"database is locked"</li>
+<li>"unable to open database file"</li>
+</ul>
 <p><strong>Решения:</strong></p>
 <div class="tw"><table>
 <thead>
@@ -872,13 +925,13 @@ nvidia-smi -l 1
 <h2 id="дополнительная-помощь">Дополнительная помощь</h2>
 <p>Если проблема не решена:</p>
 <ol>
-<li>Проверьте <a href="/docs/installation/">Установка AI Secretary System</a> — возможно, пропущен шаг установки</li>
-<li>Изучите <a href="/docs/api-reference/">API Reference (Справочник API)</a> — убедитесь, что запросы корректны</li>
+<li>Проверьте <a href="/docs/installation/">Установка Секретарь24</a> — возможно, пропущен шаг установки</li>
+<li>Изучите <a href="/docs/api-reference/">Справочник API</a> — убедитесь, что запросы корректны</li>
 <li>Откройте issue на GitHub с логами и описанием проблемы</li>
 <li>Задайте вопрос в Telegram-чате проекта</li>
 </ol>
 <hr />
-<p>← <a href="/docs/api-reference/">API Reference (Справочник API)</a> | <a href="/docs/">Обзор</a> →</p></div><nav class="pn" aria-label="Соседние страницы"><a href="/docs/api-reference/"><small>← Назад</small>API Reference (Справочник API)</a><a class="nx" href="/docs/agentic-rag/"><small>Дальше →</small>Agentic RAG (Умный поиск по базе знаний)</a></nav><aside class="dcta">
+<p>← <a href="/docs/api-reference/">Справочник API</a> | <a href="/docs/">Обзор</a> →</p></div><nav class="pn" aria-label="Соседние страницы"><a href="/docs/api-reference/"><small>← Назад</small>Справочник API</a><a class="nx" href="/docs/agentic-rag/"><small>Дальше →</small>Агентный поиск по базе знаний</a></nav><aside class="dcta">
   <h2>Попробуйте Секретарь24</h2>
   <p>Откройте рабочую админку на тестовых данных без регистрации или закажите установку на ваш сервер за один рабочий день.</p>
   <div class="cta"><a class="btn p" href="/admin/#/demo">Демо админки</a><a class="btn" href="/#lead">Установим за 5 000 ₽</a></div>

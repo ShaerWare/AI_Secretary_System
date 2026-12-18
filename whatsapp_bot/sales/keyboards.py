@@ -812,7 +812,7 @@ def faq_list() -> dict[str, Any]:
                     },
                     {
                         "id": "faq:free_trial",
-                        "title": "Пробный период",
+                        "title": "Это бесплатно?",
                         "description": "Можно попробовать?",
                     },
                 ],
@@ -912,7 +912,7 @@ def faq_pricing_list() -> dict[str, Any]:
                     },
                     {
                         "id": "faq:free_trial",
-                        "title": "Пробный период",
+                        "title": "Это бесплатно?",
                         "description": "Можно попробовать?",
                     },
                 ],

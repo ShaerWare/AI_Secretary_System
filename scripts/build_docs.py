@@ -96,6 +96,119 @@ SHOTS: dict[str, list[tuple[str, str]]] = {
 }
 
 
+# Russian names for the menu, breadcrumbs and <h1> (the wiki titles are mostly "English (Русский)")
+# and the <title> tuned to what people search for. Pages missing here keep the wiki title.
+PAGES: dict[str, tuple[str, str | None]] = {
+    "Agentic-RAG": (
+        "Агентный поиск по базе знаний",
+        "Agentic RAG: ассистент сам ищет в базе знаний — Секретарь24",
+    ),
+    "API-Reference": (
+        "Справочник API",
+        "REST API ИИ-секретаря: справочник с примерами — Секретарь24",
+    ),
+    "Architecture": ("Архитектура системы", None),
+    "Audit": ("Журнал аудита", None),
+    "Backup": ("Резервное копирование и перенос настроек", None),
+    "Chat": (
+        "Чаты с ассистентами",
+        "Чат с ИИ-ассистентом: голос, файлы, ветки диалога — Секретарь24",
+    ),
+    "Chat-Sharing": ("Совместный доступ к чатам", None),
+    "Claude-Code": ("Claude Code в админке", None),
+    "Cloud-AI-Training": ("Облачный ИИ: датасет и обучение", None),
+    "Cloud-LLM-Providers": (
+        "Облачные языковые модели",
+        "Облачные LLM: OpenRouter, Claude, Gemini, GPT, DeepSeek — Секретарь24",
+    ),
+    "CRM": ("CRM и amoCRM", "Интеграция ИИ-секретаря с amoCRM — Секретарь24"),
+    "Dashboard": ("Главная панель", None),
+    "Database": ("База данных", None),
+    "Data-Privacy": (
+        "Конфиденциальность данных",
+        "Конфиденциальность данных при работе с облачными LLM — Секретарь24",
+    ),
+    "Deployment-Profiles": ("Профили развёртывания", None),
+    "FAQ": ("Быстрые ответы (FAQ)", None),
+    "Finetune": ("Дообучение моделей (LoRA)", None),
+    "GSM": (
+        "GSM-телефония",
+        "ИИ-секретарь на телефоне: звонки и SMS через GSM-модем — Секретарь24",
+    ),
+    "Installation": (
+        "Установка Секретарь24",
+        "Установка ИИ-секретаря на свой сервер: Docker и вручную — Секретарь24",
+    ),
+    "Kanban": ("Канбан-доска задач", None),
+    "KP": (
+        "КП — коммерческие предложения из переписки",
+        "КП из переписки в WhatsApp по вашему каталогу — Секретарь24",
+    ),
+    "Landing-Site": ("Лендинг: устройство и сборка", None),
+    "LLM": (
+        "Языковые модели",
+        "Языковые модели для ИИ-секретаря: локальные и облачные — Секретарь24",
+    ),
+    "Mobile-App": (
+        "Мобильное приложение",
+        "Мобильное приложение ИИ-секретаря для Android — Секретарь24",
+    ),
+    "Models": ("Локальные модели", None),
+    "Monitoring": ("Мониторинг сервера", None),
+    "Payments": (
+        "Приём платежей в ботах",
+        "Оплата в Telegram-боте: Stars, ЮKassa, ЮMoney — Секретарь24",
+    ),
+    "Personas": ("Персоны ассистента", None),
+    "Prompts": ("Системные промпты", None),
+    "RBAC": ("Роли и права доступа", None),
+    "Response-Pipeline": ("Как ассистент формирует ответ", None),
+    "Sales": (
+        "Воронка продаж в Telegram",
+        "Воронка продаж в Telegram-боте: квизы и сегменты — Секретарь24",
+    ),
+    "Services": ("Сервисы системы", None),
+    "Settings": ("Настройки", None),
+    "Tasks": ("Задачи: канбан и диаграмма Ганта", None),
+    "Telegram": (
+        "Telegram-боты",
+        "Telegram-бот с ИИ для бизнеса: настройка, продажи, КП — Секретарь24",
+    ),
+    "Troubleshooting": ("Решение проблем", None),
+    "TTS": (
+        "Синтез речи и голоса",
+        "Синтез речи и клонирование голоса (XTTS, Piper) — Секретарь24",
+    ),
+    "Usage": ("Статистика и лимиты", None),
+    "Users": ("Пользователи и приглашения", None),
+    "Vector-Search": ("Векторный поиск", None),
+    "VLESS-Proxy": ("Прокси VLESS для Gemini", None),
+    "WhatsApp": ("WhatsApp-боты", "WhatsApp-бот с ИИ: Cloud API или телефон по QR — Секретарь24"),
+    "Widget": ("Чат-виджет для сайта", "Чат-бот с ИИ для сайта: виджет одним тегом — Секретарь24"),
+    "Wiki-RAG": (
+        "База знаний (RAG)",
+        "База знаний для ИИ-ассистента по вашим документам — Секретарь24",
+    ),
+    "WooCommerce": ("Интеграция с WooCommerce", None),
+}
+# Hand-written snippets for the pages people land on from search (the rest: the lead paragraph)
+DESCS: dict[str, str] = {
+    "Installation": "Как установить ИИ-секретаря Секретарь24 на свой сервер: Docker или вручную, требования для облачных и локальных моделей, запуск. Бесплатно, открытый код.",
+    "WhatsApp": "WhatsApp-бот с ИИ для бизнеса: подключение через Meta Cloud API или обычный телефон по QR-коду, свои настройки ответов, КП по каталогу с одобрением менеджера.",
+    "Telegram": "Telegram-боты с ИИ: несколько ботов на одном сервере со своими настройками, воронка продаж, оплата и КП, которые менеджер отправляет клиенту кнопкой.",
+    "Widget": "Чат-виджет с ИИ-ассистентом на любой сайт одним тегом script: свои настройки ответов, голоса и внешнего вида для каждого виджета.",
+    "KP": "Клиент просит КП в WhatsApp — ассистент собирает черновик по живому каталогу, менеджер утверждает или правит его в Telegram. Таймеры не дают сделке потеряться.",
+    "GSM": "Телефония для ИИ-секретаря через GSM-модуль SIM7600E-H: приём звонков, автоответчик с ИИ и SMS. Подключение модуля и настройка.",
+    "LLM": "Языковые модели для ИИ-секретаря: локальные и облачные, персоны и параметры генерации. Как выбрать модель и подключить её в админке.",
+    "Cloud-LLM-Providers": "Облачные модели для ИИ-секретаря: OpenRouter с бесплатными моделями, Claude, Gemini, OpenAI, DeepSeek, Kimi. Подключение, модели и автоматический fallback.",
+}
+# Internal pages that are not for search
+NOINDEX = {"Landing-Site"}
+# The project's old name in titles and text (the repository keeps AI_Secretary_System)
+BRAND = {"AI Secretary System": "Секретарь24", "AI-Secretary System": "Секретарь24"}
+EMOJI = re.compile("[\u2600-\u27bf\U0001f300-\U0001faff\ufe0f]")
+
+
 def esc(s: str) -> str:
     return html.escape(s, quote=True)
 
@@ -169,6 +282,19 @@ def last_modified(wiki: Path, name: str) -> str:
         return date.today().isoformat()
 
 
+def first_published(wiki: Path, name: str) -> str:
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(wiki), "log", "--format=%cs", "--", f"{name}.md"],
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.split()
+        return out[-1] if out else date.today().isoformat()
+    except Exception:
+        return date.today().isoformat()
+
+
 def split_title(md_text: str, name: str) -> tuple[str, str]:
     """First "# " heading is the page title; it is taken out of the body."""
     m = re.search(r"^# +(.+?)\s*#*\s*$", md_text, re.M)
@@ -178,6 +304,7 @@ def split_title(md_text: str, name: str) -> tuple[str, str]:
 
 
 def description(body: str, title: str) -> str:
+    body = EMOJI.sub("", body).replace("Киллерфича.", "")
     for block in re.split(r"\n\s*\n", body):
         b = block.strip()
         if not b or b.startswith(("#", "|", "```", "!", "<", "---", "* ", "- ", "1.")):
@@ -226,11 +353,65 @@ def rewrite_links(md_text: str, titles: dict[str, str]) -> str:
         return m.group(0)
 
     t = re.sub(r"(?<!!)\[([^\]]*)\]\(([^)\s]+)\)", mdlink, t)
-    # screenshots are not in the wiki repo (broken on GitHub too): drop them
-    t = re.sub(r"^\s*!\[[^\]]*\]\((?:images/|\./images/)[^)]*\)\s*$", "", t, flags=re.M)
     for host, repl in SCRUB.items():
         t = t.replace(host, repl)
     return t
+
+
+def clean_md(md_text: str) -> str:
+    """Fix what the wiki gets away with on GitHub but breaks here: HTML comments
+    (screenshot placeholders), lists glued to the line above (no blank line, so Markdown
+    reads them as text), sections left empty, and the project's old name."""
+    out: list[str] = []
+    fence = False
+    prev = ""
+    md_text = re.sub(r"<!--.*?-->", "", md_text, flags=re.S)
+    # screenshots are not in the wiki repo (broken on GitHub too): drop them before empty
+    # sections are looked for, so a "## Скриншот" left with nothing goes too
+    md_text = re.sub(r"^\s*!\[[^\]]*\]\((?:images/|\./images/)[^)]*\)\s*$", "", md_text, flags=re.M)
+    for line in md_text.splitlines():
+        if line.lstrip().startswith("```"):
+            fence = not fence
+        elif not fence:
+            for old, new in BRAND.items():
+                line = line.replace(old, new)
+            is_item = re.match(r"^\s{0,3}(?:[-*+]|\d+\.)\s+\S", line)
+            prev_item = re.match(r"^\s*(?:[-*+]|\d+\.)\s+\S", prev)
+            if (
+                is_item
+                and prev.strip()
+                and not prev_item
+                and not prev.lstrip().startswith(("|", ">", "#"))
+            ):
+                out.append("")
+        out.append(line)
+        prev = line
+    return drop_empty_sections("\n".join(out))
+
+
+def drop_empty_sections(text: str) -> str:
+    """Remove a heading whose section is empty: only blank lines before the next heading of
+    the same or a higher level (or the end of the page)."""
+    lines = text.split("\n")
+    level = [len(m.group(1)) if (m := re.match(r"^(#{1,6}) \S", ln)) else 0 for ln in lines]
+    # headings inside code fences are not headings
+    fence = False
+    for i, ln in enumerate(lines):
+        if ln.lstrip().startswith("```"):
+            fence = not fence
+            level[i] = 0
+        elif fence:
+            level[i] = 0
+    keep = [True] * len(lines)
+    for i, lv in enumerate(level):
+        if lv < 2:
+            continue
+        j = i + 1
+        while j < len(lines) and not lines[j].strip():
+            j += 1
+        if j == len(lines) or 0 < level[j] <= lv:
+            keep[i] = False
+    return "\n".join(ln for ln, k in zip(lines, keep, strict=True) if k)
 
 
 def shot_html(file: str, caption: str) -> str:
@@ -336,7 +517,7 @@ DOCS_CSS = """<style>
 .docs{display:grid;grid-template-columns:250px minmax(0,1fr) 220px;gap:40px;padding:36px 20px 72px;max-width:1240px;margin:0 auto}
 .side{position:sticky;top:84px;align-self:start;max-height:calc(100vh - 100px);overflow-y:auto;font-size:14px;padding-right:6px}
 .side summary{display:none}
-.side b{display:block;margin:18px 0 6px;color:var(--ink);font:700 13px Manrope,Inter,sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.side b{display:block;margin:18px 0 6px;color:var(--ink);font:700 13px Manrope,Manrope-fb,Inter,Inter-fb,sans-serif;text-transform:uppercase;letter-spacing:.04em}
 .side b:first-of-type{margin-top:0}
 .side a{display:block;padding:5px 10px;border-radius:7px;color:var(--mut);text-decoration:none;line-height:1.35}
 .side a:hover{color:var(--ink);background:var(--bg2)}
@@ -353,7 +534,7 @@ DOCS_CSS = """<style>
 .prose>*+*{margin-top:16px}
 .prose h2{font-size:26px;margin-top:44px;color:var(--ink);scroll-margin-top:80px}
 .prose h3{font-size:19px;margin-top:30px;color:var(--ink);scroll-margin-top:80px}
-.prose h4{font:700 16px Manrope,Inter,sans-serif;margin-top:22px;color:var(--ink)}
+.prose h4{font:700 16px Manrope,Manrope-fb,Inter,Inter-fb,sans-serif;margin-top:22px;color:var(--ink)}
 .prose strong{color:var(--ink)}
 .prose ul,.prose ol{padding-left:22px}.prose li+li{margin-top:6px}
 .prose code{font-size:.88em;background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
@@ -389,7 +570,18 @@ DOCS_CSS = """<style>
 </style>"""
 
 
-def head(title: str, desc: str, url: str, ld: list[dict], c: dict[str, str]) -> str:
+def head(
+    title: str,
+    desc: str,
+    url: str,
+    ld: list[dict],
+    c: dict[str, str],
+    *,
+    published: str,
+    modified: str,
+    section: str,
+    noindex: bool = False,
+) -> str:
     graph = json.dumps(
         {"@context": "https://schema.org", "@graph": ld}, ensure_ascii=False, indent=1
     )
@@ -400,7 +592,7 @@ def head(title: str, desc: str, url: str, ld: list[dict], c: dict[str, str]) -> 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
-<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta name="robots" content="{"noindex, follow" if noindex else "index, follow, max-snippet:-1, max-image-preview:large"}">
 <link rel="canonical" href="{url}">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#020817">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
@@ -410,10 +602,18 @@ def head(title: str, desc: str, url: str, ld: list[dict], c: dict[str, str]) -> 
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="https://ai-sekretar24.ru/og-image.png">
+<meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Секретарь24 — ИИ-секретарь с открытым кодом">
 <meta property="og:locale" content="ru_RU">
+<meta property="article:published_time" content="{published}">
+<meta property="article:modified_time" content="{modified}">
+<meta property="article:section" content="{esc(section)}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{esc(title)}">
+<meta name="twitter:description" content="{esc(desc)}">
+<meta name="twitter:image" content="https://ai-sekretar24.ru/og-image.png">
 <script type="application/ld+json">
 {graph}
 </script>
@@ -493,8 +693,9 @@ def main() -> None:
 def build(wiki: Path, base: str) -> None:
     pages, sections = load_wiki(wiki)
     c = chrome()
-    parsed: dict[str, tuple[str, str]] = {n: split_title(t, n) for n, t in pages.items()}
-    titles = {n: tp[0] for n, tp in parsed.items()}
+    parsed: dict[str, tuple[str, str]] = {n: split_title(clean_md(t), n) for n, t in pages.items()}
+    titles = {n: PAGES[n][0] if n in PAGES else tp[0] for n, tp in parsed.items()}
+    section_of = {x: sec for sec, ns in sections for x in ns}
     titles["Home"] = "Обзор"
     order = [n for _, ns in sections for n in ns]
     org = {"@id": f"{base}/#org"}
@@ -504,21 +705,26 @@ def build(wiki: Path, base: str) -> None:
     urls: list[tuple[str, str]] = []
     descs: dict[str, str] = {}
     for n in pages:
-        descs[n] = description(parsed[n][1], titles[n])
+        descs[n] = DESCS.get(n) or description(parsed[n][1], titles[n])
 
     for n in pages:
-        title, body_md = parsed[n]
+        _, body_md = parsed[n]
+        title = titles[n]
         is_home = n == "Home"
         url = base + url_of(n)
         mod = last_modified(wiki, n)
+        pub = first_published(wiki, n)
         body, toc = render(add_shots(rewrite_links(body_md, titles), n))
         h1 = "Документация Секретарь24" if is_home else title
         page_title = (
             "Документация Секретарь24 — установка, настройка, каналы и интеграции"
             if is_home
-            else f"{title} — документация Секретарь24"
-            if len(title) <= 40
-            else f"{title} — Секретарь24"
+            else (PAGES.get(n, ("", None))[1] or "")
+            or (
+                f"{title} — документация Секретарь24"
+                if len(title) <= 40
+                else f"{title} — Секретарь24"
+            )
         )
         desc = (
             "Документация ИИ-секретаря Секретарь24 с открытым кодом: установка, языковые модели, "
@@ -531,12 +737,15 @@ def build(wiki: Path, base: str) -> None:
             crumbs.append((title, url))
         ld = [
             {
-                "@type": "TechArticle",
+                "@type": "CollectionPage" if is_home else "TechArticle",
                 "@id": f"{url}#article",
                 "headline": h1,
+                "name": page_title,
                 "description": desc,
                 "inLanguage": "ru",
                 "url": url,
+                "mainEntityOfPage": url,
+                "datePublished": pub,
                 "dateModified": mod,
                 "image": f"{base}/img/docs/{SHOTS[n][0][0]}.webp"
                 if n in SHOTS
@@ -592,7 +801,17 @@ def build(wiki: Path, base: str) -> None:
             )
 
         doc = (
-            head(page_title, desc, url, ld, c)
+            head(
+                page_title,
+                desc,
+                url,
+                ld,
+                c,
+                published=pub,
+                modified=mod,
+                section=section_of.get(n, "Документация"),
+                noindex=n in NOINDEX,
+            )
             + c["nav"]
             + '\n<main class="docs">'
             + sidebar(sections, titles, n)
@@ -606,7 +825,8 @@ def build(wiki: Path, base: str) -> None:
         out = OUT / slug_of(n) / "index.html" if slug_of(n) else OUT / "index.html"
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(doc, encoding="utf-8")
-        urls.append((url, mod))
+        if n not in NOINDEX:
+            urls.append((url, mod))
 
     urls.sort(key=lambda u: (u[0] != base + "/docs/", u[0]))
     sm = [

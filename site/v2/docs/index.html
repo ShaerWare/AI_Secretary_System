@@ -14,21 +14,32 @@
 <meta property="og:description" content="Документация ИИ-секретаря Секретарь24 с открытым кодом: установка, языковые модели, WhatsApp и Telegram, виджет, КП по каталогу, база знаний, телефония и API.">
 <meta property="og:url" content="https://ai-sekretar24.ru/docs/">
 <meta property="og:image" content="https://ai-sekretar24.ru/og-image.png">
+<meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Секретарь24 — ИИ-секретарь с открытым кодом">
 <meta property="og:locale" content="ru_RU">
+<meta property="article:published_time" content="2026-01-30">
+<meta property="article:modified_time" content="2026-12-16">
+<meta property="article:section" content="Главная">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Документация Секретарь24 — установка, настройка, каналы и интеграции">
+<meta name="twitter:description" content="Документация ИИ-секретаря Секретарь24 с открытым кодом: установка, языковые модели, WhatsApp и Telegram, виджет, КП по каталогу, база знаний, телефония и API.">
+<meta name="twitter:image" content="https://ai-sekretar24.ru/og-image.png">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
  "@graph": [
   {
-   "@type": "TechArticle",
+   "@type": "CollectionPage",
    "@id": "https://ai-sekretar24.ru/docs/#article",
    "headline": "Документация Секретарь24",
+   "name": "Документация Секретарь24 — установка, настройка, каналы и интеграции",
    "description": "Документация ИИ-секретаря Секретарь24 с открытым кодом: установка, языковые модели, WhatsApp и Telegram, виджет, КП по каталогу, база знаний, телефония и API.",
    "inLanguage": "ru",
    "url": "https://ai-sekretar24.ru/docs/",
+   "mainEntityOfPage": "https://ai-sekretar24.ru/docs/",
+   "datePublished": "2026-01-30",
    "dateModified": "2026-12-16",
    "image": "https://ai-sekretar24.ru/og-image.png",
    "author": {
@@ -100,8 +111,8 @@ try{if(localStorage.getItem('cookie_ok')==='1')window.__ymStart()}catch(e){}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Manrope,Inter,sans-serif;line-height:1.08;margin:0;letter-spacing:-.01em}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,Inter-fb,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Manrope,Manrope-fb,Inter,Inter-fb,sans-serif;line-height:1.08;margin:0;letter-spacing:-.01em}
 h1{font-size:clamp(34px,5.2vw,54px);font-weight:800}
 h2{font-size:clamp(28px,3.8vw,42px);font-weight:800}
 h3{font-size:19px;font-weight:700;line-height:1.25}
@@ -110,12 +121,16 @@ a{color:var(--pri2)}
 /* свои шрифты (site/v2/fonts, OFL): variable WOFF2, латиница + вся кириллица, ₽ и ₸ — без Google Fonts */
 @font-face{font-family:Inter;src:url(/fonts/inter.woff2) format('woff2');font-weight:400 600;font-display:swap}
 @font-face{font-family:Manrope;src:url(/fonts/manrope.woff2) format('woff2');font-weight:600 800;font-display:swap}
+/* запасные шрифты с метриками Inter/Manrope (fontTools по нашим woff2 против Arial/Liberation Sans):
+   пока грузится свой шрифт, строки уже стоят на месте — подмена не сдвигает вёрстку (CLS) */
+@font-face{font-family:Inter-fb;src:local('Arial'),local('Liberation Sans'),local('Helvetica');size-adjust:106.87%;ascent-override:90.65%;descent-override:22.57%;line-gap-override:0%}
+@font-face{font-family:Manrope-fb;src:local('Arial Bold'),local('Liberation Sans Bold'),local('Arial'),local('Liberation Sans');size-adjust:104.78%;ascent-override:101.74%;descent-override:28.63%;line-gap-override:0%}
 :root{--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace}
 code,.mono{font-family:var(--mono)}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
 section{padding:88px 0;border-top:1px solid var(--line)}
 .lead{color:var(--mut);font-size:18px;max-width:64ch}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:10px;font:600 16px Inter,sans-serif;text-decoration:none;border:1px solid var(--line2);color:var(--ink);background:var(--bg2);cursor:pointer;transition:.15s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:10px;font:600 16px Inter,Inter-fb,sans-serif;text-decoration:none;border:1px solid var(--line2);color:var(--ink);background:var(--bg2);cursor:pointer;transition:.15s}
 .btn:hover{border-color:var(--pri)}
 .btn:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--pri2);outline-offset:2px}
 .btn.p{background:var(--pri);border-color:var(--pri);color:var(--onp)}
@@ -131,15 +146,15 @@ section{padding:88px 0;border-top:1px solid var(--line)}
 /* nav */
 nav{position:sticky;top:0;z-index:5;background:var(--nav);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;align-items:center;gap:16px;height:64px}
-.logo{display:flex;align-items:center;gap:10px;font:800 19px Manrope,sans-serif;color:var(--ink);text-decoration:none;margin-right:auto;white-space:nowrap}
+.logo{display:flex;align-items:center;gap:10px;font:800 19px Manrope,Manrope-fb,sans-serif;color:var(--ink);text-decoration:none;margin-right:auto;white-space:nowrap}
 .logo svg{width:30px;height:30px;fill:var(--pri)}
 nav .links{display:flex;gap:20px}
 nav .links a{color:var(--mut);text-decoration:none;font-size:15px}
 nav .links a:hover{color:var(--ink)}
 nav .btn{min-height:40px;padding:0 14px;font-size:15px}
 .seg{display:flex;border:1px solid var(--line2);border-radius:9px;overflow:hidden}
-.seg button{background:none;border:0;color:var(--mut);font:600 13px Inter,sans-serif;min-width:36px;height:36px;padding:0 8px;cursor:pointer}
-.seg a{display:grid;place-items:center;color:var(--mut);font:600 13px Inter,sans-serif;min-width:36px;height:36px;padding:0 8px;text-decoration:none}
+.seg button{background:none;border:0;color:var(--mut);font:600 13px Inter,Inter-fb,sans-serif;min-width:36px;height:36px;padding:0 8px;cursor:pointer}
+.seg a{display:grid;place-items:center;color:var(--mut);font:600 13px Inter,Inter-fb,sans-serif;min-width:36px;height:36px;padding:0 8px;text-decoration:none}
 .seg a[aria-current=page]{background:var(--pri);color:var(--onp)}
 .tbtn{width:40px;height:40px;flex:none;display:grid;place-items:center;border:1px solid var(--line2);border-radius:9px;background:none;color:var(--ink);cursor:pointer}
 .tbtn:hover{border-color:var(--pri)}
@@ -192,7 +207,7 @@ nav.open .mnav{display:block}
 /* flow */
 .flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:40px}
 .flow div{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:20px;position:relative}
-.flow b{display:block;font:700 17px Manrope,sans-serif;margin-bottom:6px}
+.flow b{display:block;font:700 17px Manrope,Manrope-fb,sans-serif;margin-bottom:6px}
 .flow p{color:var(--mut);font-size:15px}
 .flow div:not(:last-child)::after{content:"→";position:absolute;right:-12px;top:50%;transform:translate(50%,-50%);color:var(--pri2);font-size:20px;z-index:1}
 @media(max-width:860px){.flow{grid-template-columns:minmax(0,1fr)}.flow div:not(:last-child)::after{content:"↓";right:50%;top:auto;bottom:-12px;transform:translate(50%,50%)}}
@@ -248,7 +263,7 @@ ul.ch li::before{content:"";position:absolute;left:0;top:5px;width:18px;height:1
 .term .c{color:#7c8ba1}
 .req{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
 .req div{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:16px}
-.req b{display:block;font:700 16px Manrope,sans-serif;margin-bottom:6px}
+.req b{display:block;font:700 16px Manrope,Manrope-fb,sans-serif;margin-bottom:6px}
 .req p{font-size:14px;color:var(--mut)}
 .req strong{color:var(--ink)}
 @media(max-width:520px){.req{grid-template-columns:minmax(0,1fr)}}
@@ -272,7 +287,7 @@ ul.ch li::before{content:"";position:absolute;left:0;top:5px;width:18px;height:1
 @media(max-width:900px){.plans{grid-template-columns:minmax(0,1fr)}}
 .pl{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:14px}
 .pl.hl{border-color:var(--pri);box-shadow:0 0 0 1px var(--pri),0 20px 60px color-mix(in srgb,var(--pri) 15%,transparent)}
-.pr{font:800 40px Manrope,sans-serif;line-height:1}
+.pr{font:800 40px Manrope,Manrope-fb,sans-serif;line-height:1}
 .pr small{font-size:16px;color:var(--mut);font-weight:600}
 .pl p{color:var(--mut);font-size:15px}
 .pl ul.ch{margin:4px 0 8px;flex:1}
@@ -281,7 +296,7 @@ ul.ch li::before{content:"";position:absolute;left:0;top:5px;width:18px;height:1
 /* form */
 form{display:grid;gap:12px}
 label{font-size:14px;color:var(--mut);display:grid;gap:6px}
-input,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line2);border-radius:10px;min-height:48px;padding:0 14px;width:100%}
+input,select{font:16px Inter,Inter-fb,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line2);border-radius:10px;min-height:48px;padding:0 14px;width:100%}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .ok{display:none;padding:18px;border-radius:12px;background:rgba(34,197,94,.14);border:1px solid rgba(34,197,94,.4)}
 .ok.on{display:block}
@@ -337,7 +352,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 .docs{display:grid;grid-template-columns:250px minmax(0,1fr) 220px;gap:40px;padding:36px 20px 72px;max-width:1240px;margin:0 auto}
 .side{position:sticky;top:84px;align-self:start;max-height:calc(100vh - 100px);overflow-y:auto;font-size:14px;padding-right:6px}
 .side summary{display:none}
-.side b{display:block;margin:18px 0 6px;color:var(--ink);font:700 13px Manrope,Inter,sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.side b{display:block;margin:18px 0 6px;color:var(--ink);font:700 13px Manrope,Manrope-fb,Inter,Inter-fb,sans-serif;text-transform:uppercase;letter-spacing:.04em}
 .side b:first-of-type{margin-top:0}
 .side a{display:block;padding:5px 10px;border-radius:7px;color:var(--mut);text-decoration:none;line-height:1.35}
 .side a:hover{color:var(--ink);background:var(--bg2)}
@@ -354,7 +369,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 .prose>*+*{margin-top:16px}
 .prose h2{font-size:26px;margin-top:44px;color:var(--ink);scroll-margin-top:80px}
 .prose h3{font-size:19px;margin-top:30px;color:var(--ink);scroll-margin-top:80px}
-.prose h4{font:700 16px Manrope,Inter,sans-serif;margin-top:22px;color:var(--ink)}
+.prose h4{font:700 16px Manrope,Manrope-fb,Inter,Inter-fb,sans-serif;margin-top:22px;color:var(--ink)}
 .prose strong{color:var(--ink)}
 .prose ul,.prose ol{padding-left:22px}.prose li+li{margin-top:6px}
 .prose code{font-size:.88em;background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
@@ -415,7 +430,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
   <a href="/docs/" aria-current="page">Документация</a>
   <div class="cta"><a class="btn" href="/admin/#/login">Войти</a><a class="btn p" href="/admin/#/demo">Демо админки</a></div>
 </div></nav>
-<main class="docs"><nav class="side" aria-label="Разделы документации"><details><summary>Разделы документации</summary><div><b>Главная</b><a href="/docs/" aria-current="page">Обзор</a><a href="/docs/architecture/">Architecture (Архитектура)</a><a href="/docs/landing-site/">Landing Site (site/v2/)</a><b>Мониторинг</b><a href="/docs/dashboard/">Dashboard (Главная панель)</a><a href="/docs/monitoring/">Monitoring (Мониторинг)</a><a href="/docs/services/">Services (Сервисы)</a><a href="/docs/audit/">Audit (Аудит)</a><a href="/docs/usage/">Usage (Статистика)</a><b>ИИ и модели</b><a href="/docs/llm/">LLM (Языковые модели)</a><a href="/docs/tts/">TTS (Синтез речи)</a><a href="/docs/models/">Models (Модели)</a><a href="/docs/finetune/">Finetune (Дообучение)</a><a href="/docs/personas/">Personas (Персоны ассистента)</a><a href="/docs/prompts/">Prompts (Системные промпты)</a><b>Каналы</b><a href="/docs/chat/">Чаты с Ассистентами (Chats with Assistants)</a><a href="/docs/chat-sharing/">Chat Sharing (Совместный доступ к чатам)</a><a href="/docs/telegram/">Telegram (Боты)</a><a href="/docs/workroom/">Рабочее пространство в Telegram</a><a href="/docs/whatsapp/">WhatsApp (Боты)</a><a href="/docs/widget/">Widget (Веб-виджеты)</a><a href="/docs/mobile-app/">Mobile App (Мобильное приложение)</a><a href="/docs/gsm/">GSM Телефония</a><b>Бизнес</b><a href="/docs/kp/">КП — коммерческие предложения из переписки</a><a href="/docs/faq/">FAQ (Быстрые ответы)</a><a href="/docs/sales/">Sales (Воронка продаж)</a><a href="/docs/crm/">CRM (amoCRM)</a><a href="/docs/woocommerce/">WooCommerce (Интеграция)</a><a href="/docs/product-search/">Единый поиск товара</a><a href="/docs/payments/">Payments (Платежи)</a><a href="/docs/kanban/">Kanban (Задачи)</a><b>Система</b><a href="/docs/users/">Users (Управление пользователями)</a><a href="/docs/settings/">Settings (Настройки)</a><a href="/docs/backup/">Backup (Резервное копирование)</a><a href="/docs/wiki-rag/">Wiki RAG (База знаний)</a><a href="/docs/deployment-profiles/">Deployment Profiles (Профили развёртывания)</a><a href="/docs/internet-access/">Доступ из интернета (секретарь на своём компьютере)</a><b>Интеграции</b><a href="/docs/cloud-llm-providers/">Cloud LLM Providers (Облачные провайдеры)</a><a href="/docs/claude-code/">Claude Code (Web UI)</a><a href="/docs/vector-search/">Vector Search (Векторный поиск)</a><a href="/docs/vless-proxy/">VLESS Proxy (Прокси для Gemini)</a><b>Безопасность</b><a href="/docs/registration/">Регистрация и восстановление доступа</a><a href="/docs/data-privacy/">Data Privacy (Конфиденциальность данных)</a><a href="/docs/rbac/">RBAC (Роли и права доступа)</a><b>Справка</b><a href="/docs/installation/">Установка AI Secretary System</a><a href="/docs/cloud-ai-training/">Cloud AI — Датасет и обучение облачных ИИ</a><a href="/docs/response-pipeline/">Response Pipeline (Цепочка ответов)</a><a href="/docs/api-reference/">API Reference (Справочник API)</a><a href="/docs/troubleshooting/">Troubleshooting (Решение проблем)</a><b>Ещё</b><a href="/docs/agentic-rag/">Agentic RAG (Умный поиск по базе знаний)</a><a href="/docs/database/">Database (База данных)</a><a href="/docs/tasks/">Tasks (Задачи)</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/">Секретарь24</a></div><h1>Документация Секретарь24</h1><p class="upd">Обновлено 16.12.2026</p><div class="prose"><p>Добро пожаловать в документацию <strong>AI Secretary System</strong> - виртуального секретаря с клонированием голоса и поддержкой локальных/облачных LLM.</p>
+<main class="docs"><nav class="side" aria-label="Разделы документации"><details><summary>Разделы документации</summary><div><b>Главная</b><a href="/docs/" aria-current="page">Обзор</a><a href="/docs/architecture/">Архитектура системы</a><a href="/docs/landing-site/">Лендинг: устройство и сборка</a><b>Мониторинг</b><a href="/docs/dashboard/">Главная панель</a><a href="/docs/monitoring/">Мониторинг сервера</a><a href="/docs/services/">Сервисы системы</a><a href="/docs/audit/">Журнал аудита</a><a href="/docs/usage/">Статистика и лимиты</a><b>ИИ и модели</b><a href="/docs/llm/">Языковые модели</a><a href="/docs/tts/">Синтез речи и голоса</a><a href="/docs/models/">Локальные модели</a><a href="/docs/finetune/">Дообучение моделей (LoRA)</a><a href="/docs/personas/">Персоны ассистента</a><a href="/docs/prompts/">Системные промпты</a><b>Каналы</b><a href="/docs/chat/">Чаты с ассистентами</a><a href="/docs/chat-sharing/">Совместный доступ к чатам</a><a href="/docs/telegram/">Telegram-боты</a><a href="/docs/workroom/">Рабочее пространство в Telegram</a><a href="/docs/whatsapp/">WhatsApp-боты</a><a href="/docs/widget/">Чат-виджет для сайта</a><a href="/docs/mobile-app/">Мобильное приложение</a><a href="/docs/gsm/">GSM-телефония</a><b>Бизнес</b><a href="/docs/kp/">КП — коммерческие предложения из переписки</a><a href="/docs/faq/">Быстрые ответы (FAQ)</a><a href="/docs/sales/">Воронка продаж в Telegram</a><a href="/docs/crm/">CRM и amoCRM</a><a href="/docs/woocommerce/">Интеграция с WooCommerce</a><a href="/docs/product-search/">Единый поиск товара</a><a href="/docs/payments/">Приём платежей в ботах</a><a href="/docs/kanban/">Канбан-доска задач</a><b>Система</b><a href="/docs/users/">Пользователи и приглашения</a><a href="/docs/settings/">Настройки</a><a href="/docs/backup/">Резервное копирование и перенос настроек</a><a href="/docs/wiki-rag/">База знаний (RAG)</a><a href="/docs/deployment-profiles/">Профили развёртывания</a><a href="/docs/internet-access/">Доступ из интернета (секретарь на своём компьютере)</a><b>Интеграции</b><a href="/docs/cloud-llm-providers/">Облачные языковые модели</a><a href="/docs/claude-code/">Claude Code в админке</a><a href="/docs/vector-search/">Векторный поиск</a><a href="/docs/vless-proxy/">Прокси VLESS для Gemini</a><b>Безопасность</b><a href="/docs/registration/">Регистрация и восстановление доступа</a><a href="/docs/data-privacy/">Конфиденциальность данных</a><a href="/docs/rbac/">Роли и права доступа</a><b>Справка</b><a href="/docs/installation/">Установка Секретарь24</a><a href="/docs/cloud-ai-training/">Облачный ИИ: датасет и обучение</a><a href="/docs/response-pipeline/">Как ассистент формирует ответ</a><a href="/docs/api-reference/">Справочник API</a><a href="/docs/troubleshooting/">Решение проблем</a><b>Ещё</b><a href="/docs/agentic-rag/">Агентный поиск по базе знаний</a><a href="/docs/database/">База данных</a><a href="/docs/tasks/">Задачи: канбан и диаграмма Ганта</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/">Секретарь24</a></div><h1>Документация Секретарь24</h1><p class="upd">Обновлено 16.12.2026</p><div class="prose"><p>Добро пожаловать в документацию <strong>Секретарь24</strong> - виртуального секретаря с клонированием голоса и поддержкой локальных/облачных LLM.</p>
 <h2 id="демо">Демо</h2>
 <div class="tw"><table>
 <thead>
@@ -468,7 +483,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <li><strong>Rate Limiting</strong> — per-instance лимиты для ботов и виджетов</li>
 <li>🔐 <strong>Самостоятельная регистрация</strong> — логин + пароль, восстановление по 12 словам, антибот без капчи, локальная Qwen4 и анимированная подсказка в чате (<a href="/docs/registration/">Регистрация и восстановление доступа</a>)</li>
 <li><strong>Админ-панель</strong> — Vue 3 PWA, i18n (ru/en/kk), 4 роли (admin/user/web/guest)</li>
-<li><strong>Маркетинговый лендинг</strong> — <code>ai-sekretar24.ru</code>, статический сайт на 3 языках (RU/EN/KZ, бренд локализован «Хатшы24» для KZ), AEO-оптимизация (llms.txt, AI-crawler allow). См. <a href="/docs/landing-site/">Landing Site (site/v2/)</a></li>
+<li><strong>Маркетинговый лендинг</strong> — <code>ai-sekretar24.ru</code>, статический сайт на 3 языках (RU/EN/KZ, бренд локализован «Хатшы24» для KZ), AEO-оптимизация (llms.txt, AI-crawler allow). См. <a href="/docs/landing-site/">Лендинг: устройство и сборка</a></li>
 </ul>
 <h2 id="навигация-по-документации">Навигация по документации</h2>
 <h3 id="админ-панель">Админ-панель</h3>
@@ -481,47 +496,47 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </thead>
 <tbody>
 <tr>
-<td><a href="/docs/dashboard/">Dashboard (Главная панель)</a></td>
+<td><a href="/docs/dashboard/">Главная панель</a></td>
 <td>Главная панель со статусами сервисов</td>
 </tr>
 <tr>
-<td><a href="/docs/chat/">Чаты с Ассистентами (Chats with Assistants)</a></td>
+<td><a href="/docs/chat/">Чаты с ассистентами</a></td>
 <td>Ассистенты — голосовой режим, управление сессиями</td>
 </tr>
 <tr>
-<td><a href="/docs/services/">Services (Сервисы)</a></td>
+<td><a href="/docs/services/">Сервисы системы</a></td>
 <td>Управление vLLM сервисом</td>
 </tr>
 <tr>
-<td><a href="/docs/llm/">LLM (Языковые модели)</a></td>
+<td><a href="/docs/llm/">Языковые модели</a></td>
 <td>Настройки LLM, персоны, облачные провайдеры</td>
 </tr>
 <tr>
-<td><a href="/docs/tts/">TTS (Синтез речи)</a></td>
+<td><a href="/docs/tts/">Синтез речи и голоса</a></td>
 <td>Настройки синтеза речи, пресеты голосов</td>
 </tr>
 <tr>
-<td><a href="/docs/faq/">FAQ (Быстрые ответы)</a></td>
+<td><a href="/docs/faq/">Быстрые ответы (FAQ)</a></td>
 <td>Управление быстрыми ответами</td>
 </tr>
 <tr>
-<td><a href="/docs/finetune/">Finetune (Дообучение)</a></td>
+<td><a href="/docs/finetune/">Дообучение моделей (LoRA)</a></td>
 <td>Дообучение моделей (LoRA для LLM, TTS fine-tuning)</td>
 </tr>
 <tr>
-<td><a href="/docs/monitoring/">Monitoring (Мониторинг)</a></td>
+<td><a href="/docs/monitoring/">Мониторинг сервера</a></td>
 <td>Мониторинг GPU/CPU, логи</td>
 </tr>
 <tr>
-<td><a href="/docs/models/">Models (Модели)</a></td>
+<td><a href="/docs/models/">Локальные модели</a></td>
 <td>Управление моделями HuggingFace</td>
 </tr>
 <tr>
-<td><a href="/docs/widget/">Widget (Веб-виджеты)</a></td>
+<td><a href="/docs/widget/">Чат-виджет для сайта</a></td>
 <td>Настройка веб-виджетов (мультиинстанс)</td>
 </tr>
 <tr>
-<td><a href="/docs/telegram/">Telegram (Боты)</a></td>
+<td><a href="/docs/telegram/">Telegram-боты</a></td>
 <td>Управление Telegram ботами (мультиинстанс)</td>
 </tr>
 <tr>
@@ -529,23 +544,23 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <td>Рабочее пространство сотрудников в Telegram: проекты, чаты, ветки</td>
 </tr>
 <tr>
-<td><a href="/docs/whatsapp/">WhatsApp (Боты)</a></td>
+<td><a href="/docs/whatsapp/">WhatsApp-боты</a></td>
 <td>Управление WhatsApp ботами (Cloud API или телефон по QR, мультиинстанс)</td>
 </tr>
 <tr>
-<td><a href="/docs/mobile-app/">Mobile App (Мобильное приложение)</a></td>
+<td><a href="/docs/mobile-app/">Мобильное приложение</a></td>
 <td>Мобильное Android-приложение (чат с ИИ, ролевой UX)</td>
 </tr>
 <tr>
-<td><a href="/docs/gsm/">GSM Телефония</a></td>
+<td><a href="/docs/gsm/">GSM-телефония</a></td>
 <td>GSM телефония (звонки, SMS)</td>
 </tr>
 <tr>
-<td><a href="/docs/kanban/">Kanban (Задачи)</a></td>
+<td><a href="/docs/kanban/">Канбан-доска задач</a></td>
 <td>Канбан-доска задач с Gantt-диаграммой и чеклистами</td>
 </tr>
 <tr>
-<td><a href="/docs/sales/">Sales (Воронка продаж)</a></td>
+<td><a href="/docs/sales/">Воронка продаж в Telegram</a></td>
 <td>Воронка продаж Telegram ботов (квиз, сегменты, follow-up)</td>
 </tr>
 <tr>
@@ -553,27 +568,27 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <td>⭐ КП из переписки: черновик по каталогу, утверждение в Telegram/WhatsApp, таймеры</td>
 </tr>
 <tr>
-<td><a href="/docs/crm/">CRM (amoCRM)</a></td>
+<td><a href="/docs/crm/">CRM и amoCRM</a></td>
 <td>Интеграция с amoCRM (контакты, сделки, воронки)</td>
 </tr>
 <tr>
-<td><a href="/docs/woocommerce/">WooCommerce (Интеграция)</a></td>
+<td><a href="/docs/woocommerce/">Интеграция с WooCommerce</a></td>
 <td>Интеграция с WooCommerce (товары, заказы, RAG-синхронизация)</td>
 </tr>
 <tr>
-<td><a href="/docs/usage/">Usage (Статистика)</a></td>
+<td><a href="/docs/usage/">Статистика и лимиты</a></td>
 <td>Статистика использования, лимиты, аналитика</td>
 </tr>
 <tr>
-<td><a href="/docs/audit/">Audit (Аудит)</a></td>
+<td><a href="/docs/audit/">Журнал аудита</a></td>
 <td>Аудит действий пользователей</td>
 </tr>
 <tr>
-<td><a href="/docs/settings/">Settings (Настройки)</a></td>
+<td><a href="/docs/settings/">Настройки</a></td>
 <td>Профиль, настройки, бэкапы, язык, тема</td>
 </tr>
 <tr>
-<td><a href="/docs/users/">Users (Управление пользователями)</a></td>
+<td><a href="/docs/users/">Пользователи и приглашения</a></td>
 <td>Управление пользователями, ролями, приглашениями</td>
 </tr>
 </tbody>
@@ -588,11 +603,11 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </thead>
 <tbody>
 <tr>
-<td><a href="/docs/architecture/">Architecture (Архитектура)</a></td>
+<td><a href="/docs/architecture/">Архитектура системы</a></td>
 <td>Архитектура системы, модули, схемы</td>
 </tr>
 <tr>
-<td><a href="/docs/landing-site/">Landing Site (site/v2/)</a></td>
+<td><a href="/docs/landing-site/">Лендинг: устройство и сборка</a></td>
 <td>Маркетинговый лендинг ai-sekretar24.ru: 3 локали, AEO, nginx-конфиг</td>
 </tr>
 </tbody>
@@ -607,63 +622,63 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </thead>
 <tbody>
 <tr>
-<td><a href="/docs/cloud-llm-providers/">Cloud LLM Providers (Облачные провайдеры)</a></td>
+<td><a href="/docs/cloud-llm-providers/">Облачные языковые модели</a></td>
 <td>Настройка облачных LLM провайдеров</td>
 </tr>
 <tr>
-<td><a href="/docs/vless-proxy/">VLESS Proxy (Прокси для Gemini)</a></td>
+<td><a href="/docs/vless-proxy/">Прокси VLESS для Gemini</a></td>
 <td>Настройка VLESS прокси для Gemini</td>
 </tr>
 <tr>
-<td><a href="/docs/payments/">Payments (Платежи)</a></td>
+<td><a href="/docs/payments/">Приём платежей в ботах</a></td>
 <td>Платежи: Telegram Stars, YooKassa, YooMoney</td>
 </tr>
 <tr>
-<td><a href="/docs/personas/">Personas (Персоны ассистента)</a></td>
+<td><a href="/docs/personas/">Персоны ассистента</a></td>
 <td>Персоны секретаря (Анна, Марина), промпты</td>
 </tr>
 <tr>
-<td><a href="/docs/prompts/">Prompts (Системные промпты)</a></td>
+<td><a href="/docs/prompts/">Системные промпты</a></td>
 <td>Карта системных промптов: приоритеты, хранение, редактирование</td>
 </tr>
 <tr>
-<td><a href="/docs/wiki-rag/">Wiki RAG (База знаний)</a></td>
+<td><a href="/docs/wiki-rag/">База знаний (RAG)</a></td>
 <td>База знаний: документы, BM25 поиск</td>
 </tr>
 <tr>
-<td><a href="/docs/chat-sharing/">Chat Sharing (Совместный доступ к чатам)</a></td>
+<td><a href="/docs/chat-sharing/">Совместный доступ к чатам</a></td>
 <td>Совместный доступ к чат-сессиям между пользователями</td>
 </tr>
 <tr>
-<td><a href="/docs/claude-code/">Claude Code (Web UI)</a></td>
+<td><a href="/docs/claude-code/">Claude Code в админке</a></td>
 <td>Claude Code CLI терминал в админ-панели (WebSocket)</td>
 </tr>
 <tr>
-<td><a href="/docs/vector-search/">Vector Search (Векторный поиск)</a></td>
+<td><a href="/docs/vector-search/">Векторный поиск</a></td>
 <td>Микросервис семантического поиска (embeddings + ChromaDB)</td>
 </tr>
 <tr>
-<td><a href="/docs/backup/">Backup (Резервное копирование)</a></td>
+<td><a href="/docs/backup/">Резервное копирование и перенос настроек</a></td>
 <td>Экспорт/импорт конфигурации</td>
 </tr>
 <tr>
-<td><a href="/docs/deployment-profiles/">Deployment Profiles (Профили развёртывания)</a></td>
+<td><a href="/docs/deployment-profiles/">Профили развёртывания</a></td>
 <td>Профили развёртывания (full/cloud/local)</td>
 </tr>
 <tr>
-<td><a href="/docs/api-reference/">API Reference (Справочник API)</a></td>
+<td><a href="/docs/api-reference/">Справочник API</a></td>
 <td>Справочник API (REST, OpenAI-совместимый)</td>
 </tr>
 <tr>
-<td><a href="/docs/installation/">Установка AI Secretary System</a></td>
+<td><a href="/docs/installation/">Установка Секретарь24</a></td>
 <td>Руководство по установке (Docker и локально)</td>
 </tr>
 <tr>
-<td><a href="/docs/cloud-ai-training/">Cloud AI — Датасет и обучение облачных ИИ</a></td>
+<td><a href="/docs/cloud-ai-training/">Облачный ИИ: датасет и обучение</a></td>
 <td>Wiki RAG — обучение облачных LLM на документации</td>
 </tr>
 <tr>
-<td><a href="/docs/troubleshooting/">Troubleshooting (Решение проблем)</a></td>
+<td><a href="/docs/troubleshooting/">Решение проблем</a></td>
 <td>Решение типичных проблем</td>
 </tr>
 </tbody>
@@ -712,7 +727,7 @@ docker compose -f docker-compose.yml -f docker-compose.cpu.yml up -d
 </table></div>
 <hr />
 <p><strong>Версия документации:</strong> 2.2
-<strong>Последнее обновление:</strong> Май 2026</p></div><h2 id="razdely" style="margin-top:44px">Все разделы</h2><div class="dgrid"><section><h3>Главная</h3><a href="/docs/architecture/">Architecture (Архитектура)<span>Техническая архитектура AI Secretary System: текущее состояние, модульная инфраструктура и план миграции.</span></a><a href="/docs/landing-site/">Landing Site (site/v2/)<span>Лендинг https://ai-sekretar24.ru/ — статические страницы, предрендеренные из одного шаблона. С декабря 2026…</span></a></section><section><h3>Мониторинг</h3><a href="/docs/dashboard/">Dashboard (Главная панель)<span>Главная страница админ-панели отображает общее состояние системы, метрики сервисов и быстрый доступ к…</span></a><a href="/docs/monitoring/">Monitoring (Мониторинг)<span>Полный мониторинг системы: GPU, CPU, RAM, диски, Docker контейнеры, сеть, процессы и логи. Документация…</span></a><a href="/docs/services/">Services (Сервисы)<span>Управление фоновыми сервисами системы: запуск, остановка, перезапуск, мониторинг статуса и просмотр логов.</span></a><a href="/docs/audit/">Audit (Аудит)<span>Просмотр журнала действий пользователей в системе. Документация Секретарь24 — ИИ-секретаря с открытым кодом.</span></a><a href="/docs/usage/">Usage (Статистика)<span>Отслеживание использования LLM, TTS и STT сервисов с настраиваемыми лимитами и автоматической очисткой логов.</span></a></section><section><h3>ИИ и модели</h3><a href="/docs/llm/">LLM (Языковые модели)<span>Настройка языковых моделей, персон, параметров генерации и облачных провайдеров. Документация Секретарь24…</span></a><a href="/docs/tts/">TTS (Синтез речи)<span>Настройка голосов, параметров синтеза и тестирование TTS. Документация Секретарь24 — ИИ-секретаря с открытым…</span></a><a href="/docs/models/">Models (Модели)<span>Управление AI-моделями: загрузка из HuggingFace Hub, просмотр, удаление, переключение. Документация…</span></a><a href="/docs/finetune/">Finetune (Дообучение)<span>Система дообучения включает два независимых пайплайна: LLM fine-tuning (LoRA-адаптеры для языковой модели) и…</span></a><a href="/docs/personas/">Personas (Персоны ассистента)<span>Персона — это LLM-пресет: системный промпт плюс параметры генерации. Персону можно привязать к чату…</span></a><a href="/docs/prompts/">Prompts (Системные промпты)<span>Полная карта системных промптов: где хранятся, как приоритизируются, где редактировать. Документация…</span></a></section><section><h3>Каналы</h3><a href="/docs/chat/">Чаты с Ассистентами (Chats with Assistants)<span>Полнофункциональный чат с ИИ-ассистентом: стриминг, голосовой ввод/вывод, ветвление диалогов (branching)…</span></a><a href="/docs/chat-sharing/">Chat Sharing (Совместный доступ к чатам)<span>Функция совместного доступа позволяет делиться чат-сессиями между пользователями системы. Владелец чата…</span></a><a href="/docs/telegram/">Telegram (Боты)<span>⭐ Telegram как пульт КП. Черновики коммерческих предложений приходят менеджеру карточкой с кнопками «✅…</span></a><a href="/docs/workroom/">Рабочее пространство в Telegram<span>Telegram-бот компании становится рабочим инструментом директора и сотрудников, как проекты в Claude. Клиенты…</span></a><a href="/docs/whatsapp/">WhatsApp (Боты)<span>⭐ КП из WhatsApp-диалога. Клиент просит КП — ассистент сам собирает черновик по каталогу, менеджер…</span></a><a href="/docs/widget/">Widget (Веб-виджеты)<span>Настройка мультиинстансных чат-виджетов для встраивания на веб-сайты. Документация Секретарь24…</span></a><a href="/docs/mobile-app/">Mobile App (Мобильное приложение)<span>Нативное Android-приложение для чата с ИИ-ассистентом. Подключается к серверу ai-sekretar24.ru…</span></a><a href="/docs/gsm/">GSM Телефония<span>Управление GSM модулем SIM7600E-H для голосовых звонков и SMS. Документация Секретарь24 — ИИ-секретаря с…</span></a></section><section><h3>Бизнес</h3><a href="/docs/kp/">КП — коммерческие предложения из переписки<span>⭐ Киллерфича. Клиент просит КП в WhatsApp — ассистент сам собирает черновик по живому каталогу, а менеджер…</span></a><a href="/docs/faq/">FAQ (Быстрые ответы)<span>Управление базой типичных вопросов для мгновенных ответов без обращения к LLM. Документация Секретарь24…</span></a><a href="/docs/sales/">Sales (Воронка продаж)<span>Управление воронкой продаж для Telegram ботов: квизы, сегментация, агентские промпты, follow-up сообщения и…</span></a><a href="/docs/crm/">CRM (amoCRM)<span>⭐ КП прямо из мессенджера. Во вкладках CRM «КП» и «Подтверждение» — коммерческие предложения, которые…</span></a><a href="/docs/woocommerce/">WooCommerce (Интеграция)<span>Интеграция с WooCommerce REST API v3: синхронизация товаров, категорий и заказов в базу знаний для RAG-поиска.</span></a><a href="/docs/product-search/">Единый поиск товара<span>Подсистема, из которой торговый ассистент берёт цены, артикулы, наличие и сроки. Главный принцип: ассистент…</span></a><a href="/docs/payments/">Payments (Платежи)<span>Настройка приёма платежей в Telegram-ботах через Telegram Stars, YooKassa и YooMoney. Документация…</span></a><a href="/docs/kanban/">Kanban (Задачи)<span>Канбан-доска для управления задачами проекта: drag &amp; drop колонки, карточки с чеклистами, зависимости между…</span></a></section><section><h3>Система</h3><a href="/docs/users/">Users (Управление пользователями)<span>Управление пользователями, ролями, приглашениями и сессиями через страницу Users в админ-панели.…</span></a><a href="/docs/settings/">Settings (Настройки)<span>Профиль пользователя, безопасность, тема, язык и управление данными. Документация Секретарь24 — ИИ-секретаря…</span></a><a href="/docs/backup/">Backup (Резервное копирование)<span>Экспорт и импорт конфигурации системы для резервного копирования и миграции между окружениями. Документация…</span></a><a href="/docs/wiki-rag/">Wiki RAG (База знаний)<span>Система контекстного поиска по документации с автоматической инжекцией в системный промпт LLM. Документация…</span></a><a href="/docs/deployment-profiles/">Deployment Profiles (Профили развёртывания)<span>Управление режимом работы системы через переменную окружения DEPLOYMENTMODE. Позволяет запускать один и тот…</span></a><a href="/docs/internet-access/">Доступ из интернета (секретарь на своём компьютере)<span>Секретаря можно держать у себя в офисе или дома, а не на облачном сервере. Все данные, модель и сертификаты…</span></a></section><section><h3>Интеграции</h3><a href="/docs/cloud-llm-providers/">Cloud LLM Providers (Облачные провайдеры)<span>Настройка и использование облачных LLM провайдеров. Документация Секретарь24 — ИИ-секретаря с открытым кодом.</span></a><a href="/docs/claude-code/">Claude Code (Web UI)<span>WebSocket-терминал для Claude Code CLI, встроенный в админ-панель. Позволяет администраторам…</span></a><a href="/docs/vector-search/">Vector Search (Векторный поиск)<span>Микросервис семантического поиска по текстовым документам. Работает полностью локально — без внешних API.</span></a><a href="/docs/vless-proxy/">VLESS Proxy (Прокси для Gemini)<span>Настройка VLESS прокси для доступа к Google Gemini API из регионов с ограничениями. Документация Секретарь24…</span></a></section><section><h3>Безопасность</h3><a href="/docs/registration/">Регистрация и восстановление доступа<span>На странице входа ai-sekretar24.ru/admin/ любой посетитель может создать аккаунт сам — без приглашения…</span></a><a href="/docs/data-privacy/">Data Privacy (Конфиденциальность данных)<span>При использовании облачных LLM провайдеров (Anthropic Claude, Google Gemini, OpenAI, DeepSeek, Kimi…</span></a><a href="/docs/rbac/">RBAC (Роли и права доступа)<span>Динамическая система ролей с матрицей прав: 16 модулей × 3 уровня доступа. Документация Секретарь24…</span></a></section><section><h3>Справка</h3><a href="/docs/installation/">Установка AI Secretary System<span>Пошаговая инструкция по установке и запуску системы. Поддерживается два режима: Docker (рекомендуется) и…</span></a><a href="/docs/cloud-ai-training/">Cloud AI — Датасет и обучение облачных ИИ<span>Раздел Cloud AI позволяет управлять базой знаний для облачных языковых моделей (Gemini, OpenAI, Claude…</span></a><a href="/docs/response-pipeline/">Response Pipeline (Цепочка ответов)<span>Полное описание пайплайна обработки сообщений — от индексации базы знаний (RAG) до финального ответа…</span></a><a href="/docs/api-reference/">API Reference (Справочник API)<span>Полная документация по REST API AI Secretary System с примерами запросов и ответов. Документация Секретарь24…</span></a><a href="/docs/troubleshooting/">Troubleshooting (Решение проблем)<span>Часто встречающиеся проблемы, их причины и способы устранения. Документация Секретарь24 — ИИ-секретаря с…</span></a></section><section><h3>Ещё</h3><a href="/docs/agentic-rag/">Agentic RAG (Умный поиск по базе знаний)<span>Режим, в котором LLM сам решает, когда и что искать в базе знаний. Вместо одноразовой инжекции контекста…</span></a><a href="/docs/database/">Database (База данных)<span>Система использует SQLite в качестве основной СУБД через async SQLAlchemy + aiosqlite. Три независимых файла…</span></a><a href="/docs/tasks/">Tasks (Задачи)<span>Вкладка Задачи предоставляет два режима отображения: Kanban-доску с drag-and-drop и Gantt-диаграмму…</span></a></section></div><nav class="pn" aria-label="Соседние страницы"><a class="nx" href="/docs/architecture/"><small>Дальше →</small>Architecture (Архитектура)</a></nav><aside class="dcta">
+<strong>Последнее обновление:</strong> Май 2026</p></div><h2 id="razdely" style="margin-top:44px">Все разделы</h2><div class="dgrid"><section><h3>Главная</h3><a href="/docs/architecture/">Архитектура системы<span>Техническая архитектура Секретарь24: текущее состояние, модульная инфраструктура и план миграции.…</span></a><a href="/docs/landing-site/">Лендинг: устройство и сборка<span>Лендинг https://ai-sekretar24.ru/ — статические страницы, предрендеренные из одного шаблона. С декабря 2026…</span></a></section><section><h3>Мониторинг</h3><a href="/docs/dashboard/">Главная панель<span>Главная страница админ-панели отображает общее состояние системы, метрики сервисов и быстрый доступ к…</span></a><a href="/docs/monitoring/">Мониторинг сервера<span>Полный мониторинг системы: GPU, CPU, RAM, диски, Docker контейнеры, сеть, процессы и логи. Документация…</span></a><a href="/docs/services/">Сервисы системы<span>Управление фоновыми сервисами системы: запуск, остановка, перезапуск, мониторинг статуса и просмотр логов.</span></a><a href="/docs/audit/">Журнал аудита<span>Просмотр журнала действий пользователей в системе. Документация Секретарь24 — ИИ-секретаря с открытым кодом.</span></a><a href="/docs/usage/">Статистика и лимиты<span>Отслеживание использования LLM, TTS и STT сервисов с настраиваемыми лимитами и автоматической очисткой логов.</span></a></section><section><h3>ИИ и модели</h3><a href="/docs/llm/">Языковые модели<span>Языковые модели для ИИ-секретаря: локальные и облачные, персоны и параметры генерации. Как выбрать модель и…</span></a><a href="/docs/tts/">Синтез речи и голоса<span>Настройка голосов, параметров синтеза и тестирование TTS. Документация Секретарь24 — ИИ-секретаря с открытым…</span></a><a href="/docs/models/">Локальные модели<span>Управление AI-моделями: загрузка из HuggingFace Hub, просмотр, удаление, переключение. Документация…</span></a><a href="/docs/finetune/">Дообучение моделей (LoRA)<span>Система дообучения включает два независимых пайплайна: LLM fine-tuning (LoRA-адаптеры для языковой модели) и…</span></a><a href="/docs/personas/">Персоны ассистента<span>Персона — это LLM-пресет: системный промпт плюс параметры генерации. Персону можно привязать к чату…</span></a><a href="/docs/prompts/">Системные промпты<span>Полная карта системных промптов: где хранятся, как приоритизируются, где редактировать. Документация…</span></a></section><section><h3>Каналы</h3><a href="/docs/chat/">Чаты с ассистентами<span>Полнофункциональный чат с ИИ-ассистентом: стриминг, голосовой ввод/вывод, ветвление диалогов (branching)…</span></a><a href="/docs/chat-sharing/">Совместный доступ к чатам<span>Функция совместного доступа позволяет делиться чат-сессиями между пользователями системы. Владелец чата…</span></a><a href="/docs/telegram/">Telegram-боты<span>Telegram-боты с ИИ: несколько ботов на одном сервере со своими настройками, воронка продаж, оплата и КП…</span></a><a href="/docs/workroom/">Рабочее пространство в Telegram<span>Telegram-бот компании становится рабочим инструментом директора и сотрудников, как проекты в Claude. Клиенты…</span></a><a href="/docs/whatsapp/">WhatsApp-боты<span>WhatsApp-бот с ИИ для бизнеса: подключение через Meta Cloud API или обычный телефон по QR-коду, свои…</span></a><a href="/docs/widget/">Чат-виджет для сайта<span>Чат-виджет с ИИ-ассистентом на любой сайт одним тегом script: свои настройки ответов, голоса и внешнего вида…</span></a><a href="/docs/mobile-app/">Мобильное приложение<span>Нативное Android-приложение для чата с ИИ-ассистентом. Подключается к серверу ai-sekretar24.ru…</span></a><a href="/docs/gsm/">GSM-телефония<span>Телефония для ИИ-секретаря через GSM-модуль SIM7600E-H: приём звонков, автоответчик с ИИ и SMS. Подключение…</span></a></section><section><h3>Бизнес</h3><a href="/docs/kp/">КП — коммерческие предложения из переписки<span>Клиент просит КП в WhatsApp — ассистент собирает черновик по живому каталогу, менеджер утверждает или правит…</span></a><a href="/docs/faq/">Быстрые ответы (FAQ)<span>Управление базой типичных вопросов для мгновенных ответов без обращения к LLM. Документация Секретарь24…</span></a><a href="/docs/sales/">Воронка продаж в Telegram<span>Управление воронкой продаж для Telegram ботов: квизы, сегментация, агентские промпты, follow-up сообщения и…</span></a><a href="/docs/crm/">CRM и amoCRM<span>⭐ КП прямо из мессенджера. Во вкладках CRM «КП» и «Подтверждение» — коммерческие предложения, которые…</span></a><a href="/docs/woocommerce/">Интеграция с WooCommerce<span>Интеграция с WooCommerce REST API v3: синхронизация товаров, категорий и заказов в базу знаний для RAG-поиска.</span></a><a href="/docs/product-search/">Единый поиск товара<span>Подсистема, из которой торговый ассистент берёт цены, артикулы, наличие и сроки. Главный принцип: ассистент…</span></a><a href="/docs/payments/">Приём платежей в ботах<span>Настройка приёма платежей в Telegram-ботах через Telegram Stars, YooKassa и YooMoney. Документация…</span></a><a href="/docs/kanban/">Канбан-доска задач<span>Канбан-доска для управления задачами проекта: drag &amp; drop колонки, карточки с чеклистами, зависимости между…</span></a></section><section><h3>Система</h3><a href="/docs/users/">Пользователи и приглашения<span>Управление пользователями, ролями, приглашениями и сессиями через страницу Users в админ-панели.…</span></a><a href="/docs/settings/">Настройки<span>Профиль пользователя, безопасность, тема, язык и управление данными. Документация Секретарь24 — ИИ-секретаря…</span></a><a href="/docs/backup/">Резервное копирование и перенос настроек<span>Экспорт и импорт конфигурации системы для резервного копирования и миграции между окружениями. Документация…</span></a><a href="/docs/wiki-rag/">База знаний (RAG)<span>Система контекстного поиска по документации с автоматической инжекцией в системный промпт LLM. Документация…</span></a><a href="/docs/deployment-profiles/">Профили развёртывания<span>Управление режимом работы системы через переменную окружения DEPLOYMENTMODE. Позволяет запускать один и тот…</span></a><a href="/docs/internet-access/">Доступ из интернета (секретарь на своём компьютере)<span>Секретаря можно держать у себя в офисе или дома, а не на облачном сервере. Все данные, модель и сертификаты…</span></a></section><section><h3>Интеграции</h3><a href="/docs/cloud-llm-providers/">Облачные языковые модели<span>Облачные модели для ИИ-секретаря: OpenRouter с бесплатными моделями, Claude, Gemini, OpenAI, DeepSeek, Kimi.…</span></a><a href="/docs/claude-code/">Claude Code в админке<span>WebSocket-терминал для Claude Code CLI, встроенный в админ-панель. Позволяет администраторам…</span></a><a href="/docs/vector-search/">Векторный поиск<span>Микросервис семантического поиска по текстовым документам. Работает полностью локально — без внешних API.</span></a><a href="/docs/vless-proxy/">Прокси VLESS для Gemini<span>Настройка VLESS прокси для доступа к Google Gemini API из регионов с ограничениями. Документация Секретарь24…</span></a></section><section><h3>Безопасность</h3><a href="/docs/registration/">Регистрация и восстановление доступа<span>На странице входа ai-sekretar24.ru/admin/ любой посетитель может создать аккаунт сам — без приглашения…</span></a><a href="/docs/data-privacy/">Конфиденциальность данных<span>При использовании облачных LLM провайдеров (Anthropic Claude, Google Gemini, OpenAI, DeepSeek, Kimi…</span></a><a href="/docs/rbac/">Роли и права доступа<span>Динамическая система ролей с матрицей прав: 16 модулей × 3 уровня доступа. Документация Секретарь24…</span></a></section><section><h3>Справка</h3><a href="/docs/installation/">Установка Секретарь24<span>Как установить ИИ-секретаря Секретарь24 на свой сервер: Docker или вручную, требования для облачных и…</span></a><a href="/docs/cloud-ai-training/">Облачный ИИ: датасет и обучение<span>Раздел Cloud AI позволяет управлять базой знаний для облачных языковых моделей (Gemini, OpenAI, Claude…</span></a><a href="/docs/response-pipeline/">Как ассистент формирует ответ<span>Полное описание пайплайна обработки сообщений — от индексации базы знаний (RAG) до финального ответа…</span></a><a href="/docs/api-reference/">Справочник API<span>Полная документация по REST API Секретарь24 с примерами запросов и ответов. Документация Секретарь24…</span></a><a href="/docs/troubleshooting/">Решение проблем<span>Часто встречающиеся проблемы, их причины и способы устранения. Документация Секретарь24 — ИИ-секретаря с…</span></a></section><section><h3>Ещё</h3><a href="/docs/agentic-rag/">Агентный поиск по базе знаний<span>Режим, в котором LLM сам решает, когда и что искать в базе знаний. Вместо одноразовой инжекции контекста…</span></a><a href="/docs/database/">База данных<span>Система использует SQLite в качестве основной СУБД через async SQLAlchemy + aiosqlite. Три независимых файла…</span></a><a href="/docs/tasks/">Задачи: канбан и диаграмма Ганта<span>Вкладка Задачи предоставляет два режима отображения: Kanban-доску с drag-and-drop и Gantt-диаграмму…</span></a></section></div><nav class="pn" aria-label="Соседние страницы"><a class="nx" href="/docs/architecture/"><small>Дальше →</small>Архитектура системы</a></nav><aside class="dcta">
   <h2>Попробуйте Секретарь24</h2>
   <p>Откройте рабочую админку на тестовых данных без регистрации или закажите установку на ваш сервер за один рабочий день.</p>
   <div class="cta"><a class="btn p" href="/admin/#/demo">Демо админки</a><a class="btn" href="/#lead">Установим за 5 000 ₽</a></div>
