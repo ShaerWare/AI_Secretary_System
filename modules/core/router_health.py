@@ -141,6 +141,16 @@ async def landing_image(name: str):
     return _not_found()
 
 
+@router.get("/img/docs/{name}", include_in_schema=False)
+async def landing_docs_image(name: str):
+    """Admin panel screenshots of the docs pages (site/v2/img/docs/, scripts/build_docs.py)."""
+    base = _landing_dir()
+    path = base / "img" / "docs" / name if base and _LANDING_IMG.match(name) else None
+    if path and path.is_file():
+        return FileResponse(path, media_type=_IMG_TYPES[name.rsplit(".", 1)[1]])
+    return _not_found()
+
+
 _LANDING_FONT = re.compile(r"^[a-z0-9][a-z0-9-]*\.woff2$")
 
 
