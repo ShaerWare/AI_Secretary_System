@@ -10,16 +10,33 @@ GitHub. It writes:
 
     site/v2/docs/index.html            Home.md + all pages by section (/docs/)
     site/v2/docs/<slug>/index.html     one page per wiki page (/docs/installation/, /docs/kp/ …)
-    site/v2/sitemap-docs.xml           the docs URLs, lastmod = last wiki commit of the page
+    site/v2/{en,kk}/docs/…             the same in English and Kazakh
+    site/v2/sitemap-docs.xml           the docs URLs with hreflang, lastmod = last wiki commit
 
-Styles, header, footer, cookie banner, Metrika, goals and the chat widget come from the landing
-template (site/v2/src/index.html), so both stay in step: run build_landing.py first when the
-template changes, then this. Pages are Russian only (the wiki is Russian).
+The wiki is Russian. The English and Kazakh pages are translations kept in this repository,
+site/v2/src/docs/<lang>/<Page>.md, each opening with a front-matter comment:
+
+    <!--
+    source: 1a2b3c4d5e6f      sha1 of the Russian wiki page it was translated from
+    name: …                   menu / breadcrumbs / <h1>
+    title: …                  optional <title> tuned for search
+    description: …            meta description
+    -->
+
+The build reports translations whose Russian page changed since (`source` differs) and pages
+that have no translation (those link to the Russian page). After updating a translation run
+`build_docs.py --stamp Page …` (or `--stamp all`) to record the new source hash.
+
+Header, footer and cookie banner come from the built landing of the same language
+(site/v2/index.html, en/index.html, kk/index.html); styles, Metrika, goals and the chat widget
+from the template (site/v2/src/index.html): run build_landing.py first when the template
+changes, then this.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
 import json
 import re
@@ -36,7 +53,7 @@ from markdown.extensions.toc import TocExtension
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site" / "v2"
 TEMPLATE = SITE / "src" / "index.html"
-OUT = SITE / "docs"
+TRANSLATIONS = SITE / "src" / "docs"  # <lang>/<Page>.md
 WIKI_GIT = "https://github.com/ShaerWare/AI_Secretary_System.wiki.git"
 GITHUB_WIKI = "https://github.com/ShaerWare/AI_Secretary_System/wiki"
 
@@ -208,6 +225,294 @@ NOINDEX = {"Landing-Site"}
 BRAND = {"AI Secretary System": "Секретарь24", "AI-Secretary System": "Секретарь24"}
 EMOJI = re.compile("[\u2600-\u27bf\U0001f300-\U0001faff\ufe0f]")
 
+# ---------------------------------------------------------------- languages
+
+LANG_ORDER = ("ru", "en", "kk")
+# Interface of the docs pages per language. "prefix" is the URL prefix of the language,
+# "landing" the built landing page the header/footer are taken from.
+LANGS: dict[str, dict[str, str]] = {
+    "ru": {
+        "prefix": "",
+        "label": "RU",
+        "locale": "ru_RU",
+        "og": "og-image.png",
+        "brand": "\u0421\u0435\u043a\u0440\u0435\u0442\u0430\u0440\u044c24",
+        "og_alt": "\u0421\u0435\u043a\u0440\u0435\u0442\u0430\u0440\u044c24 \u2014 \u0418\u0418-\u0441\u0435\u043a\u0440\u0435\u0442\u0430\u0440\u044c \u0441 \u043e\u0442\u043a\u0440\u044b\u0442\u044b\u043c \u043a\u043e\u0434\u043e\u043c",
+        "docs": "\u0414\u043e\u043a\u0443\u043c\u0435\u043d\u0442\u0430\u0446\u0438\u044f",
+        "home": "\u041e\u0431\u0437\u043e\u0440",
+        "home_h1": "\u0414\u043e\u043a\u0443\u043c\u0435\u043d\u0442\u0430\u0446\u0438\u044f \u0421\u0435\u043a\u0440\u0435\u0442\u0430\u0440\u044c24",
+        "home_title": "\u0414\u043e\u043a\u0443\u043c\u0435\u043d\u0442\u0430\u0446\u0438\u044f \u0421\u0435\u043a\u0440\u0435\u0442\u0430\u0440\u044c24 \u2014 \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043a\u0430, \u043d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0430, \u043a\u0430\u043d\u0430\u043b\u044b \u0438 \u0438\u043d\u0442\u0435\u0433\u0440\u0430\u0446\u0438\u0438",
+        "home_desc": "\u0414\u043e\u043a\u0443\u043c\u0435\u043d\u0442\u0430\u0446\u0438\u044f \u0418\u0418-\u0441\u0435\u043a\u0440\u0435\u0442\u0430\u0440\u044f \u0421\u0435\u043a\u0440\u0435\u0442\u0430\u0440\u044c24 \u0441 \u043e\u0442\u043a\u0440\u044b\u0442\u044b\u043c \u043a\u043e\u0434\u043e\u043c: \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043a\u0430, \u044f\u0437\u044b\u043a\u043e\u0432\u044b\u0435 "
+        "\u043c\u043e\u0434\u0435\u043b\u0438, WhatsApp \u0438 Telegram, \u0432\u0438\u0434\u0436\u0435\u0442, \u041a\u041f \u043f\u043e \u043a\u0430\u0442\u0430\u043b\u043e\u0433\u0443, \u0431\u0430\u0437\u0430 \u0437\u043d\u0430\u043d\u0438\u0439, \u0442\u0435\u043b\u0435\u0444\u043e\u043d\u0438\u044f \u0438 API.",
+        "title_short": "{t} \u2014 \u0434\u043e\u043a\u0443\u043c\u0435\u043d\u0442\u0430\u0446\u0438\u044f \u0421\u0435\u043a\u0440\u0435\u0442\u0430\u0440\u044c24",
+        "title_long": "{t} \u2014 \u0421\u0435\u043a\u0440\u0435\u0442\u0430\u0440\u044c24",
+        "desc_tail": "\u0414\u043e\u043a\u0443\u043c\u0435\u043d\u0442\u0430\u0446\u0438\u044f \u0421\u0435\u043a\u0440\u0435\u0442\u0430\u0440\u044c24 \u2014 \u0418\u0418-\u0441\u0435\u043a\u0440\u0435\u0442\u0430\u0440\u044f \u0441 \u043e\u0442\u043a\u0440\u044b\u0442\u044b\u043c \u043a\u043e\u0434\u043e\u043c.",
+        "desc_fallback": "{t} \u2014 \u0434\u043e\u043a\u0443\u043c\u0435\u043d\u0442\u0430\u0446\u0438\u044f \u0421\u0435\u043a\u0440\u0435\u0442\u0430\u0440\u044c24, \u0418\u0418-\u0441\u0435\u043a\u0440\u0435\u0442\u0430\u0440\u044f \u0441 \u043e\u0442\u043a\u0440\u044b\u0442\u044b\u043c \u043a\u043e\u0434\u043e\u043c.",
+        "updated": "\u041e\u0431\u043d\u043e\u0432\u043b\u0435\u043d\u043e",
+        "sections": "\u0420\u0430\u0437\u0434\u0435\u043b\u044b \u0434\u043e\u043a\u0443\u043c\u0435\u043d\u0442\u0430\u0446\u0438\u0438",
+        "on_page": "\u041d\u0430 \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0435",
+        "all": "\u0412\u0441\u0435 \u0440\u0430\u0437\u0434\u0435\u043b\u044b",
+        "all_id": "razdely",
+        "prev": "\u2190 \u041d\u0430\u0437\u0430\u0434",
+        "next": "\u0414\u0430\u043b\u044c\u0448\u0435 \u2192",
+        "near": "\u0421\u043e\u0441\u0435\u0434\u043d\u0438\u0435 \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u044b",
+        "cta_h": "\u041f\u043e\u043f\u0440\u043e\u0431\u0443\u0439\u0442\u0435 \u0421\u0435\u043a\u0440\u0435\u0442\u0430\u0440\u044c24",
+        "cta_p": "\u041e\u0442\u043a\u0440\u043e\u0439\u0442\u0435 \u0440\u0430\u0431\u043e\u0447\u0443\u044e \u0430\u0434\u043c\u0438\u043d\u043a\u0443 \u043d\u0430 \u0442\u0435\u0441\u0442\u043e\u0432\u044b\u0445 \u0434\u0430\u043d\u043d\u044b\u0445 \u0431\u0435\u0437 \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u0438 \u0438\u043b\u0438 \u0437\u0430\u043a\u0430\u0436\u0438\u0442\u0435 "
+        "\u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043a\u0443 \u043d\u0430 \u0432\u0430\u0448 \u0441\u0435\u0440\u0432\u0435\u0440 \u0437\u0430 \u043e\u0434\u0438\u043d \u0440\u0430\u0431\u043e\u0447\u0438\u0439 \u0434\u0435\u043d\u044c.",
+        "cta_demo": "\u0414\u0435\u043c\u043e \u0430\u0434\u043c\u0438\u043d\u043a\u0438",
+        "cta_lead": "\u0423\u0441\u0442\u0430\u043d\u043e\u0432\u0438\u043c \u0437\u0430 5 000 \u20bd",
+        "ru_only": "\u043d\u0430 \u0440\u0443\u0441\u0441\u043a\u043e\u043c",
+    },
+    "en": {
+        "prefix": "/en",
+        "label": "EN",
+        "locale": "en_US",
+        "og": "og-image-en.png",
+        "brand": "Sekretar24",
+        "og_alt": "Sekretar24 \u2014 open-source AI secretary",
+        "docs": "Docs",
+        "home": "Overview",
+        "home_h1": "Sekretar24 documentation",
+        "home_title": "Sekretar24 docs \u2014 installation, setup, channels and integrations",
+        "home_desc": "Docs for Sekretar24, the open-source AI secretary: installation, language "
+        "models, WhatsApp and Telegram, website widget, quotes from your catalog, knowledge base, "
+        "telephony and API.",
+        "title_short": "{t} \u2014 Sekretar24 docs",
+        "title_long": "{t} \u2014 Sekretar24",
+        "desc_tail": "Sekretar24 docs \u2014 the open-source AI secretary.",
+        "desc_fallback": "{t} \u2014 docs for Sekretar24, the open-source AI secretary.",
+        "updated": "Updated",
+        "sections": "Docs sections",
+        "on_page": "On this page",
+        "all": "All sections",
+        "all_id": "all-sections",
+        "prev": "\u2190 Previous",
+        "next": "Next \u2192",
+        "near": "Adjacent pages",
+        "cta_h": "Try Sekretar24",
+        "cta_p": "Open a working admin panel with sample data, no sign-up needed, or order "
+        "installation on your server within one working day.",
+        "cta_demo": "Admin demo",
+        "cta_lead": "Setup for 5,000 \u20bd",
+        "ru_only": "in Russian",
+    },
+    "kk": {
+        "prefix": "/kk",
+        "label": "KZ",
+        "locale": "kk_KZ",
+        "og": "og-image-kk.png",
+        "brand": "\u0421\u0435\u043a\u0440\u0435\u0442\u0430\u0440\u044c24",
+        "og_alt": "\u0421\u0435\u043a\u0440\u0435\u0442\u0430\u0440\u044c24 \u2014 \u0430\u0448\u044b\u049b \u043a\u043e\u0434\u0442\u044b \u0416\u0418-\u0445\u0430\u0442\u0448\u044b",
+        "docs": "\u049a\u04b1\u0436\u0430\u0442\u0442\u0430\u043c\u0430",
+        "home": "\u0428\u043e\u043b\u0443",
+        "home_h1": "\u0421\u0435\u043a\u0440\u0435\u0442\u0430\u0440\u044c24 \u049b\u04b1\u0436\u0430\u0442\u0442\u0430\u043c\u0430\u0441\u044b",
+        "home_title": "\u0421\u0435\u043a\u0440\u0435\u0442\u0430\u0440\u044c24 \u049b\u04b1\u0436\u0430\u0442\u0442\u0430\u043c\u0430\u0441\u044b \u2014 \u043e\u0440\u043d\u0430\u0442\u0443, \u0431\u0430\u043f\u0442\u0430\u0443, \u0430\u0440\u043d\u0430\u043b\u0430\u0440 \u0436\u04d9\u043d\u0435 \u0438\u043d\u0442\u0435\u0433\u0440\u0430\u0446\u0438\u044f\u043b\u0430\u0440",
+        "home_desc": "\u0410\u0448\u044b\u049b \u043a\u043e\u0434\u0442\u044b \u0421\u0435\u043a\u0440\u0435\u0442\u0430\u0440\u044c24 \u0416\u0418-\u0445\u0430\u0442\u0448\u044b\u0441\u044b\u043d\u044b\u04a3 \u049b\u04b1\u0436\u0430\u0442\u0442\u0430\u043c\u0430\u0441\u044b: \u043e\u0440\u043d\u0430\u0442\u0443, \u0442\u0456\u043b\u0434\u0456\u043a \u043c\u043e\u0434\u0435\u043b\u044c\u0434\u0435\u0440, "
+        "WhatsApp \u0436\u04d9\u043d\u0435 Telegram, \u0432\u0438\u0434\u0436\u0435\u0442, \u043a\u0430\u0442\u0430\u043b\u043e\u0433 \u0431\u043e\u0439\u044b\u043d\u0448\u0430 \u041a\u04b0, \u0431\u0456\u043b\u0456\u043c \u0431\u0430\u0437\u0430\u0441\u044b, \u0442\u0435\u043b\u0435\u0444\u043e\u043d\u0438\u044f \u0436\u04d9\u043d\u0435 API.",
+        "title_short": "{t} \u2014 \u0421\u0435\u043a\u0440\u0435\u0442\u0430\u0440\u044c24 \u049b\u04b1\u0436\u0430\u0442\u0442\u0430\u043c\u0430\u0441\u044b",
+        "title_long": "{t} \u2014 \u0421\u0435\u043a\u0440\u0435\u0442\u0430\u0440\u044c24",
+        "desc_tail": "\u0421\u0435\u043a\u0440\u0435\u0442\u0430\u0440\u044c24 \u049b\u04b1\u0436\u0430\u0442\u0442\u0430\u043c\u0430\u0441\u044b \u2014 \u0430\u0448\u044b\u049b \u043a\u043e\u0434\u0442\u044b \u0416\u0418-\u0445\u0430\u0442\u0448\u044b.",
+        "desc_fallback": "{t} \u2014 \u0430\u0448\u044b\u049b \u043a\u043e\u0434\u0442\u044b \u0416\u0418-\u0445\u0430\u0442\u0448\u044b \u0421\u0435\u043a\u0440\u0435\u0442\u0430\u0440\u044c24 \u049b\u04b1\u0436\u0430\u0442\u0442\u0430\u043c\u0430\u0441\u044b.",
+        "updated": "\u0416\u0430\u04a3\u0430\u0440\u0442\u044b\u043b\u0434\u044b",
+        "sections": "\u049a\u04b1\u0436\u0430\u0442\u0442\u0430\u043c\u0430 \u0431\u04e9\u043b\u0456\u043c\u0434\u0435\u0440\u0456",
+        "on_page": "\u0411\u04b1\u043b \u0431\u0435\u0442\u0442\u0435",
+        "all": "\u0411\u0430\u0440\u043b\u044b\u049b \u0431\u04e9\u043b\u0456\u043c\u0434\u0435\u0440",
+        "all_id": "barlyq-bolimder",
+        "prev": "\u2190 \u0410\u0440\u0442\u049b\u0430",
+        "next": "\u04d8\u0440\u0456 \u049b\u0430\u0440\u0430\u0439 \u2192",
+        "near": "\u041a\u04e9\u0440\u0448\u0456 \u0431\u0435\u0442\u0442\u0435\u0440",
+        "cta_h": "\u0421\u0435\u043a\u0440\u0435\u0442\u0430\u0440\u044c24-\u0442\u0456 \u049b\u043e\u043b\u0434\u0430\u043d\u044b\u043f \u043a\u04e9\u0440\u0456\u04a3\u0456\u0437",
+        "cta_p": "\u0422\u0456\u0440\u043a\u0435\u0443\u0441\u0456\u0437, \u0442\u0435\u0441\u0442\u0456\u043b\u0456\u043a \u0434\u0435\u0440\u0435\u043a\u0442\u0435\u0440\u0456 \u0431\u0430\u0440 \u0436\u04b1\u043c\u044b\u0441 \u0456\u0441\u0442\u0435\u0439\u0442\u0456\u043d \u04d9\u043a\u0456\u043c\u0448\u0456 \u043f\u0430\u043d\u0435\u043b\u0456\u043d \u0430\u0448\u044b\u04a3\u044b\u0437 \u043d\u0435\u043c\u0435\u0441\u0435 "
+        "\u0431\u0456\u0440 \u0436\u04b1\u043c\u044b\u0441 \u043a\u04af\u043d\u0456\u043d\u0434\u0435 \u0441\u0435\u0440\u0432\u0435\u0440\u0456\u04a3\u0456\u0437\u0433\u0435 \u043e\u0440\u043d\u0430\u0442\u0443\u0493\u0430 \u0442\u0430\u043f\u0441\u044b\u0440\u044b\u0441 \u0431\u0435\u0440\u0456\u04a3\u0456\u0437.",
+        "cta_demo": "\u04d8\u043a\u0456\u043c\u0448\u0456 \u0434\u0435\u043c\u043e\u0441\u044b",
+        "cta_lead": "5 000 \u20bd-\u0433\u0435 \u043e\u0440\u043d\u0430\u0442\u0430\u043c\u044b\u0437",
+        "ru_only": "\u043e\u0440\u044b\u0441 \u0442\u0456\u043b\u0456\u043d\u0434\u0435",
+    },
+}
+# Section titles of _Sidebar.md (Russian) in the other languages
+SECTIONS: dict[str, dict[str, str]] = {
+    "\u0413\u043b\u0430\u0432\u043d\u0430\u044f": {
+        "en": "Getting started",
+        "kk": "\u0411\u0430\u0441\u0442\u044b",
+    },
+    "\u041c\u043e\u043d\u0438\u0442\u043e\u0440\u0438\u043d\u0433": {
+        "en": "Monitoring",
+        "kk": "\u041c\u043e\u043d\u0438\u0442\u043e\u0440\u0438\u043d\u0433",
+    },
+    "\u0418\u0418 \u0438 \u043c\u043e\u0434\u0435\u043b\u0438": {
+        "en": "AI and models",
+        "kk": "\u0416\u0418 \u0436\u04d9\u043d\u0435 \u043c\u043e\u0434\u0435\u043b\u044c\u0434\u0435\u0440",
+    },
+    "\u041a\u0430\u043d\u0430\u043b\u044b": {
+        "en": "Channels",
+        "kk": "\u0410\u0440\u043d\u0430\u043b\u0430\u0440",
+    },
+    "\u0411\u0438\u0437\u043d\u0435\u0441": {
+        "en": "Business",
+        "kk": "\u0411\u0438\u0437\u043d\u0435\u0441",
+    },
+    "\u0421\u0438\u0441\u0442\u0435\u043c\u0430": {
+        "en": "System",
+        "kk": "\u0416\u04af\u0439\u0435",
+    },
+    "\u0418\u043d\u0442\u0435\u0433\u0440\u0430\u0446\u0438\u0438": {
+        "en": "Integrations",
+        "kk": "\u0418\u043d\u0442\u0435\u0433\u0440\u0430\u0446\u0438\u044f\u043b\u0430\u0440",
+    },
+    "\u0411\u0435\u0437\u043e\u043f\u0430\u0441\u043d\u043e\u0441\u0442\u044c": {
+        "en": "Security",
+        "kk": "\u049a\u0430\u0443\u0456\u043f\u0441\u0456\u0437\u0434\u0456\u043a",
+    },
+    "\u0421\u043f\u0440\u0430\u0432\u043a\u0430": {
+        "en": "Reference",
+        "kk": "\u0410\u043d\u044b\u049b\u0442\u0430\u043c\u0430",
+    },
+    "\u0415\u0449\u0451": {"en": "More", "kk": "\u0422\u0430\u0493\u044b"},
+}
+# Screenshot captions (SHOTS) in the other languages: Russian caption -> (en, kk)
+SHOT_CAPTIONS: dict[str, tuple[str, str]] = {
+    "\u041f\u0430\u043d\u0435\u043b\u044c \u0443\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u0438\u044f: \u0441\u0435\u0440\u0432\u0438\u0441\u044b, GPU, \u0437\u0430\u043f\u0440\u043e\u0441\u044b": (
+        "Dashboard: services, GPU, requests",
+        "\u0411\u0430\u0441\u049b\u0430\u0440\u0443 \u043f\u0430\u043d\u0435\u043b\u0456: \u0441\u0435\u0440\u0432\u0438\u0441\u0442\u0435\u0440, GPU, \u0441\u04b1\u0440\u0430\u0443\u043b\u0430\u0440",
+    ),
+    "\u041c\u043e\u043d\u0438\u0442\u043e\u0440\u0438\u043d\u0433: CPU, RAM, GPU, \u0437\u0434\u043e\u0440\u043e\u0432\u044c\u0435 \u0441\u0435\u0440\u0432\u0438\u0441\u043e\u0432": (
+        "Monitoring: CPU, RAM, GPU, service health",
+        "\u041c\u043e\u043d\u0438\u0442\u043e\u0440\u0438\u043d\u0433: CPU, RAM, GPU, \u0441\u0435\u0440\u0432\u0438\u0441\u0442\u0435\u0440\u0434\u0456\u04a3 \u0436\u0430\u0493\u0434\u0430\u0439\u044b",
+    ),
+    "\u0423\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u0438\u0435 \u0441\u0435\u0440\u0432\u0438\u0441\u0430\u043c\u0438: \u0437\u0430\u043f\u0443\u0441\u043a, \u043e\u0441\u0442\u0430\u043d\u043e\u0432\u043a\u0430, \u043b\u043e\u0433\u0438": (
+        "Service management: start, stop, logs",
+        "\u0421\u0435\u0440\u0432\u0438\u0441\u0442\u0435\u0440\u0434\u0456 \u0431\u0430\u0441\u049b\u0430\u0440\u0443: \u0456\u0441\u043a\u0435 \u049b\u043e\u0441\u0443, \u0442\u043e\u049b\u0442\u0430\u0442\u0443, \u043b\u043e\u0433\u0442\u0430\u0440",
+    ),
+    "\u0416\u0443\u0440\u043d\u0430\u043b \u0430\u0443\u0434\u0438\u0442\u0430 \u0441 \u0444\u0438\u043b\u044c\u0442\u0440\u0430\u043c\u0438 \u0438 \u044d\u043a\u0441\u043f\u043e\u0440\u0442\u043e\u043c": (
+        "Audit log with filters and export",
+        "\u0421\u04af\u0437\u0433\u0456\u043b\u0435\u0440\u0456 \u0436\u04d9\u043d\u0435 \u044d\u043a\u0441\u043f\u043e\u0440\u0442\u044b \u0431\u0430\u0440 \u0430\u0443\u0434\u0438\u0442 \u0436\u0443\u0440\u043d\u0430\u043b\u044b",
+    ),
+    "\u0418\u0441\u043f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u043d\u0438\u0435 \u0438 \u043b\u0438\u043c\u0438\u0442\u044b \u043f\u043e TTS, STT \u0438 LLM": (
+        "Usage and limits for TTS, STT and LLM",
+        "TTS, STT \u0436\u04d9\u043d\u0435 LLM \u0431\u043e\u0439\u044b\u043d\u0448\u0430 \u043f\u0430\u0439\u0434\u0430\u043b\u0430\u043d\u0443 \u043c\u0435\u043d \u043b\u0438\u043c\u0438\u0442\u0442\u0435\u0440",
+    ),
+    "\u0420\u0430\u0437\u0434\u0435\u043b LLM: \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u0430\u044f \u043c\u043e\u0434\u0435\u043b\u044c \u0438 \u043e\u0431\u043b\u0430\u0447\u043d\u044b\u0435 \u043f\u0440\u043e\u0432\u0430\u0439\u0434\u0435\u0440\u044b": (
+        "LLM section: local model and cloud providers",
+        "LLM \u0431\u04e9\u043b\u0456\u043c\u0456: \u0436\u0435\u0440\u0433\u0456\u043b\u0456\u043a\u0442\u0456 \u043c\u043e\u0434\u0435\u043b\u044c \u0436\u04d9\u043d\u0435 \u0431\u04b1\u043b\u0442\u0442\u044b\u049b \u043f\u0440\u043e\u0432\u0430\u0439\u0434\u0435\u0440\u043b\u0435\u0440",
+    ),
+    "\u041f\u0435\u0440\u0441\u043e\u043d\u044b \u0441\u0435\u043a\u0440\u0435\u0442\u0430\u0440\u0435\u0439 \u0432 \u0440\u0430\u0437\u0434\u0435\u043b\u0435 LLM": (
+        "Secretary personas in the LLM section",
+        "LLM \u0431\u04e9\u043b\u0456\u043c\u0456\u043d\u0434\u0435\u0433\u0456 \u0445\u0430\u0442\u0448\u044b \u043f\u0435\u0440\u0441\u043e\u043d\u0430\u043b\u0430\u0440\u044b",
+    ),
+    "\u041f\u0435\u0440\u0441\u043e\u043d\u044b \u2014 \u0441\u0438\u0441\u0442\u0435\u043c\u043d\u044b\u0435 \u043f\u0440\u043e\u043c\u043f\u0442\u044b \u0438 \u043f\u0430\u0440\u0430\u043c\u0435\u0442\u0440\u044b \u0433\u0435\u043d\u0435\u0440\u0430\u0446\u0438\u0438": (
+        "Personas: system prompts and generation parameters",
+        "\u041f\u0435\u0440\u0441\u043e\u043d\u0430\u043b\u0430\u0440 \u2014 \u0436\u04af\u0439\u0435\u043b\u0456\u043a \u043f\u0440\u043e\u043c\u043f\u0442\u0442\u0430\u0440 \u0436\u04d9\u043d\u0435 \u0433\u0435\u043d\u0435\u0440\u0430\u0446\u0438\u044f \u043f\u0430\u0440\u0430\u043c\u0435\u0442\u0440\u043b\u0435\u0440\u0456",
+    ),
+    "\u041e\u0431\u043b\u0430\u0447\u043d\u044b\u0435 \u043f\u0440\u043e\u0432\u0430\u0439\u0434\u0435\u0440\u044b \u0432 \u0440\u0430\u0437\u0434\u0435\u043b\u0435 LLM": (
+        "Cloud providers in the LLM section",
+        "LLM \u0431\u04e9\u043b\u0456\u043c\u0456\u043d\u0434\u0435\u0433\u0456 \u0431\u04b1\u043b\u0442\u0442\u044b\u049b \u043f\u0440\u043e\u0432\u0430\u0439\u0434\u0435\u0440\u043b\u0435\u0440",
+    ),
+    "\u0412\u044b\u0431\u043e\u0440 \u0433\u043e\u043b\u043e\u0441\u0430 \u0438 \u043f\u0430\u0440\u0430\u043c\u0435\u0442\u0440\u044b XTTS": (
+        "Voice selection and XTTS parameters",
+        "\u0414\u0430\u0443\u044b\u0441\u0442\u044b \u0442\u0430\u04a3\u0434\u0430\u0443 \u0436\u04d9\u043d\u0435 XTTS \u043f\u0430\u0440\u0430\u043c\u0435\u0442\u0440\u043b\u0435\u0440\u0456",
+    ),
+    "\u041b\u043e\u043a\u0430\u043b\u044c\u043d\u044b\u0435 \u043c\u043e\u0434\u0435\u043b\u0438 \u0438 \u0437\u0430\u0433\u0440\u0443\u0437\u043a\u0430 \u0441 HuggingFace": (
+        "Local models and downloads from HuggingFace",
+        "\u0416\u0435\u0440\u0433\u0456\u043b\u0456\u043a\u0442\u0456 \u043c\u043e\u0434\u0435\u043b\u044c\u0434\u0435\u0440 \u0436\u04d9\u043d\u0435 HuggingFace-\u0442\u0435\u043d \u0436\u04af\u043a\u0442\u0435\u0443",
+    ),
+    "\u0414\u043e\u043e\u0431\u0443\u0447\u0435\u043d\u0438\u0435: \u0434\u0430\u0442\u0430\u0441\u0435\u0442 \u0438\u0437 \u043f\u0440\u043e\u0435\u043a\u0442\u0430 \u0438 LoRA": (
+        "Fine-tuning: a dataset from the project and LoRA",
+        "\u049a\u043e\u0441\u044b\u043c\u0448\u0430 \u043e\u049b\u044b\u0442\u0443: \u0436\u043e\u0431\u0430\u0434\u0430\u043d \u0430\u043b\u044b\u043d\u0493\u0430\u043d \u0434\u0430\u0442\u0430\u0441\u0435\u0442 \u0436\u04d9\u043d\u0435 LoRA",
+    ),
+    "Cloud AI: \u0431\u0430\u0437\u0430 \u0437\u043d\u0430\u043d\u0438\u0439, \u043a\u043e\u043b\u043b\u0435\u043a\u0446\u0438\u0438, RSS": (
+        "Cloud AI: knowledge base, collections, RSS",
+        "Cloud AI: \u0431\u0456\u043b\u0456\u043c \u0431\u0430\u0437\u0430\u0441\u044b, \u043a\u043e\u043b\u043b\u0435\u043a\u0446\u0438\u044f\u043b\u0430\u0440, RSS",
+    ),
+    "\u0411\u0430\u0437\u0430 \u0437\u043d\u0430\u043d\u0438\u0439: \u0438\u043d\u0434\u0435\u043a\u0441 \u0438 \u043a\u043e\u043b\u043b\u0435\u043a\u0446\u0438\u0438": (
+        "Knowledge base: index and collections",
+        "\u0411\u0456\u043b\u0456\u043c \u0431\u0430\u0437\u0430\u0441\u044b: \u0438\u043d\u0434\u0435\u043a\u0441 \u0436\u04d9\u043d\u0435 \u043a\u043e\u043b\u043b\u0435\u043a\u0446\u0438\u044f\u043b\u0430\u0440",
+    ),
+    "\u0414\u043e\u043a\u0443\u043c\u0435\u043d\u0442\u044b \u0431\u0430\u0437\u044b \u0437\u043d\u0430\u043d\u0438\u0439": (
+        "Knowledge base documents",
+        "\u0411\u0456\u043b\u0456\u043c \u0431\u0430\u0437\u0430\u0441\u044b\u043d\u044b\u04a3 \u049b\u04b1\u0436\u0430\u0442\u0442\u0430\u0440\u044b",
+    ),
+    "\u0427\u0430\u0442 \u0441 \u0430\u0441\u0441\u0438\u0441\u0442\u0435\u043d\u0442\u043e\u043c \u0432 \u0430\u0434\u043c\u0438\u043d-\u043f\u0430\u043d\u0435\u043b\u0438": (
+        "Chat with an assistant in the admin panel",
+        "\u04d8\u043a\u0456\u043c\u0448\u0456 \u043f\u0430\u043d\u0435\u043b\u0456\u043d\u0434\u0435\u0433\u0456 \u0430\u0441\u0441\u0438\u0441\u0442\u0435\u043d\u0442\u043f\u0435\u043d \u0447\u0430\u0442",
+    ),
+    "Telegram-\u0431\u043e\u0442\u044b: \u0441\u0442\u0430\u0442\u0443\u0441, \u0434\u043e\u0441\u0442\u0443\u043f, \u043d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0438": (
+        "Telegram bots: status, access, settings",
+        "Telegram-\u0431\u043e\u0442\u0442\u0430\u0440: \u043a\u04af\u0439\u0456, \u049b\u043e\u043b\u0436\u0435\u0442\u0456\u043c\u0434\u0456\u043b\u0456\u043a, \u0431\u0430\u043f\u0442\u0430\u0443\u043b\u0430\u0440",
+    ),
+    "WhatsApp-\u0431\u043e\u0442\u044b: \u043f\u043e\u0434\u043a\u043b\u044e\u0447\u0435\u043d\u0438\u0435 \u0438 \u043d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0438": (
+        "WhatsApp bots: connection and settings",
+        "WhatsApp-\u0431\u043e\u0442\u0442\u0430\u0440: \u049b\u043e\u0441\u0443 \u0436\u04d9\u043d\u0435 \u0431\u0430\u043f\u0442\u0430\u0443\u043b\u0430\u0440",
+    ),
+    "\u0412\u0438\u0434\u0436\u0435\u0442 \u0434\u043b\u044f \u0441\u0430\u0439\u0442\u0430: \u043d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0438": (
+        "Website widget: settings",
+        "\u0421\u0430\u0439\u0442\u049b\u0430 \u0430\u0440\u043d\u0430\u043b\u0493\u0430\u043d \u0432\u0438\u0434\u0436\u0435\u0442: \u0431\u0430\u043f\u0442\u0430\u0443\u043b\u0430\u0440",
+    ),
+    "\u0412\u0438\u0434\u0436\u0435\u0442: \u0432\u043d\u0435\u0448\u043d\u0438\u0439 \u0432\u0438\u0434": (
+        "Widget: appearance",
+        "\u0412\u0438\u0434\u0436\u0435\u0442: \u0441\u044b\u0440\u0442\u049b\u044b \u0442\u04af\u0440\u0456",
+    ),
+    "\u0410\u0441\u0441\u0438\u0441\u0442\u0435\u043d\u0442\u044b \u043c\u043e\u0431\u0438\u043b\u044c\u043d\u043e\u0433\u043e \u043f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u044f": (
+        "Mobile app assistants",
+        "\u041c\u043e\u0431\u0438\u043b\u044c\u0434\u0456 \u049b\u043e\u0441\u044b\u043c\u0448\u0430\u043d\u044b\u04a3 \u0430\u0441\u0441\u0438\u0441\u0442\u0435\u043d\u0442\u0442\u0435\u0440\u0456",
+    ),
+    "GSM-\u0442\u0435\u043b\u0435\u0444\u043e\u043d\u0438\u044f: \u0441\u0442\u0430\u0442\u0443\u0441 \u043c\u043e\u0434\u0443\u043b\u044f, \u0437\u0432\u043e\u043d\u043a\u0438, SMS": (
+        "GSM telephony: module status, calls, SMS",
+        "GSM-\u0442\u0435\u043b\u0435\u0444\u043e\u043d\u0438\u044f: \u043c\u043e\u0434\u0443\u043b\u044c \u043a\u04af\u0439\u0456, \u049b\u043e\u04a3\u044b\u0440\u0430\u0443\u043b\u0430\u0440, SMS",
+    ),
+    "\u041a\u043e\u043c\u043c\u0435\u0440\u0447\u0435\u0441\u043a\u0438\u0435 \u043f\u0440\u0435\u0434\u043b\u043e\u0436\u0435\u043d\u0438\u044f: \u0441\u0440\u043e\u043a\u0438, \u043f\u043e\u0437\u0438\u0446\u0438\u0438, \u043e\u0442\u043f\u0440\u0430\u0432\u043a\u0430 \u043a\u043b\u0438\u0435\u043d\u0442\u0443": (
+        "Quotes: deadlines, items, sending to the client",
+        "\u041a\u043e\u043c\u043c\u0435\u0440\u0446\u0438\u044f\u043b\u044b\u049b \u04b1\u0441\u044b\u043d\u044b\u0441\u0442\u0430\u0440: \u043c\u0435\u0440\u0437\u0456\u043c\u0434\u0435\u0440, \u043f\u043e\u0437\u0438\u0446\u0438\u044f\u043b\u0430\u0440, \u043a\u043b\u0438\u0435\u043d\u0442\u043a\u0435 \u0436\u0456\u0431\u0435\u0440\u0443",
+    ),
+    "\u041e\u0447\u0435\u0440\u0435\u0434\u044c \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043d\u0438\u044f \u043e\u0442\u0432\u0435\u0442\u043e\u0432 \u043a\u043b\u0438\u0435\u043d\u0442\u0430\u043c": (
+        "Approval queue for replies to clients",
+        "\u041a\u043b\u0438\u0435\u043d\u0442\u0442\u0435\u0440\u0433\u0435 \u0436\u0430\u0443\u0430\u043f\u0442\u0430\u0440\u0434\u044b \u0440\u0430\u0441\u0442\u0430\u0443 \u043a\u0435\u0437\u0435\u0433\u0456",
+    ),
+    "CRM: \u0440\u0435\u0436\u0438\u043c \u043e\u0442\u0432\u0435\u0442\u043e\u0432 \u043f\u043e \u043a\u0430\u043d\u0430\u043b\u0430\u043c \u0438 \u043e\u0447\u0435\u0440\u0435\u0434\u044c \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043d\u0438\u044f": (
+        "CRM: reply mode per channel and the approval queue",
+        "CRM: \u0430\u0440\u043d\u0430\u043b\u0430\u0440 \u0431\u043e\u0439\u044b\u043d\u0448\u0430 \u0436\u0430\u0443\u0430\u043f \u0440\u0435\u0436\u0438\u043c\u0456 \u0436\u04d9\u043d\u0435 \u0440\u0430\u0441\u0442\u0430\u0443 \u043a\u0435\u0437\u0435\u0433\u0456",
+    ),
+    "\u041f\u0430\u043c\u044f\u0442\u044c \u043e \u043a\u043b\u0438\u0435\u043d\u0442\u0430\u0445 \u2014 \u043a\u0430\u0440\u0442\u043e\u0447\u043a\u0438 \u043a\u043b\u0438\u0435\u043d\u0442\u043e\u0432": (
+        "Client memory: client cards",
+        "\u041a\u043b\u0438\u0435\u043d\u0442\u0442\u0435\u0440 \u0442\u0443\u0440\u0430\u043b\u044b \u0436\u0430\u0434 \u2014 \u043a\u043b\u0438\u0435\u043d\u0442 \u043a\u0430\u0440\u0442\u043e\u0447\u043a\u0430\u043b\u0430\u0440\u044b",
+    ),
+    "\u041f\u0440\u043e\u0434\u0430\u0436\u0438: \u0432\u043e\u0440\u043e\u043d\u043a\u0430, \u0441\u0435\u0433\u043c\u0435\u043d\u0442\u044b, \u043a\u0432\u0438\u0437, \u043e\u0442\u0437\u044b\u0432\u044b": (
+        "Sales: funnel, segments, quiz, reviews",
+        "\u0421\u0430\u0442\u0443: \u0432\u043e\u0440\u043e\u043d\u043a\u0430, \u0441\u0435\u0433\u043c\u0435\u043d\u0442\u0442\u0435\u0440, \u043a\u0432\u0438\u0437, \u043f\u0456\u043a\u0456\u0440\u043b\u0435\u0440",
+    ),
+    "\u041f\u043e\u0434\u043a\u043b\u044e\u0447\u0435\u043d\u0438\u0435 WooCommerce \u0438 \u0441\u0438\u043d\u0445\u0440\u043e\u043d\u0438\u0437\u0430\u0446\u0438\u044f \u0431\u0430\u0437\u044b \u0437\u043d\u0430\u043d\u0438\u0439": (
+        "Connecting WooCommerce and syncing the knowledge base",
+        "WooCommerce \u049b\u043e\u0441\u0443 \u0436\u04d9\u043d\u0435 \u0431\u0456\u043b\u0456\u043c \u0431\u0430\u0437\u0430\u0441\u044b\u043d \u0441\u0438\u043d\u0445\u0440\u043e\u043d\u0434\u0430\u0443",
+    ),
+    "\u041a\u0430\u043d\u0431\u0430\u043d-\u0434\u043e\u0441\u043a\u0430 \u0437\u0430\u0434\u0430\u0447": (
+        "Kanban task board",
+        "\u0422\u0430\u043f\u0441\u044b\u0440\u043c\u0430\u043b\u0430\u0440\u0434\u044b\u04a3 \u043a\u0430\u043d\u0431\u0430\u043d-\u0442\u0430\u049b\u0442\u0430\u0441\u044b",
+    ),
+    "\u0423\u0447\u0430\u0441\u0442\u043d\u0438\u043a\u0438 \u0440\u0430\u0431\u043e\u0447\u0435\u0433\u043e \u043f\u0440\u043e\u0441\u0442\u0440\u0430\u043d\u0441\u0442\u0432\u0430 \u0438 \u043f\u0440\u0438\u0433\u043b\u0430\u0448\u0435\u043d\u0438\u044f": (
+        "Workspace members and invitations",
+        "\u0416\u04b1\u043c\u044b\u0441 \u043a\u0435\u04a3\u0456\u0441\u0442\u0456\u0433\u0456\u043d\u0456\u04a3 \u049b\u0430\u0442\u044b\u0441\u0443\u0448\u044b\u043b\u0430\u0440\u044b \u0436\u04d9\u043d\u0435 \u0448\u0430\u049b\u044b\u0440\u0443\u043b\u0430\u0440",
+    ),
+    "\u0420\u043e\u043b\u0438 \u0443\u0447\u0430\u0441\u0442\u043d\u0438\u043a\u043e\u0432 \u0432 \u0440\u0430\u0437\u0434\u0435\u043b\u0435 \u00ab\u0423\u0447\u0430\u0441\u0442\u043d\u0438\u043a\u0438\u00bb": (
+        "Member roles in the Members section",
+        "\u00ab\u049a\u0430\u0442\u044b\u0441\u0443\u0448\u044b\u043b\u0430\u0440\u00bb \u0431\u04e9\u043b\u0456\u043c\u0456\u043d\u0434\u0435\u0433\u0456 \u049b\u0430\u0442\u044b\u0441\u0443\u0448\u044b\u043b\u0430\u0440\u0434\u044b\u04a3 \u0440\u04e9\u043b\u0434\u0435\u0440\u0456",
+    ),
+    "\u041d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0438: \u043f\u0440\u043e\u0444\u0438\u043b\u044c, \u043e\u0431\u0449\u0438\u0435, \u0434\u043e\u0441\u0442\u0443\u043f \u0438\u0437 \u0438\u043d\u0442\u0435\u0440\u043d\u0435\u0442\u0430, \u044d\u043a\u0441\u043f\u043e\u0440\u0442": (
+        "Settings: profile, general, internet access, export",
+        "\u0411\u0430\u043f\u0442\u0430\u0443\u043b\u0430\u0440: \u043f\u0440\u043e\u0444\u0438\u043b\u044c, \u0436\u0430\u043b\u043f\u044b, \u0438\u043d\u0442\u0435\u0440\u043d\u0435\u0442\u0442\u0435\u043d \u049b\u043e\u043b \u0436\u0435\u0442\u043a\u0456\u0437\u0443, \u044d\u043a\u0441\u043f\u043e\u0440\u0442",
+    ),
+    "\u042d\u043a\u0441\u043f\u043e\u0440\u0442 \u0438 \u0438\u043c\u043f\u043e\u0440\u0442 \u043a\u043e\u043d\u0444\u0438\u0433\u0443\u0440\u0430\u0446\u0438\u0438": (
+        "Configuration export and import",
+        "\u041a\u043e\u043d\u0444\u0438\u0433\u0443\u0440\u0430\u0446\u0438\u044f\u043d\u044b \u044d\u043a\u0441\u043f\u043e\u0440\u0442\u0442\u0430\u0443 \u0436\u04d9\u043d\u0435 \u0438\u043c\u043f\u043e\u0440\u0442\u0442\u0430\u0443",
+    ),
+    "\u0420\u0435\u0436\u0438\u043c\u044b \u0434\u043e\u0441\u0442\u0443\u043f\u0430 \u0438\u0437 \u0438\u043d\u0442\u0435\u0440\u043d\u0435\u0442\u0430 \u0432 \u043d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0430\u0445": (
+        "Internet access modes in the settings",
+        "\u0411\u0430\u043f\u0442\u0430\u0443\u043b\u0430\u0440\u0434\u0430\u0493\u044b \u0438\u043d\u0442\u0435\u0440\u043d\u0435\u0442\u0442\u0435\u043d \u049b\u043e\u043b \u0436\u0435\u0442\u043a\u0456\u0437\u0443 \u0440\u0435\u0436\u0438\u043c\u0434\u0435\u0440\u0456",
+    ),
+    "\u0420\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u044f \u043d\u0430 \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0435 \u0432\u0445\u043e\u0434\u0430": (
+        "Sign-up on the login page",
+        "\u041a\u0456\u0440\u0443 \u0431\u0435\u0442\u0456\u043d\u0434\u0435\u0433\u0456 \u0442\u0456\u0440\u043a\u0435\u043b\u0443",
+    ),
+}
+
 
 def esc(s: str) -> str:
     return html.escape(s, quote=True)
@@ -217,9 +522,29 @@ def slug_of(name: str) -> str:
     return "" if name == "Home" else name.lower()
 
 
-def url_of(name: str) -> str:
+def url_of(name: str, lang: str = "ru") -> str:
     s = slug_of(name)
-    return f"/docs/{s}/" if s else "/docs/"
+    return LANGS[lang]["prefix"] + (f"/docs/{s}/" if s else "/docs/")
+
+
+def src_hash(text: str) -> str:
+    return hashlib.sha1(text.encode("utf-8")).hexdigest()[:12]
+
+
+FRONT = re.compile(r"\A\s*<!--\s*\n(.*?)\n\s*-->[ \t]*\n?", re.S)
+
+
+def read_front(text: str) -> tuple[dict[str, str], str]:
+    """Front-matter comment of a translation -> (meta, markdown without it)."""
+    m = FRONT.match(text)
+    if not m:
+        return {}, text
+    meta = {}
+    for line in m.group(1).splitlines():
+        k, sep, v = line.partition(":")
+        if sep and re.fullmatch(r"\s*[a-z_]+\s*", k):
+            meta[k.strip()] = v.strip()
+    return meta, text[m.end() :]
 
 
 def gh_anchor(value: str, separator: str = "-") -> str:
@@ -303,7 +628,7 @@ def split_title(md_text: str, name: str) -> tuple[str, str]:
     return plain(m.group(1)), md_text[: m.start()] + md_text[m.end() :]
 
 
-def description(body: str, title: str) -> str:
+def description(body: str, title: str, lang: str = "ru") -> str:
     body = EMOJI.sub("", body).replace("Киллерфича.", "")
     for block in re.split(r"\n\s*\n", body):
         b = block.strip()
@@ -312,21 +637,23 @@ def description(body: str, title: str) -> str:
         text = plain(b)
         if len(text) > 40:
             if len(text) < 100:  # too short for a snippet: say whose docs these are
-                text = (
-                    f"{text.rstrip('.')}. Документация Секретарь24 — ИИ-секретаря с открытым кодом."
-                )
+                text = f"{text.rstrip('.')}. {LANGS[lang]['desc_tail']}"
             return clip(text)
-    return clip(f"{title} — документация Секретарь24, ИИ-секретаря с открытым кодом.")
+    return clip(LANGS[lang]["desc_fallback"].format(t=title))
 
 
-def rewrite_links(md_text: str, titles: dict[str, str]) -> str:
+def rewrite_links(
+    md_text: str, titles: dict[str, str], lang: str = "ru", have: set[str] | None = None
+) -> str:
+    """Wiki links -> /docs/ URLs of the language; a page without a translation -> the Russian one."""
     names = {n.lower(): n for n in titles}
 
     def target(page: str, anchor: str = "") -> str | None:
         n = names.get(page.strip().replace(" ", "-").lower())
         if n is None:
             return None
-        return url_of(n) + (f"#{gh_anchor(anchor)}" if anchor else "")
+        lg = lang if have is None or n in have else "ru"
+        return url_of(n, lg) + (f"#{gh_anchor(anchor)}" if anchor else "")
 
     def wikilink(m: re.Match) -> str:
         inner = m.group(1)
@@ -343,7 +670,11 @@ def rewrite_links(md_text: str, titles: dict[str, str]) -> str:
         href = m.group(2)
         gh = re.match(re.escape(GITHUB_WIKI) + r"/?([^#)]*)(?:#(.*))?$", href)
         if gh:
-            url = target(gh.group(1) or "Home", gh.group(2) or "") if gh.group(1) else "/docs/"
+            url = (
+                target(gh.group(1) or "Home", gh.group(2) or "")
+                if gh.group(1)
+                else url_of("Home", lang)
+            )
             return f"[{m.group(1)}]({url or href})"
         if re.match(r"^[A-Za-z][\w-]*(#.*)?$", href):
             page, _, anchor = href.partition("#")
@@ -358,7 +689,7 @@ def rewrite_links(md_text: str, titles: dict[str, str]) -> str:
     return t
 
 
-def clean_md(md_text: str) -> str:
+def clean_md(md_text: str, lang: str = "ru") -> str:
     """Fix what the wiki gets away with on GitHub but breaks here: HTML comments
     (screenshot placeholders), lists glued to the line above (no blank line, so Markdown
     reads them as text), sections left empty, and the project's old name."""
@@ -373,8 +704,8 @@ def clean_md(md_text: str) -> str:
         if line.lstrip().startswith("```"):
             fence = not fence
         elif not fence:
-            for old, new in BRAND.items():
-                line = line.replace(old, new)
+            for old in BRAND:
+                line = line.replace(old, LANGS[lang]["brand"])
             is_item = re.match(r"^\s{0,3}(?:[-*+]|\d+\.)\s+\S", line)
             prev_item = re.match(r"^\s*(?:[-*+]|\d+\.)\s+\S", prev)
             if (
@@ -423,10 +754,20 @@ def shot_html(file: str, caption: str) -> str:
     )
 
 
-def add_shots(md_text: str, name: str) -> str:
+def caption_of(ru: str, lang: str) -> str:
+    if lang == "ru":
+        return ru
+    return SHOT_CAPTIONS.get(ru, (ru, ru))[LANG_ORDER.index(lang) - 1]
+
+
+def add_shots(md_text: str, name: str, lang: str = "ru") -> str:
     """Put the page's screenshots after its lead paragraph (or at the top, if it opens
     with a heading)."""
-    shots = [(f, c) for f, c in SHOTS.get(name, []) if (SHOTS_DIR / f"{f}.webp").is_file()]
+    shots = [
+        (f, caption_of(c, lang))
+        for f, c in SHOTS.get(name, [])
+        if (SHOTS_DIR / f"{f}.webp").is_file()
+    ]
     if not shots:
         return md_text
     figs = "\n\n".join(shot_html(f, c) for f, c in shots)
@@ -470,38 +811,48 @@ def render(md_text: str) -> tuple[str, list[tuple[str, str]]]:
 # ---------------------------------------------------------------- landing chrome
 
 
-def chrome() -> dict[str, str]:
-    """Pieces of the landing template the docs reuse."""
+def chrome(lang: str = "ru") -> dict[str, str]:
+    """Pieces of the landing the docs reuse: header, footer and cookie banner from the built
+    landing of the language (its text is already in that language), the rest from the template."""
     src = TEMPLATE.read_text(encoding="utf-8")
+    prefix = LANGS[lang]["prefix"]
+    built_path = SITE / prefix.strip("/") / "index.html" if prefix else SITE / "index.html"
+    built = built_path.read_text(encoding="utf-8")
 
-    def grab(pattern: str) -> str:
-        m = re.search(pattern, src, re.S)
+    def grab(pattern: str, text: str = src, where: Path = TEMPLATE) -> str:
+        m = re.search(pattern, text, re.S)
         if not m:
-            raise SystemExit(f"{TEMPLATE}: no match for {pattern[:40]}")
+            raise SystemExit(f"{where}: no match for {pattern[:40]}")
         return m.group(0)
 
     style = grab(r"<style>.*?</style>")
     metrika = grab(r"<!-- Yandex\.Metrika counter.*?<!-- /Yandex\.Metrika counter -->")
     theme_boot = grab(r"<script>try\{var s=localStorage\.getItem\('admin_theme'\).*?</script>")
-    nav = grab(r"<nav aria-label=.*?</nav>")
-    footer = grab(r"<footer>.*?</footer>")
-    cookie = grab(r'<div class="cookie" id="cookie".*?</div>')
+    nav = grab(r"<nav aria-label=.*?</nav>", built, built_path)
+    footer = grab(r"<footer>.*?</footer>", built, built_path)
+    cookie = grab(r'<div class="cookie" id="cookie".*?</div>', built, built_path)
     skin_js = grab(r"const SK=\[.*?setSkin\(document\.documentElement\.dataset\.skin\|\|'dark'\);")
     burger_js = grab(r"/\* burger \*/.*?closeNav\(\)\}\);")
     cookie_js = grab(r"/\* cookies: Metrika.*?ckSet\('0'\)\);")
     widget_js = grab(r"if\(location\.protocol!=='file:'\)\{\n const w=.*?\n\}")
     goals_js = grab(r"/\* Цели Метрики.*?(?=const f=document\.getElementById\('leadForm'\))")
 
-    # in-page anchors of the landing become links to it; the language switch stays on the landing
+    # in-page anchors of the landing become links to the landing of the same language
     def absolutize(block: str) -> str:
-        block = re.sub(r'href="#', 'href="/#', block)
-        return re.sub(r'\sdata-i="[^"]*"', "", block)
+        block = re.sub(r'href="#', f'href="{prefix}/#', block)
+        return re.sub(r'\sdata-[il]="[^"]*"|\sdata-d="[^"]*"', "", block)
 
-    nav = absolutize(nav).replace('href="/#top"', 'href="/"')
-    nav = re.sub(r'\s*<div class="seg" aria-label="Язык" id="langs">.*?</div>', "", nav, flags=re.S)
-    nav = nav.replace(
-        '<a href="/docs/">Документация</a>', '<a href="/docs/" aria-current="page">Документация</a>'
+    nav = absolutize(nav).replace(f'href="{prefix}/#top"', f'href="{prefix}/"')
+    # the language switch is filled in per page (the same page in the other languages)
+    nav = re.sub(
+        r'(<div class="seg" aria-label="[^"]*" id="langs">).*?(</div>)',
+        r"\1{LANGS}\2",
+        nav,
+        count=1,
+        flags=re.S,
     )
+    docs = url_of("Home", lang)
+    nav = nav.replace(f'<a href="{docs}">', f'<a href="{docs}" aria-current="page">')
     return {
         "style": style,
         "metrika": metrika,
@@ -511,6 +862,15 @@ def chrome() -> dict[str, str]:
         "cookie": re.sub(r'\sdata-i="[^"]*"', "", cookie),
         "js": "\n".join([skin_js, burger_js, cookie_js, widget_js, goals_js]),
     }
+
+
+def lang_switch(name: str, lang: str, have: dict[str, set[str]]) -> str:
+    out = []
+    for lg in LANG_ORDER:
+        lg_url = url_of(name if name in have[lg] else "Home", lg)
+        cur = ' aria-current="page"' if lg == lang else ""
+        out.append(f'<a href="{lg_url}" hreflang="{lg}" lang="{lg}"{cur}>{LANGS[lg]["label"]}</a>')
+    return "".join(out)
 
 
 DOCS_CSS = """<style>
@@ -577,43 +937,58 @@ def head(
     ld: list[dict],
     c: dict[str, str],
     *,
+    lang: str,
+    alternates: dict[str, str],
+    base: str,
     published: str,
     modified: str,
     section: str,
     noindex: bool = False,
 ) -> str:
+    L = LANGS[lang]
     graph = json.dumps(
         {"@context": "https://schema.org", "@graph": ld}, ensure_ascii=False, indent=1
     )
     graph = graph.replace("</", "<\\/")
+    alt = "".join(
+        f'<link rel="alternate" hreflang="{lg}" href="{u}">\n' for lg, u in alternates.items()
+    )
+    if "ru" in alternates and len(alternates) > 1:
+        alt += f'<link rel="alternate" hreflang="x-default" href="{alternates["ru"]}">\n'
+    og_alt = "".join(
+        f'<meta property="og:locale:alternate" content="{LANGS[lg]["locale"]}">\n'
+        for lg in alternates
+        if lg != lang
+    )
+    og_img = f"{base}/{L['og']}"
     return f"""<!DOCTYPE html>
-<html lang="ru" data-skin="dark"><head>
+<html lang="{lang}" data-skin="dark"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
 <meta name="robots" content="{"noindex, follow" if noindex else "index, follow, max-snippet:-1, max-image-preview:large"}">
 <link rel="canonical" href="{url}">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#020817">
+{alt}<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#020817">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="Секретарь24">
+<meta property="og:site_name" content="{esc(L["brand"])}">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="https://ai-sekretar24.ru/og-image.png">
+<meta property="og:image" content="{og_img}">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Секретарь24 — ИИ-секретарь с открытым кодом">
-<meta property="og:locale" content="ru_RU">
-<meta property="article:published_time" content="{published}">
+<meta property="og:image:alt" content="{esc(L["og_alt"])}">
+<meta property="og:locale" content="{L["locale"]}">
+{og_alt}<meta property="article:published_time" content="{published}">
 <meta property="article:modified_time" content="{modified}">
 <meta property="article:section" content="{esc(section)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{esc(title)}">
 <meta name="twitter:description" content="{esc(desc)}">
-<meta name="twitter:image" content="https://ai-sekretar24.ru/og-image.png">
+<meta name="twitter:image" content="{og_img}">
 <script type="application/ld+json">
 {graph}
 </script>
@@ -645,15 +1020,33 @@ def tail(c: dict[str, str]) -> str:
 """
 
 
-def sidebar(sections: list[tuple[str, list[str]]], titles: dict[str, str], current: str) -> str:
+def section_name(sec: str, lang: str) -> str:
+    return sec if lang == "ru" else SECTIONS.get(sec, {}).get(lang, sec)
+
+
+def sidebar(
+    sections: list[tuple[str, list[str]]],
+    titles: dict[str, str],
+    current: str,
+    lang: str,
+    have: set[str],
+) -> str:
+    L = LANGS[lang]
     out = [
-        '<nav class="side" aria-label="Разделы документации"><details><summary>Разделы документации</summary><div>'
+        f'<nav class="side" aria-label="{esc(L["sections"])}"><details>'
+        f"<summary>{esc(L['sections'])}</summary><div>"
     ]
     for sec, names in sections:
-        out.append(f"<b>{esc(sec)}</b>")
+        out.append(f"<b>{esc(section_name(sec, lang))}</b>")
         for n in names:
             cur = ' aria-current="page"' if n == current else ""
-            out.append(f'<a href="{url_of(n)}"{cur}>{esc(titles[n])}</a>')
+            if n in have:
+                out.append(f'<a href="{url_of(n, lang)}"{cur}>{esc(titles[n])}</a>')
+            else:  # no translation yet: the Russian page
+                out.append(
+                    f'<a href="{url_of(n)}" hreflang="ru">{esc(titles[n])} '
+                    f"<small>({esc(L['ru_only'])})</small></a>"
+                )
     out.append(
         "</div></details>"
         # open on wide screens before the first paint; on phones it stays a collapsed menu
@@ -662,10 +1055,12 @@ def sidebar(sections: list[tuple[str, list[str]]], titles: dict[str, str], curre
     return "".join(out)
 
 
-CTA = """<aside class="dcta">
-  <h2>Попробуйте Секретарь24</h2>
-  <p>Откройте рабочую админку на тестовых данных без регистрации или закажите установку на ваш сервер за один рабочий день.</p>
-  <div class="cta"><a class="btn p" href="/admin/#/demo">Демо админки</a><a class="btn" href="/#lead">Установим за 5 000 ₽</a></div>
+def cta(lang: str) -> str:
+    L = LANGS[lang]
+    return f"""<aside class="dcta">
+  <h2>{esc(L["cta_h"])}</h2>
+  <p>{esc(L["cta_p"])}</p>
+  <div class="cta"><a class="btn p" href="/admin/#/demo">{esc(L["cta_demo"])}</a><a class="btn" href="{L["prefix"]}/#lead">{esc(L["cta_lead"])}</a></div>
 </aside>"""
 
 
@@ -673,6 +1068,14 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--wiki", help="local clone of the wiki (default: clone from GitHub)")
     ap.add_argument("--base-url", default="https://ai-sekretar24.ru")
+    ap.add_argument(
+        "--stamp",
+        nargs="+",
+        metavar="PAGE",
+        help="record the current Russian page hash in these translations ('all' = every one) "
+        "and exit; run it after bringing a translation up to date",
+    )
+    ap.add_argument("--lang", choices=["en", "kk"], help="with --stamp: only this language")
     args = ap.parse_args()
     base = args.base_url.rstrip("/")
 
@@ -684,159 +1087,292 @@ def main() -> None:
         subprocess.run(["git", "clone", "-q", WIKI_GIT, str(tmp)], check=True)
         wiki = tmp
     try:
-        build(wiki, base)
+        if args.stamp:
+            stamp(wiki, args.stamp, args.lang)
+        else:
+            build(wiki, base)
     finally:
         if tmp:
             shutil.rmtree(tmp, ignore_errors=True)
 
 
+def stamp(wiki: Path, names: list[str], only: str | None) -> None:
+    for lang in ("en", "kk"):
+        if only and lang != only:
+            continue
+        for f in sorted((TRANSLATIONS / lang).glob("*.md")):
+            if names != ["all"] and f.stem not in names:
+                continue
+            ru = wiki / f"{f.stem}.md"
+            if not ru.is_file():
+                print(f"  {lang}/{f.name}: no such wiki page, skipped")
+                continue
+            h = src_hash(ru.read_text(encoding="utf-8"))
+            text = f.read_text(encoding="utf-8")
+            m = FRONT.match(text)
+            if not m:
+                text = f"<!--\nsource: {h}\n-->\n{text}"
+            elif re.search(r"^\s*source:.*$", m.group(1), re.M):
+                block = re.sub(r"^(\s*)source:.*$", rf"\g<1>source: {h}", m.group(1), flags=re.M)
+                text = text[: m.start(1)] + block + text[m.end(1) :]
+            else:
+                text = text[: m.start(1)] + f"source: {h}\n" + text[m.start(1) :]
+            f.write_text(text, encoding="utf-8")
+            print(f"  {lang}/{f.name}: source {h}")
+
+
+def load_translations(
+    lang: str, pages: dict[str, str]
+) -> tuple[dict[str, dict[str, str]], dict[str, str]]:
+    """<lang>/<Page>.md -> (meta per page, markdown per page); warns about stale ones."""
+    metas: dict[str, dict[str, str]] = {}
+    texts: dict[str, str] = {}
+    stale, unstamped = [], []
+    for f in sorted((TRANSLATIONS / lang).glob("*.md")):
+        if f.stem not in pages:
+            print(f"  {lang}/{f.name}: no such wiki page, ignored")
+            continue
+        meta, text = read_front(f.read_text(encoding="utf-8"))
+        metas[f.stem], texts[f.stem] = meta, text
+        if not meta.get("source"):
+            unstamped.append(f.stem)
+        elif meta["source"] != src_hash(pages[f.stem]):
+            stale.append(f.stem)
+    missing = sorted(set(pages) - set(texts))
+    if missing:
+        print(f"  {lang}: no translation (links go to the Russian page): {', '.join(missing)}")
+    if stale:
+        print(f"  {lang}: the Russian page changed since translation: {', '.join(stale)}")
+    if unstamped:
+        print(f"  {lang}: no source hash (run --stamp): {', '.join(unstamped)}")
+    return metas, texts
+
+
+ANCHOR_LINK = re.compile(r'href="((?:/en|/kk)?/docs/(?:[a-z0-9-]+/)?)#([^"]+)"')
+
+
 def build(wiki: Path, base: str) -> None:
     pages, sections = load_wiki(wiki)
-    c = chrome()
-    parsed: dict[str, tuple[str, str]] = {n: split_title(clean_md(t), n) for n, t in pages.items()}
-    titles = {n: PAGES[n][0] if n in PAGES else tp[0] for n, tp in parsed.items()}
-    section_of = {x: sec for sec, ns in sections for x in ns}
-    titles["Home"] = "Обзор"
     order = [n for _, ns in sections for n in ns]
+    section_of = {x: sec for sec, ns in sections for x in ns}
     org = {"@id": f"{base}/#org"}
 
-    if OUT.exists():
-        shutil.rmtree(OUT)
-    urls: list[tuple[str, str]] = []
-    descs: dict[str, str] = {}
-    for n in pages:
-        descs[n] = DESCS.get(n) or description(parsed[n][1], titles[n])
-
-    for n in pages:
-        _, body_md = parsed[n]
-        title = titles[n]
-        is_home = n == "Home"
-        url = base + url_of(n)
-        mod = last_modified(wiki, n)
-        pub = first_published(wiki, n)
-        body, toc = render(add_shots(rewrite_links(body_md, titles), n))
-        h1 = "Документация Секретарь24" if is_home else title
-        page_title = (
-            "Документация Секретарь24 — установка, настройка, каналы и интеграции"
-            if is_home
-            else (PAGES.get(n, ("", None))[1] or "")
-            or (
-                f"{title} — документация Секретарь24"
-                if len(title) <= 40
-                else f"{title} — Секретарь24"
+    # per language: page -> (meta, markdown)
+    content: dict[str, dict[str, tuple[dict[str, str], str]]] = {
+        "ru": {
+            n: (
+                {
+                    "name": PAGES[n][0] if n in PAGES else "",
+                    "title": (PAGES.get(n, ("", None))[1] or ""),
+                    "description": DESCS.get(n, ""),
+                },
+                t,
             )
-        )
-        desc = (
-            "Документация ИИ-секретаря Секретарь24 с открытым кодом: установка, языковые модели, "
-            "WhatsApp и Telegram, виджет, КП по каталогу, база знаний, телефония и API."
-            if is_home
-            else descs[n]
-        )
-        crumbs = [("Секретарь24", base + "/"), ("Документация", base + "/docs/")]
-        if not is_home:
-            crumbs.append((title, url))
-        ld = [
-            {
-                "@type": "CollectionPage" if is_home else "TechArticle",
-                "@id": f"{url}#article",
-                "headline": h1,
-                "name": page_title,
-                "description": desc,
-                "inLanguage": "ru",
-                "url": url,
-                "mainEntityOfPage": url,
-                "datePublished": pub,
-                "dateModified": mod,
-                "image": f"{base}/img/docs/{SHOTS[n][0][0]}.webp"
-                if n in SHOTS
-                else f"{base}/og-image.png",
-                "author": org,
-                "publisher": org,
-                "isPartOf": {"@id": f"{base}/#website"},
-                "about": {"@id": f"{base}/#app"},
-            },
-            {
-                "@type": "BreadcrumbList",
-                "itemListElement": [
-                    {"@type": "ListItem", "position": i + 1, "name": nm, "item": u}
-                    for i, (nm, u) in enumerate(crumbs)
-                ],
-            },
-        ]
-        crumb_html = " › ".join(
-            f'<a href="{u.removeprefix(base)}">{esc(nm)}</a>' for nm, u in crumbs[:-1]
-        ) + (f" › <span>{esc(title)}</span>" if not is_home else "")
+            for n, t in pages.items()
+        }
+    }
+    for lang in ("en", "kk"):
+        metas, texts = load_translations(lang, pages)
+        content[lang] = {n: (metas[n], texts[n]) for n in texts}
+    have = {lang: set(content[lang]) for lang in LANG_ORDER}
 
-        extra = ""
-        if is_home:
-            cards = []
-            for sec, names in sections:
-                links = "".join(
-                    f'<a href="{url_of(x)}">{esc(titles[x])}<span>{esc(clip(descs[x], 110))}</span></a>'
-                    for x in names
-                    if x != "Home"
+    # titles: Russian ones are the fallback for untranslated pages in the sidebar
+    titles: dict[str, dict[str, str]] = {}
+    parsed: dict[str, dict[str, tuple[str, str]]] = {}
+    for lang in LANG_ORDER:
+        parsed[lang] = {n: split_title(clean_md(t, lang), n) for n, (_, t) in content[lang].items()}
+        titles[lang] = {
+            n: content[lang][n][0].get("name") or parsed[lang][n][0] for n in parsed[lang]
+        }
+        titles[lang]["Home"] = LANGS[lang]["home"]
+    for lang in ("en", "kk"):
+        titles[lang] = {**titles["ru"], **titles[lang]}
+
+    for lang in LANG_ORDER:
+        out = SITE / LANGS[lang]["prefix"].strip("/") / "docs"
+        if out.exists():
+            shutil.rmtree(out)
+
+    urls: list[tuple[str, str, dict[str, str]]] = []
+    for lang in LANG_ORDER:
+        L = LANGS[lang]
+        c = chrome(lang)
+        descs = {
+            n: content[lang][n][0].get("description")
+            or description(parsed[lang][n][1], titles[lang][n], lang)
+            for n in content[lang]
+        }
+        # render every page first: links into other pages are checked against their headings
+        rendered: dict[str, tuple[str, list[tuple[str, str]]]] = {}
+        for n in content[lang]:
+            md_text = rewrite_links(parsed[lang][n][1], titles[lang], lang, have[lang])
+            rendered[n] = render(add_shots(md_text, n, lang))
+        ids = {
+            url_of(n, lang): set(re.findall(r'\sid="([^"]+)"', body))
+            for n, (body, _) in rendered.items()
+        }
+        ids[url_of("Home", lang)] = ids.get(url_of("Home", lang), set()) | {L["all_id"]}
+
+        def fix_anchor(m: re.Match, ids: dict[str, set[str]] = ids) -> str:
+            known = ids.get(m.group(1))
+            if known is None or m.group(2) in known:
+                return m.group(0)
+            return f'href="{m.group(1)}"'  # the heading is not there (other language): page top
+
+        for n in content[lang]:
+            body, toc = rendered[n]
+            body = ANCHOR_LINK.sub(fix_anchor, body)
+            title = titles[lang][n]
+            meta = content[lang][n][0]
+            is_home = n == "Home"
+            url = base + url_of(n, lang)
+            mod = last_modified(wiki, n)
+            pub = first_published(wiki, n)
+            h1 = L["home_h1"] if is_home else title
+            page_title = (
+                L["home_title"]
+                if is_home
+                else meta.get("title")
+                or (L["title_short"] if len(title) <= 40 else L["title_long"]).format(t=title)
+            )
+            desc = L["home_desc"] if is_home else descs[n]
+            crumbs = [
+                (L["brand"], base + L["prefix"] + "/"),
+                (L["docs"], base + url_of("Home", lang)),
+            ]
+            if not is_home:
+                crumbs.append((title, url))
+            ld = [
+                {
+                    "@type": "CollectionPage" if is_home else "TechArticle",
+                    "@id": f"{url}#article",
+                    "headline": h1,
+                    "name": page_title,
+                    "description": desc,
+                    "inLanguage": lang,
+                    "url": url,
+                    "mainEntityOfPage": url,
+                    "datePublished": pub,
+                    "dateModified": mod,
+                    "image": f"{base}/img/docs/{SHOTS[n][0][0]}.webp"
+                    if n in SHOTS
+                    else f"{base}/{L['og']}",
+                    "author": org,
+                    "publisher": org,
+                    "isPartOf": {"@id": f"{base}/#website"},
+                    "about": {"@id": f"{base}/#app"},
+                },
+                {
+                    "@type": "BreadcrumbList",
+                    "itemListElement": [
+                        {"@type": "ListItem", "position": i + 1, "name": nm, "item": u}
+                        for i, (nm, u) in enumerate(crumbs)
+                    ],
+                },
+            ]
+            crumb_html = " › ".join(
+                f'<a href="{u.removeprefix(base)}">{esc(nm)}</a>' for nm, u in crumbs[:-1]
+            ) + (f" › <span>{esc(title)}</span>" if not is_home else "")
+
+            extra = ""
+            if is_home:
+                cards = []
+                for sec, names in sections:
+                    links = "".join(
+                        f'<a href="{url_of(x, lang)}">{esc(titles[lang][x])}'
+                        f"<span>{esc(clip(descs[x], 110))}</span></a>"
+                        for x in names
+                        if x != "Home" and x in have[lang]
+                    )
+                    if links:
+                        cards.append(
+                            f"<section><h3>{esc(section_name(sec, lang))}</h3>{links}</section>"
+                        )
+                extra = (
+                    f'<h2 id="{L["all_id"]}" style="margin-top:44px">{esc(L["all"])}</h2>'
+                    f'<div class="dgrid">{"".join(cards)}</div>'
                 )
-                if links:
-                    cards.append(f"<section><h3>{esc(sec)}</h3>{links}</section>")
-            extra = f'<h2 id="razdely" style="margin-top:44px">Все разделы</h2><div class="dgrid">{"".join(cards)}</div>'
-            toc = [("razdely", "Все разделы")] + toc
+                toc = [(L["all_id"], L["all"])] + toc
 
-        pn = ""
-        if n in order:
-            i = order.index(n)
-            prev_n = order[i - 1] if i > 0 else None
-            next_n = order[i + 1] if i + 1 < len(order) else None
-            if prev_n:
-                pn += f'<a href="{url_of(prev_n)}"><small>← Назад</small>{esc(titles[prev_n])}</a>'
-            if next_n:
-                pn += f'<a class="nx" href="{url_of(next_n)}"><small>Дальше →</small>{esc(titles[next_n])}</a>'
-            pn = f'<nav class="pn" aria-label="Соседние страницы">{pn}</nav>'
+            pn = ""
+            seq = [x for x in order if x in have[lang]]
+            if n in seq:
+                i = seq.index(n)
+                prev_n = seq[i - 1] if i > 0 else None
+                next_n = seq[i + 1] if i + 1 < len(seq) else None
+                if prev_n:
+                    pn += (
+                        f'<a href="{url_of(prev_n, lang)}"><small>{esc(L["prev"])}</small>'
+                        f"{esc(titles[lang][prev_n])}</a>"
+                    )
+                if next_n:
+                    pn += (
+                        f'<a class="nx" href="{url_of(next_n, lang)}"><small>{esc(L["next"])}'
+                        f"</small>{esc(titles[lang][next_n])}</a>"
+                    )
+                pn = f'<nav class="pn" aria-label="{esc(L["near"])}">{pn}</nav>'
 
-        toc_html = ""
-        if len(toc) > 1:
-            toc_html = (
-                '<aside class="toc"><b>На странице</b>'
-                + "".join(f'<a href="#{esc(i)}">{esc(t)}</a>' for i, t in toc)
-                + "</aside>"
+            toc_html = ""
+            if len(toc) > 1:
+                toc_html = (
+                    f'<aside class="toc"><b>{esc(L["on_page"])}</b>'
+                    + "".join(f'<a href="#{esc(i)}">{esc(t)}</a>' for i, t in toc)
+                    + "</aside>"
+                )
+
+            alternates = {lg: base + url_of(n, lg) for lg in LANG_ORDER if n in have[lg]}
+            doc = (
+                head(
+                    page_title,
+                    desc,
+                    url,
+                    ld,
+                    c,
+                    lang=lang,
+                    alternates=alternates,
+                    base=base,
+                    published=pub,
+                    modified=mod,
+                    section=section_name(section_of.get(n, "Документация"), lang),
+                    noindex=n in NOINDEX,
+                )
+                + c["nav"].replace("{LANGS}", lang_switch(n, lang, have))
+                + f'\n<main class="docs" lang="{lang}">'
+                + sidebar(sections, titles[lang], n, lang, have[lang])
+                + f'<article class="doc"><div class="crumbs">{crumb_html}</div><h1>{esc(h1)}</h1>'
+                + f'<p class="upd">{esc(L["updated"])} {mod[8:10]}.{mod[5:7]}.{mod[:4]}</p>'
+                + f'<div class="prose">{body}</div>{extra}{pn}{cta(lang)}</article>'
+                + toc_html
+                + "</main>\n"
+                + tail(c)
             )
+            rel = url_of(n, lang).strip("/")
+            path = SITE / rel / "index.html"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(doc, encoding="utf-8")
+            if n not in NOINDEX:
+                urls.append((url, mod, alternates))
+        print(f"docs [{lang}]: {len(content[lang])} pages -> {url_of('Home', lang)}")
 
-        doc = (
-            head(
-                page_title,
-                desc,
-                url,
-                ld,
-                c,
-                published=pub,
-                modified=mod,
-                section=section_of.get(n, "Документация"),
-                noindex=n in NOINDEX,
-            )
-            + c["nav"]
-            + '\n<main class="docs">'
-            + sidebar(sections, titles, n)
-            + f'<article class="doc"><div class="crumbs">{crumb_html}</div><h1>{esc(h1)}</h1>'
-            + f'<p class="upd">Обновлено {mod[8:10]}.{mod[5:7]}.{mod[:4]}</p>'
-            + f'<div class="prose">{body}</div>{extra}{pn}{CTA}</article>'
-            + toc_html
-            + "</main>\n"
-            + tail(c)
-        )
-        out = OUT / slug_of(n) / "index.html" if slug_of(n) else OUT / "index.html"
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(doc, encoding="utf-8")
-        if n not in NOINDEX:
-            urls.append((url, mod))
-
-    urls.sort(key=lambda u: (u[0] != base + "/docs/", u[0]))
+    urls.sort(key=lambda u: (u[0].removeprefix(base).split("/docs/")[1] != "", u[0]))
     sm = [
         '<?xml version="1.0" encoding="UTF-8"?>',
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+        'xmlns:xhtml="http://www.w3.org/1999/xhtml">',
     ]
-    sm += [f"  <url><loc>{u}</loc><lastmod>{m}</lastmod></url>" for u, m in urls]
+    for u, m, alts in urls:
+        sm.append(f"  <url><loc>{u}</loc><lastmod>{m}</lastmod>")
+        if len(alts) > 1:
+            for lg, au in alts.items():
+                sm.append(f'    <xhtml:link rel="alternate" hreflang="{lg}" href="{au}"/>')
+            if "ru" in alts:
+                sm.append(
+                    f'    <xhtml:link rel="alternate" hreflang="x-default" href="{alts["ru"]}"/>'
+                )
+        sm.append("  </url>")
     sm.append("</urlset>")
     (SITE / "sitemap-docs.xml").write_text("\n".join(sm) + "\n", encoding="utf-8")
-    print(f"docs: {len(urls)} pages -> {OUT.relative_to(ROOT)}/, sitemap-docs.xml")
+    print(f"sitemap-docs.xml: {len(urls)} URLs")
 
 
 if __name__ == "__main__":

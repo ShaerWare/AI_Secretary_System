@@ -1,53 +1,903 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://ai-sekretar24.ru/docs/</loc><lastmod>2026-12-16</lastmod></url>
-  <url><loc>https://ai-sekretar24.ru/docs/agentic-rag/</loc><lastmod>2026-08-28</lastmod></url>
-  <url><loc>https://ai-sekretar24.ru/docs/api-reference/</loc><lastmod>2026-02-25</lastmod></url>
-  <url><loc>https://ai-sekretar24.ru/docs/architecture/</loc><lastmod>2026-03-31</lastmod></url>
-  <url><loc>https://ai-sekretar24.ru/docs/audit/</loc><lastmod>2026-03-21</lastmod></url>
-  <url><loc>https://ai-sekretar24.ru/docs/backup/</loc><lastmod>2026-03-03</lastmod></url>
-  <url><loc>https://ai-sekretar24.ru/docs/chat-sharing/</loc><lastmod>2026-02-21</lastmod></url>
-  <url><loc>https://ai-sekretar24.ru/docs/chat/</loc><lastmod>2026-12-16</lastmod></url>
-  <url><loc>https://ai-sekretar24.ru/docs/claude-code/</loc><lastmod>2026-03-03</lastmod></url>
-  <url><loc>https://ai-sekretar24.ru/docs/cloud-ai-training/</loc><lastmod>2026-03-03</lastmod></url>
-  <url><loc>https://ai-sekretar24.ru/docs/cloud-llm-providers/</loc><lastmod>2026-12-16</lastmod></url>
-  <url><loc>https://ai-sekretar24.ru/docs/crm/</loc><lastmod>2026-11-02</lastmod></url>
-  <url><loc>https://ai-sekretar24.ru/docs/dashboard/</loc><lastmod>2026-03-03</lastmod></url>
-  <url><loc>https://ai-sekretar24.ru/docs/data-privacy/</loc><lastmod>2026-02-26</lastmod></url>
-  <url><loc>https://ai-sekretar24.ru/docs/database/</loc><lastmod>2026-03-16</lastmod></url>
-  <url><loc>https://ai-sekretar24.ru/docs/deployment-profiles/</loc><lastmod>2026-12-16</lastmod></url>
-  <url><loc>https://ai-sekretar24.ru/docs/faq/</loc><lastmod>2026-03-03</lastmod></url>
-  <url><loc>https://ai-sekretar24.ru/docs/finetune/</loc><lastmod>2026-02-12</lastmod></url>
-  <url><loc>https://ai-sekretar24.ru/docs/gsm/</loc><lastmod>2026-03-12</lastmod></url>
-  <url><loc>https://ai-sekretar24.ru/docs/installation/</loc><lastmod>2026-12-17</lastmod></url>
-  <url><loc>https://ai-sekretar24.ru/docs/internet-access/</loc><lastmod>2026-12-14</lastmod></url>
-  <url><loc>https://ai-sekretar24.ru/docs/kanban/</loc><lastmod>2026-03-04</lastmod></url>
-  <url><loc>https://ai-sekretar24.ru/docs/kp/</loc><lastmod>2026-11-02</lastmod></url>
-  <url><loc>https://ai-sekretar24.ru/docs/llm/</loc><lastmod>2026-05-28</lastmod></url>
-  <url><loc>https://ai-sekretar24.ru/docs/mobile-app/</loc><lastmod>2026-12-01</lastmod></url>
-  <url><loc>https://ai-sekretar24.ru/docs/models/</loc><lastmod>2026-03-03</lastmod></url>
-  <url><loc>https://ai-sekretar24.ru/docs/monitoring/</loc><lastmod>2026-03-20</lastmod></url>
-  <url><loc>https://ai-sekretar24.ru/docs/payments/</loc><lastmod>2026-02-11</lastmod></url>
-  <url><loc>https://ai-sekretar24.ru/docs/personas/</loc><lastmod>2026-08-09</lastmod></url>
-  <url><loc>https://ai-sekretar24.ru/docs/product-search/</loc><lastmod>2026-10-26</lastmod></url>
-  <url><loc>https://ai-sekretar24.ru/docs/prompts/</loc><lastmod>2026-03-03</lastmod></url>
-  <url><loc>https://ai-sekretar24.ru/docs/rbac/</loc><lastmod>2026-03-16</lastmod></url>
-  <url><loc>https://ai-sekretar24.ru/docs/registration/</loc><lastmod>2026-12-16</lastmod></url>
-  <url><loc>https://ai-sekretar24.ru/docs/response-pipeline/</loc><lastmod>2026-03-16</lastmod></url>
-  <url><loc>https://ai-sekretar24.ru/docs/sales/</loc><lastmod>2026-03-03</lastmod></url>
-  <url><loc>https://ai-sekretar24.ru/docs/services/</loc><lastmod>2026-03-03</lastmod></url>
-  <url><loc>https://ai-sekretar24.ru/docs/settings/</loc><lastmod>2026-12-14</lastmod></url>
-  <url><loc>https://ai-sekretar24.ru/docs/tasks/</loc><lastmod>2026-02-21</lastmod></url>
-  <url><loc>https://ai-sekretar24.ru/docs/telegram/</loc><lastmod>2026-12-14</lastmod></url>
-  <url><loc>https://ai-sekretar24.ru/docs/troubleshooting/</loc><lastmod>2026-03-04</lastmod></url>
-  <url><loc>https://ai-sekretar24.ru/docs/tts/</loc><lastmod>2026-02-24</lastmod></url>
-  <url><loc>https://ai-sekretar24.ru/docs/usage/</loc><lastmod>2026-04-28</lastmod></url>
-  <url><loc>https://ai-sekretar24.ru/docs/users/</loc><lastmod>2026-12-16</lastmod></url>
-  <url><loc>https://ai-sekretar24.ru/docs/vector-search/</loc><lastmod>2026-03-23</lastmod></url>
-  <url><loc>https://ai-sekretar24.ru/docs/vless-proxy/</loc><lastmod>2026-08-12</lastmod></url>
-  <url><loc>https://ai-sekretar24.ru/docs/whatsapp/</loc><lastmod>2026-11-02</lastmod></url>
-  <url><loc>https://ai-sekretar24.ru/docs/widget/</loc><lastmod>2026-12-15</lastmod></url>
-  <url><loc>https://ai-sekretar24.ru/docs/wiki-rag/</loc><lastmod>2026-10-26</lastmod></url>
-  <url><loc>https://ai-sekretar24.ru/docs/woocommerce/</loc><lastmod>2026-09-28</lastmod></url>
-  <url><loc>https://ai-sekretar24.ru/docs/workroom/</loc><lastmod>2026-11-30</lastmod></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url><loc>https://ai-sekretar24.ru/docs/</loc><lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/en/docs/</loc><lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/kk/docs/</loc><lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/docs/agentic-rag/</loc><lastmod>2026-08-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/agentic-rag/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/agentic-rag/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/agentic-rag/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/agentic-rag/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/docs/api-reference/</loc><lastmod>2026-02-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/api-reference/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/api-reference/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/api-reference/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/api-reference/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/docs/architecture/</loc><lastmod>2026-03-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/architecture/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/architecture/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/architecture/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/architecture/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/docs/audit/</loc><lastmod>2026-03-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/audit/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/audit/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/audit/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/audit/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/docs/backup/</loc><lastmod>2026-03-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/backup/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/backup/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/backup/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/backup/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/docs/chat-sharing/</loc><lastmod>2026-02-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/chat-sharing/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/chat-sharing/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/chat-sharing/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/chat-sharing/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/docs/chat/</loc><lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/chat/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/chat/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/chat/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/chat/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/docs/claude-code/</loc><lastmod>2026-03-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/claude-code/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/claude-code/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/claude-code/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/claude-code/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/docs/cloud-ai-training/</loc><lastmod>2026-03-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/cloud-ai-training/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/cloud-ai-training/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/cloud-ai-training/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/cloud-ai-training/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/docs/cloud-llm-providers/</loc><lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/cloud-llm-providers/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/cloud-llm-providers/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/cloud-llm-providers/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/cloud-llm-providers/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/docs/crm/</loc><lastmod>2026-11-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/crm/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/crm/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/crm/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/crm/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/docs/dashboard/</loc><lastmod>2026-03-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/dashboard/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/dashboard/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/dashboard/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/dashboard/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/docs/data-privacy/</loc><lastmod>2026-02-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/data-privacy/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/data-privacy/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/data-privacy/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/data-privacy/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/docs/database/</loc><lastmod>2026-03-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/database/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/database/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/database/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/database/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/docs/deployment-profiles/</loc><lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/deployment-profiles/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/deployment-profiles/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/deployment-profiles/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/deployment-profiles/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/docs/faq/</loc><lastmod>2026-03-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/faq/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/faq/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/faq/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/faq/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/docs/finetune/</loc><lastmod>2026-02-12</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/finetune/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/finetune/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/finetune/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/finetune/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/docs/gsm/</loc><lastmod>2026-03-12</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/gsm/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/gsm/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/gsm/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/gsm/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/docs/installation/</loc><lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/installation/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/installation/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/installation/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/installation/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/docs/internet-access/</loc><lastmod>2026-12-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/internet-access/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/internet-access/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/internet-access/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/internet-access/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/docs/kanban/</loc><lastmod>2026-03-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/kanban/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/kanban/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/kanban/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/kanban/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/docs/kp/</loc><lastmod>2026-11-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/kp/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/kp/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/kp/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/kp/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/docs/llm/</loc><lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/llm/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/llm/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/llm/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/llm/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/docs/mobile-app/</loc><lastmod>2026-12-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/mobile-app/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/mobile-app/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/mobile-app/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/mobile-app/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/docs/models/</loc><lastmod>2026-03-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/models/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/models/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/models/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/models/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/docs/monitoring/</loc><lastmod>2026-03-20</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/monitoring/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/monitoring/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/monitoring/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/monitoring/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/docs/payments/</loc><lastmod>2026-02-11</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/payments/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/payments/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/payments/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/payments/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/docs/personas/</loc><lastmod>2026-08-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/personas/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/personas/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/personas/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/personas/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/docs/product-search/</loc><lastmod>2026-10-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/product-search/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/product-search/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/product-search/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/product-search/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/docs/prompts/</loc><lastmod>2026-03-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/prompts/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/prompts/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/prompts/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/prompts/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/docs/rbac/</loc><lastmod>2026-03-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/rbac/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/rbac/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/rbac/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/rbac/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/docs/registration/</loc><lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/registration/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/registration/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/registration/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/registration/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/docs/response-pipeline/</loc><lastmod>2026-03-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/response-pipeline/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/response-pipeline/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/response-pipeline/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/response-pipeline/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/docs/sales/</loc><lastmod>2026-03-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/sales/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/sales/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/sales/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/sales/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/docs/services/</loc><lastmod>2026-03-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/services/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/services/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/services/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/services/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/docs/settings/</loc><lastmod>2026-12-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/settings/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/settings/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/settings/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/settings/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/docs/tasks/</loc><lastmod>2026-02-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/tasks/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/tasks/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/tasks/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/tasks/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/docs/telegram/</loc><lastmod>2026-12-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/telegram/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/telegram/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/telegram/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/telegram/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/docs/troubleshooting/</loc><lastmod>2026-03-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/troubleshooting/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/troubleshooting/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/troubleshooting/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/troubleshooting/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/docs/tts/</loc><lastmod>2026-02-24</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/tts/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/tts/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/tts/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/tts/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/docs/usage/</loc><lastmod>2026-04-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/usage/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/usage/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/usage/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/usage/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/docs/users/</loc><lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/users/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/users/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/users/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/users/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/docs/vector-search/</loc><lastmod>2026-03-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/vector-search/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/vector-search/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/vector-search/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/vector-search/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/docs/vless-proxy/</loc><lastmod>2026-08-12</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/vless-proxy/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/vless-proxy/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/vless-proxy/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/vless-proxy/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/docs/whatsapp/</loc><lastmod>2026-11-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/whatsapp/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/whatsapp/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/whatsapp/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/whatsapp/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/docs/widget/</loc><lastmod>2026-12-15</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/widget/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/widget/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/widget/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/widget/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/docs/wiki-rag/</loc><lastmod>2026-10-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/wiki-rag/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/wiki-rag/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/wiki-rag/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/wiki-rag/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/docs/woocommerce/</loc><lastmod>2026-09-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/woocommerce/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/woocommerce/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/woocommerce/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/woocommerce/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/docs/workroom/</loc><lastmod>2026-11-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/workroom/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/workroom/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/workroom/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/workroom/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/en/docs/agentic-rag/</loc><lastmod>2026-08-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/agentic-rag/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/agentic-rag/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/agentic-rag/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/agentic-rag/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/en/docs/api-reference/</loc><lastmod>2026-02-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/api-reference/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/api-reference/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/api-reference/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/api-reference/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/en/docs/architecture/</loc><lastmod>2026-03-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/architecture/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/architecture/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/architecture/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/architecture/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/en/docs/audit/</loc><lastmod>2026-03-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/audit/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/audit/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/audit/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/audit/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/en/docs/backup/</loc><lastmod>2026-03-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/backup/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/backup/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/backup/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/backup/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/en/docs/chat-sharing/</loc><lastmod>2026-02-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/chat-sharing/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/chat-sharing/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/chat-sharing/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/chat-sharing/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/en/docs/chat/</loc><lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/chat/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/chat/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/chat/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/chat/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/en/docs/claude-code/</loc><lastmod>2026-03-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/claude-code/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/claude-code/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/claude-code/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/claude-code/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/en/docs/cloud-ai-training/</loc><lastmod>2026-03-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/cloud-ai-training/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/cloud-ai-training/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/cloud-ai-training/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/cloud-ai-training/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/en/docs/cloud-llm-providers/</loc><lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/cloud-llm-providers/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/cloud-llm-providers/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/cloud-llm-providers/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/cloud-llm-providers/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/en/docs/crm/</loc><lastmod>2026-11-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/crm/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/crm/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/crm/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/crm/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/en/docs/dashboard/</loc><lastmod>2026-03-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/dashboard/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/dashboard/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/dashboard/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/dashboard/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/en/docs/data-privacy/</loc><lastmod>2026-02-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/data-privacy/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/data-privacy/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/data-privacy/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/data-privacy/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/en/docs/database/</loc><lastmod>2026-03-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/database/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/database/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/database/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/database/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/en/docs/deployment-profiles/</loc><lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/deployment-profiles/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/deployment-profiles/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/deployment-profiles/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/deployment-profiles/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/en/docs/faq/</loc><lastmod>2026-03-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/faq/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/faq/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/faq/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/faq/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/en/docs/finetune/</loc><lastmod>2026-02-12</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/finetune/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/finetune/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/finetune/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/finetune/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/en/docs/gsm/</loc><lastmod>2026-03-12</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/gsm/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/gsm/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/gsm/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/gsm/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/en/docs/installation/</loc><lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/installation/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/installation/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/installation/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/installation/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/en/docs/internet-access/</loc><lastmod>2026-12-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/internet-access/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/internet-access/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/internet-access/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/internet-access/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/en/docs/kanban/</loc><lastmod>2026-03-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/kanban/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/kanban/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/kanban/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/kanban/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/en/docs/kp/</loc><lastmod>2026-11-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/kp/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/kp/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/kp/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/kp/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/en/docs/llm/</loc><lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/llm/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/llm/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/llm/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/llm/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/en/docs/mobile-app/</loc><lastmod>2026-12-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/mobile-app/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/mobile-app/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/mobile-app/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/mobile-app/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/en/docs/models/</loc><lastmod>2026-03-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/models/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/models/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/models/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/models/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/en/docs/monitoring/</loc><lastmod>2026-03-20</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/monitoring/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/monitoring/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/monitoring/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/monitoring/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/en/docs/payments/</loc><lastmod>2026-02-11</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/payments/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/payments/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/payments/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/payments/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/en/docs/personas/</loc><lastmod>2026-08-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/personas/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/personas/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/personas/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/personas/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/en/docs/product-search/</loc><lastmod>2026-10-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/product-search/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/product-search/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/product-search/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/product-search/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/en/docs/prompts/</loc><lastmod>2026-03-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/prompts/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/prompts/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/prompts/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/prompts/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/en/docs/rbac/</loc><lastmod>2026-03-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/rbac/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/rbac/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/rbac/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/rbac/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/en/docs/registration/</loc><lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/registration/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/registration/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/registration/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/registration/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/en/docs/response-pipeline/</loc><lastmod>2026-03-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/response-pipeline/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/response-pipeline/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/response-pipeline/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/response-pipeline/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/en/docs/sales/</loc><lastmod>2026-03-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/sales/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/sales/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/sales/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/sales/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/en/docs/services/</loc><lastmod>2026-03-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/services/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/services/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/services/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/services/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/en/docs/settings/</loc><lastmod>2026-12-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/settings/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/settings/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/settings/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/settings/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/en/docs/tasks/</loc><lastmod>2026-02-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/tasks/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/tasks/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/tasks/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/tasks/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/en/docs/telegram/</loc><lastmod>2026-12-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/telegram/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/telegram/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/telegram/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/telegram/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/en/docs/troubleshooting/</loc><lastmod>2026-03-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/troubleshooting/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/troubleshooting/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/troubleshooting/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/troubleshooting/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/en/docs/tts/</loc><lastmod>2026-02-24</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/tts/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/tts/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/tts/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/tts/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/en/docs/usage/</loc><lastmod>2026-04-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/usage/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/usage/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/usage/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/usage/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/en/docs/users/</loc><lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/users/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/users/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/users/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/users/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/en/docs/vector-search/</loc><lastmod>2026-03-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/vector-search/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/vector-search/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/vector-search/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/vector-search/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/en/docs/vless-proxy/</loc><lastmod>2026-08-12</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/vless-proxy/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/vless-proxy/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/vless-proxy/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/vless-proxy/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/en/docs/whatsapp/</loc><lastmod>2026-11-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/whatsapp/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/whatsapp/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/whatsapp/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/whatsapp/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/en/docs/widget/</loc><lastmod>2026-12-15</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/widget/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/widget/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/widget/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/widget/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/en/docs/wiki-rag/</loc><lastmod>2026-10-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/wiki-rag/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/wiki-rag/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/wiki-rag/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/wiki-rag/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/en/docs/woocommerce/</loc><lastmod>2026-09-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/woocommerce/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/woocommerce/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/woocommerce/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/woocommerce/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/en/docs/workroom/</loc><lastmod>2026-11-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/workroom/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/workroom/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/workroom/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/workroom/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/kk/docs/agentic-rag/</loc><lastmod>2026-08-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/agentic-rag/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/agentic-rag/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/agentic-rag/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/agentic-rag/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/kk/docs/api-reference/</loc><lastmod>2026-02-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/api-reference/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/api-reference/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/api-reference/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/api-reference/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/kk/docs/architecture/</loc><lastmod>2026-03-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/architecture/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/architecture/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/architecture/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/architecture/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/kk/docs/audit/</loc><lastmod>2026-03-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/audit/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/audit/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/audit/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/audit/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/kk/docs/backup/</loc><lastmod>2026-03-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/backup/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/backup/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/backup/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/backup/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/kk/docs/chat-sharing/</loc><lastmod>2026-02-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/chat-sharing/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/chat-sharing/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/chat-sharing/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/chat-sharing/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/kk/docs/chat/</loc><lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/chat/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/chat/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/chat/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/chat/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/kk/docs/claude-code/</loc><lastmod>2026-03-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/claude-code/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/claude-code/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/claude-code/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/claude-code/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/kk/docs/cloud-ai-training/</loc><lastmod>2026-03-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/cloud-ai-training/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/cloud-ai-training/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/cloud-ai-training/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/cloud-ai-training/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/kk/docs/cloud-llm-providers/</loc><lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/cloud-llm-providers/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/cloud-llm-providers/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/cloud-llm-providers/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/cloud-llm-providers/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/kk/docs/crm/</loc><lastmod>2026-11-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/crm/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/crm/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/crm/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/crm/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/kk/docs/dashboard/</loc><lastmod>2026-03-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/dashboard/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/dashboard/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/dashboard/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/dashboard/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/kk/docs/data-privacy/</loc><lastmod>2026-02-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/data-privacy/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/data-privacy/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/data-privacy/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/data-privacy/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/kk/docs/database/</loc><lastmod>2026-03-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/database/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/database/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/database/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/database/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/kk/docs/deployment-profiles/</loc><lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/deployment-profiles/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/deployment-profiles/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/deployment-profiles/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/deployment-profiles/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/kk/docs/faq/</loc><lastmod>2026-03-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/faq/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/faq/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/faq/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/faq/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/kk/docs/finetune/</loc><lastmod>2026-02-12</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/finetune/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/finetune/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/finetune/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/finetune/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/kk/docs/gsm/</loc><lastmod>2026-03-12</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/gsm/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/gsm/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/gsm/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/gsm/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/kk/docs/installation/</loc><lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/installation/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/installation/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/installation/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/installation/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/kk/docs/internet-access/</loc><lastmod>2026-12-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/internet-access/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/internet-access/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/internet-access/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/internet-access/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/kk/docs/kanban/</loc><lastmod>2026-03-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/kanban/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/kanban/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/kanban/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/kanban/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/kk/docs/kp/</loc><lastmod>2026-11-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/kp/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/kp/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/kp/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/kp/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/kk/docs/llm/</loc><lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/llm/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/llm/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/llm/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/llm/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/kk/docs/mobile-app/</loc><lastmod>2026-12-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/mobile-app/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/mobile-app/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/mobile-app/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/mobile-app/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/kk/docs/models/</loc><lastmod>2026-03-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/models/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/models/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/models/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/models/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/kk/docs/monitoring/</loc><lastmod>2026-03-20</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/monitoring/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/monitoring/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/monitoring/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/monitoring/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/kk/docs/payments/</loc><lastmod>2026-02-11</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/payments/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/payments/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/payments/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/payments/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/kk/docs/personas/</loc><lastmod>2026-08-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/personas/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/personas/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/personas/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/personas/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/kk/docs/product-search/</loc><lastmod>2026-10-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/product-search/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/product-search/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/product-search/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/product-search/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/kk/docs/prompts/</loc><lastmod>2026-03-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/prompts/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/prompts/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/prompts/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/prompts/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/kk/docs/rbac/</loc><lastmod>2026-03-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/rbac/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/rbac/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/rbac/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/rbac/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/kk/docs/registration/</loc><lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/registration/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/registration/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/registration/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/registration/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/kk/docs/response-pipeline/</loc><lastmod>2026-03-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/response-pipeline/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/response-pipeline/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/response-pipeline/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/response-pipeline/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/kk/docs/sales/</loc><lastmod>2026-03-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/sales/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/sales/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/sales/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/sales/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/kk/docs/services/</loc><lastmod>2026-03-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/services/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/services/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/services/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/services/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/kk/docs/settings/</loc><lastmod>2026-12-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/settings/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/settings/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/settings/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/settings/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/kk/docs/tasks/</loc><lastmod>2026-02-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/tasks/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/tasks/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/tasks/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/tasks/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/kk/docs/telegram/</loc><lastmod>2026-12-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/telegram/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/telegram/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/telegram/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/telegram/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/kk/docs/troubleshooting/</loc><lastmod>2026-03-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/troubleshooting/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/troubleshooting/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/troubleshooting/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/troubleshooting/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/kk/docs/tts/</loc><lastmod>2026-02-24</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/tts/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/tts/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/tts/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/tts/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/kk/docs/usage/</loc><lastmod>2026-04-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/usage/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/usage/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/usage/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/usage/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/kk/docs/users/</loc><lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/users/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/users/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/users/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/users/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/kk/docs/vector-search/</loc><lastmod>2026-03-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/vector-search/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/vector-search/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/vector-search/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/vector-search/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/kk/docs/vless-proxy/</loc><lastmod>2026-08-12</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/vless-proxy/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/vless-proxy/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/vless-proxy/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/vless-proxy/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/kk/docs/whatsapp/</loc><lastmod>2026-11-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/whatsapp/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/whatsapp/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/whatsapp/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/whatsapp/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/kk/docs/widget/</loc><lastmod>2026-12-15</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/widget/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/widget/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/widget/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/widget/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/kk/docs/wiki-rag/</loc><lastmod>2026-10-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/wiki-rag/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/wiki-rag/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/wiki-rag/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/wiki-rag/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/kk/docs/woocommerce/</loc><lastmod>2026-09-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/woocommerce/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/woocommerce/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/woocommerce/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/woocommerce/"/>
+  </url>
+  <url><loc>https://ai-sekretar24.ru/kk/docs/workroom/</loc><lastmod>2026-11-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/workroom/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ai-sekretar24.ru/en/docs/workroom/"/>
+    <xhtml:link rel="alternate" hreflang="kk" href="https://ai-sekretar24.ru/kk/docs/workroom/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-sekretar24.ru/docs/workroom/"/>
+  </url>
 </urlset>
