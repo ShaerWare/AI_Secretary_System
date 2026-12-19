@@ -1002,6 +1002,7 @@ function setLang(l){
  document.querySelector('.asshot img').alt=AS_ALT[lang];
  /* документация своего языка: /docs/ → /en/docs/, /kk/docs/ */
  document.querySelectorAll('a[data-d]').forEach(a=>a.setAttribute('href',(lang==='ru'?'':'/'+lang)+a.dataset.d));
+ document.querySelectorAll('a[href^="/privacy-policy"],a[href^="/consent"],a[href^="/terms"]').forEach(a=>a.setAttribute('href',a.getAttribute('href').split('?')[0]+(lang==='ru'?'':'?lang='+lang)));
  document.querySelectorAll('#langs a').forEach(b=>b.dataset.l===lang?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  render();
  document.documentElement.dataset.pre=lang;

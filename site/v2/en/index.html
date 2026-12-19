@@ -827,9 +827,9 @@ docker compose -f docker-compose.yml -f docker-compose.cpu.yml up -d
           <option value="Другое" data-i="o5">Other</option>
         </select>
       </label>
-      <label class="chk"><input type="checkbox" id="consent" name="consent" required=""><span><span data-i="cons1">I give my</span> <a href="/consent" target="_blank" rel="noopener" data-i="cons2">consent to the processing of personal data</a></span></label>
+      <label class="chk"><input type="checkbox" id="consent" name="consent" required=""><span><span data-i="cons1">I give my</span> <a href="/consent?lang=en" target="_blank" rel="noopener" data-i="cons2">consent to the processing of personal data</a></span></label>
       <button class="btn p" type="submit" id="send" data-i="send">Send request</button>
-      <p class="note"><span data-i="agree">How we handle data — see the</span> <a href="/privacy-policy" data-i="pp2">privacy policy</a>.</p>
+      <p class="note"><span data-i="agree">How we handle data — see the</span> <a href="/privacy-policy?lang=en" data-i="pp2">privacy policy</a>.</p>
     </form>
     <div class="ok" id="ok" role="status"></div>
   </div>
@@ -848,13 +848,13 @@ docker compose -f docker-compose.yml -f docker-compose.cpu.yml up -d
     <div><b>Секретарь24</b><p data-i="ft">An open-source AI secretary for business. Calls, chats and quotes — 24/7.</p></div>
     <div><b data-i="fc1">Product</b><a href="#features" data-i="n3">Features</a><a href="#assistants" data-i="n2">Assistants</a><a href="#price" data-i="n4">Pricing</a><a href="https://github.com/ShaerWare/AI_Secretary_System/releases/latest">Android APK</a></div>
     <div><b data-i="fc2">Resources</b><a href="https://github.com/ShaerWare/AI_Secretary_System">GitHub</a><a href="/en/docs/" data-d="/docs/" data-i="wiki">Docs</a><a href="/admin/#/login" data-i="cab">Account login</a><a href="https://t.me/shaerware">Telegram @shaerware</a><a href="tel:+79045460346">+7 904 546-03-46</a><a href="https://wa.me/79045460346" target="_blank" rel="noopener">WhatsApp</a><a href="https://shaerware.ru">shaerware.ru</a></div>
-    <div><b data-i="fc3">Legal</b><a href="/privacy-policy" data-i="pp">Privacy policy</a><a href="/consent" data-i="pcons">Consent to data processing</a><a href="/terms" data-i="terms">Public offer</a><a href="https://github.com/ShaerWare/AI_Secretary_System/blob/main/LICENSE" data-i="lic">MIT license</a></div>
+    <div><b data-i="fc3">Legal</b><a href="/privacy-policy?lang=en" data-i="pp">Privacy policy</a><a href="/consent?lang=en" data-i="pcons">Consent to data processing</a><a href="/terms?lang=en" data-i="terms">Public offer</a><a href="https://github.com/ShaerWare/AI_Secretary_System/blob/main/LICENSE" data-i="lic">MIT license</a></div>
   </div>
   <div class="cp">© 2026 Секретарь24 · <span data-i="dev">Developed by</span> <a style="display:inline" href="https://shaerware.ru">ShaerWare</a><br><span data-i="req">Tax ID (INN) 6685218052 · KPP 668501001 · OGRN 1246600014770</span></div>
 </div></footer>
 
 <div class="cookie" id="cookie" role="dialog" aria-live="polite" aria-label="Cookie">
-  <p><span data-i="ck">We use cookies and Yandex.Metrica to understand how to improve the site.</span> <a href="/privacy-policy" data-i="ckm">Details</a></p>
+  <p><span data-i="ck">We use cookies and Yandex.Metrica to understand how to improve the site.</span> <a href="/privacy-policy?lang=en" data-i="ckm">Details</a></p>
   <button class="btn" type="button" id="ck_no" data-i="ck_no">Decline</button>
   <button class="btn p" type="button" id="ck_ok" data-i="ck_ok">Accept</button>
 </div>
@@ -1002,6 +1002,7 @@ function setLang(l){
  document.querySelector('.asshot img').alt=AS_ALT[lang];
  /* документация своего языка: /docs/ → /en/docs/, /kk/docs/ */
  document.querySelectorAll('a[data-d]').forEach(a=>a.setAttribute('href',(lang==='ru'?'':'/'+lang)+a.dataset.d));
+ document.querySelectorAll('a[href^="/privacy-policy"],a[href^="/consent"],a[href^="/terms"]').forEach(a=>a.setAttribute('href',a.getAttribute('href').split('?')[0]+(lang==='ru'?'':'?lang='+lang)));
  document.querySelectorAll('#langs a').forEach(b=>b.dataset.l===lang?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  render();
  document.documentElement.dataset.pre=lang;

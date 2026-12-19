@@ -69,24 +69,38 @@ class DataDeletionRequest(BaseModel):
 # =============================================================================
 
 
+def _lang(lang: str) -> str:
+    """ru / en / kk; anything else is Russian (the original text)."""
+    return lang if lang in ("en", "kk") else "ru"
+
+
+def _with_lang_switch(page: str, path: str, lang: str) -> str:
+    """Put a RU · EN · KZ switch to the same document in the other languages on top of the page."""
+    links = " · ".join(
+        f"<b>{label}</b>"
+        if code == lang
+        else f'<a href="{path}{"" if code == "ru" else "?lang=" + code}" hreflang="{code}">{label}</a>'
+        for code, label in (("ru", "RU"), ("en", "EN"), ("kk", "KZ"))
+    )
+    return page.replace(
+        "<body>", f'<body>\n    <nav style="text-align:right;font-size:.9em">{links}</nav>', 1
+    )
+
+
 @router.get("/privacy-policy", response_class=HTMLResponse)
 async def get_privacy_policy(lang: str = "ru"):
     """Get privacy policy page."""
-    if lang == "en":
-        content = PRIVACY_POLICY_EN
-    else:
-        content = PRIVACY_POLICY_RU
-    return HTMLResponse(content=content)
+    lang = _lang(lang)
+    tpl = {"en": PRIVACY_POLICY_EN, "kk": PRIVACY_POLICY_KK}.get(lang, PRIVACY_POLICY_RU)
+    return HTMLResponse(content=_with_lang_switch(tpl, "/privacy-policy", lang))
 
 
 @router.get("/terms", response_class=HTMLResponse)
 async def get_terms_of_service(lang: str = "ru"):
     """Get terms of service page."""
-    if lang == "en":
-        content = TERMS_OF_SERVICE_EN
-    else:
-        content = TERMS_OF_SERVICE_RU
-    return HTMLResponse(content=content)
+    lang = _lang(lang)
+    tpl = {"en": TERMS_OF_SERVICE_EN, "kk": TERMS_OF_SERVICE_KK}.get(lang, TERMS_OF_SERVICE_RU)
+    return HTMLResponse(content=_with_lang_switch(tpl, "/terms", lang))
 
 
 def _operator() -> dict[str, str]:
@@ -111,17 +125,17 @@ async def get_data_processing_consent(lang: str = "ru"):
     privacy policy or any other text (152-ФЗ, ст. 9 ч. 1).
     """
     op = _operator()
-    en = lang == "en"
-    name = op["name"] or (
-        "Sekretar24 project (developer ShaerWare)"
-        if en
-        else "проект «Секретарь24» (разработчик ShaerWare)"
-    )
+    lang = _lang(lang)
+    name = op["name"] or {
+        "en": "Sekretar24 project (developer ShaerWare)",
+        "kk": "«Секретарь24» жобасы (әзірлеуші ShaerWare)",
+    }.get(lang, "проект «Секретарь24» (разработчик ShaerWare)")
     details = ", ".join(
         x
         for x in (
             op["id"],
-            op["address"] and (f"address: {op['address']}" if en else f"адрес: {op['address']}"),
+            op["address"]
+            and ({"en": "address", "kk": "мекенжайы"}.get(lang, "адрес") + f": {op['address']}"),
         )
         if x
     )
@@ -136,12 +150,13 @@ async def get_data_processing_consent(lang: str = "ru"):
         )
         if x
     )
-    tpl = CONSENT_EN if en else CONSENT_RU
-    return HTMLResponse(
+    tpl = {"en": CONSENT_EN, "kk": CONSENT_KK}.get(lang, CONSENT_RU)
+    page = (
         tpl.replace("{OPERATOR}", name + (f" ({details})" if details else ""))
         .replace("{CONTACTS}", contacts)
         .replace("{VERSION}", LEAD_CONSENT_VERSION)
     )
+    return HTMLResponse(_with_lang_switch(page, "/consent", lang))
 
 
 @router.get("/consent-types")
@@ -574,6 +589,94 @@ PRIVACY_POLICY_EN = """
 </body>
 </html>
 """
+PRIVACY_POLICY_KK = """
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Құпиялылық саясаты — Секретарь24</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+               max-width: 800px; margin: 0 auto; padding: 20px; line-height: 1.6; }
+        h1 { color: #1a1a1a; }
+        h2 { color: #333; margin-top: 30px; }
+        p { color: #444; }
+        ul { color: #444; }
+        .date { color: #666; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+    <h1>Құпиялылық саясаты</h1>
+    <p class="date">Соңғы жаңарту: 2026 жылғы ақпан</p>
+
+    <h2>1. Жалпы ережелер</h2>
+    <p>Осы Құпиялылық саясаты Секретарь24 жүйесі пайдаланушылардың ақпаратын қалай жинайтынын,
+    пайдаланатынын және қорғайтынын сипаттайды.</p>
+
+    <h2>2. Қандай деректерді жинаймыз</h2>
+    <ul>
+        <li><strong>Мәтіндік хабарламалар:</strong> ассистентпен хат алмасудың мазмұны</li>
+        <li><strong>Дауыс деректері:</strong> сөйлеу синтезі (TTS) мен сөйлеуді тану (STT) үшін дауыс жазбалары</li>
+        <li><strong>Сәйкестендіргіштер:</strong> Telegram ID, IP мекенжайы, User-Agent</li>
+        <li><strong>Техникалық деректер:</strong> сервистерді пайдалану логтары</li>
+        <li><strong>Сайттағы өтінімдер:</strong> сізбен байланысу үшін формада көрсеткен атыңыз бен байланыс деректеріңіз (телефон немесе Telegram)</li>
+        <li><strong>Сайт аналитикасы:</strong> ai-sekretar24.ru сайтында Яндекс.Метрика сервисі («Яндекс» ЖШҚ) жұмыс істейді: ол cookie файлдарын пайдаланады және кірулер, басулар мен беттегі әрекеттер туралы иесіздендірілген деректерді, соның ішінде сессия жазбасын (Вебвизор) жинайды. Өтінім формасына енгізілген мәндерді Вебвизор жазбайды. Браузерде cookie файлдарына тыйым салу арқылы деректер жинауды өшіруге болады</li>
+    </ul>
+
+    <h2>3. Деректерді қалай пайдаланамыз</h2>
+    <ul>
+        <li>ЖИ-ассистент қызметтерін ұсыну</li>
+        <li>Сөйлеуді тану мен синтездеу сапасын жақсарту</li>
+        <li>Машиналық оқыту модельдерін үйрету (сіздің келісіміңізбен)</li>
+        <li>Техникалық қолдау және диагностика</li>
+    </ul>
+
+    <h2>4. Деректерді сақтау</h2>
+    <p>Деректер жүйе иесінің серверлерінде сақталады. Сақтау мерзімі:</p>
+    <ul>
+        <li>Чаттар тарихы: пайдаланушы жойғанға дейін немесе 1 жыл белсенділік болмаған жағдайда</li>
+        <li>Дауыс жазбалары: 90 күнге дейін немесе келісім кері қайтарылғанға дейін</li>
+        <li>Логтар: 90 күнге дейін</li>
+    </ul>
+
+    <h2>5. Деректерді қорғау</h2>
+    <p>Біз техникалық қорғау шараларын қолданамыз:</p>
+    <ul>
+        <li>Деректерді беру кезінде шифрлау (HTTPS/TLS)</li>
+        <li>Деректерге қол жеткізуді шектеу</li>
+        <li>Тұрақты сақтық көшірме жасау</li>
+    </ul>
+
+    <h2>6. Сіздің құқықтарыңыз</h2>
+    <p>РФ заңнамасына, Қазақстан Республикасының заңнамасына және GDPR-ге сәйкес сіз мына
+    құқықтарға иесіз:</p>
+    <ul>
+        <li>Өз деректеріңіздің көшірмесін алу</li>
+        <li>Дәл емес деректерді түзету</li>
+        <li>Өз деректеріңізді жою («ұмытылу құқығы»)</li>
+        <li>Өңдеуге берілген келісімді кері қайтарып алу</li>
+        <li>Деректерді өңдеуді шектеу</li>
+    </ul>
+
+    <h2>7. Келісімдер</h2>
+    <p>Сервисті пайдаланбас бұрын сіз мыналарға келісім бересіз:</p>
+    <ul>
+        <li>Дербес деректерді өңдеу</li>
+        <li>Дауысты жазу және өңдеу (қосымша)</li>
+        <li>Телефон сөйлесулерін жазу (телефония үшін)</li>
+    </ul>
+    <p>Келісімді кез келген уақытта баптаулар арқылы немесе әкімшіге хабарласу арқылы кері
+    қайтарып алуға болады.</p>
+    <p>ai-sekretar24.ru сайтындағы өтінімді біз тек формада белгілейтін жеке келісімнен кейін ғана
+    өңдейміз: <a href="/consent?lang=kk">Дербес деректерді өңдеуге келісім</a>.</p>
+
+    <h2>8. Байланыс</h2>
+    <p>Деректерді өңдеу мәселелері бойынша жүйе әкімшісіне хабарласыңыз.</p>
+</body>
+</html>
+"""
+
 
 TERMS_OF_SERVICE_RU = """
 <!DOCTYPE html>
@@ -706,6 +809,71 @@ TERMS_OF_SERVICE_EN = """
 </html>
 """
 
+TERMS_OF_SERVICE_KK = """
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Пайдалану шарттары — Секретарь24</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+               max-width: 800px; margin: 0 auto; padding: 20px; line-height: 1.6; }
+        h1 { color: #1a1a1a; }
+        h2 { color: #333; margin-top: 30px; }
+        p { color: #444; }
+        ul { color: #444; }
+        .date { color: #666; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+    <h1>Пайдалану шарттары</h1>
+    <p class="date">Соңғы жаңарту: 2026 жылғы ақпан</p>
+
+    <h2>1. Шарттарды қабылдау</h2>
+    <p>Секретарь24 жүйесін пайдалана отырып, сіз осы шарттармен келісесіз.
+    Егер келіспесеңіз, сервисті пайдалануды тоқтатыңыз.</p>
+
+    <h2>2. Сервис сипаттамасы</h2>
+    <p>Секретарь24 — мыналарды қолдайтын виртуалды хатшы жүйесі:</p>
+    <ul>
+        <li>Мәтіндік және дауыстық қарым-қатынас</li>
+        <li>Сөйлеу синтезі (TTS)</li>
+        <li>Сөйлеуді тану (STT)</li>
+        <li>Telegram мен веб-сайттарға интеграция</li>
+    </ul>
+
+    <h2>3. Пайдалану ережелері</h2>
+    <p>Тыйым салынады:</p>
+    <ul>
+        <li>Сервисті заңсыз әрекеттер үшін пайдалануға</li>
+        <li>Зиянды код таратуға</li>
+        <li>Рұқсатсыз қол жеткізуге әрекет жасауға</li>
+        <li>Дауысты клондауды алдау үшін пайдалануға</li>
+        <li>Үшінші тұлғалардың құқықтарын бұзуға</li>
+    </ul>
+
+    <h2>4. Зияткерлік меншік</h2>
+    <p>Бағдарламалық қамтамасыз ету MIT лицензиясы бойынша ұсынылады.
+    Пайдаланушылардың контенті пайдаланушылардың меншігі болып қалады.</p>
+
+    <h2>5. Жауапкершілікті шектеу</h2>
+    <p>Сервис «сол күйінде» ұсынылады. Біз мыналарға кепілдік бермейміз:</p>
+    <ul>
+        <li>Үздіксіз жұмыс</li>
+        <li>ЖИ жауаптарының дәлдігі</li>
+        <li>Іркілістер кезінде деректердің сақталуы</li>
+    </ul>
+
+    <h2>6. Шарттардың өзгеруі</h2>
+    <p>Біз шарттарды өзгерте аламыз. Елеулі өзгерістер туралы пайдаланушыларға хабарланады.</p>
+
+    <h2>7. Қолданылатын құқық</h2>
+    <p>Осы шарттар Ресей Федерациясының заңнамасымен реттеледі.</p>
+</body>
+</html>
+"""
+
 
 _LEGAL_STYLE = """
     <style>
@@ -820,6 +988,65 @@ CONSENT_EN = (
     to the operator: {CONTACTS}. Processing stops and the data is destroyed within 10 working days.</p>
 
     <p>More on how data is handled: <a href="/privacy-policy?lang=en">Privacy Policy</a>.</p>
+</body>
+</html>
+"""
+)
+
+CONSENT_KK = (
+    """<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>Дербес деректерді өңдеуге келісім — Секретарь24</title>"""
+    + _LEGAL_STYLE
+    + """
+</head>
+<body>
+    <h1>Дербес деректерді өңдеуге келісім</h1>
+    <p class="date">{VERSION} редакциясы</p>
+
+    <p>«Дербес деректерді өңдеуге келісім беремін» белгісін қойып, ai-sekretar24.ru сайтындағы
+    өтінім формасын жібере отырып, мен еркін, өз еркіммен және өз мүддемде операторға —
+    {OPERATOR} — менің дербес деректерімді төмендегі шарттармен өңдеуге келісім беремін
+    (2006 жылғы 27 шілдедегі № 152-ФЗ «Дербес деректер туралы» Ресей Федерациясының Федералдық
+    заңы; Қазақстан резиденттері үшін — 2013 жылғы 21 мамырдағы № 94-V «Дербес деректер және
+    оларды қорғау туралы» Қазақстан Республикасының Заңы да).</p>
+
+    <h2>1. Қандай деректер</h2>
+    <ul>
+        <li>мен көрсеткен аты-жөнім;</li>
+        <li>байланыс деректері: телефон нөмірі және/немесе Telegram пайдаланушы аты;</li>
+        <li>таңдалған қызмет, тіл және өтінім жіберілген беттің мекенжайы;</li>
+        <li>IP мекенжайы, браузер деректері (User-Agent), жіберу күні мен уақыты.</li>
+    </ul>
+
+    <h2>2. Не үшін</h2>
+    <p>Өтінім бойынша менімен байланысу, сұрақтарға жауап беру, «Секретарь24» бағдарламасын
+    орнату, баптау немесе жетілдіру бойынша ұсынысты дайындау және келісу үшін.
+    Бұл деректер бойынша жарнамалық хабарламалар жіберілмейді.</p>
+
+    <h2>3. Деректермен не істеледі</h2>
+    <p>Жоғарыда көрсетілген мақсат шегінде жинау, жазу, жүйелеу, жинақтау, сақтау, нақтылау,
+    пайдалану, беру (ұсыну, қол жеткізу), бұғаттау, жою және құрту — автоматтандыру
+    құралдарын пайдаланып та, оларсыз да.</p>
+    <p>Өтінім операторға Telegram мессенджері (Telegram Messenger Inc.) арқылы жеткізіледі, оның
+    серверлері Ресей Федерациясынан тыс жерде орналасуы мүмкін; мен осындай трансшекаралық
+    беруге келісемін. Заңда көзделген жағдайлардан басқа, деректер өзге тұлғаларға берілмейді.</p>
+
+    <h2>4. Қанша уақыт сақталады</h2>
+    <p>Өңдеу мақсатына жеткенге дейін, бірақ өтінім күнінен бастап 1 жылдан аспайды, не болмаса
+    келісім ертерек кері қайтарылса, соған дейін. Одан кейін деректер жойылады.</p>
+
+    <h2>5. Келісімді қалай кері қайтарып алуға болады</h2>
+    <p>Келісім форма жіберілген сәттен бастап әрекет етеді. Оны кез келген уақытта операторға
+    жазу арқылы кері қайтарып алуға болады: {CONTACTS}. Өңдеу тоқтатылады, ал деректер кері қайтару
+    туралы өтініш алынғаннан кейін 10 жұмыс күні ішінде құртылады (152-ФЗ 21-бабының 5-бөлігі).</p>
+
+    <p>Оператор деректермен тағы қалай жұмыс істейтіні туралы —
+    <a href="/privacy-policy?lang=kk">Құпиялылық саясатында</a>.</p>
 </body>
 </html>
 """

@@ -27,6 +27,8 @@ const LANGS: { code: Lang; label: string }[] = [
   { code: 'kk', label: 'KZ' },
 ]
 const lang = computed<Lang>(() => (['ru', 'en', 'kk'].includes(locale.value) ? locale.value : 'ru') as Lang)
+// legal pages (/privacy-policy, /consent, /terms) are served in ru/en/kk by ?lang=
+const legalQ = computed(() => (lang.value === 'ru' ? '' : `?lang=${lang.value}`))
 const q = route.query.lang
 if (typeof q === 'string' && ['ru', 'en', 'kk'].includes(q)) setLocale(q as Lang)
 
@@ -334,9 +336,9 @@ async function handleSubmit() {
           </div>
           <div>
             <b>{{ t('loginPage.footer.legal') }}</b>
-            <a href="/privacy-policy">{{ t('loginPage.footer.privacy') }}</a>
-            <a href="/consent">{{ t('loginPage.footer.consent') }}</a>
-            <a href="/terms">{{ t('loginPage.footer.terms') }}</a>
+            <a :href="`/privacy-policy${legalQ}`">{{ t('loginPage.footer.privacy') }}</a>
+            <a :href="`/consent${legalQ}`">{{ t('loginPage.footer.consent') }}</a>
+            <a :href="`/terms${legalQ}`">{{ t('loginPage.footer.terms') }}</a>
             <a :href="`${GH}/blob/main/LICENSE`">{{ t('loginPage.footer.license') }}</a>
           </div>
         </div>
