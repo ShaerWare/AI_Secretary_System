@@ -5980,7 +5980,7 @@ const messages = {
       taskUpdated: "Тапсырма жаңартылды",
       taskDeleted: "Тапсырма жойылды",
       newTask: "Жаңа тапсырма",
-      resetWidths: "Енді қалпына келтіру",
+      resetWidths: "Енін қалпына келтіру",
       collapseColumn: "Жию",
       expandColumn: "Жаю",
       overdue: "Мерзімі өтіп кеткен",

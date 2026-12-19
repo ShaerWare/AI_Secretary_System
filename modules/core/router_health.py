@@ -116,6 +116,29 @@ async def landing_docs_page(slug: str):
     return page or _not_found()
 
 
+# English and Kazakh docs: site/v2/en/docs/, site/v2/kk/docs/ (translations, build_docs.py)
+@router.get("/en/docs/", include_in_schema=False)
+async def landing_docs_en():
+    return _landing_page("en/docs") or _not_found()
+
+
+@router.get("/en/docs/{slug}/", include_in_schema=False)
+async def landing_docs_page_en(slug: str):
+    page = _landing_page(f"en/docs/{slug}") if _DOCS_SLUG.match(slug) else None
+    return page or _not_found()
+
+
+@router.get("/kk/docs/", include_in_schema=False)
+async def landing_docs_kk():
+    return _landing_page("kk/docs") or _not_found()
+
+
+@router.get("/kk/docs/{slug}/", include_in_schema=False)
+async def landing_docs_page_kk(slug: str):
+    page = _landing_page(f"kk/docs/{slug}") if _DOCS_SLUG.match(slug) else None
+    return page or _not_found()
+
+
 def _make_landing_file_route(name: str, media_type: str):
     async def serve():
         base = _landing_dir()

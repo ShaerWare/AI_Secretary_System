@@ -1,0 +1,282 @@
+<!--
+source: 2d18e4b5637c
+name: GSM Telephony
+title: AI Secretary on the Phone: Calls and SMS via a GSM Modem — Sekretar24
+description: Telephony for the AI secretary via the SIM7600E-H GSM module: answering calls, an AI answering machine and SMS. Connecting and configuring the module.
+-->
+# GSM Telephony
+
+Manage the SIM7600E-H GSM module for voice calls and SMS.
+
+## Screenshot
+
+<!-- Insert a screenshot of the GSM page -->
+![GSM](images/gsm.png)
+
+## Concept
+
+The system supports GSM telephony via the SIM7600E-H module:
+- Answering incoming voice calls
+- AI answering machine
+- Sending and receiving SMS
+- Missed call notifications
+
+### Architecture
+
+```
+Incoming call → GSM module → STT → LLM → TTS → GSM module → Caller
+                     ↓
+              SMS notifications
+```
+
+## Tabs
+
+### Status
+
+GSM module information:
+
+| Parameter | Description |
+|----------|----------|
+| **State** | Disconnected / Initializing / Ready / In Call |
+| **Signal** | Signal strength (0-100%) |
+| **SIM** | SIM card status (Ready / PIN / PUK) |
+| **Network** | Operator name, registration |
+| **Number** | SIM phone number |
+
+#### Quick actions
+
+| Button | Description |
+|--------|----------|
+| 🔌 **Initialize** | Connect to the module |
+| 📞 **Answer** | Accept an incoming call |
+| 📴 **Hang up** | End the current call |
+
+### Calls
+
+Call history:
+
+| Column | Description |
+|---------|----------|
+| **Direction** | Incoming / Outgoing |
+| **Number** | Caller's number |
+| **Status** | Completed / Missed / Failed |
+| **Start** | Start time |
+| **Duration** | Call duration |
+| **Preview** | Short summary of the conversation |
+
+### SMS
+
+#### Sending SMS
+
+| Field | Description |
+|------|----------|
+| **Number** | Recipient's number (+7...) |
+| **Text** | Message text (up to 160 characters) |
+
+#### Message history
+
+| Column | Description |
+|---------|----------|
+| **Direction** | Incoming / Outgoing |
+| **Number** | Contact's number |
+| **Text** | Content |
+| **Time** | Date and time |
+| **Status** | Delivered / Pending / Failed |
+
+### Settings
+
+#### Ports
+
+| Parameter | Description | Default |
+|----------|----------|--------------|
+| **AT port** | Port for AT commands | `/dev/ttyUSB2` |
+| **Audio port** | Port for PCM audio | `/dev/ttyUSB4` |
+| **Baud rate** | Port speed | 115200 |
+
+#### Auto-answer
+
+| Parameter | Description |
+|----------|----------|
+| **Auto-answer** | Enable automatic answering |
+| **Rings before answer** | Number of rings |
+| **Greeting** | Greeting text |
+| **Farewell** | Farewell text |
+| **Busy** | Message when busy |
+
+#### Number filtering
+
+| Parameter | Description |
+|----------|----------|
+| **Whitelist** | Allowed numbers (if empty — all) |
+| **Blacklist** | Blocked numbers |
+
+#### SMS notifications
+
+| Parameter | Description |
+|----------|----------|
+| **Enable** | Send SMS notifications |
+| **Notification number** | Where to send them |
+| **Missed call template** | Text for a missed call |
+| **Voicemail template** | Text for a voice message |
+
+#### Timeouts
+
+| Parameter | Description | Default |
+|----------|----------|--------------|
+| **Silence** | Silence timeout (sec) | 5 |
+| **Max. duration** | Maximum call length (sec) | 300 |
+
+#### LLM / TTS
+
+| Parameter | Description |
+|----------|----------|
+| **LLM Backend** | vLLM / Gemini / Cloud |
+| **Persona** | Persona selection |
+| **TTS voice** | Voice for responses |
+| **TTS preset** | Synthesis settings |
+
+### Debug
+
+A console for sending AT commands directly to the module.
+
+#### Quick commands
+
+| Command | Description |
+|---------|----------|
+| `AT` | Connection check |
+| `ATI` | Module information |
+| `AT+CSQ` | Signal strength |
+| `AT+CPIN?` | SIM status |
+| `AT+COPS?` | Current operator |
+| `AT+CNUM` | Phone number |
+
+#### Available ports
+
+List of detected serial ports:
+- `/dev/ttyUSB*` — USB serial
+- `/dev/ttyACM*` — ACM modems
+
+## Voice calls — PCM audio
+
+Audio between the modem and the system is transferred as PCM (Pulse Code Modulation) over the UART port `/dev/ttyUSB4`.
+
+### PCM parameters
+
+| Parameter | Value |
+|----------|----------|
+| **Sample rate** | 8000 Hz |
+| **Bit depth** | 16-bit signed LE |
+| **Channels** | 1 (mono) |
+| **Frame** | 20ms = 320 bytes |
+
+### SIM7600E-H burst pattern
+
+The SIM7600E-H sends PCM data in "bursts": 1-2 frames of real audio followed by 8-10 empty (zero) frames. When analyzing silence/speech, empty frames are skipped — only non-zero frames are used.
+
+### Voice call pipeline
+
+```
+Incoming call
+  → AT+CLIP identifies the number
+  → AT+CPCMREG=1 enables PCM
+  → PCM read → STT (Vosk) → text
+  → LLM (vLLM/Cloud) → reply
+  → TTS (XTTS/Piper) → PCM write → modem → caller
+  → AT+CPCMREG=0 disables PCM
+```
+
+### Diagnostics
+
+The `scripts/test_pcm_audio.py` script tests PCM audio without starting the orchestrator:
+
+```bash
+python scripts/test_pcm_audio.py
+```
+
+It prints the RMS level of each frame, statistics of empty/non-zero frames, and computes the average audio level.
+
+### Known issues
+
+| Issue | Status | Description |
+|----------|--------|----------|
+| Silence on incoming calls | In progress (#558) | The PCM burst pattern is handled, but full two-way audio is still being tested |
+| Outgoing calls to mobile numbers | Tariff limitation | Dropped by the network; a tariff with unlimited calls is needed |
+| `ATH` does not hang up | Workaround | Use `AT+CHUP` instead of `ATH` |
+
+## Hardware
+
+### SIM7600E-H
+
+| Specification | Value |
+|----------------|----------|
+| **Networks** | 4G LTE, 3G, 2G |
+| **Voice** | VoLTE, CS Voice |
+| **SMS** | Text, PDU |
+| **Interface** | USB, UART |
+| **Power** | 5V, 2A |
+
+### Connection
+
+```
+SIM7600E-H          Computer
+    USB  ─────────── USB port
+
+After connecting, these ports appear:
+/dev/ttyUSB0 - Diagnostic
+/dev/ttyUSB1 - GPS NMEA
+/dev/ttyUSB2 - AT Commands  ← Used
+/dev/ttyUSB3 - Modem
+/dev/ttyUSB4 - Audio PCM    ← Used
+```
+
+### Requirements
+
+- USB cable
+- SIM card with an active plan
+- Antenna (LTE + GPS optional)
+- 5V 2A power (via USB or external)
+
+## API Endpoints
+
+| Method | Endpoint | Description |
+|-------|----------|----------|
+| GET | `/admin/gsm/status` | Module status |
+| POST | `/admin/gsm/initialize` | Initialize |
+| GET | `/admin/gsm/config` | Get config |
+| PUT | `/admin/gsm/config` | Update config |
+| GET | `/admin/gsm/calls` | List calls |
+| GET | `/admin/gsm/calls/active` | Active call |
+| POST | `/admin/gsm/calls/answer` | Answer |
+| POST | `/admin/gsm/calls/hangup` | Hang up |
+| POST | `/admin/gsm/calls/dial` | Dial |
+| GET | `/admin/gsm/sms` | List SMS |
+| POST | `/admin/gsm/sms` | Send SMS |
+| POST | `/admin/gsm/at` | AT command |
+| GET | `/admin/gsm/ports` | List ports |
+
+## Statuses
+
+### Module
+
+| Status | Description |
+|--------|----------|
+| `disconnected` | Module not connected |
+| `initializing` | Initializing |
+| `ready` | Ready |
+| `incoming_call` | Incoming call |
+| `in_call` | In a call |
+| `error` | Error |
+
+### Calls
+
+| Status | Description |
+|--------|----------|
+| `ringing` | Ringing |
+| `active` | In progress |
+| `completed` | Completed |
+| `missed` | Missed |
+| `failed` | Failed |
+
+---
+
+← [[Telegram]] | [[Audit]] →
