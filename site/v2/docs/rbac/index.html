@@ -26,7 +26,7 @@
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:locale:alternate" content="kk_KZ">
 <meta property="article:published_time" content="2026-02-22">
-<meta property="article:modified_time" content="2026-03-16">
+<meta property="article:modified_time" content="2026-12-19">
 <meta property="article:section" content="Безопасность">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Роли и права доступа — документация Секретарь24">
@@ -46,7 +46,7 @@
    "url": "https://ai-sekretar24.ru/docs/rbac/",
    "mainEntityOfPage": "https://ai-sekretar24.ru/docs/rbac/",
    "datePublished": "2026-02-22",
-   "dateModified": "2026-03-16",
+   "dateModified": "2026-12-19",
    "image": "https://ai-sekretar24.ru/img/docs/users.webp",
    "author": {
     "@id": "https://ai-sekretar24.ru/#org"
@@ -443,7 +443,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
   <a href="/docs/" aria-current="page">Документация</a>
   <div class="cta"><a class="btn" href="/admin/#/login">Войти</a><a class="btn p" href="/admin/#/demo">Демо админки</a></div>
 </div></nav>
-<main class="docs" lang="ru"><nav class="side" aria-label="Разделы документации"><details><summary>Разделы документации</summary><div><b>Главная</b><a href="/docs/">Обзор</a><a href="/docs/architecture/">Архитектура системы</a><a href="/docs/landing-site/">Лендинг: устройство и сборка</a><b>Мониторинг</b><a href="/docs/dashboard/">Главная панель</a><a href="/docs/monitoring/">Мониторинг сервера</a><a href="/docs/services/">Сервисы системы</a><a href="/docs/audit/">Журнал аудита</a><a href="/docs/usage/">Статистика и лимиты</a><b>ИИ и модели</b><a href="/docs/llm/">Языковые модели</a><a href="/docs/tts/">Синтез речи и голоса</a><a href="/docs/models/">Локальные модели</a><a href="/docs/finetune/">Дообучение моделей (LoRA)</a><a href="/docs/personas/">Персоны ассистента</a><a href="/docs/prompts/">Системные промпты</a><b>Каналы</b><a href="/docs/chat/">Чаты с ассистентами</a><a href="/docs/chat-sharing/">Совместный доступ к чатам</a><a href="/docs/telegram/">Telegram-боты</a><a href="/docs/workroom/">Рабочее пространство в Telegram</a><a href="/docs/whatsapp/">WhatsApp-боты</a><a href="/docs/widget/">Чат-виджет для сайта</a><a href="/docs/mobile-app/">Мобильное приложение</a><a href="/docs/gsm/">GSM-телефония</a><b>Бизнес</b><a href="/docs/kp/">КП — коммерческие предложения из переписки</a><a href="/docs/faq/">Быстрые ответы (FAQ)</a><a href="/docs/sales/">Воронка продаж в Telegram</a><a href="/docs/crm/">CRM и amoCRM</a><a href="/docs/woocommerce/">Интеграция с WooCommerce</a><a href="/docs/product-search/">Единый поиск товара</a><a href="/docs/payments/">Приём платежей в ботах</a><a href="/docs/kanban/">Канбан-доска задач</a><b>Система</b><a href="/docs/users/">Пользователи и приглашения</a><a href="/docs/settings/">Настройки</a><a href="/docs/backup/">Резервное копирование и перенос настроек</a><a href="/docs/wiki-rag/">База знаний (RAG)</a><a href="/docs/deployment-profiles/">Профили развёртывания</a><a href="/docs/internet-access/">Доступ из интернета (секретарь на своём компьютере)</a><b>Интеграции</b><a href="/docs/cloud-llm-providers/">Облачные языковые модели</a><a href="/docs/claude-code/">Claude Code в админке</a><a href="/docs/vector-search/">Векторный поиск</a><a href="/docs/vless-proxy/">Прокси VLESS для Gemini</a><b>Безопасность</b><a href="/docs/registration/">Регистрация и восстановление доступа</a><a href="/docs/data-privacy/">Конфиденциальность данных</a><a href="/docs/rbac/" aria-current="page">Роли и права доступа</a><b>Справка</b><a href="/docs/installation/">Установка Секретарь24</a><a href="/docs/cloud-ai-training/">Облачный ИИ: датасет и обучение</a><a href="/docs/response-pipeline/">Как ассистент формирует ответ</a><a href="/docs/api-reference/">Справочник API</a><a href="/docs/troubleshooting/">Решение проблем</a><b>Ещё</b><a href="/docs/agentic-rag/">Агентный поиск по базе знаний</a><a href="/docs/database/">База данных</a><a href="/docs/tasks/">Задачи: канбан и диаграмма Ганта</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/">Секретарь24</a> › <a href="/docs/">Документация</a> › <span>Роли и права доступа</span></div><h1>Роли и права доступа</h1><p class="upd">Обновлено 16.03.2026</p><div class="prose"><p>Динамическая система ролей с матрицей прав: 16 модулей × 3 уровня доступа.</p>
+<main class="docs" lang="ru"><nav class="side" aria-label="Разделы документации"><details><summary>Разделы документации</summary><div><b>Главная</b><a href="/docs/">Обзор</a><a href="/docs/architecture/">Архитектура системы</a><a href="/docs/landing-site/">Лендинг: устройство и сборка</a><b>Мониторинг</b><a href="/docs/dashboard/">Главная панель</a><a href="/docs/monitoring/">Мониторинг сервера</a><a href="/docs/services/">Сервисы системы</a><a href="/docs/audit/">Журнал аудита</a><a href="/docs/usage/">Статистика и лимиты</a><b>ИИ и модели</b><a href="/docs/llm/">Языковые модели</a><a href="/docs/tts/">Синтез речи и голоса</a><a href="/docs/models/">Локальные модели</a><a href="/docs/finetune/">Дообучение моделей (LoRA)</a><a href="/docs/personas/">Персоны ассистента</a><a href="/docs/prompts/">Системные промпты</a><b>Каналы</b><a href="/docs/chat/">Чаты с ассистентами</a><a href="/docs/chat-sharing/">Совместный доступ к чатам</a><a href="/docs/telegram/">Telegram-боты</a><a href="/docs/workroom/">Рабочее пространство в Telegram</a><a href="/docs/whatsapp/">WhatsApp-боты</a><a href="/docs/widget/">Чат-виджет для сайта</a><a href="/docs/mobile-app/">Мобильное приложение</a><a href="/docs/gsm/">GSM-телефония</a><b>Бизнес</b><a href="/docs/kp/">КП — коммерческие предложения из переписки</a><a href="/docs/faq/">Быстрые ответы (FAQ)</a><a href="/docs/sales/">Воронка продаж в Telegram</a><a href="/docs/crm/">CRM и amoCRM</a><a href="/docs/woocommerce/">Интеграция с WooCommerce</a><a href="/docs/product-search/">Единый поиск товара</a><a href="/docs/payments/">Приём платежей в ботах</a><a href="/docs/kanban/">Канбан-доска задач</a><a href="/docs/tasks/">Задачи: канбан и диаграмма Ганта</a><b>Система</b><a href="/docs/users/">Пользователи и приглашения</a><a href="/docs/settings/">Настройки</a><a href="/docs/backup/">Резервное копирование и перенос настроек</a><a href="/docs/wiki-rag/">База знаний (RAG)</a><a href="/docs/agentic-rag/">Агентный поиск по базе знаний</a><a href="/docs/deployment-profiles/">Профили развёртывания</a><a href="/docs/internet-access/">Доступ из интернета (секретарь на своём компьютере)</a><b>Интеграции</b><a href="/docs/cloud-llm-providers/">Облачные языковые модели</a><a href="/docs/claude-code/">Claude Code в админке</a><a href="/docs/vector-search/">Векторный поиск</a><a href="/docs/vless-proxy/">Прокси VLESS для Gemini</a><b>Безопасность</b><a href="/docs/registration/">Регистрация и восстановление доступа</a><a href="/docs/data-privacy/">Конфиденциальность данных</a><a href="/docs/rbac/" aria-current="page">Роли и права доступа</a><b>Справка</b><a href="/docs/installation/">Установка Секретарь24</a><a href="/docs/cloud-ai-training/">Облачный ИИ: датасет и обучение</a><a href="/docs/response-pipeline/">Как ассистент формирует ответ</a><a href="/docs/api-reference/">Справочник API</a><a href="/docs/database/">База данных</a><a href="/docs/troubleshooting/">Решение проблем</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/">Секретарь24</a> › <a href="/docs/">Документация</a> › <span>Роли и права доступа</span></div><h1>Роли и права доступа</h1><p class="upd">Обновлено 19.12.2026</p><div class="prose"><p>Динамическая система ролей с матрицей прав: 16 модулей × 3 уровня доступа.</p>
 <figure class="shot"><a href="/img/docs/users.webp" target="_blank" rel="noopener"><img src="/img/docs/users.webp" alt="Роли участников в разделе «Участники»" width="1440" height="900" loading="lazy" decoding="async"></a><figcaption>Роли участников в разделе «Участники»</figcaption></figure>
 
 <p><strong>Доступ:</strong> admin (управление ролями) / все (просмотр своих прав)</p>
@@ -476,7 +476,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </tbody>
 </table></div>
 <p>С PR #366 разрешение прав идёт через <code>workspace_members</code>: JWT содержит <code>workspace_id</code>, <code>MemberRoleCache</code> кеширует <code>(user_id, workspace_id) → role_name</code>, <code>PermissionsCache</code> кеширует <code>role_name → permissions</code>. Функция <code>get_role_for_legacy()</code> <strong>удалена</strong>.</p>
-<p>Legacy роли (<code>users.role</code>) сохраняются для обратной совместимости. При первом запуске <code>_seed_default_workspace()</code> создаёт workspace id=1 и маппит всех существующих пользователей:</p>
+<p>Legacy роли (<code>users.role</code>) сохраняются для обратной совместимости. При первом запуске <code>seed_default_workspace()</code> создаёт workspace id=1 и маппит всех существующих пользователей:</p>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -500,6 +500,10 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <tr>
 <td><code>guest</code></td>
 <td>viewer</td>
+</tr>
+<tr>
+<td><code>member</code></td>
+<td>member</td>
 </tr>
 </tbody>
 </table></div>
@@ -608,7 +612,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </table></div>
 <p>В облачном режиме (<code>DEPLOYMENT_MODE=cloud</code>) модули <code>speech</code> и <code>gsm</code> автоматически исключаются из permissions (фильтрация в <code>get_user_permissions()</code>, PR #428). Модуль <code>system</code> <strong>остаётся</strong> доступным — он покрывает логи и finetune, которые работают в cloud mode.</p>
 <h2 id="системные-роли">Системные роли</h2>
-<p>При первом запуске система создаёт 4 системных роли (идемпотентно):</p>
+<p>При первом запуске система создаёт 4 системных роли (идемпотентно) и роль <code>member</code> для самостоятельной регистрации:</p>
 <h3 id="owner-владелец">Owner (Владелец)</h3>
 <p>Все 16 модулей → <code>manage</code>. Полный контроль над системой.</p>
 <h3 id="admin-администратор">Admin (Администратор)</h3>
@@ -649,6 +653,22 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </tbody>
 </table></div>
 <p>Только чтение ключевых модулей. Для демо-доступа и мониторинга.</p>
+<h3 id="member-самостоятельная-регистрация">Member (Самостоятельная регистрация)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Модули</th>
+<th>Уровень</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>chat</td>
+<td><code>edit</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Роль аккаунтов, зарегистрированных со страницы входа (см. <a href="/docs/registration/">Регистрация и восстановление доступа</a>): только собственные чаты. Создаётся при запуске, если её нет; права сбрасываются к <code>{"chat": "edit"}</code> при каждом запуске, поэтому расширить их через API ролей нельзя.</p>
 <h2 id="пользовательские-роли">Пользовательские роли</h2>
 <p>Администраторы могут создавать свои роли с произвольным набором прав через API. Пользовательские роли (в отличие от системных) можно удалять.</p>
 <h2 id="api">API</h2>
@@ -673,7 +693,7 @@ Authorization: Bearer &lt;token&gt;
   &quot;claude_code&quot;: &quot;manage&quot;
 }
 </code></pre>
-<p>В облачном режиме модули <code>speech</code>, <code>gsm</code>, <code>system</code> не включаются в ответ.</p>
+<p>В облачном режиме модули <code>speech</code> и <code>gsm</code> не включаются в ответ.</p>
 <h3 id="управление-ролями-только-admin">Управление ролями (только admin)</h3>
 <div class="tw"><table>
 <thead>
@@ -2159,14 +2179,15 @@ frame-ancestors 'none'; object-src 'none'; base-uri 'self'
 </table></div>
 <p>7 публичных эндпоинтов без авторизации: GET/POST consent grant/grant-bulk/grant-required (виджеты/боты), GET privacy-policy, GET terms, GET consent-types.</p>
 <h3 id="authpy--инфраструктурный-роутер">auth.py — инфраструктурный роутер</h3>
-<p>9 эндпоинтов. С PR #366:</p>
+<p>13 эндпоинтов (включая самостоятельную регистрацию). С PR #366:</p>
 <ul>
 <li><code>POST /login</code> — передаёт <code>workspace_id=1</code> в <code>create_session()</code></li>
 <li><code>GET /me</code> — возвращает <code>workspace_id</code> в ответе</li>
-<li><code>PUT /profile</code> — использует <code>require_permission("settings", "edit")</code> Depends</li>
-<li><code>POST /change-password</code> — использует <code>require_permission("settings", "edit")</code> Depends, передаёт <code>workspace_id</code> в новый токен, rate-limit <code>RATE_LIMIT_AUTH</code> (PR #418)</li>
+<li><code>PUT /profile</code> — использует <code>require_own_account_edit</code> Depends: свой аккаунт может менять любой пользователь, кроме <code>guest</code></li>
+<li><code>POST /change-password</code> — использует <code>require_own_account_edit</code> Depends, передаёт <code>workspace_id</code> в новый токен, rate-limit <code>RATE_LIMIT_AUTH</code> (PR #418)</li>
 <li><code>DELETE /sessions/{jti}</code> — inline <code>level_gte(user.permissions.get("users", ""), "manage")</code></li>
 <li>Остальные (<code>GET /sessions</code>, <code>GET /permissions</code>, <code>GET /status</code>, <code>GET /profile</code>) — <code>get_current_user</code> без RBAC-gate</li>
+<li><code>GET /signup/config</code>, <code>POST /signup/challenge</code>, <code>POST /register</code>, <code>POST /recover</code> — публичные, с rate-limit (самостоятельная регистрация и восстановление по 12 словам)</li>
 </ul>
 <h3 id="матрица-прав-roles-rolespy">Матрица прав roles (roles.py)</h3>
 <div class="tw"><table>
@@ -2231,7 +2252,9 @@ frame-ancestors 'none'; object-src 'none'; base-uri 'self'
 </code></pre>
 <p>Navigation guard проверяет:</p>
 <ol>
+<li>Режим «только чат» (<code>isChatOnlyUser</code>: нет права <code>users: manage</code>, т.е. не администратор) → redirect на <code>/chat</code> с любой страницы</li>
 <li><code>localOnly</code> + <code>isCloudMode</code> → redirect на <code>/chat</code></li>
+<li>Вариант сборки <code>lite</code> — разрешены только пути из белого списка</li>
 <li><code>module</code> → <code>permissions[module]</code> ≥ <code>minLevel</code> (по умолчанию <code>view</code>)</li>
 </ol>
 <h3 id="навигация-accordionnavvue">Навигация (<code>AccordionNav.vue</code>)</h3>

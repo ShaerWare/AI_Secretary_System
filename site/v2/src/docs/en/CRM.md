@@ -1,5 +1,5 @@
 <!--
-source: 403c1c556a90
+source: 32733267b27d
 name: CRM and amoCRM
 title: AI secretary integration with amoCRM — Sekretar24
 description: amoCRM v4 integration via OAuth2: syncing contacts, leads and tasks, automatic deal creation, an approval queue for replies and quotes from chats.
@@ -12,7 +12,7 @@ Integration with the amoCRM v4 API: OAuth2 authentication, syncing of contacts, 
 
 ## Screenshot
 
-<!-- Вставьте скриншот страницы CRM -->
+<!-- Insert a screenshot of the CRM page -->
 ![CRM](images/crm.png)
 
 ## Concept
@@ -20,14 +20,14 @@ Integration with the amoCRM v4 API: OAuth2 authentication, syncing of contacts, 
 Integration with the **amoCRM v4 API** via OAuth2 with automatic token refresh. The system provides:
 
 - **Two-way sync**: importing contacts and leads from amoCRM → exporting data from the bot to the CRM
-- **Automatic deal creation**: when someone contacts the Telegram bot or the widget
+- **Automatic deal creation**: when someone writes via the widget or WhatsApp
 - **Webhook integration**: receiving events from amoCRM (contact, deal and task updates)
 - **Pipeline management**: choosing the pipeline and status for new leads
 - **Docker/VPN proxy**: proxy support for running from a container
 
 ## The CRM page
 
-The integration is managed through `CrmView.vue` with 8 tabs: **Approval** (the assistant's reply queue, opens first), **Offers** (commercial quotes in PIM), **Clients** (what the assistant remembers about clients), **Monitoring** (channel health), **Settings**, **Kanban** (the deal board), **Deals** (the deal table), **Inbox** (messages). «Approval», «Offers», «Clients» and «Monitoring» are available even without a connected amoCRM.
+The integration is managed through `CrmView.vue` with 8 tabs: **Approval** (the assistant's reply queue, opens first), **Offers** (commercial quotes in PIM), **Clients** (what the assistant remembers about clients), **Monitoring** (channel health), **Settings**, **Kanban** (the deal board), **Deals** (the deal table), **Inbox** (messages). «Approval», «Offers», «Clients», «Monitoring» and «Settings» are available even without a connected amoCRM; «Kanban», «Deals» and «Inbox» appear once it is connected.
 
 ---
 
@@ -87,7 +87,7 @@ Timer messages to the client also wait for approval in the queue. Notifications 
 **Quotes in the messenger.** A notification about a new draft arrives in Telegram and on the service WhatsApp numbers (tab settings: «WhatsApp numbers for notifications» and the sender number) and contains the quote itself: what the client asks for, what the assistant picked (with how the client named each item), what was not included in the quote and the text that will go to the client. You can act right from there:
 
 - **Telegram**: the «✅ Send», «✏️ Edit text», «❌ Cancel» buttons. To edit, the bot asks you to reply to its message with the new text and sends back an updated card.
-- **WhatsApp**: by replying «ок 18» (send), «текст 18: …» (replace the text without sending), «отмена 18», «кп» (what is awaiting approval). "18" is the quote number without leading zeros; if there is only one draft, you can leave the number out.
+- **WhatsApp**: with a digit from the menu under the card: «1» sends, «2» edits the text (the next message becomes the new text, «0» keeps the old one), «3» does not send. Commands also work: «ок 18» (send), «текст 18: …» (replace the text without sending), «отмена 18», «18» or «кп 18» (show the card), «кп» (what is awaiting approval). "18" is the quote number without leading zeros; if there is only one draft, you can leave the number out.
 
 These are the same actions as on the tab, and a human still approves every send to the client. Messages from the service numbers are not passed to the assistant, so the director won't get a consultation as if they were a client.
 
@@ -179,7 +179,7 @@ A messenger interface for conversations with contacts via the Amojo API (`CrmInb
 | **Sending messages** | Enter text → `POST /admin/crm/chats/{chat_id}/messages` |
 | **Auto-refresh** | Every 10 seconds |
 
-> **Requirements**: amoCRM Inbox needs Amojo credentials (Amojo Scope ID, Channel Secret) configured on the Settings tab.
+> **Requirements**: amoCRM Inbox needs Amojo credentials (Amojo Scope ID, Channel Secret) configured on the «Settings» tab.
 
 ---
 
@@ -200,13 +200,13 @@ A messenger interface for conversations with contacts via the Amojo API (`CrmInb
 | **Subdomain** | The amoCRM subdomain (for example, `mycompany` for `mycompany.amocrm.ru`) |
 | **Client ID** | OAuth2 Client ID from the integration settings |
 | **Client Secret** | OAuth2 Client Secret |
-| **Redirect URI** | URI for the OAuth callback (filled in automatically: `https://yourdomain.com/admin/crm/callback`) |
-| **Sync Contacts** | Enable contact sync |
-| **Sync Leads** | Enable lead sync |
-| **Sync Tasks** | Enable task sync |
-| **Auto Create Lead** | Automatically create a lead on first contact |
-| **Lead Pipeline ID** | Pipeline ID for new leads |
-| **Lead Status ID** | Status ID for new leads |
+| **Redirect URI** | URI for the OAuth callback (filled in automatically, read-only: `https://yourdomain.com/admin/crm/oauth-redirect`) |
+| **Sync contacts** | Enable contact sync |
+| **Sync leads** | Enable lead sync |
+| **Auto-create lead on new inquiry** | Automatically create a lead on first contact |
+| **Amojo Base URL / Scope ID / Channel Secret** | Access to the Amojo API for the «Inbox» tab → amoCRM Inbox |
+
+The pipeline and status IDs for new leads (`lead_pipeline_id`, `lead_status_id`) are stored in the configuration and set via the API (`POST /admin/crm/config`); they are not in the form.
 
 ### OAuth2 flow
 
@@ -215,14 +215,14 @@ A messenger interface for conversations with contacts via the Amojo API (`CrmInb
 1. Go to **Settings → Integrations → Create integration**
 2. Choose the **Private app** type (for private access) or **OAuth2** (for a public integration)
 3. Copy the **Client ID** and **Client Secret**
-4. Set the **Redirect URI**: `https://yourdomain.com/admin/crm/callback`
+4. Set the **Redirect URI**: `https://yourdomain.com/admin/crm/oauth-redirect`
 5. Choose the access scope: `crm` (contacts, deals, tasks)
 
 #### Step 2: Connecting in the admin panel
 
 1. Paste the **Subdomain**, **Client ID** and **Client Secret** into the form
-2. Click **"Get authorization URL"** → a **"Connect amoCRM"** button appears
-3. Click the button → a popup with the amoCRM OAuth page opens
+2. Click **«Connect»** (the settings are saved automatically)
+3. The amoCRM OAuth page opens
 4. Confirm access in amoCRM
 5. After the redirect, the system receives the tokens and shows the **"Connected"** status
 
@@ -250,7 +250,9 @@ After connecting, the following is shown:
 
 | Button | Action |
 |--------|----------|
-| **Sync** | Start syncing contacts/leads |
+| **Sync now** | Start syncing contacts/leads |
+| **Test connection** | Request account info |
+| **Open amoCRM** | Open the amoCRM account in a new tab |
 | **Disconnect** | Revoke the OAuth2 tokens |
 
 ### Sync log
@@ -337,7 +339,7 @@ Each deal is written as a section with full data for search:
 ### Architecture
 
 ```
-app/routers/amocrm.py (crm_dataset_sync)
+modules/crm/router.py (crm_dataset_sync)
   ├── get_pipelines()           → pipelines + statuses
   ├── get_all_leads_paginated() → all deals (250/page)
   ├── get_contacts_by_ids()     → contacts with phones/emails (50/batch)
@@ -362,14 +364,14 @@ If the Docker container cannot reach amoCRM directly (for example, the VPN is se
 python scripts/amocrm_proxy.py
 ```
 
-The proxy starts on port `8888` and forwards requests to amoCRM.
+The proxy starts on port `8899` (pass another port as the first argument) and forwards requests to amoCRM.
 
 ### Step 2: Point Docker at the proxy
 
 Add to `.env`:
 
 ```bash
-AMOCRM_PROXY=http://172.17.0.1:8888
+AMOCRM_PROXY=http://172.17.0.1:8899
 ```
 
 Where `172.17.0.1` is the host machine's IP on the Docker network.
@@ -399,29 +401,35 @@ Endpoint for receiving events from amoCRM: **`POST /webhooks/amocrm`**
 
 ## Automatic lead creation
 
-If **Auto Create Lead** is enabled, on a user's first contact from the Telegram bot or the widget:
+If **«Auto-create lead on new inquiry»** is enabled, on the first message in a new dialogue:
 
-1. The system checks whether a contact with this Telegram User ID exists
-2. If not, it creates the contact
-3. It creates a deal (lead) in the specified pipeline (`Lead Pipeline ID`) and status (`Lead Status ID`)
-4. It links the deal to the contact
+- **Widget**: a deal (lead) is created in the specified pipeline (`lead_pipeline_id`) and status (`lead_status_id`); the first message, the page and the UTM tags are recorded as a note. A contact is created and linked to the deal when the visitor fills in the contact form.
+- **WhatsApp**: a contact with the client's phone number and a deal are created right away and linked (if WhatsApp did not pass a number, the deal is created without a contact).
+
+After that, every turn of the conversation is appended to the deal as a note. Telegram bots do not create deals.
 
 ## API endpoints
 
 | Method | Endpoint | Description |
 |-------|----------|----------|
 | GET | `/admin/crm/config` | Get the CRM configuration |
-| PUT | `/admin/crm/config` | Update the configuration |
+| POST | `/admin/crm/config` | Update the configuration |
 | GET | `/admin/crm/auth-url` | Get the URL for OAuth2 authorization |
-| GET | `/admin/crm/callback` | OAuth2 callback (exchanges the code for tokens) |
+| GET | `/admin/crm/oauth-redirect` | OAuth2 callback (exchanges the code for tokens) |
 | GET | `/admin/crm/status` | Connection status (are the tokens active?) |
 | POST | `/admin/crm/disconnect` | Disconnect amoCRM (revoke the tokens) |
+| POST | `/admin/crm/test` | Test the connection (account info) |
+| POST | `/admin/crm/refresh-token` | Force a token refresh |
 | GET | `/admin/crm/contacts` | List contacts from amoCRM |
+| POST | `/admin/crm/contacts` | Create a contact |
 | GET | `/admin/crm/leads` | List deals from amoCRM |
+| POST | `/admin/crm/leads` | Create a deal |
+| POST | `/admin/crm/leads/{id}/notes` | Add a note to a deal |
+| GET | `/admin/crm/leads/unsorted` | Unsorted deals |
+| GET | `/admin/crm/triage` | Triage of unsorted requests: category, supplier, matched items with prices and a suggested action (sends nothing) |
 | GET | `/admin/crm/pipelines` | List pipelines and statuses |
 | POST | `/admin/crm/sync` | Start a sync |
-| GET | `/admin/crm/sync/log` | Get the sync log |
-| GET | `/admin/crm/account` | Account info |
+| GET | `/admin/crm/sync-log` | Get the sync log |
 | GET | `/admin/crm/leads/{id}` | Deal details |
 | PATCH | `/admin/crm/leads/{id}` | Update a deal (status, pipeline) |
 | GET | `/admin/crm/leads/by-pipeline/{pipeline_id}` | Deals by pipeline (for Kanban) |
@@ -542,7 +550,7 @@ redis-cli keys "amocrm:*" | xargs redis-cli del
 ## Service architecture
 
 ```
-app/routers/amocrm.py
+modules/crm/router.py
   → app/services/amocrm_service.py (AmoCRMService)
     → AmoCRMService (modules/crm/service.py)
       → AmoCRMRepository (db/repositories/amocrm.py)
@@ -585,8 +593,10 @@ async with httpx.AsyncClient(proxies=proxies) as client:
 
 ## RBAC
 
+Access follows the `sales` module permissions (see [[RBAC]]): viewing — `sales:view`, actions — `sales:edit`, connection settings, disconnecting and clearing the dataset — `sales:manage`.
+
 - **Admin**: full access to the CRM integration
-- **User**: only their own configuration (by `owner_id`)
+- **User**: viewing and actions, without connection settings
 - **Guest**: read-only
 
 ---

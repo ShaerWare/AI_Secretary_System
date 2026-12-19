@@ -1,5 +1,5 @@
 <!--
-source: 79ad621a339e
+source: c14e70b0ae48
 name: Mobile app
 title: AI Secretary Mobile App for Android — Sekretar24
 description: Native Android app for chatting with the Sekretar24 AI assistant: role-based UX, streaming replies, file upload, TTS and admin-configured mobile instances.
@@ -86,6 +86,8 @@ The mobile app is a **separate Android client** (Vue 3 + Capacitor), not a PWA w
 - **JWT authentication** — the token is stored in Capacitor Preferences (not localStorage)
 - **Role-based interface** — an admin sees all chats and controls, a regular user sees only shared chats
 - **Mobile Instances** — the admin creates preconfigured instances (LLM, voice, prompt, RAG) and assigns them to users via ResourceShare
+- **Default assistants** — at registration every user immediately gets a set of assistants (marketer, programmer, plus a lawyer and an accountant for their country — RU or KZ), without manual assignment
+- **Projects** — projects and chats of the Telegram bot's workspace ([[Workroom]])
 - **Streaming** — SSE streaming of responses
 - **TTS** — reading messages aloud for all roles
 - **Theme** — Night-eyes (warm brown/amber/gold), no switching
@@ -133,6 +135,7 @@ The main screen of a streaming conversation with the AI assistant.
 | **Export** | Admin | Copy / Download .md / Download .json |
 | **New branch** | All | Create a new conversation branch |
 | **Chat settings** | All | Panel with context files and the system prompt |
+| **Web search** | All | Enables searching the internet for fresh information in this chat |
 | **Branches** | All | Conversation branch tree |
 
 #### Message actions
@@ -184,11 +187,17 @@ The paperclip button sits between the input field and the send button (as in the
 | **Word** (.docx, .doc) | Text extraction (python-docx) |
 | **Text** (.txt, .csv, .md, .json, .xml, .html, .log, .yaml, .yml) | Read as UTF-8 |
 
-- Maximum file size: **10 MB**
+- Maximum file size: **300 MB**
 - Several files at once
 - Attached files are shown as chips with the name and a thumbnail
 - When the message is sent, the backend inserts the extracted text into the LLM context
 - The same endpoint as in the web version is used: `POST /admin/chat/sessions/{id}/upload-image`
+
+### Projects
+
+- The «Projects» item is visible only if there is a Telegram bot with a workspace that is linked or available for linking
+- Linking: «Connect» → send `/link CODE` to the bot
+- A project chat opens in the regular chat screen marked «📁 project»; the project prompt and the bot's model are set by the server
 
 ### Settings
 
@@ -216,7 +225,7 @@ The administrator creates and configures mobile app instances on the **Mobile Ap
 | **Name*** | Instance name | — |
 | **Description** | Description | — |
 | **LLM Backend** | Dropdown: Local vLLM / ☁️ Cloud providers | `vllm` |
-| **Persona** | Persona name (anna, marina, etc.) | `anna` |
+| **Persona** | One of the personas ([[Personas]]) | — no persona — |
 | **System prompt** | Custom prompt for the assistant | — |
 | **TTS Engine** | Speech synthesis engine (xtts, piper, openvoice) | `xtts` |
 | **TTS Voice** | Voice for reading aloud | `anna` |
@@ -238,7 +247,8 @@ The **"Share"** button opens the ResourceShareDialog:
 - Pick a user from the list
 - Access level: `view` (read-only) or `edit` (editing)
 - The assigned user sees the instance via `GET /admin/mobile/my-config`
-- A user can be assigned to only one instance
+- A user can be assigned to several instances (assistants); the list is `GET /admin/mobile/my-instances`
+- The assistant's settings are shared, but each user has their own dialogue: a private session is created via `GET /admin/mobile/instances/{id}/my-session`
 
 ## Data flows
 
@@ -301,6 +311,8 @@ User:  Defaults applied to all new chat sessions (source="mobile", source_id=ins
 | Method | Path | Description | Access |
 |--------|------|----------|--------|
 | `GET` | `/admin/mobile/my-config` | Config of the instance assigned to the current user | chat:view |
+| `GET` | `/admin/mobile/my-instances` | All instances assigned to the current user | chat:view |
+| `GET` | `/admin/mobile/instances/{id}/my-session` | Find or create the user's personal session with this assistant | chat:view |
 
 ### Sharing (ResourceShare)
 

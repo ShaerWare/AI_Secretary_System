@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quick Answers (FAQ) — Sekretar24 docs</title>
-<meta name="description" content="Manage a base of common questions with predefined answers: exact, wildcard and regex matching, instant replies without calling the LLM.">
+<meta name="description" content="Manage a base of common questions with predefined answers: exact and partial matching, instant replies without calling the LLM.">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <link rel="canonical" href="https://ai-sekretar24.ru/en/docs/faq/">
 <link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/faq/">
@@ -15,7 +15,7 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Sekretar24">
 <meta property="og:title" content="Quick Answers (FAQ) — Sekretar24 docs">
-<meta property="og:description" content="Manage a base of common questions with predefined answers: exact, wildcard and regex matching, instant replies without calling the LLM.">
+<meta property="og:description" content="Manage a base of common questions with predefined answers: exact and partial matching, instant replies without calling the LLM.">
 <meta property="og:url" content="https://ai-sekretar24.ru/en/docs/faq/">
 <meta property="og:image" content="https://ai-sekretar24.ru/og-image-en.png">
 <meta property="og:image:type" content="image/png">
@@ -26,11 +26,11 @@
 <meta property="og:locale:alternate" content="ru_RU">
 <meta property="og:locale:alternate" content="kk_KZ">
 <meta property="article:published_time" content="2026-01-30">
-<meta property="article:modified_time" content="2026-03-03">
+<meta property="article:modified_time" content="2026-12-19">
 <meta property="article:section" content="Business">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Quick Answers (FAQ) — Sekretar24 docs">
-<meta name="twitter:description" content="Manage a base of common questions with predefined answers: exact, wildcard and regex matching, instant replies without calling the LLM.">
+<meta name="twitter:description" content="Manage a base of common questions with predefined answers: exact and partial matching, instant replies without calling the LLM.">
 <meta name="twitter:image" content="https://ai-sekretar24.ru/og-image-en.png">
 <script type="application/ld+json">
 {
@@ -41,12 +41,12 @@
    "@id": "https://ai-sekretar24.ru/en/docs/faq/#article",
    "headline": "Quick Answers (FAQ)",
    "name": "Quick Answers (FAQ) — Sekretar24 docs",
-   "description": "Manage a base of common questions with predefined answers: exact, wildcard and regex matching, instant replies without calling the LLM.",
+   "description": "Manage a base of common questions with predefined answers: exact and partial matching, instant replies without calling the LLM.",
    "inLanguage": "en",
    "url": "https://ai-sekretar24.ru/en/docs/faq/",
    "mainEntityOfPage": "https://ai-sekretar24.ru/en/docs/faq/",
    "datePublished": "2026-01-30",
-   "dateModified": "2026-03-03",
+   "dateModified": "2026-12-19",
    "image": "https://ai-sekretar24.ru/og-image-en.png",
    "author": {
     "@id": "https://ai-sekretar24.ru/#org"
@@ -443,7 +443,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
   <a href="/en/docs/" aria-current="page">Docs</a>
   <div class="cta"><a class="btn" href="/admin/#/login">Log in</a><a class="btn p" href="/admin/#/demo">Admin demo</a></div>
 </div></nav>
-<main class="docs" lang="en"><nav class="side" aria-label="Docs sections"><details><summary>Docs sections</summary><div><b>Getting started</b><a href="/en/docs/">Overview</a><a href="/en/docs/architecture/">System architecture</a><a href="/en/docs/landing-site/">Landing site: structure and build</a><b>Monitoring</b><a href="/en/docs/dashboard/">Dashboard</a><a href="/en/docs/monitoring/">Server monitoring</a><a href="/en/docs/services/">System Services</a><a href="/en/docs/audit/">Audit Log</a><a href="/en/docs/usage/">Usage and limits</a><b>AI and models</b><a href="/en/docs/llm/">Language Models</a><a href="/en/docs/tts/">Speech Synthesis and Voices</a><a href="/en/docs/models/">Local models</a><a href="/en/docs/finetune/">Model fine-tuning (LoRA)</a><a href="/en/docs/personas/">Assistant Personas</a><a href="/en/docs/prompts/">System Prompts</a><b>Channels</b><a href="/en/docs/chat/">Chats with Assistants</a><a href="/en/docs/chat-sharing/">Chat sharing</a><a href="/en/docs/telegram/">Telegram Bots</a><a href="/en/docs/workroom/">Telegram workspace</a><a href="/en/docs/whatsapp/">WhatsApp Bots</a><a href="/en/docs/widget/">Website Chat Widget</a><a href="/en/docs/mobile-app/">Mobile app</a><a href="/en/docs/gsm/">GSM Telephony</a><b>Business</b><a href="/en/docs/kp/">Quotes from client chats</a><a href="/en/docs/faq/" aria-current="page">Quick Answers (FAQ)</a><a href="/en/docs/sales/">Telegram Sales Funnel</a><a href="/en/docs/crm/">CRM and amoCRM</a><a href="/en/docs/woocommerce/">WooCommerce Integration</a><a href="/en/docs/product-search/">Unified Product Search</a><a href="/en/docs/payments/">Accepting payments in bots</a><a href="/en/docs/kanban/">Kanban Task Board</a><b>System</b><a href="/en/docs/users/">Users and invitations</a><a href="/en/docs/settings/">Settings</a><a href="/en/docs/backup/">Backup and Settings Transfer</a><a href="/en/docs/wiki-rag/">Knowledge Base (RAG)</a><a href="/en/docs/deployment-profiles/">Deployment profiles</a><a href="/en/docs/internet-access/">Internet access</a><b>Integrations</b><a href="/en/docs/cloud-llm-providers/">Cloud language models</a><a href="/en/docs/claude-code/">Claude Code in the admin panel</a><a href="/en/docs/vector-search/">Vector Search</a><a href="/en/docs/vless-proxy/">VLESS Proxy for Gemini</a><b>Security</b><a href="/en/docs/registration/">Registration and Access Recovery</a><a href="/en/docs/data-privacy/">Data privacy</a><a href="/en/docs/rbac/">Roles and Access Rights</a><b>Reference</b><a href="/en/docs/installation/">Installing Sekretar24</a><a href="/en/docs/cloud-ai-training/">Cloud AI: dataset and training</a><a href="/en/docs/response-pipeline/">How the assistant builds an answer</a><a href="/en/docs/api-reference/">API reference</a><a href="/en/docs/troubleshooting/">Troubleshooting</a><b>More</b><a href="/en/docs/agentic-rag/">Agentic Knowledge Base Search</a><a href="/en/docs/database/">Database</a><a href="/en/docs/tasks/">Tasks: Kanban and Gantt Chart</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/en/">Sekretar24</a> › <a href="/en/docs/">Docs</a> › <span>Quick Answers (FAQ)</span></div><h1>Quick Answers (FAQ)</h1><p class="upd">Updated 03.03.2026</p><div class="prose"><p>Manage a base of common questions for instant answers without calling the LLM.</p>
+<main class="docs" lang="en"><nav class="side" aria-label="Docs sections"><details><summary>Docs sections</summary><div><b>Getting started</b><a href="/en/docs/">Overview</a><a href="/en/docs/architecture/">System architecture</a><a href="/en/docs/landing-site/">Landing site: structure and build</a><b>Monitoring</b><a href="/en/docs/dashboard/">Dashboard</a><a href="/en/docs/monitoring/">Server monitoring</a><a href="/en/docs/services/">System Services</a><a href="/en/docs/audit/">Audit Log</a><a href="/en/docs/usage/">Usage and limits</a><b>AI and models</b><a href="/en/docs/llm/">Language Models</a><a href="/en/docs/tts/">Speech Synthesis and Voices</a><a href="/en/docs/models/">Local models</a><a href="/en/docs/finetune/">Model fine-tuning (LoRA)</a><a href="/en/docs/personas/">Assistant Personas</a><a href="/en/docs/prompts/">System Prompts</a><b>Channels</b><a href="/en/docs/chat/">Chats with Assistants</a><a href="/en/docs/chat-sharing/">Chat sharing</a><a href="/en/docs/telegram/">Telegram Bots</a><a href="/en/docs/workroom/">Telegram workspace</a><a href="/en/docs/whatsapp/">WhatsApp Bots</a><a href="/en/docs/widget/">Website Chat Widget</a><a href="/en/docs/mobile-app/">Mobile app</a><a href="/en/docs/gsm/">GSM Telephony</a><b>Business</b><a href="/en/docs/kp/">Quotes from client chats</a><a href="/en/docs/faq/" aria-current="page">Quick Answers (FAQ)</a><a href="/en/docs/sales/">Telegram Sales Funnel</a><a href="/en/docs/crm/">CRM and amoCRM</a><a href="/en/docs/woocommerce/">WooCommerce Integration</a><a href="/en/docs/product-search/">Unified Product Search</a><a href="/en/docs/payments/">Accepting payments in bots</a><a href="/en/docs/kanban/">Kanban Task Board</a><a href="/en/docs/tasks/">Tasks: Kanban and Gantt Chart</a><b>System</b><a href="/en/docs/users/">Users and invitations</a><a href="/en/docs/settings/">Settings</a><a href="/en/docs/backup/">Backup and Settings Transfer</a><a href="/en/docs/wiki-rag/">Knowledge Base (RAG)</a><a href="/en/docs/agentic-rag/">Agentic Knowledge Base Search</a><a href="/en/docs/deployment-profiles/">Deployment profiles</a><a href="/en/docs/internet-access/">Internet access</a><b>Integrations</b><a href="/en/docs/cloud-llm-providers/">Cloud language models</a><a href="/en/docs/claude-code/">Claude Code in the admin panel</a><a href="/en/docs/vector-search/">Vector Search</a><a href="/en/docs/vless-proxy/">VLESS Proxy for Gemini</a><b>Security</b><a href="/en/docs/registration/">Registration and Access Recovery</a><a href="/en/docs/data-privacy/">Data privacy</a><a href="/en/docs/rbac/">Roles and Access Rights</a><b>Reference</b><a href="/en/docs/installation/">Installing Sekretar24</a><a href="/en/docs/cloud-ai-training/">Cloud AI: dataset and training</a><a href="/en/docs/response-pipeline/">How the assistant builds an answer</a><a href="/en/docs/api-reference/">API reference</a><a href="/en/docs/database/">Database</a><a href="/en/docs/troubleshooting/">Troubleshooting</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/en/">Sekretar24</a> › <a href="/en/docs/">Docs</a> › <span>Quick Answers (FAQ)</span></div><h1>Quick Answers (FAQ)</h1><p class="upd">Updated 19.12.2026</p><div class="prose"><p>Manage a base of common questions for instant answers without calling the LLM.</p>
 <blockquote>
 <p><strong>Workspace filtering:</strong> FAQ entries are filtered by <code>workspace_id</code> from the JWT. The Redis FAQ cache is used only when there is no workspace filter. System calls (LLM FAQ reload, startup) load the global dictionary without filtering.</p>
 </blockquote>
@@ -456,35 +456,27 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <li><strong>Not found</strong> → request to the LLM (+ Wiki RAG context, if configured)</li>
 </ol>
 <p>This saves tokens/resources and gives predictable answers to typical questions.</p>
-<h2 id="faq-table">FAQ table</h2>
-<p>All entries are shown in a table:</p>
+<h2 id="faq-entries">FAQ entries</h2>
+<p>There is no separate FAQ page in the admin panel (the <strong>Wiki</strong> section shows knowledge base documents) — FAQ entries are managed through the API, and export/import is in the <strong>Settings</strong> section.</p>
 <div class="tw"><table>
 <thead>
 <tr>
-<th>Column</th>
+<th>Field</th>
 <th>Description</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><strong>Question (trigger)</strong></td>
-<td>Pattern or exact text</td>
+<td>Question text</td>
 </tr>
 <tr>
 <td><strong>Answer</strong></td>
 <td>Predefined answer</td>
 </tr>
 <tr>
-<td><strong>Priority</strong></td>
-<td>Check order (higher number = checked earlier)</td>
-</tr>
-<tr>
 <td><strong>Active</strong></td>
-<td>Whether the entry is enabled</td>
-</tr>
-<tr>
-<td><strong>Actions</strong></td>
-<td>Edit / Delete</td>
+<td>Whether the entry is enabled (disabled entries take no part in the search)</td>
 </tr>
 </tbody>
 </table></div>
@@ -492,64 +484,52 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <h3 id="exact-match">Exact match</h3>
 <pre><code>Как связаться с поддержкой?
 </code></pre>
-<p>Fires only on the exact text.</p>
-<h3 id="keywords-wildcard">Keywords (wildcard)</h3>
-<pre><code>*поддержка*
-*контакт*связаться*
-</code></pre>
-<p>The <code>*</code> character matches any number of characters.</p>
-<h3 id="regular-expressions">Regular expressions</h3>
-<pre><code>/^(как|где) (связаться|найти)/i
-</code></pre>
-<p>Full regex support with flags. Syntax: <code>/pattern/flags</code>.</p>
+<p>Case-insensitive comparison; the characters <code>?!.,</code> at the end of the message are dropped.</p>
+<h3 id="partial-match">Partial match</h3>
+<p>If there is no exact match, an entry fires when the question text is contained in the user's message (or the message in the question text). The first matching entry fires. There are no <code>*</code> wildcards or regular expressions.</p>
+<h3 id="variables-in-the-answer">Variables in the answer</h3>
+<p>The answer text substitutes <code>{current_time}</code> (HH:MM), <code>{current_date}</code> (DD.MM.YYYY) and <code>{day_of_week}</code> (the day of the week in Russian).</p>
 <h2 id="crud-operations">CRUD operations</h2>
 <h3 id="adding">Adding</h3>
-<ol>
-<li>Click "Add FAQ"</li>
-<li>Enter the trigger (question pattern)</li>
-<li>Enter the answer (Markdown is supported)</li>
-<li>Set the priority (100 by default)</li>
-<li>Save</li>
-</ol>
+<p><code>POST /admin/faq</code> with the body <code>{"trigger": "question text", "response": "answer"}</code>.</p>
 <h3 id="editing">Editing</h3>
-<p>Click the edit icon → modal window → save.</p>
+<p><code>PUT /admin/faq/{trigger}</code> with the same body (the question itself can be changed too).</p>
 <h3 id="deleting">Deleting</h3>
-<p>Click the trash icon → confirm.</p>
+<p><code>DELETE /admin/faq/{trigger}</code>.</p>
 <h2 id="testing">Testing</h2>
-<p>The "FAQ Test" section lets you check how it works:</p>
-<ol>
-<li>Enter a test question</li>
-<li>Click "Test"</li>
-<li>Result:
-   - <strong>Found</strong> — trigger, answer, search time
-   - <strong>Not found</strong> — "FAQ match not found"</li>
-</ol>
-<p><strong>API:</strong> <code>POST /admin/faq/test</code> with the body <code>{"question": "question text"}</code></p>
+<p>Check whether the FAQ fires on a question:</p>
+<p><strong>API:</strong> <code>POST /admin/faq/test</code> with the body <code>{"text": "question text"}</code></p>
+<p>Result:</p>
+<ul>
+<li><strong>Found</strong> — <code>{"match": true, "response": "answer"}</code></li>
+<li><strong>Not found</strong> — <code>{"match": false, "response": null}</code></li>
+</ul>
 <h2 id="import--export">Import / Export</h2>
 <h3 id="export">Export</h3>
-<p>The "Export" button downloads all FAQ entries as JSON.</p>
+<p><strong>Settings → Export → «FAQ Only»</strong> downloads all FAQ entries as JSON (or «Full Configuration» — the FAQ together with presets and LLM parameters).</p>
 <h3 id="import">Import</h3>
 <ol>
-<li>Click "Import"</li>
-<li>Select a JSON file</li>
-<li>Confirm</li>
+<li><strong>Settings → Import</strong></li>
+<li>Select a JSON file with <code>"type": "faq"</code>, where <code>data</code> is a dictionary <code>{"question": "answer"}</code></li>
 </ol>
 <h3 id="json-format">JSON format</h3>
-<pre><code class="language-json">[
-  {
-    &quot;trigger&quot;: &quot;Как связаться с поддержкой?&quot;,
-    &quot;response&quot;: &quot;Напишите на support@example.com&quot;,
-    &quot;priority&quot;: 100,
-    &quot;enabled&quot;: true
+<pre><code class="language-json">{
+  &quot;version&quot;: &quot;1.0&quot;,
+  &quot;exportedAt&quot;: &quot;2026-01-01T00:00:00.000Z&quot;,
+  &quot;type&quot;: &quot;faq&quot;,
+  &quot;data&quot;: {
+    &quot;faq&quot;: {
+      &quot;как связаться с поддержкой&quot;: &quot;Напишите на support@example.com&quot;
+    }
   }
-]
+}
 </code></pre>
 <h2 id="hot-reload">Hot reload</h2>
-<p>The "Reload" button (<code>POST /admin/faq/reload</code>) refreshes the FAQ in memory from the DB without a restart.</p>
+<p><code>POST /admin/faq/reload</code> refreshes the FAQ in memory from the DB without a restart (adding, changing and deleting entries through the API does this automatically).</p>
 <h2 id="interaction-with-wiki-rag">Interaction with Wiki RAG</h2>
 <p>The FAQ is checked <strong>before</strong> Wiki RAG. Answer priority:</p>
 <ol>
-<li>FAQ (exact/wildcard/regex match) → instant answer</li>
+<li>FAQ (exact or partial match) → instant answer</li>
 <li>Wiki RAG (semantic search over wiki-pages/) → context for the LLM</li>
 <li>LLM without additional context</li>
 </ol>
@@ -564,7 +544,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <tbody>
 <tr>
 <td><code>GET /admin/faq</code></td>
-<td>List all FAQ entries</td>
+<td>All active FAQ entries: <code>{"faq": {"question": "answer"}}</code></td>
 </tr>
 <tr>
 <td><code>POST /admin/faq</code></td>
@@ -586,10 +566,6 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <td><code>POST /admin/faq/test</code></td>
 <td>Test a match</td>
 </tr>
-<tr>
-<td><code>GET /admin/faq/export</code></td>
-<td>Export to JSON</td>
-</tr>
 </tbody>
 </table></div>
 <hr />
@@ -597,7 +573,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
   <h2>Try Sekretar24</h2>
   <p>Open a working admin panel with sample data, no sign-up needed, or order installation on your server within one working day.</p>
   <div class="cta"><a class="btn p" href="/admin/#/demo">Admin demo</a><a class="btn" href="/en/#lead">Setup for 5,000 ₽</a></div>
-</aside></article><aside class="toc"><b>On this page</b><a href="#concept">Concept</a><a href="#faq-table">FAQ table</a><a href="#question-patterns">Question patterns</a><a href="#crud-operations">CRUD operations</a><a href="#testing">Testing</a><a href="#import--export">Import / Export</a><a href="#hot-reload">Hot reload</a><a href="#interaction-with-wiki-rag">Interaction with Wiki RAG</a><a href="#api">API</a></aside></main>
+</aside></article><aside class="toc"><b>On this page</b><a href="#concept">Concept</a><a href="#faq-entries">FAQ entries</a><a href="#question-patterns">Question patterns</a><a href="#crud-operations">CRUD operations</a><a href="#testing">Testing</a><a href="#import--export">Import / Export</a><a href="#hot-reload">Hot reload</a><a href="#interaction-with-wiki-rag">Interaction with Wiki RAG</a><a href="#api">API</a></aside></main>
 <footer><div class="wrap">
   <div class="cols">
     <div><b>Секретарь24</b><p>An open-source AI secretary for business. Calls, chats and quotes — 24/7.</p></div>

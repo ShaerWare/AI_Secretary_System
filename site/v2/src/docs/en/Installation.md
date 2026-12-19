@@ -1,5 +1,5 @@
 <!--
-source: 1ed034159b94
+source: 2c396cb9031e
 name: Installing Sekretar24
 title: Install an AI secretary on your server: Docker or manual — Sekretar24
 description: How to install the Sekretar24 AI secretary on your own server: Docker or manual setup, requirements for cloud and local models, launch. Free and open source.
@@ -88,6 +88,8 @@ curl http://localhost:8002/health
 - Admin panel: `http://localhost:8002/admin/`
 - Login: `admin`
 - Password: `admin`
+
+> In the admin panel, the `admin` / `admin` pair always opens the offline demo with test data, not your system. Before the first login, set a different password for the administrator: `python scripts/manage_users.py set-password admin <new_password>` (in Docker: `docker exec ai-secretary python scripts/manage_users.py set-password admin <new_password>`).
 
 ## Option 2: Local installation
 
@@ -194,27 +196,26 @@ Roles:
 
 1. Create a bot with [@BotFather](https://t.me/BotFather)
 2. Copy the bot token
-3. Admin panel → Telegram → «Add instance»
+3. Admin panel → Telegram → «Create bot»
 4. Paste the token, set the LLM backend and the prompt
 5. Click «Start»
 
 ### 4. Setting up the web widget
 
-1. Admin panel → Widget → «Add instance»
+1. Admin panel → Chat Widget → «Create widget»
 2. Configure the look and the LLM backend
 3. Copy the embed code:
 
 ```html
-<script src="http://your-server:8002/widget/ai-chat-widget.js"
-        data-instance-id="1"></script>
+<script src="http://your-server:8002/widget.js?instance=<widget id>"></script>
 ```
 
 ### 5. Loading the knowledge base
 
 1. Admin panel → Fine-tune → Cloud AI (or, for a web user: Fine-tune)
-2. Click «Upload document»: `.md` and `.txt` files are supported
+2. Click «Choose file», then «Upload»: `.md` and `.txt` files are supported
 3. After uploading, click «Reindex»
-4. Use «Test search» to check
+4. Use «Search test» to check
 
 Documents are stored in the `wiki-pages/` folder on the server.
 
@@ -243,7 +244,7 @@ git pull origin main
 cd admin && npm install && npm run build && cd ..
 
 # Run new migrations (if any)
-python scripts/migrate_knowledge_base.py  # Example
+alembic upgrade head
 
 # Restart
 # Docker:

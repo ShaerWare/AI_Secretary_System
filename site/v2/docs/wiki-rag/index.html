@@ -26,7 +26,7 @@
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:locale:alternate" content="kk_KZ">
 <meta property="article:published_time" content="2026-02-11">
-<meta property="article:modified_time" content="2026-10-26">
+<meta property="article:modified_time" content="2026-12-19">
 <meta property="article:section" content="Система">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="База знаний для ИИ-ассистента по вашим документам — Секретарь24">
@@ -46,7 +46,7 @@
    "url": "https://ai-sekretar24.ru/docs/wiki-rag/",
    "mainEntityOfPage": "https://ai-sekretar24.ru/docs/wiki-rag/",
    "datePublished": "2026-02-11",
-   "dateModified": "2026-10-26",
+   "dateModified": "2026-12-19",
    "image": "https://ai-sekretar24.ru/img/docs/cloud-ai-training.webp",
    "author": {
     "@id": "https://ai-sekretar24.ru/#org"
@@ -443,7 +443,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
   <a href="/docs/" aria-current="page">Документация</a>
   <div class="cta"><a class="btn" href="/admin/#/login">Войти</a><a class="btn p" href="/admin/#/demo">Демо админки</a></div>
 </div></nav>
-<main class="docs" lang="ru"><nav class="side" aria-label="Разделы документации"><details><summary>Разделы документации</summary><div><b>Главная</b><a href="/docs/">Обзор</a><a href="/docs/architecture/">Архитектура системы</a><a href="/docs/landing-site/">Лендинг: устройство и сборка</a><b>Мониторинг</b><a href="/docs/dashboard/">Главная панель</a><a href="/docs/monitoring/">Мониторинг сервера</a><a href="/docs/services/">Сервисы системы</a><a href="/docs/audit/">Журнал аудита</a><a href="/docs/usage/">Статистика и лимиты</a><b>ИИ и модели</b><a href="/docs/llm/">Языковые модели</a><a href="/docs/tts/">Синтез речи и голоса</a><a href="/docs/models/">Локальные модели</a><a href="/docs/finetune/">Дообучение моделей (LoRA)</a><a href="/docs/personas/">Персоны ассистента</a><a href="/docs/prompts/">Системные промпты</a><b>Каналы</b><a href="/docs/chat/">Чаты с ассистентами</a><a href="/docs/chat-sharing/">Совместный доступ к чатам</a><a href="/docs/telegram/">Telegram-боты</a><a href="/docs/workroom/">Рабочее пространство в Telegram</a><a href="/docs/whatsapp/">WhatsApp-боты</a><a href="/docs/widget/">Чат-виджет для сайта</a><a href="/docs/mobile-app/">Мобильное приложение</a><a href="/docs/gsm/">GSM-телефония</a><b>Бизнес</b><a href="/docs/kp/">КП — коммерческие предложения из переписки</a><a href="/docs/faq/">Быстрые ответы (FAQ)</a><a href="/docs/sales/">Воронка продаж в Telegram</a><a href="/docs/crm/">CRM и amoCRM</a><a href="/docs/woocommerce/">Интеграция с WooCommerce</a><a href="/docs/product-search/">Единый поиск товара</a><a href="/docs/payments/">Приём платежей в ботах</a><a href="/docs/kanban/">Канбан-доска задач</a><b>Система</b><a href="/docs/users/">Пользователи и приглашения</a><a href="/docs/settings/">Настройки</a><a href="/docs/backup/">Резервное копирование и перенос настроек</a><a href="/docs/wiki-rag/" aria-current="page">База знаний (RAG)</a><a href="/docs/deployment-profiles/">Профили развёртывания</a><a href="/docs/internet-access/">Доступ из интернета (секретарь на своём компьютере)</a><b>Интеграции</b><a href="/docs/cloud-llm-providers/">Облачные языковые модели</a><a href="/docs/claude-code/">Claude Code в админке</a><a href="/docs/vector-search/">Векторный поиск</a><a href="/docs/vless-proxy/">Прокси VLESS для Gemini</a><b>Безопасность</b><a href="/docs/registration/">Регистрация и восстановление доступа</a><a href="/docs/data-privacy/">Конфиденциальность данных</a><a href="/docs/rbac/">Роли и права доступа</a><b>Справка</b><a href="/docs/installation/">Установка Секретарь24</a><a href="/docs/cloud-ai-training/">Облачный ИИ: датасет и обучение</a><a href="/docs/response-pipeline/">Как ассистент формирует ответ</a><a href="/docs/api-reference/">Справочник API</a><a href="/docs/troubleshooting/">Решение проблем</a><b>Ещё</b><a href="/docs/agentic-rag/">Агентный поиск по базе знаний</a><a href="/docs/database/">База данных</a><a href="/docs/tasks/">Задачи: канбан и диаграмма Ганта</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/">Секретарь24</a> › <a href="/docs/">Документация</a> › <span>База знаний (RAG)</span></div><h1>База знаний (RAG)</h1><p class="upd">Обновлено 26.10.2026</p><div class="prose"><p>Система контекстного поиска по документации с автоматической инжекцией в системный промпт LLM.</p>
+<main class="docs" lang="ru"><nav class="side" aria-label="Разделы документации"><details><summary>Разделы документации</summary><div><b>Главная</b><a href="/docs/">Обзор</a><a href="/docs/architecture/">Архитектура системы</a><a href="/docs/landing-site/">Лендинг: устройство и сборка</a><b>Мониторинг</b><a href="/docs/dashboard/">Главная панель</a><a href="/docs/monitoring/">Мониторинг сервера</a><a href="/docs/services/">Сервисы системы</a><a href="/docs/audit/">Журнал аудита</a><a href="/docs/usage/">Статистика и лимиты</a><b>ИИ и модели</b><a href="/docs/llm/">Языковые модели</a><a href="/docs/tts/">Синтез речи и голоса</a><a href="/docs/models/">Локальные модели</a><a href="/docs/finetune/">Дообучение моделей (LoRA)</a><a href="/docs/personas/">Персоны ассистента</a><a href="/docs/prompts/">Системные промпты</a><b>Каналы</b><a href="/docs/chat/">Чаты с ассистентами</a><a href="/docs/chat-sharing/">Совместный доступ к чатам</a><a href="/docs/telegram/">Telegram-боты</a><a href="/docs/workroom/">Рабочее пространство в Telegram</a><a href="/docs/whatsapp/">WhatsApp-боты</a><a href="/docs/widget/">Чат-виджет для сайта</a><a href="/docs/mobile-app/">Мобильное приложение</a><a href="/docs/gsm/">GSM-телефония</a><b>Бизнес</b><a href="/docs/kp/">КП — коммерческие предложения из переписки</a><a href="/docs/faq/">Быстрые ответы (FAQ)</a><a href="/docs/sales/">Воронка продаж в Telegram</a><a href="/docs/crm/">CRM и amoCRM</a><a href="/docs/woocommerce/">Интеграция с WooCommerce</a><a href="/docs/product-search/">Единый поиск товара</a><a href="/docs/payments/">Приём платежей в ботах</a><a href="/docs/kanban/">Канбан-доска задач</a><a href="/docs/tasks/">Задачи: канбан и диаграмма Ганта</a><b>Система</b><a href="/docs/users/">Пользователи и приглашения</a><a href="/docs/settings/">Настройки</a><a href="/docs/backup/">Резервное копирование и перенос настроек</a><a href="/docs/wiki-rag/" aria-current="page">База знаний (RAG)</a><a href="/docs/agentic-rag/">Агентный поиск по базе знаний</a><a href="/docs/deployment-profiles/">Профили развёртывания</a><a href="/docs/internet-access/">Доступ из интернета (секретарь на своём компьютере)</a><b>Интеграции</b><a href="/docs/cloud-llm-providers/">Облачные языковые модели</a><a href="/docs/claude-code/">Claude Code в админке</a><a href="/docs/vector-search/">Векторный поиск</a><a href="/docs/vless-proxy/">Прокси VLESS для Gemini</a><b>Безопасность</b><a href="/docs/registration/">Регистрация и восстановление доступа</a><a href="/docs/data-privacy/">Конфиденциальность данных</a><a href="/docs/rbac/">Роли и права доступа</a><b>Справка</b><a href="/docs/installation/">Установка Секретарь24</a><a href="/docs/cloud-ai-training/">Облачный ИИ: датасет и обучение</a><a href="/docs/response-pipeline/">Как ассистент формирует ответ</a><a href="/docs/api-reference/">Справочник API</a><a href="/docs/database/">База данных</a><a href="/docs/troubleshooting/">Решение проблем</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/">Секретарь24</a> › <a href="/docs/">Документация</a> › <span>База знаний (RAG)</span></div><h1>База знаний (RAG)</h1><p class="upd">Обновлено 19.12.2026</p><div class="prose"><p>Система контекстного поиска по документации с автоматической инжекцией в системный промпт LLM.</p>
 <figure class="shot"><a href="/img/docs/cloud-ai-training.webp" target="_blank" rel="noopener"><img src="/img/docs/cloud-ai-training.webp" alt="База знаний: индекс и коллекции" width="1440" height="900" loading="lazy" decoding="async"></a><figcaption>База знаний: индекс и коллекции</figcaption></figure>
 
 <figure class="shot"><a href="/img/docs/wiki-rag.webp" target="_blank" rel="noopener"><img src="/img/docs/wiki-rag.webp" alt="Документы базы знаний" width="1440" height="900" loading="lazy" decoding="async"></a><figcaption>Документы базы знаний</figcaption></figure>
@@ -507,7 +507,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
    a. Токенизация + стемминг запроса
    b. BM25 Okapi ранжирование → топ-k (score ≥ 0.3)
 4. Форматирование в markdown-контекст (до max_chars символов)
-5. Инжекция в начало системного промпта
+5. Инжекция в системный промпт (после основного промпта)
 6. Если контекст пуст — добавляется anti-hallucination инструкция
 7. LLM отвечает с учётом найденной документации
 </code></pre>
@@ -538,19 +538,20 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </tr>
 <tr>
 <td><strong>Gemini</strong></td>
-<td>text-embedding-004</td>
+<td>gemini-embedding-001</td>
 <td>768</td>
-<td>Облачный LLM = Gemini</td>
+<td>Облачный LLM = Gemini, или в системе есть провайдер Gemini</td>
 </tr>
 <tr>
 <td><strong>OpenAI-compatible</strong></td>
 <td>text-embedding-3-small</td>
 <td>varies</td>
-<td>Облачный LLM = OpenAI/DeepSeek/etc</td>
+<td>Облачный LLM с OpenAI-совместимым API, или есть провайдер OpenAI/OpenRouter</td>
 </tr>
 </tbody>
 </table></div>
 <p><strong>Приоритет:</strong> Local → Cloud → BM25 fallback</p>
+<p>Если подключён <a href="/docs/vector-search/">Векторный поиск</a> (<code>VECTOR_SEARCH_URL</code>), этот уровень эмбеддингов не используется — векторный поиск выполняет микросервис.</p>
 <p>Эмбеддинги кэшируются в <code>data/wiki_embeddings.json</code> (~1.7MB для 573 секций). При перезапуске загружаются из кэша без повторного вычисления.</p>
 <h2 id="коллекции-знаний">Коллекции знаний</h2>
 <p>Документы группируются в <strong>коллекции</strong> — контейнеры для логического разделения базы знаний.</p>
@@ -561,6 +562,13 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <li>При первом запуске автоматически создаётся коллекция <strong>«Default»</strong> — все существующие документы попадают в неё</li>
 <li>Каждая коллекция индексируется отдельно (<code>CollectionIndex</code> с собственным BM25-индексом)</li>
 <li>Коллекцию «Default» нельзя удалить</li>
+</ul>
+<h3 id="общие-и-личные-коллекции">Общие и личные коллекции</h3>
+<ul>
+<li><strong>Общая</strong> коллекция (без владельца) — видят все пользователи базы знаний, изменяют только менеджеры (<code>wiki: manage</code>, администраторы)</li>
+<li><strong>Личная</strong> коллекция (есть владелец) — видят только владелец и менеджеры, изменяют владелец и менеджеры</li>
+<li>Коллекции, которые создаёт пользователь без прав менеджера, всегда личные; назначить владельца может только менеджер — селектор <strong>«Доступ»</strong> над списком документов («Общая — видят все пользователи» / «Личная — …»). Личные коллекции отмечены значком замка</li>
+<li>В чате режим «все коллекции» ищет только по общим и своим коллекциям пользователя</li>
 </ul>
 <h3 id="готовые-коллекции-digitax--legalaccountancy">Готовые коллекции (DigiTax + Legal/Accountancy)</h3>
 <p>Через скрипт <code>scripts/scrape_digitax/</code> собраны фиксированные корпуса для готовых ассистентов:</p>
@@ -588,9 +596,10 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <p><strong>Dev-architecture</strong> — <code>dev-architecture</code> (slug, <code>base_dir=wiki-pages/dev-architecture</code>), внутренняя коллекция для дев-чат-сессий: помогает ассистенту отвечать про архитектуру проекта по реальному коду. Содержит:</p>
 <ul>
 <li><code>CLAUDE.md</code> (копия корневого <code>/CLAUDE.md</code> — главный контекст-файл проекта)</li>
+<li><code>arch-*.md</code> — копии файлов <code>docs/arch/*.md</code> (подробности по областям проекта)</li>
 <li><code>Code-Patterns.md</code> — концентрат паттернов с «как делать / как НЕ делать» (модульная структура, RBAC через <code>require_permission</code>, EventBus, <code>createSSE()</code> вместо raw EventSource и т.п.)</li>
 </ul>
-<p>Bootstrap: <code>scripts/setup_dev_architecture_rag.sh</code> копирует файлы, создаёт <code>KnowledgeCollection</code> + <code>KnowledgeDocument</code> записи. <strong>После изменений в <code>CLAUDE.md</code> или <code>Code-Patterns.md</code> — повторно запустить скрипт + <code>systemctl restart ai-secretary</code></strong>, иначе коллекция уйдёт в дрейф относительно реального кода.</p>
+<p>Bootstrap: <code>scripts/setup_dev_architecture_rag.sh</code> копирует файлы, создаёт <code>KnowledgeCollection</code> + <code>KnowledgeDocument</code> записи. <strong>После изменений в <code>CLAUDE.md</code>, <code>docs/arch/</code> или <code>Code-Patterns.md</code> — повторно запустить скрипт + <code>systemctl restart ai-secretary</code></strong>, иначе коллекция уйдёт в дрейф относительно реального кода.</p>
 <p>Готовые системные промпты для виджет-инстансов лежат в <a href="https://github.com/ShaerWare/AI_Secretary_System/tree/main/prompts" target="_blank" rel="noopener"><code>prompts/</code></a>:
 <code>lawyer-ru.md</code>, <code>lawyer-kz.md</code>, <code>accountant-kz.md</code> + <code>README-roles.md</code> с картой <code>slug → роль</code>.</p>
 <p>Workflow обновления: <code>scrape.py --site &lt;slug&gt;</code> → <code>parse.py --site &lt;slug&gt;</code> → <code>upload.py --site &lt;slug&gt;</code> → per-collection <code>POST /admin/wiki-rag/collections/{id}/reload</code> (глобальный <code>/wiki-rag/reload</code> индексирует только legacy WIKI_DIR в корне <code>wiki-pages/</code>, не подпапки-коллекции).</p>
@@ -614,7 +623,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </tr>
 <tr>
 <td><strong>Перезагрузка</strong></td>
-<td>Кнопка Reload на коллекции → <code>POST /admin/wiki-rag/collections/{id}/reload</code></td>
+<td>Через API <code>POST /admin/wiki-rag/collections/{id}/reload</code> (права <code>wiki: manage</code>)</td>
 </tr>
 <tr>
 <td><strong>Удаление</strong></td>
@@ -631,7 +640,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </ul>
 <p>Стандартный <code>retrieve()</code> и <code>search()</code> принимают опциональный <code>collection_id</code> для поиска в конкретной коллекции.</p>
 <h3 id="per-instance-rag-конфигурация">Per-Instance RAG конфигурация</h3>
-<p>Каждый бот, виджет и WhatsApp-инстанс может иметь собственную настройку RAG:</p>
+<p>Каждый бот, виджет, WhatsApp-инстанс и ассистент мобильного приложения может иметь собственную настройку RAG:</p>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -657,12 +666,13 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <ol>
 <li>Переопределение в запросе (<code>LLMOverrideConfig</code>)</li>
 <li>Настройки виджета (<code>WidgetInstance</code>)</li>
+<li>Настройки ассистента мобильного приложения</li>
 <li>Настройки Telegram-бота (<code>BotInstance</code>)</li>
 <li>Настройки WhatsApp-бота (<code>WhatsAppInstance</code>)</li>
 <li>Настройки сессии (<code>ChatSession</code>)</li>
-<li>По умолчанию: <code>"all"</code> + все включённые коллекции</li>
+<li>По умолчанию: <code>"all"</code> + все включённые коллекции, видимые пользователю (общие + свои)</li>
 </ol>
-<p>Во фронтенде: RAG mode dropdown + multi-select чекбоксы коллекций в формах редактирования Widget, Telegram и WhatsApp инстансов. В ChatView — селектор RAG mode (сохраняется в localStorage).</p>
+<p>Во фронтенде: RAG mode dropdown + multi-select чекбоксы коллекций в формах редактирования Widget, Telegram и WhatsApp инстансов. В ChatView — выбор коллекций, сохраняется в сессии (<code>rag_mode</code>, <code>knowledge_collection_ids</code>).</p>
 <h3 id="api-коллекций">API коллекций</h3>
 <div class="tw"><table>
 <thead>
@@ -725,7 +735,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </ol>
 <p>Лимиты на синхронизацию: <code>MAX_ITEMS_PER_FEED=50</code>, <code>MAX_FULL_TEXT_BYTES=1.5MB</code>. Задача <code>rss-sync</code> запускается каждый час с initial_delay=120s.</p>
 <h3 id="управление-лентами">Управление лентами</h3>
-<p>UI находится во вкладке <strong>Fine-tune → Wiki</strong>, секция «RSS-подписки» (под коллекциями). Поля при создании:</p>
+<p>UI находится во вкладке <strong>Fine-tune → Cloud AI</strong>, секция «RSS-подписки» (под коллекциями). Поля при создании:</p>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -816,11 +826,11 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <h3 id="миграция">Миграция</h3>
 <p><code>alembic/versions/20260427_0001_add_rss_feeds.py</code> создаёт таблицы <code>rss_feeds</code> и <code>rss_feed_items</code> (с уникальностью <code>(feed_id, guid)</code>).</p>
 <h2 id="google-диск-документы-с-суточной-проверкой">Google Диск (документы с суточной проверкой)</h2>
-<p><strong>База знаний → вкладка Google Drive → «Подключить папку или файлы»</strong>: папка (в том числе из раздела «Доступные мне» или по вставленной ссылке) или отдельные файлы превращаются в коллекцию базы знаний. Читаются PDF, Excel (xlsx/xls), Word (docx), Google-документы, таблицы и презентации, а также текстовые файлы. Большие таблицы режутся на разделы по 200 строк с повтором шапки — так поиск находит нужный кусок, а не всю таблицу целиком.</p>
+<p><strong>Wiki → вкладка Google Drive → «Подключить папку или файлы»</strong>: папка (в том числе из раздела «Доступные мне» или по вставленной ссылке) или отдельные файлы превращаются в коллекцию базы знаний. Читаются PDF, Excel (xlsx/xls), Word (docx), Google-документы, таблицы и презентации, а также текстовые файлы. Большие таблицы режутся на разделы по 200 строк с повтором шапки — так поиск находит нужный кусок, а не всю таблицу целиком.</p>
 <p>С галочкой «Проверять изменения раз в сутки» секретарь каждую ночь сверяет даты файлов на Диске и обновляет коллекцию, только если что-то поменялось. Если ни один файл прочитать не удалось, коллекция остаётся как была.</p>
 <p>Тот же источник может питать и прайсы поставщиков — см. <a href="/docs/product-search/#как-обновить-прайс-поставщика">Единый поиск товара</a>.</p>
 <h2 id="управление-документами">Управление документами</h2>
-<p>Левая панель отображает все документы в базе:</p>
+<p>Секция <strong>«Документы базы знаний»</strong> (Fine-tune → Cloud AI) показывает документы выбранной коллекции:</p>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -830,46 +840,45 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </thead>
 <tbody>
 <tr>
+<td><strong>Файл</strong></td>
+<td>Имя файла</td>
+</tr>
+<tr>
 <td><strong>Название</strong></td>
 <td>Имя файла или title из метаданных</td>
+</tr>
+<tr>
+<td><strong>Тип</strong></td>
+<td>Источник документа (<code>source_type</code>)</td>
 </tr>
 <tr>
 <td><strong>Секций</strong></td>
 <td>Количество индексированных секций</td>
 </tr>
 <tr>
-<td><strong>Токенов</strong></td>
-<td>Уникальные токены</td>
-</tr>
-<tr>
-<td><strong>Источник</strong></td>
-<td><code>source_file</code> (относительный путь)</td>
+<td><strong>Размер</strong></td>
+<td>Размер файла</td>
 </tr>
 <tr>
 <td><strong>Действия</strong></td>
-<td>Просмотр / Редактировать / Удалить</td>
+<td>Удалить</td>
 </tr>
 </tbody>
 </table></div>
+<p>Для чтения документов есть раздел <strong>Wiki</strong> (вкладка «Документы»).</p>
 <h3 id="загрузка-документа">Загрузка документа</h3>
 <ol>
-<li>Нажмите <strong>"Загрузить документ"</strong></li>
-<li>Выберите файл <code>.md</code> или <code>.txt</code></li>
+<li>Нажмите <strong>«Выбрать файл»</strong> и выберите файл <code>.md</code> или <code>.txt</code></li>
+<li>Нажмите <strong>«Загрузить»</strong></li>
 <li>Документ сохраняется в <code>wiki-pages/</code> и индексируется автоматически</li>
 </ol>
 <h3 id="синхронизация-с-диском">Синхронизация с диском</h3>
-<p>При первом обращении к API система автоматически сканирует <code>wiki-pages/</code>:</p>
+<p>При запросе списка документов система автоматически сканирует <code>wiki-pages/</code>:</p>
 <ul>
-<li>Новые файлы на диске → добавляются в БД</li>
-<li>Файлы в БД, но отсутствующие на диске → помечаются как недоступные</li>
-<li>Изменённые файлы (по timestamp) → переиндексируются</li>
+<li>Новые файлы на диске → добавляются в БД (в коллекцию «Default»)</li>
 </ul>
 <h3 id="редактирование">Редактирование</h3>
-<ol>
-<li>Выберите документ из списка</li>
-<li>Откройте редактор (markdown)</li>
-<li>Сохраните — индекс обновится автоматически</li>
-</ol>
+<p>Через API <code>PUT /admin/wiki-rag/documents/{id}</code> — индекс обновится автоматически.</p>
 <h3 id="удаление">Удаление</h3>
 <p>Удаление документа:</p>
 <ul>
@@ -898,14 +907,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 }
 </code></pre>
 <h3 id="контекст-retrieve">Контекст (Retrieve)</h3>
-<p>API: <code>POST /admin/wiki-rag/retrieve</code></p>
-<pre><code class="language-json">{
-  &quot;query&quot;: &quot;telegram webhook&quot;,
-  &quot;top_k&quot;: 7,
-  &quot;max_chars&quot;: 4000
-}
-</code></pre>
-<p>Возвращает отформатированный markdown-контекст для инжекции в системный промпт:</p>
+<p>Внутренний метод <code>retrieve()</code> (отдельного API-эндпоинта нет) вызывается чатом с <code>top_k=7</code>, <code>max_chars=4000</code> и возвращает отформатированный markdown-контекст для инжекции в системный промпт:</p>
 <pre><code class="language-markdown">[Документация по теме:]
 
 ## Telegram (Telegram боты)
@@ -965,13 +967,18 @@ YooMoney webhook принимает POST /webhooks/yoomoney...
 </tr>
 <tr>
 <td>POST</td>
-<td><code>/admin/wiki-rag/retrieve</code></td>
-<td>Получить контекст для промпта</td>
+<td><code>/admin/wiki-rag/reindex-embeddings</code></td>
+<td>Пересоздать все эмбеддинги с нуля</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/admin/wiki-rag/vector-search/status</code></td>
+<td>Статус Vector Search</td>
 </tr>
 <tr>
 <td>POST</td>
-<td><code>/admin/wiki-rag/reindex-embeddings</code></td>
-<td>Пересоздать все эмбеддинги с нуля</td>
+<td><code>/admin/wiki-rag/vector-search/sync</code></td>
+<td>Синхронизировать секции в Vector Search</td>
 </tr>
 </tbody>
 </table></div>
@@ -996,6 +1003,11 @@ YooMoney webhook принимает POST /webhooks/yoomoney...
 <td>Загрузить <code>.md</code> или <code>.txt</code></td>
 </tr>
 <tr>
+<td>POST</td>
+<td><code>/admin/wiki-rag/documents/bulk-upload</code></td>
+<td>Загрузить несколько <code>.md</code>/<code>.txt</code> за раз</td>
+</tr>
+<tr>
 <td>GET</td>
 <td><code>/admin/wiki-rag/documents/{id}</code></td>
 <td>Просмотр документа</td>
@@ -1013,11 +1025,13 @@ YooMoney webhook принимает POST /webhooks/yoomoney...
 </tbody>
 </table></div>
 <h2 id="rbac">RBAC</h2>
+<p>Доступ определяется правами модуля <code>wiki</code>:</p>
 <ul>
-<li><strong>Admin</strong> — полный доступ (загрузка, редактирование, удаление)</li>
-<li><strong>User/Web</strong> — загрузка, редактирование и удаление своих документов</li>
-<li><strong>Guest</strong> — только чтение и поиск</li>
+<li><strong><code>view</code></strong> — просмотр коллекций и документов, поиск</li>
+<li><strong><code>edit</code></strong> — создание коллекций, загрузка, редактирование и удаление документов (в своих личных коллекциях)</li>
+<li><strong><code>manage</code></strong> (администраторы) — всё, включая общие коллекции, назначение владельца, перезагрузку индексов и синхронизацию Vector Search</li>
 </ul>
+<p>Чужая личная коллекция для пользователя без <code>manage</code> не видна (404). Подробнее — <a href="/docs/rbac/">Роли и права доступа</a>.</p>
 <h2 id="технические-детали">Технические детали</h2>
 <h3 id="токенизация">Токенизация</h3>
 <ul>
@@ -1054,11 +1068,12 @@ TF_norm(t, d) = (tf × (k1 + 1)) / (tf + k1 × (1 - b + b × |d| / avg_dl))
 2. Wiki RAG → retrieve(&quot;telegram webhook&quot;, top_k=7, max_chars=4000)
 3. Системный промпт LLM:
    ---
-   НЕ выдумывай информацию, которой нет в контексте ниже.
+   &lt;стандартный system_prompt&gt;
+   --- КОНТЕКСТ ИЗ БАЗЫ ЗНАНИЙ (обязательно к использованию) ---
+   ... НЕ выдумывай информацию, которой нет в контексте ниже.
    [Документация по теме:]
    &lt;найденные секции&gt;
    ---
-   &lt;стандартный system_prompt&gt;
 4. LLM отвечает с учётом документации
 </code></pre>
 <h3 id="anti-hallucination">Anti-hallucination</h3>
@@ -1106,7 +1121,7 @@ TF_norm(t, d) = (tf × (k1 + 1)) / (tf + k1 × (1 - b + b × |d| / avg_dl))
 <p>Новые сотрудники задают вопросы ИИ-ассистенту, который ищет информацию в корпоративной wiki.</p>
 <hr />
 <p>← <a href="/docs/faq/">Быстрые ответы (FAQ)</a> | <a href="/docs/agentic-rag/">Агентный поиск по базе знаний</a> | <a href="/docs/personas/">Персоны ассистента</a> →</p>
-<p><strong>См. также:</strong> <a href="/docs/agentic-rag/">Агентный поиск по базе знаний</a> — режим, в котором LLM сам решает когда и что искать в базе знаний (tool calling).</p></div><nav class="pn" aria-label="Соседние страницы"><a href="/docs/backup/"><small>← Назад</small>Резервное копирование и перенос настроек</a><a class="nx" href="/docs/deployment-profiles/"><small>Дальше →</small>Профили развёртывания</a></nav><aside class="dcta">
+<p><strong>См. также:</strong> <a href="/docs/agentic-rag/">Агентный поиск по базе знаний</a> — режим, в котором LLM сам решает когда и что искать в базе знаний (tool calling).</p></div><nav class="pn" aria-label="Соседние страницы"><a href="/docs/backup/"><small>← Назад</small>Резервное копирование и перенос настроек</a><a class="nx" href="/docs/agentic-rag/"><small>Дальше →</small>Агентный поиск по базе знаний</a></nav><aside class="dcta">
   <h2>Попробуйте Секретарь24</h2>
   <p>Откройте рабочую админку на тестовых данных без регистрации или закажите установку на ваш сервер за один рабочий день.</p>
   <div class="cta"><a class="btn p" href="/admin/#/demo">Демо админки</a><a class="btn" href="/#lead">Установим за 5 000 ₽</a></div>

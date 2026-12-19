@@ -1,5 +1,5 @@
 <!--
-source: d8676a5585b5
+source: 96bbb8b9e257
 name: Settings
 title: Admin Panel Settings: Profile, Theme, Language, Backup — Sekretar24
 description: User profile, password, interface language and theme, internet access, backup, deployment modes and user management in the Sekretar24 admin panel.
@@ -7,9 +7,11 @@ description: User profile, password, interface language and theme, internet acce
 
 # Settings
 
-User profile, security, theme, language and data management.
+User profile, security, theme, language and data management. Tabs: **Profile**, **general** (language and theme), **Internet access** (only the administrator of a local install), **export** (export/import), **audit** (a local action log in the browser).
 
-**Access:** all roles | **Path:** `/settings`
+**Access:** administrators (the `users: manage` permission) | **Path:** `/settings`
+
+Other users work in "chat only" mode: the profile, password change and Google connection open with the **"Profile"** button in the chat header.
 
 ## Profile
 
@@ -17,10 +19,9 @@ User profile, security, theme, language and data management.
 
 | Field | Description | Editable |
 |------|----------|-------------|
-| **ID** | Numeric identifier | No |
 | **Username** | Login | No |
 | **Display name** | Display name | Yes |
-| **Role** | admin / user / web / guest (RBAC) | No (CLI only) |
+| **Role** | admin / user / web / guest (RBAC) | No (the administrator — via the CLI or the [[Users]] page) |
 | **Created** | When the account was created | No |
 | **Last login** | Time of the last login | No |
 
@@ -28,18 +29,22 @@ User profile, security, theme, language and data management.
 
 **API:** `PUT /admin/auth/profile` with the body `{"display_name": "New name"}`
 
-Guests (`guest`) cannot change their profile.
+Guests (`guest`) cannot change their profile. On the Settings page the edit fields are shown with the `settings: edit` permission.
 
 ### Changing the password
 
 1. Enter the current password
-2. Enter the new password (min. 4 characters)
+2. Enter the new password
 3. Confirm the new password
-4. Click "Change password"
+4. Click "Change Password"
 
 **API:** `POST /admin/auth/change-password` with `{"old_password": "...", "new_password": "..."}`
 
-Guests (`guest`) cannot change their password.
+Guests (`guest`) cannot change their password. After a password change all sessions are ended, and the current one gets a new token.
+
+### Google
+
+The **"Connect Google"** button connects a Google account (Drive, Docs, Sheets, Gmail) via OAuth; once connected, the account address and the granted scopes are shown, and the "Disconnect" button revokes the connection.
 
 ## Interface
 
@@ -49,6 +54,7 @@ Guests (`guest`) cannot change their password.
 |------|-----|----------|
 | Russian | `ru` | 100% |
 | English | `en` | 100% |
+| Kazakh | `kk` | 100% |
 
 Switching is instant via vue-i18n, with no page reload. The choice is saved in localStorage.
 
@@ -59,6 +65,7 @@ Switching is instant via vue-i18n, with no page reload. The choice is saved in l
 | **Light** | Light theme — white background, dark text |
 | **Dark** | Dark theme — dark background, light text |
 | **Night Eyes** | Warm dark theme — reduced brightness, warm tones for long sessions |
+| **System** | Follows the OS setting (default) |
 
 The theme is saved in a Pinia store + localStorage (persistedstate). CSS variables are defined in `admin/src/assets/main.css`.
 
@@ -86,7 +93,7 @@ Buttons for downloading the configuration:
 |-----|-------------|
 | **FAQ** | FAQ entries only |
 | **TTS presets** | TTS presets only |
-| **Full** | FAQ, TTS, personas, bots, widgets, cloud providers, sales config |
+| **Full** | FAQ, TTS presets, LLM parameters |
 
 ### Quick import
 
@@ -94,7 +101,7 @@ Buttons for downloading the configuration:
 2. Choose a JSON file (from a previous export)
 3. Confirm
 
-Import uses a merge strategy (it does not overwrite everything); sensitive data (API keys) is masked on export.
+Import adds the FAQ entries and TTS presets from the file (it does not overwrite everything). A full backup with personas, bots and providers is on the [[Backup]] page.
 
 ## Deployment modes
 
@@ -109,7 +116,7 @@ The system supports three modes, set by the `DEPLOYMENT_MODE` environment variab
 ### Backend
 
 In `cloud` mode:
-- The `services`, `monitor`, `gsm`, `stt`, `tts` routers **are not registered**
+- The `services`, `monitor`, `gsm`, `stt`, `tts`, fine-tuning, models, voices and internet access routers **are not registered**
 - TTS/STT/GPU initialization **is skipped**
 - The `/health` endpoint includes `deployment_mode` in its response and does not require TTS for a healthy status
 - `GET /admin/deployment-mode` returns the current mode
@@ -134,10 +141,10 @@ Available from the navigation:
 
 | Parameter | Description |
 |----------|----------|
-| **Version** | Current version from the CHANGELOG |
-| **Health** | Result of `/health` (status, deployment_mode, services) |
-| **Deployment Mode** | full / cloud / local |
-| **Links** | GitHub repository, Wiki, Issues |
+| **Version** | Application version |
+| **Health** | Result of `/health` (status, LLM backend, SQLite size, Redis state) |
+| **Stack** | Technologies in use (LLM, TTS, database, integrations) |
+| **Links** | GitHub repository, Wiki |
 
 ## User management (CLI)
 
@@ -163,6 +170,7 @@ When a user is created, legacy roles are automatically mapped to RBAC roles thro
 | `user` | **operator** | 8 modules `edit` + 3 `view` |
 | `web` | **operator** | Same as `user` |
 | `guest` | **viewer** | 7 modules `view` (read-only) |
+| `member` | **member** | Only `chat` — `edit` (self-registration, see [[Registration]]) |
 
 Access levels: `view` (read) → `edit` (modify) → `manage` (full access).
 

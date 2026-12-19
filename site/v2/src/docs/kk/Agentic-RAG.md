@@ -1,5 +1,5 @@
 <!--
-source: f8d52a4b954e
+source: bbb68c8937b3
 name: Білім базасы бойынша агенттік іздеу
 title: Agentic RAG: ассистент білім базасынан өзі іздейді — Секретарь24
 description: Agentic RAG режимі: LLM білім базасынан қашан және не іздеу керектігін өзі шешеді, бір жауап ішінде әртүрлі сұраныстармен бірнеше рет іздей алады.
@@ -47,7 +47,7 @@ Agentic цикл серверде орындалады. Фронтенд кәд�
 │ Frontend │◄───────────────────│  Server   │
 │ ChatView │  tool_start/end    │  Router   │
 └─────────┘                     └────┬─────┘
-                                     │ loop (max 5)
+                                     │ loop (max 10)
                                      ▼
                                ┌──────────┐
                                │   LLM    │
@@ -68,7 +68,7 @@ Agentic цикл серверде орындалады. Фронтенд кәд�
   "type": "function",
   "function": {
     "name": "knowledge_search",
-    "description": "Search the knowledge base for relevant information.",
+    "description": "Search the knowledge base for relevant information. Use when the user asks something that might be answered by documentation.",
     "parameters": {
       "type": "object",
       "properties": {
@@ -86,7 +86,7 @@ Agentic цикл серверде орындалады. Фронтенд кәд�
 ### Жұмыс циклі (streaming endpoint)
 
 ```python
-for iteration in range(MAX_TOOL_ITERATIONS):  # max 5
+for iteration in range(MAX_TOOL_ITERATIONS):  # max 10
     # 1. messages-ті tools=[knowledge_search] бар LLM-ге жібереміз
     for event in llm.generate(messages, stream=True, tools=tools):
         if event.type == "content":
@@ -111,7 +111,7 @@ for iteration in range(MAX_TOOL_ITERATIONS):  # max 5
 
 | Параметр | Мәні | Сипаттама |
 |----------|----------|----------|
-| `MAX_TOOL_ITERATIONS` | 5 | Цикл итерацияларының ең көп саны (шексіз іздеуден қорғау) |
+| `MAX_TOOL_ITERATIONS` | 10 | Цикл итерацияларының ең көп саны (шексіз іздеуден қорғау) |
 | `top_k` | 5 | Бір іздеу сұранысына нәтижелер саны |
 | `max_chars` | 3000 | Бір іздеудегі контексттің ең көп таңба саны |
 
@@ -132,6 +132,7 @@ Agentic RAG тек OpenAI-үйлесімді tool calling API-ін қолдай�
 | **Kimi (Moonshot)** | `true` | Agentic |
 | **Claude Bridge** | `false` (+ `supports_tools_emulated = true`) | One-shot (fallback), бірақ веб-іздеу жұмыс істейді |
 | **vLLM (Qwen2.5)** | `true` | Agentic |
+| **llama.cpp / Strata** (жергілікті модель) | `true` | Agentic |
 | **Google Gemini SDK** | `false` | One-shot (fallback) |
 | **Custom** | `true` | Agentic |
 
@@ -228,7 +229,7 @@ Agentic RAG **барлық** шарттар орындалғанда іске қ
 3. `wiki_rag` инициализацияланған — білім базасы сервисі қолжетімді
 4. Провайдер tools-ты қолдайды — `supports_tools = True` (бридж эмуляциясы мұнда есептелмейді, тек веб-іздеуде)
 
-`modules/chat/router.py` ішіндегі `_should_use_agentic_rag()` функциясымен тексеріледі.
+`modules/chat/facade.py` ішіндегі `_should_use_agentic_rag()` функциясымен тексеріледі.
 
 ## Файлдар
 
@@ -236,7 +237,7 @@ Agentic RAG **барлық** шарттар орындалғанда іске қ
 |------|-----------|
 | `cloud_llm_service.py` | `BaseLLMProvider.supports_tools` / `supports_tools_emulated`, `OpenAICompatibleProvider` ішіндегі `generate_with_tools()` |
 | `vllm_llm_service.py` | `VLLMLLMService.supports_tools`, `generate_with_tools()` |
-| `modules/chat/router.py` | `KNOWLEDGE_SEARCH_TOOL`, agentic loop, `_should_use_agentic_rag()`, `_execute_knowledge_search()` |
+| `modules/chat/facade.py` | `KNOWLEDGE_SEARCH_TOOL`, agentic loop, `_should_use_agentic_rag()`, `_execute_knowledge_search()` |
 | `admin/src/views/ChatView.vue` | `searchingQuery` ref, `tool_start`/`tool_end` өңдеу, inline индикатор |
 | `admin/src/api/chat.ts` | Stream callback түрін кеңейту (`query`, `name`, `found`) |
 | `admin/src/plugins/i18n.ts` | `chatView.searchingKnowledge` кілті (ru/en/kk) |

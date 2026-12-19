@@ -1,7 +1,7 @@
 <!--
-source: dba951a01fa0
+source: 83956d6dca0e
 name: Backup and Settings Transfer
-description: Export and import the system configuration (FAQ, TTS presets, bots, widgets, LLM providers) for backups and migration between environments.
+description: Quick JSON export/import of FAQ, TTS presets and LLM parameters, plus server ZIP backups of the database for recovery and migration.
 -->
 # Backup
 
@@ -14,204 +14,131 @@ Export and import the system configuration for backups and migration between env
 
 ## Concept
 
-The backup system lets you:
-- **Export** configuration and data to JSON files
-- **Import** configuration from JSON back into the system
-- **Migrate** settings between environments (dev → prod)
-- **Version** the configuration with Git
-
-Everything is managed from the **Settings → Export/Import** section.
+Backup works on two levels:
+- **Quick export/import** in the browser — the **Settings → export** section: JSON files with FAQ, TTS presets and LLM parameters
+- **Server backups** via the `/admin/backup/*` API — ZIP archives with the SQLite database and, optionally, voice samples and LoRA adapters
+- **Migrating** settings between environments (dev → prod) is done by downloading an archive and restoring it on another server
 
 ## Export types
 
 ### 1. FAQ (knowledge base)
 
-Exports all FAQ entries (question-answer pairs):
-
-```json
-{
-  "faq": [
-    {
-      "question": "Как настроить бота?",
-      "answer": "Перейдите в раздел Telegram...",
-      "category": "Общие",
-      "enabled": true,
-      "owner_id": 1
-    }
-  ],
-  "exported_at": "2026-02-11T12:00:00Z",
-  "version": "1.0"
-}
-```
-
-**Format:** `faq_backup_YYYYMMDD_HHMMSS.json`
-
-**Size:** ~10KB per 100 entries
-
-### 2. TTS Presets (voice presets)
-
-Exports all TTS presets (XTTS v2, OpenVoice, Piper):
-
-```json
-{
-  "tts_presets": [
-    {
-      "name": "Anna Default",
-      "engine": "xtts",
-      "voice_id": "anna",
-      "speed": 1.0,
-      "pitch": 1.0,
-      "owner_id": 1
-    }
-  ],
-  "exported_at": "2026-02-11T12:00:00Z",
-  "version": "1.0"
-}
-```
-
-**Format:** `tts_presets_backup_YYYYMMDD_HHMMSS.json`
-
-**Size:** ~5KB per 50 presets
-
-### 3. Full Config (complete configuration)
-
-Exports **the whole system**:
+The **FAQ Only** button in Settings → export. Exports all FAQ entries (trigger → answer):
 
 ```json
 {
   "version": "1.0",
-  "exported_at": "2026-02-11T12:00:00Z",
-  "faq": [...],
-  "tts_presets": [...],
-  "cloud_llm_providers": [
-    {
-      "name": "Gemini Pro",
-      "provider_type": "gemini",
-      "api_key": "***MASKED***",
-      "model_name": "gemini-2.0-flash-exp",
-      "owner_id": 1
-    }
-  ],
-  "bot_instances": [
-    {
-      "bot_id": "sales-bot",
-      "bot_token": "***MASKED***",
-      "bot_username": "SalesBot",
-      "system_prompt": "Ты — менеджер по продажам...",
-      "llm_backend": "cloud:1",
-      "tts_engine": "xtts",
-      "voice_id": "anna",
-      "enabled": true,
-      "auto_start": true,
-      "owner_id": 1
-    }
-  ],
-  "widget_instances": [
-    {
-      "instance_id": "support-widget",
-      "display_name": "Support Chat",
-      "system_prompt": "Ты — агент поддержки...",
-      "llm_backend": "vllm",
-      "persona": "anna",
-      "appearance_config": {
-        "title": "Поддержка 24/7",
-        "greeting": "Здравствуйте! Чем могу помочь?",
-        "primary_color": "#c2410c"
-      },
-      "enabled": true,
-      "owner_id": 1
-    }
-  ]
+  "exportedAt": "2026-02-11T12:00:00.000Z",
+  "type": "faq",
+  "data": {
+    "Как настроить бота?": "Перейдите в раздел Telegram..."
+  }
 }
 ```
 
-**Format:** `full_config_backup_YYYYMMDD_HHMMSS.json`
+**Format:** `faq-export-<timestamp>.json`
 
-**Size:** Depends on the number of bots and widgets (~100KB for an average system)
+### 2. TTS Presets (voice presets)
+
+The **TTS Presets** button exports custom voice presets (`GET /admin/tts/presets/custom`).
+
+**Format:** `presets-export-<timestamp>.json`
+
+### 3. Full Config (complete configuration)
+
+The **Full Configuration** button puts FAQ, TTS presets and LLM parameters (`GET /admin/llm/params`) into one file:
+
+```json
+{
+  "version": "1.0",
+  "exportedAt": "2026-02-11T12:00:00.000Z",
+  "type": "full",
+  "data": {
+    "faq": {...},
+    "presets": {...},
+    "llmParams": {...}
+  }
+}
+```
+
+**Format:** `full-config-export-<timestamp>.json`
+
+Personas, bots, widgets, cloud providers and users are not part of the JSON export — they live in the database and are saved by the server backup (below).
+
+### 4. Server backup (ZIP)
+
+`POST /admin/backup/create` creates the archive `backups/backup_YYYYMMDD_HHMMSS.zip`:
+
+| Contents | When |
+|------------|-------|
+| `data/secretary.db` (+ WAL/SHM) | Always (a WAL checkpoint runs before copying) |
+| `data/*sales*.db` | Always, if such databases exist |
+| `voices/...` — voice samples (`.wav`, `.mp3`, `.ogg`) | `include_voices: true` |
+| `adapters/...` — LoRA adapters from `finetune/adapters/` | `include_adapters: true` |
+| `manifest.json` | Always: version, date, description, sizes and the MD5 of each file |
 
 ### Masking sensitive data
 
-On export, the following are **masked** automatically:
-- `api_key` → `"***MASKED***"`
-- `bot_token` → `"***MASKED***"`
-- `client_secret` → `"***MASKED***"`
-- `notification_secret` → `"***MASKED***"`
-
-On import:
-- If the value = `"***MASKED***"` → **not updated** (the old value stays)
-- If the value != `"***MASKED***"` → **updated**
+A server backup is a copy of the whole database, **including API keys and bot tokens**. Store archives as secrets and do not share them with third parties.
 
 ## Import
 
 ### Uploading a file
 
-1. Go to **Settings → Import**
-2. Click **"Choose file"**
-3. Select a JSON backup (of any type: FAQ, TTS Presets or Full Config)
-4. Click **"Import"**
+1. Go to **Settings → export**
+2. Click **«Import»** in the import block
+3. Select a JSON file (FAQ, TTS Presets or Full Config)
 
 ### Merge strategy
 
-Import uses a **merge strategy** (not a full overwrite):
+JSON import **adds** records (not a full overwrite):
 
 | Situation | Action |
 |----------|----------|
-| **Record exists** (by ID or a unique field) | Updated (merge) |
-| **Record is new** | Created |
+| **FAQ / preset from the file** | Sent to the system (`POST /admin/faq`, `POST /admin/tts/presets/custom`) |
+| **LLM parameters** from Full Config | Not imported |
 | **Record exists in the system but not in the import** | **Not deleted** (stays) |
 
-### Example
+### Restoring a server backup
 
-**Current system:**
-- FAQ: 100 entries
-- Bots: 5 bots
-
-**Imported file:**
-- FAQ: 50 entries (20 new, 30 updates)
-- Bots: 3 bots (1 new, 2 updates)
-
-**Result:**
-- FAQ: **120 entries** (100 + 20 new)
-- Bots: **6 bots** (5 + 1 new)
+`POST /admin/backup/restore` with `filename` and the flags `restore_database` (default `true`), `restore_voices`, `restore_adapters`:
+- Before restoring, the archive is checked (`manifest.json` present, files present, MD5)
+- The current database is saved alongside as `*.db.bak`, old WAL/SHM files are deleted
 
 ### Validation
 
-Before importing, the system checks that:
-- ✅ The JSON is valid
-- ✅ The format version is compatible
-- ✅ Required fields are present
-- ✅ Data types are correct
-
-On error → the import is rolled back, and the system stays in its original state.
+`POST /admin/backup/{filename}/validate` checks that:
+- ✅ The ZIP is not corrupted
+- ✅ `manifest.json` exists and is readable
+- ✅ All files from the manifest are in the archive
+- ✅ The MD5 of each file matches the manifest
 
 ## Architecture
 
 ### Service
 
-`app/services/backup_service.py` — the main export/import logic:
+`app/services/backup_service.py` — creating, checking and restoring ZIP archives:
 
 ```python
 class BackupService:
-    async def export_faq() -> dict
-    async def export_tts_presets() -> dict
-    async def export_full_config() -> dict
-    async def import_config(data: dict) -> ImportResult
+    def create_backup(include_voices, include_adapters, description) -> dict
+    def list_backups() -> list[dict]
+    def get_backup_info(filename) -> dict
+    def validate_backup(filename) -> dict
+    def restore_backup(filename, restore_database, restore_voices, restore_adapters) -> dict
+    def delete_backup(filename) -> dict
+    def get_system_info() -> dict
 ```
+
+Quick JSON export/import — `admin/src/composables/useExportImport.ts` (runs in the browser through the regular FAQ and TTS APIs).
 
 ### Router
 
-`app/routers/backup.py` — HTTP API:
-
-```python
-@router.get("/admin/backup/export/faq")
-@router.get("/admin/backup/export/presets")
-@router.get("/admin/backup/export/full")
-@router.post("/admin/backup/import")
-```
+`modules/admin/router_backup.py` — HTTP API (prefix `/admin/backup`).
 
 ### Date format
 
-All timestamps are ISO 8601: `2026-02-11T12:00:00Z`
+All timestamps are ISO 8601: `2026-02-11T12:00:00`
 
 ## API endpoints
 
@@ -219,28 +146,29 @@ All timestamps are ISO 8601: `2026-02-11T12:00:00Z`
 
 | Method | Endpoint | Description |
 |-------|----------|----------|
-| GET | `/admin/backup/export/faq` | Download FAQ (JSON) |
-| GET | `/admin/backup/export/presets` | Download TTS presets (JSON) |
-| GET | `/admin/backup/export/full` | Download the full configuration (JSON) |
+| GET | `/admin/backup/system-info` | Sizes of the database, voices, adapters; number of backups |
+| GET | `/admin/backup/list` | List of archives |
+| GET | `/admin/backup/{filename}` | Manifest and archive contents |
+| GET | `/admin/backup/{filename}/download` | Download the archive |
+| POST | `/admin/backup/create` | Create an archive (`include_voices`, `include_adapters`, `description`) |
+| DELETE | `/admin/backup/{filename}` | Delete an archive |
 
 ### Import
 
 | Method | Endpoint | Description |
 |-------|----------|----------|
-| POST | `/admin/backup/import` | Upload and import JSON |
+| POST | `/admin/backup/{filename}/validate` | Check integrity |
+| POST | `/admin/backup/restore` | Restore from an archive |
 
-**Request format (multipart/form-data):**
+**Request format:**
 
-```http
-POST /admin/backup/import
-Content-Type: multipart/form-data
-
-------WebKitFormBoundary
-Content-Disposition: form-data; name="file"; filename="backup.json"
-Content-Type: application/json
-
-{...}
-------WebKitFormBoundary--
+```json
+{
+  "filename": "backup_20260211_120000.zip",
+  "restore_database": true,
+  "restore_voices": false,
+  "restore_adapters": false
+}
 ```
 
 **Response:**
@@ -248,27 +176,20 @@ Content-Type: application/json
 ```json
 {
   "success": true,
-  "message": "Импорт завершён",
-  "imported": {
-    "faq": 20,
-    "tts_presets": 5,
-    "bot_instances": 2,
-    "widget_instances": 1
-  },
-  "updated": {
-    "faq": 30,
-    "bot_instances": 2
-  }
+  "restored_files": ["data/secretary.db"],
+  "manifest": {...}
 }
 ```
 
 ## RBAC
 
-| Role | Export FAQ | Export Full | Import |
-|------|-------------|--------------|--------|
-| **Admin** | ✅ All FAQ | ✅ The whole system | ✅ Any data |
-| **User/Web** | ✅ Own FAQ | ❌ Forbidden | ✅ Own FAQ |
-| **Guest** | ❌ Forbidden | ❌ Forbidden | ❌ Forbidden |
+| Permission (`system`) | What is allowed |
+|------------------|---------------|
+| **view** | system-info, list, info, downloading an archive |
+| **edit** | + checking an archive |
+| **manage** | + creating, restoring, deleting |
+
+Quick JSON export/import uses the permissions of the FAQ and TTS modules.
 
 ## Usage
 
@@ -277,84 +198,72 @@ Content-Type: application/json
 **Weekly backup:**
 
 ```bash
-# Download the full configuration
-curl -H "Authorization: Bearer $TOKEN" \
-  https://api.example.com/admin/backup/export/full \
-  -o backup_$(date +%Y%m%d).json
+# Create an archive
+curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"description": "weekly"}' \
+  https://api.example.com/admin/backup/create
 
-# Save to Git
-git add backups/
-git commit -m "Backup $(date +%Y-%m-%d)"
-git push
+# Download it
+curl -H "Authorization: Bearer $TOKEN" \
+  https://api.example.com/admin/backup/backup_20260211_120000.zip/download \
+  -o backup_$(date +%Y%m%d).zip
 ```
 
 ### Migrating dev → prod
 
 ```bash
-# 1. Export from the dev server
-curl -H "Authorization: Bearer $DEV_TOKEN" \
-  https://dev.example.com/admin/backup/export/full \
-  -o dev_config.json
+# 1. Create and download an archive on the dev server (see above)
 
-# 2. Edit the sensitive data (API keys, tokens)
-vim dev_config.json
+# 2. Put the archive into the backups/ directory on prod
 
-# 3. Import on prod
-curl -H "Authorization: Bearer $PROD_TOKEN" \
-  -F "file=@dev_config.json" \
-  https://prod.example.com/admin/backup/import
+# 3. Restore on prod
+curl -X POST -H "Authorization: Bearer $PROD_TOKEN" -H "Content-Type: application/json" \
+  -d '{"filename": "backup_20260211_120000.zip"}' \
+  https://prod.example.com/admin/backup/restore
 ```
 
 ### Recovering after a failure
 
 ```bash
-# Import the latest backup
-curl -H "Authorization: Bearer $TOKEN" \
-  -F "file=@backup_latest.json" \
-  https://api.example.com/admin/backup/import
+# Restore the latest archive
+curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"filename": "backup_latest.zip", "restore_database": true}' \
+  https://api.example.com/admin/backup/restore
 ```
 
 ## Security
 
 | Mechanism | Description |
 |----------|----------|
-| **Sensitive data masking** | API keys and tokens are exported as `***MASKED***` |
-| **RBAC check** | Admin-only for Full Config export/import |
-| **Rollback** | The import is rolled back on errors |
-| **Audit log** | All imports are logged with `user_id` and a timestamp |
+| **Secrets in the archive** | The archive contains the whole database, including API keys and tokens — store it as a secret |
+| **RBAC check** | Creating, restoring and deleting — `system: manage` only |
+| **Integrity check** | The MD5 of each file is verified before restoring |
+| **Safety copy** | The current database is saved as `*.db.bak` before restoring |
 
 ## Limitations
 
-- **Not exported:**
-  - Chat sessions (`ChatSession`)
-  - GSM call logs (`GSMCallLog`, `GSMSMSLog`)
-  - Payment history (`Payment`)
-  - Wiki RAG index (reindexed automatically)
-  - Users (`User`) — only via `scripts/manage_users.py`
+- **Not included in the server backup:**
+  - Wiki pages and knowledge base indexes
+  - Models (LLM, TTS, STT)
+  - The `.env` file
 
-- **Maximum import file size:** 50MB
+- **Voice samples** — only the default voice directories (`Анна/`, `Марина/`)
 
-- **Version format:** The system checks version compatibility; importing older formats may require a migration
+- **Restoring** replaces the whole database (no merge)
 
 ## Common problems
 
-### Import does not update bot_token
+### Restore rejected: "Backup validation failed"
 
-**Cause:** The token is masked (`"***MASKED***"`)
+**Cause:** The archive is corrupted or a file does not match the checksum in the manifest
 
-**Fix:** Edit the JSON before importing and put in the real token
+**Fix:** Download the archive again or use another backup
 
-### "Invalid JSON format" error
+### "Invalid export file format" error
 
-**Cause:** The file is corrupted or has the wrong format
+**Cause:** The JSON file for the quick import is corrupted or did not come from Settings → export
 
-**Fix:** Check the JSON validity with `jq` or a JSON validator
-
-### Import interrupted, the system is in an inconsistent state
-
-**Cause:** Rollback did not work (a bug)
-
-**Fix:** Restore from a previous backup or recreate the DB through migrations
+**Fix:** Check the JSON validity with `jq` and that it has the `version`, `type`, `data` fields
 
 ---
 

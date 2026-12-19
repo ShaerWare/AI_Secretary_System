@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Backup and Settings Transfer — Sekretar24 docs</title>
-<meta name="description" content="Export and import the system configuration (FAQ, TTS presets, bots, widgets, LLM providers) for backups and migration between environments.">
+<meta name="description" content="Quick JSON export/import of FAQ, TTS presets and LLM parameters, plus server ZIP backups of the database for recovery and migration.">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <link rel="canonical" href="https://ai-sekretar24.ru/en/docs/backup/">
 <link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/backup/">
@@ -15,7 +15,7 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Sekretar24">
 <meta property="og:title" content="Backup and Settings Transfer — Sekretar24 docs">
-<meta property="og:description" content="Export and import the system configuration (FAQ, TTS presets, bots, widgets, LLM providers) for backups and migration between environments.">
+<meta property="og:description" content="Quick JSON export/import of FAQ, TTS presets and LLM parameters, plus server ZIP backups of the database for recovery and migration.">
 <meta property="og:url" content="https://ai-sekretar24.ru/en/docs/backup/">
 <meta property="og:image" content="https://ai-sekretar24.ru/og-image-en.png">
 <meta property="og:image:type" content="image/png">
@@ -26,11 +26,11 @@
 <meta property="og:locale:alternate" content="ru_RU">
 <meta property="og:locale:alternate" content="kk_KZ">
 <meta property="article:published_time" content="2026-02-11">
-<meta property="article:modified_time" content="2026-03-03">
+<meta property="article:modified_time" content="2026-12-19">
 <meta property="article:section" content="System">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Backup and Settings Transfer — Sekretar24 docs">
-<meta name="twitter:description" content="Export and import the system configuration (FAQ, TTS presets, bots, widgets, LLM providers) for backups and migration between environments.">
+<meta name="twitter:description" content="Quick JSON export/import of FAQ, TTS presets and LLM parameters, plus server ZIP backups of the database for recovery and migration.">
 <meta name="twitter:image" content="https://ai-sekretar24.ru/og-image-en.png">
 <script type="application/ld+json">
 {
@@ -41,12 +41,12 @@
    "@id": "https://ai-sekretar24.ru/en/docs/backup/#article",
    "headline": "Backup and Settings Transfer",
    "name": "Backup and Settings Transfer — Sekretar24 docs",
-   "description": "Export and import the system configuration (FAQ, TTS presets, bots, widgets, LLM providers) for backups and migration between environments.",
+   "description": "Quick JSON export/import of FAQ, TTS presets and LLM parameters, plus server ZIP backups of the database for recovery and migration.",
    "inLanguage": "en",
    "url": "https://ai-sekretar24.ru/en/docs/backup/",
    "mainEntityOfPage": "https://ai-sekretar24.ru/en/docs/backup/",
    "datePublished": "2026-02-11",
-   "dateModified": "2026-03-03",
+   "dateModified": "2026-12-19",
    "image": "https://ai-sekretar24.ru/img/docs/backup.webp",
    "author": {
     "@id": "https://ai-sekretar24.ru/#org"
@@ -443,129 +443,90 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
   <a href="/en/docs/" aria-current="page">Docs</a>
   <div class="cta"><a class="btn" href="/admin/#/login">Log in</a><a class="btn p" href="/admin/#/demo">Admin demo</a></div>
 </div></nav>
-<main class="docs" lang="en"><nav class="side" aria-label="Docs sections"><details><summary>Docs sections</summary><div><b>Getting started</b><a href="/en/docs/">Overview</a><a href="/en/docs/architecture/">System architecture</a><a href="/en/docs/landing-site/">Landing site: structure and build</a><b>Monitoring</b><a href="/en/docs/dashboard/">Dashboard</a><a href="/en/docs/monitoring/">Server monitoring</a><a href="/en/docs/services/">System Services</a><a href="/en/docs/audit/">Audit Log</a><a href="/en/docs/usage/">Usage and limits</a><b>AI and models</b><a href="/en/docs/llm/">Language Models</a><a href="/en/docs/tts/">Speech Synthesis and Voices</a><a href="/en/docs/models/">Local models</a><a href="/en/docs/finetune/">Model fine-tuning (LoRA)</a><a href="/en/docs/personas/">Assistant Personas</a><a href="/en/docs/prompts/">System Prompts</a><b>Channels</b><a href="/en/docs/chat/">Chats with Assistants</a><a href="/en/docs/chat-sharing/">Chat sharing</a><a href="/en/docs/telegram/">Telegram Bots</a><a href="/en/docs/workroom/">Telegram workspace</a><a href="/en/docs/whatsapp/">WhatsApp Bots</a><a href="/en/docs/widget/">Website Chat Widget</a><a href="/en/docs/mobile-app/">Mobile app</a><a href="/en/docs/gsm/">GSM Telephony</a><b>Business</b><a href="/en/docs/kp/">Quotes from client chats</a><a href="/en/docs/faq/">Quick Answers (FAQ)</a><a href="/en/docs/sales/">Telegram Sales Funnel</a><a href="/en/docs/crm/">CRM and amoCRM</a><a href="/en/docs/woocommerce/">WooCommerce Integration</a><a href="/en/docs/product-search/">Unified Product Search</a><a href="/en/docs/payments/">Accepting payments in bots</a><a href="/en/docs/kanban/">Kanban Task Board</a><b>System</b><a href="/en/docs/users/">Users and invitations</a><a href="/en/docs/settings/">Settings</a><a href="/en/docs/backup/" aria-current="page">Backup and Settings Transfer</a><a href="/en/docs/wiki-rag/">Knowledge Base (RAG)</a><a href="/en/docs/deployment-profiles/">Deployment profiles</a><a href="/en/docs/internet-access/">Internet access</a><b>Integrations</b><a href="/en/docs/cloud-llm-providers/">Cloud language models</a><a href="/en/docs/claude-code/">Claude Code in the admin panel</a><a href="/en/docs/vector-search/">Vector Search</a><a href="/en/docs/vless-proxy/">VLESS Proxy for Gemini</a><b>Security</b><a href="/en/docs/registration/">Registration and Access Recovery</a><a href="/en/docs/data-privacy/">Data privacy</a><a href="/en/docs/rbac/">Roles and Access Rights</a><b>Reference</b><a href="/en/docs/installation/">Installing Sekretar24</a><a href="/en/docs/cloud-ai-training/">Cloud AI: dataset and training</a><a href="/en/docs/response-pipeline/">How the assistant builds an answer</a><a href="/en/docs/api-reference/">API reference</a><a href="/en/docs/troubleshooting/">Troubleshooting</a><b>More</b><a href="/en/docs/agentic-rag/">Agentic Knowledge Base Search</a><a href="/en/docs/database/">Database</a><a href="/en/docs/tasks/">Tasks: Kanban and Gantt Chart</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/en/">Sekretar24</a> › <a href="/en/docs/">Docs</a> › <span>Backup and Settings Transfer</span></div><h1>Backup and Settings Transfer</h1><p class="upd">Updated 03.03.2026</p><div class="prose"><p>Export and import the system configuration for backups and migration between environments.</p>
+<main class="docs" lang="en"><nav class="side" aria-label="Docs sections"><details><summary>Docs sections</summary><div><b>Getting started</b><a href="/en/docs/">Overview</a><a href="/en/docs/architecture/">System architecture</a><a href="/en/docs/landing-site/">Landing site: structure and build</a><b>Monitoring</b><a href="/en/docs/dashboard/">Dashboard</a><a href="/en/docs/monitoring/">Server monitoring</a><a href="/en/docs/services/">System Services</a><a href="/en/docs/audit/">Audit Log</a><a href="/en/docs/usage/">Usage and limits</a><b>AI and models</b><a href="/en/docs/llm/">Language Models</a><a href="/en/docs/tts/">Speech Synthesis and Voices</a><a href="/en/docs/models/">Local models</a><a href="/en/docs/finetune/">Model fine-tuning (LoRA)</a><a href="/en/docs/personas/">Assistant Personas</a><a href="/en/docs/prompts/">System Prompts</a><b>Channels</b><a href="/en/docs/chat/">Chats with Assistants</a><a href="/en/docs/chat-sharing/">Chat sharing</a><a href="/en/docs/telegram/">Telegram Bots</a><a href="/en/docs/workroom/">Telegram workspace</a><a href="/en/docs/whatsapp/">WhatsApp Bots</a><a href="/en/docs/widget/">Website Chat Widget</a><a href="/en/docs/mobile-app/">Mobile app</a><a href="/en/docs/gsm/">GSM Telephony</a><b>Business</b><a href="/en/docs/kp/">Quotes from client chats</a><a href="/en/docs/faq/">Quick Answers (FAQ)</a><a href="/en/docs/sales/">Telegram Sales Funnel</a><a href="/en/docs/crm/">CRM and amoCRM</a><a href="/en/docs/woocommerce/">WooCommerce Integration</a><a href="/en/docs/product-search/">Unified Product Search</a><a href="/en/docs/payments/">Accepting payments in bots</a><a href="/en/docs/kanban/">Kanban Task Board</a><a href="/en/docs/tasks/">Tasks: Kanban and Gantt Chart</a><b>System</b><a href="/en/docs/users/">Users and invitations</a><a href="/en/docs/settings/">Settings</a><a href="/en/docs/backup/" aria-current="page">Backup and Settings Transfer</a><a href="/en/docs/wiki-rag/">Knowledge Base (RAG)</a><a href="/en/docs/agentic-rag/">Agentic Knowledge Base Search</a><a href="/en/docs/deployment-profiles/">Deployment profiles</a><a href="/en/docs/internet-access/">Internet access</a><b>Integrations</b><a href="/en/docs/cloud-llm-providers/">Cloud language models</a><a href="/en/docs/claude-code/">Claude Code in the admin panel</a><a href="/en/docs/vector-search/">Vector Search</a><a href="/en/docs/vless-proxy/">VLESS Proxy for Gemini</a><b>Security</b><a href="/en/docs/registration/">Registration and Access Recovery</a><a href="/en/docs/data-privacy/">Data privacy</a><a href="/en/docs/rbac/">Roles and Access Rights</a><b>Reference</b><a href="/en/docs/installation/">Installing Sekretar24</a><a href="/en/docs/cloud-ai-training/">Cloud AI: dataset and training</a><a href="/en/docs/response-pipeline/">How the assistant builds an answer</a><a href="/en/docs/api-reference/">API reference</a><a href="/en/docs/database/">Database</a><a href="/en/docs/troubleshooting/">Troubleshooting</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/en/">Sekretar24</a> › <a href="/en/docs/">Docs</a> › <span>Backup and Settings Transfer</span></div><h1>Backup and Settings Transfer</h1><p class="upd">Updated 19.12.2026</p><div class="prose"><p>Export and import the system configuration for backups and migration between environments.</p>
 <figure class="shot"><a href="/img/docs/backup.webp" target="_blank" rel="noopener"><img src="/img/docs/backup.webp" alt="Configuration export and import" width="1440" height="900" loading="lazy" decoding="async"></a><figcaption>Configuration export and import</figcaption></figure>
 
 <h2 id="concept">Concept</h2>
-<p>The backup system lets you:</p>
+<p>Backup works on two levels:</p>
 <ul>
-<li><strong>Export</strong> configuration and data to JSON files</li>
-<li><strong>Import</strong> configuration from JSON back into the system</li>
-<li><strong>Migrate</strong> settings between environments (dev → prod)</li>
-<li><strong>Version</strong> the configuration with Git</li>
+<li><strong>Quick export/import</strong> in the browser — the <strong>Settings → export</strong> section: JSON files with FAQ, TTS presets and LLM parameters</li>
+<li><strong>Server backups</strong> via the <code>/admin/backup/*</code> API — ZIP archives with the SQLite database and, optionally, voice samples and LoRA adapters</li>
+<li><strong>Migrating</strong> settings between environments (dev → prod) is done by downloading an archive and restoring it on another server</li>
 </ul>
-<p>Everything is managed from the <strong>Settings → Export/Import</strong> section.</p>
 <h2 id="export-types">Export types</h2>
 <h3 id="1-faq-knowledge-base">1. FAQ (knowledge base)</h3>
-<p>Exports all FAQ entries (question-answer pairs):</p>
-<pre><code class="language-json">{
-  &quot;faq&quot;: [
-    {
-      &quot;question&quot;: &quot;Как настроить бота?&quot;,
-      &quot;answer&quot;: &quot;Перейдите в раздел Telegram...&quot;,
-      &quot;category&quot;: &quot;Общие&quot;,
-      &quot;enabled&quot;: true,
-      &quot;owner_id&quot;: 1
-    }
-  ],
-  &quot;exported_at&quot;: &quot;2026-02-11T12:00:00Z&quot;,
-  &quot;version&quot;: &quot;1.0&quot;
-}
-</code></pre>
-<p><strong>Format:</strong> <code>faq_backup_YYYYMMDD_HHMMSS.json</code></p>
-<p><strong>Size:</strong> ~10KB per 100 entries</p>
-<h3 id="2-tts-presets-voice-presets">2. TTS Presets (voice presets)</h3>
-<p>Exports all TTS presets (XTTS v2, OpenVoice, Piper):</p>
-<pre><code class="language-json">{
-  &quot;tts_presets&quot;: [
-    {
-      &quot;name&quot;: &quot;Anna Default&quot;,
-      &quot;engine&quot;: &quot;xtts&quot;,
-      &quot;voice_id&quot;: &quot;anna&quot;,
-      &quot;speed&quot;: 1.0,
-      &quot;pitch&quot;: 1.0,
-      &quot;owner_id&quot;: 1
-    }
-  ],
-  &quot;exported_at&quot;: &quot;2026-02-11T12:00:00Z&quot;,
-  &quot;version&quot;: &quot;1.0&quot;
-}
-</code></pre>
-<p><strong>Format:</strong> <code>tts_presets_backup_YYYYMMDD_HHMMSS.json</code></p>
-<p><strong>Size:</strong> ~5KB per 50 presets</p>
-<h3 id="3-full-config-complete-configuration">3. Full Config (complete configuration)</h3>
-<p>Exports <strong>the whole system</strong>:</p>
+<p>The <strong>FAQ Only</strong> button in Settings → export. Exports all FAQ entries (trigger → answer):</p>
 <pre><code class="language-json">{
   &quot;version&quot;: &quot;1.0&quot;,
-  &quot;exported_at&quot;: &quot;2026-02-11T12:00:00Z&quot;,
-  &quot;faq&quot;: [...],
-  &quot;tts_presets&quot;: [...],
-  &quot;cloud_llm_providers&quot;: [
-    {
-      &quot;name&quot;: &quot;Gemini Pro&quot;,
-      &quot;provider_type&quot;: &quot;gemini&quot;,
-      &quot;api_key&quot;: &quot;***MASKED***&quot;,
-      &quot;model_name&quot;: &quot;gemini-2.0-flash-exp&quot;,
-      &quot;owner_id&quot;: 1
-    }
-  ],
-  &quot;bot_instances&quot;: [
-    {
-      &quot;bot_id&quot;: &quot;sales-bot&quot;,
-      &quot;bot_token&quot;: &quot;***MASKED***&quot;,
-      &quot;bot_username&quot;: &quot;SalesBot&quot;,
-      &quot;system_prompt&quot;: &quot;Ты — менеджер по продажам...&quot;,
-      &quot;llm_backend&quot;: &quot;cloud:1&quot;,
-      &quot;tts_engine&quot;: &quot;xtts&quot;,
-      &quot;voice_id&quot;: &quot;anna&quot;,
-      &quot;enabled&quot;: true,
-      &quot;auto_start&quot;: true,
-      &quot;owner_id&quot;: 1
-    }
-  ],
-  &quot;widget_instances&quot;: [
-    {
-      &quot;instance_id&quot;: &quot;support-widget&quot;,
-      &quot;display_name&quot;: &quot;Support Chat&quot;,
-      &quot;system_prompt&quot;: &quot;Ты — агент поддержки...&quot;,
-      &quot;llm_backend&quot;: &quot;vllm&quot;,
-      &quot;persona&quot;: &quot;anna&quot;,
-      &quot;appearance_config&quot;: {
-        &quot;title&quot;: &quot;Поддержка 24/7&quot;,
-        &quot;greeting&quot;: &quot;Здравствуйте! Чем могу помочь?&quot;,
-        &quot;primary_color&quot;: &quot;#c2410c&quot;
-      },
-      &quot;enabled&quot;: true,
-      &quot;owner_id&quot;: 1
-    }
-  ]
+  &quot;exportedAt&quot;: &quot;2026-02-11T12:00:00.000Z&quot;,
+  &quot;type&quot;: &quot;faq&quot;,
+  &quot;data&quot;: {
+    &quot;Как настроить бота?&quot;: &quot;Перейдите в раздел Telegram...&quot;
+  }
 }
 </code></pre>
-<p><strong>Format:</strong> <code>full_config_backup_YYYYMMDD_HHMMSS.json</code></p>
-<p><strong>Size:</strong> Depends on the number of bots and widgets (~100KB for an average system)</p>
+<p><strong>Format:</strong> <code>faq-export-&lt;timestamp&gt;.json</code></p>
+<h3 id="2-tts-presets-voice-presets">2. TTS Presets (voice presets)</h3>
+<p>The <strong>TTS Presets</strong> button exports custom voice presets (<code>GET /admin/tts/presets/custom</code>).</p>
+<p><strong>Format:</strong> <code>presets-export-&lt;timestamp&gt;.json</code></p>
+<h3 id="3-full-config-complete-configuration">3. Full Config (complete configuration)</h3>
+<p>The <strong>Full Configuration</strong> button puts FAQ, TTS presets and LLM parameters (<code>GET /admin/llm/params</code>) into one file:</p>
+<pre><code class="language-json">{
+  &quot;version&quot;: &quot;1.0&quot;,
+  &quot;exportedAt&quot;: &quot;2026-02-11T12:00:00.000Z&quot;,
+  &quot;type&quot;: &quot;full&quot;,
+  &quot;data&quot;: {
+    &quot;faq&quot;: {...},
+    &quot;presets&quot;: {...},
+    &quot;llmParams&quot;: {...}
+  }
+}
+</code></pre>
+<p><strong>Format:</strong> <code>full-config-export-&lt;timestamp&gt;.json</code></p>
+<p>Personas, bots, widgets, cloud providers and users are not part of the JSON export — they live in the database and are saved by the server backup (below).</p>
+<h3 id="4-server-backup-zip">4. Server backup (ZIP)</h3>
+<p><code>POST /admin/backup/create</code> creates the archive <code>backups/backup_YYYYMMDD_HHMMSS.zip</code>:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Contents</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>data/secretary.db</code> (+ WAL/SHM)</td>
+<td>Always (a WAL checkpoint runs before copying)</td>
+</tr>
+<tr>
+<td><code>data/*sales*.db</code></td>
+<td>Always, if such databases exist</td>
+</tr>
+<tr>
+<td><code>voices/...</code> — voice samples (<code>.wav</code>, <code>.mp3</code>, <code>.ogg</code>)</td>
+<td><code>include_voices: true</code></td>
+</tr>
+<tr>
+<td><code>adapters/...</code> — LoRA adapters from <code>finetune/adapters/</code></td>
+<td><code>include_adapters: true</code></td>
+</tr>
+<tr>
+<td><code>manifest.json</code></td>
+<td>Always: version, date, description, sizes and the MD5 of each file</td>
+</tr>
+</tbody>
+</table></div>
 <h3 id="masking-sensitive-data">Masking sensitive data</h3>
-<p>On export, the following are <strong>masked</strong> automatically:</p>
-<ul>
-<li><code>api_key</code> → <code>"***MASKED***"</code></li>
-<li><code>bot_token</code> → <code>"***MASKED***"</code></li>
-<li><code>client_secret</code> → <code>"***MASKED***"</code></li>
-<li><code>notification_secret</code> → <code>"***MASKED***"</code></li>
-</ul>
-<p>On import:</p>
-<ul>
-<li>If the value = <code>"***MASKED***"</code> → <strong>not updated</strong> (the old value stays)</li>
-<li>If the value != <code>"***MASKED***"</code> → <strong>updated</strong></li>
-</ul>
+<p>A server backup is a copy of the whole database, <strong>including API keys and bot tokens</strong>. Store archives as secrets and do not share them with third parties.</p>
 <h2 id="import">Import</h2>
 <h3 id="uploading-a-file">Uploading a file</h3>
 <ol>
-<li>Go to <strong>Settings → Import</strong></li>
-<li>Click <strong>"Choose file"</strong></li>
-<li>Select a JSON backup (of any type: FAQ, TTS Presets or Full Config)</li>
-<li>Click <strong>"Import"</strong></li>
+<li>Go to <strong>Settings → export</strong></li>
+<li>Click <strong>«Import»</strong> in the import block</li>
+<li>Select a JSON file (FAQ, TTS Presets or Full Config)</li>
 </ol>
 <h3 id="merge-strategy">Merge strategy</h3>
-<p>Import uses a <strong>merge strategy</strong> (not a full overwrite):</p>
+<p>JSON import <strong>adds</strong> records (not a full overwrite):</p>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -575,12 +536,12 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </thead>
 <tbody>
 <tr>
-<td><strong>Record exists</strong> (by ID or a unique field)</td>
-<td>Updated (merge)</td>
+<td><strong>FAQ / preset from the file</strong></td>
+<td>Sent to the system (<code>POST /admin/faq</code>, <code>POST /admin/tts/presets/custom</code>)</td>
 </tr>
 <tr>
-<td><strong>Record is new</strong></td>
-<td>Created</td>
+<td><strong>LLM parameters</strong> from Full Config</td>
+<td>Not imported</td>
 </tr>
 <tr>
 <td><strong>Record exists in the system but not in the import</strong></td>
@@ -588,49 +549,37 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </tr>
 </tbody>
 </table></div>
-<h3 id="example">Example</h3>
-<p><strong>Current system:</strong></p>
+<h3 id="restoring-a-server-backup">Restoring a server backup</h3>
+<p><code>POST /admin/backup/restore</code> with <code>filename</code> and the flags <code>restore_database</code> (default <code>true</code>), <code>restore_voices</code>, <code>restore_adapters</code>:</p>
 <ul>
-<li>FAQ: 100 entries</li>
-<li>Bots: 5 bots</li>
-</ul>
-<p><strong>Imported file:</strong></p>
-<ul>
-<li>FAQ: 50 entries (20 new, 30 updates)</li>
-<li>Bots: 3 bots (1 new, 2 updates)</li>
-</ul>
-<p><strong>Result:</strong></p>
-<ul>
-<li>FAQ: <strong>120 entries</strong> (100 + 20 new)</li>
-<li>Bots: <strong>6 bots</strong> (5 + 1 new)</li>
+<li>Before restoring, the archive is checked (<code>manifest.json</code> present, files present, MD5)</li>
+<li>The current database is saved alongside as <code>*.db.bak</code>, old WAL/SHM files are deleted</li>
 </ul>
 <h3 id="validation">Validation</h3>
-<p>Before importing, the system checks that:</p>
+<p><code>POST /admin/backup/{filename}/validate</code> checks that:</p>
 <ul>
-<li>✅ The JSON is valid</li>
-<li>✅ The format version is compatible</li>
-<li>✅ Required fields are present</li>
-<li>✅ Data types are correct</li>
+<li>✅ The ZIP is not corrupted</li>
+<li>✅ <code>manifest.json</code> exists and is readable</li>
+<li>✅ All files from the manifest are in the archive</li>
+<li>✅ The MD5 of each file matches the manifest</li>
 </ul>
-<p>On error → the import is rolled back, and the system stays in its original state.</p>
 <h2 id="architecture">Architecture</h2>
 <h3 id="service">Service</h3>
-<p><code>app/services/backup_service.py</code> — the main export/import logic:</p>
+<p><code>app/services/backup_service.py</code> — creating, checking and restoring ZIP archives:</p>
 <pre><code class="language-python">class BackupService:
-    async def export_faq() -&gt; dict
-    async def export_tts_presets() -&gt; dict
-    async def export_full_config() -&gt; dict
-    async def import_config(data: dict) -&gt; ImportResult
+    def create_backup(include_voices, include_adapters, description) -&gt; dict
+    def list_backups() -&gt; list[dict]
+    def get_backup_info(filename) -&gt; dict
+    def validate_backup(filename) -&gt; dict
+    def restore_backup(filename, restore_database, restore_voices, restore_adapters) -&gt; dict
+    def delete_backup(filename) -&gt; dict
+    def get_system_info() -&gt; dict
 </code></pre>
+<p>Quick JSON export/import — <code>admin/src/composables/useExportImport.ts</code> (runs in the browser through the regular FAQ and TTS APIs).</p>
 <h3 id="router">Router</h3>
-<p><code>app/routers/backup.py</code> — HTTP API:</p>
-<pre><code class="language-python">@router.get(&quot;/admin/backup/export/faq&quot;)
-@router.get(&quot;/admin/backup/export/presets&quot;)
-@router.get(&quot;/admin/backup/export/full&quot;)
-@router.post(&quot;/admin/backup/import&quot;)
-</code></pre>
+<p><code>modules/admin/router_backup.py</code> — HTTP API (prefix <code>/admin/backup</code>).</p>
 <h3 id="date-format">Date format</h3>
-<p>All timestamps are ISO 8601: <code>2026-02-11T12:00:00Z</code></p>
+<p>All timestamps are ISO 8601: <code>2026-02-11T12:00:00</code></p>
 <h2 id="api-endpoints">API endpoints</h2>
 <h3 id="export">Export</h3>
 <div class="tw"><table>
@@ -644,18 +593,33 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <tbody>
 <tr>
 <td>GET</td>
-<td><code>/admin/backup/export/faq</code></td>
-<td>Download FAQ (JSON)</td>
+<td><code>/admin/backup/system-info</code></td>
+<td>Sizes of the database, voices, adapters; number of backups</td>
 </tr>
 <tr>
 <td>GET</td>
-<td><code>/admin/backup/export/presets</code></td>
-<td>Download TTS presets (JSON)</td>
+<td><code>/admin/backup/list</code></td>
+<td>List of archives</td>
 </tr>
 <tr>
 <td>GET</td>
-<td><code>/admin/backup/export/full</code></td>
-<td>Download the full configuration (JSON)</td>
+<td><code>/admin/backup/{filename}</code></td>
+<td>Manifest and archive contents</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/admin/backup/{filename}/download</code></td>
+<td>Download the archive</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/admin/backup/create</code></td>
+<td>Create an archive (<code>include_voices</code>, <code>include_adapters</code>, <code>description</code>)</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/admin/backup/{filename}</code></td>
+<td>Delete an archive</td>
 </tr>
 </tbody>
 </table></div>
@@ -671,101 +635,83 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <tbody>
 <tr>
 <td>POST</td>
-<td><code>/admin/backup/import</code></td>
-<td>Upload and import JSON</td>
+<td><code>/admin/backup/{filename}/validate</code></td>
+<td>Check integrity</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/admin/backup/restore</code></td>
+<td>Restore from an archive</td>
 </tr>
 </tbody>
 </table></div>
-<p><strong>Request format (multipart/form-data):</strong></p>
-<pre><code class="language-http">POST /admin/backup/import
-Content-Type: multipart/form-data
-
-------WebKitFormBoundary
-Content-Disposition: form-data; name=&quot;file&quot;; filename=&quot;backup.json&quot;
-Content-Type: application/json
-
-{...}
-------WebKitFormBoundary--
+<p><strong>Request format:</strong></p>
+<pre><code class="language-json">{
+  &quot;filename&quot;: &quot;backup_20260211_120000.zip&quot;,
+  &quot;restore_database&quot;: true,
+  &quot;restore_voices&quot;: false,
+  &quot;restore_adapters&quot;: false
+}
 </code></pre>
 <p><strong>Response:</strong></p>
 <pre><code class="language-json">{
   &quot;success&quot;: true,
-  &quot;message&quot;: &quot;Импорт завершён&quot;,
-  &quot;imported&quot;: {
-    &quot;faq&quot;: 20,
-    &quot;tts_presets&quot;: 5,
-    &quot;bot_instances&quot;: 2,
-    &quot;widget_instances&quot;: 1
-  },
-  &quot;updated&quot;: {
-    &quot;faq&quot;: 30,
-    &quot;bot_instances&quot;: 2
-  }
+  &quot;restored_files&quot;: [&quot;data/secretary.db&quot;],
+  &quot;manifest&quot;: {...}
 }
 </code></pre>
 <h2 id="rbac">RBAC</h2>
 <div class="tw"><table>
 <thead>
 <tr>
-<th>Role</th>
-<th>Export FAQ</th>
-<th>Export Full</th>
-<th>Import</th>
+<th>Permission (<code>system</code>)</th>
+<th>What is allowed</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Admin</strong></td>
-<td>✅ All FAQ</td>
-<td>✅ The whole system</td>
-<td>✅ Any data</td>
+<td><strong>view</strong></td>
+<td>system-info, list, info, downloading an archive</td>
 </tr>
 <tr>
-<td><strong>User/Web</strong></td>
-<td>✅ Own FAQ</td>
-<td>❌ Forbidden</td>
-<td>✅ Own FAQ</td>
+<td><strong>edit</strong></td>
+<td>+ checking an archive</td>
 </tr>
 <tr>
-<td><strong>Guest</strong></td>
-<td>❌ Forbidden</td>
-<td>❌ Forbidden</td>
-<td>❌ Forbidden</td>
+<td><strong>manage</strong></td>
+<td>+ creating, restoring, deleting</td>
 </tr>
 </tbody>
 </table></div>
+<p>Quick JSON export/import uses the permissions of the FAQ and TTS modules.</p>
 <h2 id="usage">Usage</h2>
 <h3 id="backing-up">Backing up</h3>
 <p><strong>Weekly backup:</strong></p>
-<pre><code class="language-bash"># Download the full configuration
-curl -H &quot;Authorization: Bearer $TOKEN&quot; \
-  https://api.example.com/admin/backup/export/full \
-  -o backup_$(date +%Y%m%d).json
+<pre><code class="language-bash"># Create an archive
+curl -X POST -H &quot;Authorization: Bearer $TOKEN&quot; -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;description&quot;: &quot;weekly&quot;}' \
+  https://api.example.com/admin/backup/create
 
-# Save to Git
-git add backups/
-git commit -m &quot;Backup $(date +%Y-%m-%d)&quot;
-git push
+# Download it
+curl -H &quot;Authorization: Bearer $TOKEN&quot; \
+  https://api.example.com/admin/backup/backup_20260211_120000.zip/download \
+  -o backup_$(date +%Y%m%d).zip
 </code></pre>
 <h3 id="migrating-dev--prod">Migrating dev → prod</h3>
-<pre><code class="language-bash"># 1. Export from the dev server
-curl -H &quot;Authorization: Bearer $DEV_TOKEN&quot; \
-  https://dev.example.com/admin/backup/export/full \
-  -o dev_config.json
+<pre><code class="language-bash"># 1. Create and download an archive on the dev server (see above)
 
-# 2. Edit the sensitive data (API keys, tokens)
-vim dev_config.json
+# 2. Put the archive into the backups/ directory on prod
 
-# 3. Import on prod
-curl -H &quot;Authorization: Bearer $PROD_TOKEN&quot; \
-  -F &quot;file=@dev_config.json&quot; \
-  https://prod.example.com/admin/backup/import
+# 3. Restore on prod
+curl -X POST -H &quot;Authorization: Bearer $PROD_TOKEN&quot; -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;filename&quot;: &quot;backup_20260211_120000.zip&quot;}' \
+  https://prod.example.com/admin/backup/restore
 </code></pre>
 <h3 id="recovering-after-a-failure">Recovering after a failure</h3>
-<pre><code class="language-bash"># Import the latest backup
-curl -H &quot;Authorization: Bearer $TOKEN&quot; \
-  -F &quot;file=@backup_latest.json&quot; \
-  https://api.example.com/admin/backup/import
+<pre><code class="language-bash"># Restore the latest archive
+curl -X POST -H &quot;Authorization: Bearer $TOKEN&quot; -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;filename&quot;: &quot;backup_latest.zip&quot;, &quot;restore_database&quot;: true}' \
+  https://api.example.com/admin/backup/restore
 </code></pre>
 <h2 id="security">Security</h2>
 <div class="tw"><table>
@@ -777,50 +723,45 @@ curl -H &quot;Authorization: Bearer $TOKEN&quot; \
 </thead>
 <tbody>
 <tr>
-<td><strong>Sensitive data masking</strong></td>
-<td>API keys and tokens are exported as <code>***MASKED***</code></td>
+<td><strong>Secrets in the archive</strong></td>
+<td>The archive contains the whole database, including API keys and tokens — store it as a secret</td>
 </tr>
 <tr>
 <td><strong>RBAC check</strong></td>
-<td>Admin-only for Full Config export/import</td>
+<td>Creating, restoring and deleting — <code>system: manage</code> only</td>
 </tr>
 <tr>
-<td><strong>Rollback</strong></td>
-<td>The import is rolled back on errors</td>
+<td><strong>Integrity check</strong></td>
+<td>The MD5 of each file is verified before restoring</td>
 </tr>
 <tr>
-<td><strong>Audit log</strong></td>
-<td>All imports are logged with <code>user_id</code> and a timestamp</td>
+<td><strong>Safety copy</strong></td>
+<td>The current database is saved as <code>*.db.bak</code> before restoring</td>
 </tr>
 </tbody>
 </table></div>
 <h2 id="limitations">Limitations</h2>
 <ul>
-<li><strong>Not exported:</strong></li>
-<li>Chat sessions (<code>ChatSession</code>)</li>
-<li>GSM call logs (<code>GSMCallLog</code>, <code>GSMSMSLog</code>)</li>
-<li>Payment history (<code>Payment</code>)</li>
-<li>Wiki RAG index (reindexed automatically)</li>
+<li><strong>Not included in the server backup:</strong></li>
+<li>Wiki pages and knowledge base indexes</li>
+<li>Models (LLM, TTS, STT)</li>
 <li>
-<p>Users (<code>User</code>) — only via <code>scripts/manage_users.py</code></p>
+<p>The <code>.env</code> file</p>
 </li>
 <li>
-<p><strong>Maximum import file size:</strong> 50MB</p>
+<p><strong>Voice samples</strong> — only the default voice directories (<code>Анна/</code>, <code>Марина/</code>)</p>
 </li>
 <li>
-<p><strong>Version format:</strong> The system checks version compatibility; importing older formats may require a migration</p>
+<p><strong>Restoring</strong> replaces the whole database (no merge)</p>
 </li>
 </ul>
 <h2 id="common-problems">Common problems</h2>
-<h3 id="import-does-not-update-bot_token">Import does not update bot_token</h3>
-<p><strong>Cause:</strong> The token is masked (<code>"***MASKED***"</code>)</p>
-<p><strong>Fix:</strong> Edit the JSON before importing and put in the real token</p>
-<h3 id="invalid-json-format-error">"Invalid JSON format" error</h3>
-<p><strong>Cause:</strong> The file is corrupted or has the wrong format</p>
-<p><strong>Fix:</strong> Check the JSON validity with <code>jq</code> or a JSON validator</p>
-<h3 id="import-interrupted-the-system-is-in-an-inconsistent-state">Import interrupted, the system is in an inconsistent state</h3>
-<p><strong>Cause:</strong> Rollback did not work (a bug)</p>
-<p><strong>Fix:</strong> Restore from a previous backup or recreate the DB through migrations</p>
+<h3 id="restore-rejected-backup-validation-failed">Restore rejected: "Backup validation failed"</h3>
+<p><strong>Cause:</strong> The archive is corrupted or a file does not match the checksum in the manifest</p>
+<p><strong>Fix:</strong> Download the archive again or use another backup</p>
+<h3 id="invalid-export-file-format-error">"Invalid export file format" error</h3>
+<p><strong>Cause:</strong> The JSON file for the quick import is corrupted or did not come from Settings → export</p>
+<p><strong>Fix:</strong> Check the JSON validity with <code>jq</code> and that it has the <code>version</code>, <code>type</code>, <code>data</code> fields</p>
 <hr />
 <p>← <a href="/en/docs/settings/">Settings</a> | <a href="/en/docs/">Overview</a> →</p></div><nav class="pn" aria-label="Adjacent pages"><a href="/en/docs/settings/"><small>← Previous</small>Settings</a><a class="nx" href="/en/docs/wiki-rag/"><small>Next →</small>Knowledge Base (RAG)</a></nav><aside class="dcta">
   <h2>Try Sekretar24</h2>

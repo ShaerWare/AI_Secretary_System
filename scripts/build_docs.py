@@ -24,8 +24,9 @@ site/v2/src/docs/<lang>/<Page>.md, each opening with a front-matter comment:
     -->
 
 The build reports translations whose Russian page changed since (`source` differs) and pages
-that have no translation (those link to the Russian page). After updating a translation run
-`build_docs.py --stamp Page …` (or `--stamp all`) to record the new source hash.
+that have no translation (those link to the Russian page); with `--strict` it fails on them
+instead of building. After updating a translation run `build_docs.py --stamp Page …` (or
+`--stamp all`) to record the new source hash. How to translate: site/v2/src/docs/TRANSLATING.md.
 
 Header, footer and cookie banner come from the built landing of the same language
 (site/v2/index.html, en/index.html, kk/index.html); styles, Metrika, goals and the chat widget
@@ -1076,6 +1077,11 @@ def main() -> None:
         "and exit; run it after bringing a translation up to date",
     )
     ap.add_argument("--lang", choices=["en", "kk"], help="with --stamp: only this language")
+    ap.add_argument(
+        "--strict",
+        action="store_true",
+        help="fail (exit 1, nothing written) if a translation is missing, stale or unstamped",
+    )
     args = ap.parse_args()
     base = args.base_url.rstrip("/")
 
@@ -1089,8 +1095,16 @@ def main() -> None:
     try:
         if args.stamp:
             stamp(wiki, args.stamp, args.lang)
-        else:
-            build(wiki, base)
+            return
+        problems = translation_problems(load_wiki(wiki)[0])
+        for line in problems:
+            print(f"  {line}")
+        if problems and args.strict:
+            raise SystemExit(
+                "--strict: translations are out of date, nothing built. Update the pages above "
+                "in site/v2/src/docs/<lang>/ (see TRANSLATING.md there), then --stamp them."
+            )
+        build(wiki, base)
     finally:
         if tmp:
             shutil.rmtree(tmp, ignore_errors=True)
@@ -1124,28 +1138,40 @@ def stamp(wiki: Path, names: list[str], only: str | None) -> None:
 def load_translations(
     lang: str, pages: dict[str, str]
 ) -> tuple[dict[str, dict[str, str]], dict[str, str]]:
-    """<lang>/<Page>.md -> (meta per page, markdown per page); warns about stale ones."""
+    """<lang>/<Page>.md -> (meta per page, markdown per page)."""
     metas: dict[str, dict[str, str]] = {}
     texts: dict[str, str] = {}
-    stale, unstamped = [], []
     for f in sorted((TRANSLATIONS / lang).glob("*.md")):
-        if f.stem not in pages:
-            print(f"  {lang}/{f.name}: no such wiki page, ignored")
-            continue
-        meta, text = read_front(f.read_text(encoding="utf-8"))
-        metas[f.stem], texts[f.stem] = meta, text
-        if not meta.get("source"):
-            unstamped.append(f.stem)
-        elif meta["source"] != src_hash(pages[f.stem]):
-            stale.append(f.stem)
-    missing = sorted(set(pages) - set(texts))
-    if missing:
-        print(f"  {lang}: no translation (links go to the Russian page): {', '.join(missing)}")
-    if stale:
-        print(f"  {lang}: the Russian page changed since translation: {', '.join(stale)}")
-    if unstamped:
-        print(f"  {lang}: no source hash (run --stamp): {', '.join(unstamped)}")
+        if f.stem in pages:
+            metas[f.stem], texts[f.stem] = read_front(f.read_text(encoding="utf-8"))
     return metas, texts
+
+
+def translation_problems(pages: dict[str, str]) -> list[str]:
+    """What is wrong with the en/kk translations against the Russian wiki pages, one line each."""
+    out: list[str] = []
+    for lang in ("en", "kk"):
+        have, stale, unstamped = set(), [], []
+        for f in sorted((TRANSLATIONS / lang).glob("*.md")):
+            if f.stem not in pages:
+                out.append(f"{lang}/{f.name}: no such wiki page, ignored")
+                continue
+            have.add(f.stem)
+            meta, _ = read_front(f.read_text(encoding="utf-8"))
+            if not meta.get("source"):
+                unstamped.append(f.stem)
+            elif meta["source"] != src_hash(pages[f.stem]):
+                stale.append(f.stem)
+        missing = sorted(set(pages) - have)
+        if missing:
+            out.append(
+                f"{lang}: no translation (links go to the Russian page): {', '.join(missing)}"
+            )
+        if stale:
+            out.append(f"{lang}: the Russian page changed since translation: {', '.join(stale)}")
+        if unstamped:
+            out.append(f"{lang}: no source hash (run --stamp): {', '.join(unstamped)}")
+    return out
 
 
 ANCHOR_LINK = re.compile(r'href="((?:/en|/kk)?/docs/(?:[a-z0-9-]+/)?)#([^"]+)"')

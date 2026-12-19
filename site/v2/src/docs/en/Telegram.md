@@ -1,5 +1,5 @@
 <!--
-source: b5da2099ea4d
+source: b4919dd443d0
 name: Telegram Bots
 title: AI Telegram Bot for Business: Setup, Sales, Quotes — Sekretar24
 description: AI Telegram bots: several bots on one server with their own settings, a sales funnel, payments and quotes that a manager sends to the client with a button.
@@ -24,6 +24,7 @@ The system supports **several Telegram bots at once**. Each bot:
 - Supports **action buttons** that override the AI settings
 - Accepts payments (Telegram Stars, YooKassa, YooMoney)
 - Is controlled (start/stop/restart) from the admin panel
+- Can become the staff's internal workspace (projects and chats) — see [[Workroom]]
 
 ## Bot list
 
@@ -88,10 +89,9 @@ The configuration is organized into tabs:
 
 | Parameter | Description |
 |----------|----------|
-| **LLM Backend** | `vllm`, `gemini` or `cloud:{provider_id}` |
-| **Persona** | `anna` or `marina` |
+| **LLM Backend** | `vllm` or `cloud:{provider_id}` (enabled cloud providers) |
+| **Persona** | One of the personas ([[Personas]]) or «— no persona —»; while the bot has no prompt of its own, the prompt and generation parameters come from the persona |
 | **System Prompt** | Custom system prompt |
-| **LLM Params** | JSON with parameters: `temperature`, `max_tokens`, `top_p` |
 | **Knowledge base** | `All documents`, `Selected` (checked collections) or `Disabled` |
 
 #### The bot's knowledge base
@@ -105,15 +105,15 @@ The bot waits up to 600 seconds for the model's answer — enough even for a loc
 | Parameter | Description |
 |----------|----------|
 | **Engine** | `xtts`, `piper` or `openvoice` |
-| **Voice** | Voice ID (`anna`, `marina`) |
+| **Voice** | The persona's voice (chosen from the list of personas) |
 | **Preset** | Optional TTS preset |
 
 ### Rate Limiting
 
 | Parameter | Description | Default |
 |----------|----------|--------------|
-| **Rate Limit Count** | Maximum messages per period | 5 |
-| **Rate Limit Hours** | Period in hours | 5 |
+| **Rate Limit Count** | Maximum messages per period | empty — no limit |
+| **Rate Limit Hours** | Period in hours | empty — no limit |
 
 ### Sessions
 
@@ -260,17 +260,21 @@ When answering a message, the LLM config is chosen by priority:
 
 1. **Action Button** — if the user pressed an action button
 2. **Funnel segment** — if the user went through the quiz and landed in a segment
-3. **Bot default** — the instance's `system_prompt` + `llm_backend`
+3. **Bot default** — the instance's `system_prompt` + `llm_backend` (with no prompt of its own — the selected persona's prompt)
 
 ## Bot commands
 
 | Command | Description |
 |---------|----------|
 | `/start` | Greeting + quiz (if configured) |
-| `/help` | List of commands |
+| `/help` | List of commands (in sales funnel mode) |
 | `/new` | Reset the context (new session) |
-| `/status` | Bot statistics (admins only) |
-| `/pay` | Menu of products to pay for |
+| `/model` | Choose a model |
+| `/menu` | Return to the sales funnel menu |
+| `/chat` | Leave the funnel for the AI chat |
+| `/tz` | Quiz for drafting a requirements spec |
+| `/news` | Project news |
+| `/broadcast` | Manual news broadcast (bot admins only) |
 
 ## Payment flows
 
@@ -300,6 +304,8 @@ When answering a message, the LLM config is chosen by priority:
 | GET | `/admin/telegram/instances/{id}/logs` | Last N log lines |
 | GET | `/admin/telegram/instances/{id}/payments` | Payment history |
 | GET | `/admin/telegram/instances/{id}/payments/stats` | Revenue statistics |
+| GET/POST | `/admin/telegram/instances/{id}/shares` | Shared access to the bot (view / edit) |
+| PUT/DELETE | `/admin/telegram/instances/{id}/shares/{user_id}` | Change / remove a user's access |
 
 ### Sales funnel
 
@@ -323,7 +329,7 @@ When answering a message, the LLM config is chosen by priority:
 ## RBAC
 
 - **Admin** — sees and manages all bots in the workspace
-- **User/Web** — only their own bots (`owner_id`)
+- **User/Web** — only their own bots (`owner_id`) and bots shared with them («Share»)
 - **Guest** — read-only
 
 All CRUD endpoints and action endpoints (start/stop/restart/logs/sessions) are filtered by `workspace_id` from the JWT. System methods (`get_auto_start_instances`, `get_instance_with_token`) and public endpoints (payments, bot session registration, YooMoney callback) are not filtered — they work without a JWT context.

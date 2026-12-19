@@ -1,5 +1,5 @@
 <!--
-source: ba9b26c302a2
+source: 81f1b1c1748c
 name: Әкімші панеліндегі Claude Code
 description: Әкімші панеліне кіріктірілген Claude Code CLI үшін WebSocket терминалы: сұраулар, ағынды мәтін, модельдің ойлауы және құралдар шақырулары тікелей браузерде.
 -->
@@ -22,12 +22,14 @@ Claude Code Web UI — Claude Code CLI-ге арналған браузерлі�
 
 Үдеріс:
 1. Пайдаланушы интерфейсте промпт енгізеді
-2. Orchestrator Claude CLI-ді `--output-format stream-json --verbose` жалаушаларымен subprocess ретінде іске қосады
+2. Orchestrator Claude CLI-ді `--output-format stream-json --verbose --permission-mode acceptEdits` жалаушаларымен subprocess ретінде іске қосады
 3. CLI stdout-қа оқиғалардың NDJSON ағынын шығарады
 4. Orchestrator әр жолды талдап, оқиғаларды WebSocket арқылы әрі қарай жібереді
 5. Frontend мәтінді, ойлауды және құралдарды нақты уақытта көрсетеді
 
-CLI жұмыс директориясы рұқсат етілген жолдар тізімімен (`_ALLOWED_CWDS`) шектелген. Әдепкі: `/root`.
+CLI жұмыс директориясы рұқсат етілген жолдар тізімімен (`_ALLOWED_CWDS`) шектелген. Әдепкі — жоба каталогы: `/opt/ai-secretary` (Docker-де — `/app`).
+
+**Жобалар.** Кірістірілген директориялардан бөлек өз жобаларыңызды сақтауға болады: жергілікті (осы сервердегі жол) немесе SSH (хост, пайдаланушы, порт, кілт) — бұл жағдайда `claude` командасы қашықтағы машинада SSH арқылы орындалады. Жоба сессияны бастау кезінде таңдалады (`project_id`).
 
 ## Қосылу
 
@@ -48,9 +50,10 @@ CLI жұмыс директориясы рұқсат етілген жолдар
 
 | Әрекет | Өрістер | Сипаттамасы |
 |----------|------|----------|
-| `start` | `prompt`, `cwd?`, `context_files?` | Жаңа сессия. ДҚ-да жазба жасап, CLI-ді іске қосады |
+| `start` | `prompt`, `cwd?`, `context_files?`, `project_id?`, `chat_session_id?`, `kanban_task_id?` | Жаңа сессия. ДҚ-да жазба жасап, CLI-ді іске қосады; чатқа және канбан тапсырмасына байланыстырылуы мүмкін |
 | `message` | `prompt`, `session_id?`, `cli_session_id?` | Сессияны жалғастыру (resume). `session_id` немесе `cli_session_id` қажет |
 | `abort` | — | Процесті мәжбүрлі аяқтау (`kill`) |
+| `save_transcript` | `session_id`, `transcript` | Сессия транскриптін ДҚ-ға сақтау |
 
 **Контекстік файлдар** (`context_files`) — `{name, content}` объектілерінің массиві. Уақытша директорияға жазылады, жолы CLI-ге `--add-dir` арқылы беріледі. Файлдардың мазмұны промпттың басына қосылады.
 
@@ -144,6 +147,9 @@ Claude CLI-дің әр іске қосылуы `claude_code_sessions` кесте
 | `currentModel` | `string?` | Claude моделі (мысалы, `claude-opus-4-6`) |
 | `error` | `string?` | Қате мәтіні |
 | `workingDir` | `string` | CLI жұмыс директориясы |
+| `projectId` | `number?` | Таңдалған жоба |
+| `chatSessionId` | `string?` | Байланыстырылған чат |
+| `kanbanTaskId` | `number?` | Байланыстырылған канбан тапсырмасы |
 | `pendingContextFiles` | `CcContextFile[]` | Бірінші сұрауға арналған файлдар |
 
 **Функциялар:**
@@ -166,9 +172,9 @@ Claude CLI-дің әр іске қосылуы `claude_code_sessions` кесте
 | Шектеу | Сипаттамасы |
 |-------------|----------|
 | **Бір пайдаланушыға бір WebSocket** | Қайта қосылғанда ескі WebSocket жабылады (`4001` коды) |
-| **Тек admin** | REST эндпоинттері `require_admin` арқылы қорғалған. WebSocket `_ALLOWED_USERS` тексереді |
+| **Тек admin** | REST эндпоинттері `claude_code:manage` құқығын талап етеді. WebSocket `_ALLOWED_USERS` тексереді |
 | **Пайдаланушылардың ақ тізімі** | `_ALLOWED_USERS` — WebSocket қолжетімділігіне арналған қатаң белгіленген атаулар жиыны |
-| **Шектелген директориялар** | CLI тек `_ALLOWED_CWDS` ішінде жұмыс істейді: `/root`, `/opt/ai-secretary`, `/tmp` |
+| **Шектелген директориялар** | CLI тек `_ALLOWED_CWDS` ішінде жұмыс істейді: `/opt/ai-secretary`, `/app`, `/root`, `/tmp` (және сақталған жобалардың жолдарында) |
 | **Үнсіздік таймауты** | CLI-ден 5 минут бойы шығыс болмаса → таймаут қатесі |
 | **Turn-дардың ең көп саны** | `--max-turns 50` — CLI итерацияларының санына лимит |
 | **Бір пайдаланушыға бір процесс** | Белсенді процесс кезінде қайталанған `start`/`message` қате қайтарады |
@@ -186,9 +192,15 @@ Claude CLI-дің әр іске қосылуы `claude_code_sessions` кесте
 | Endpoint | Әдіс | Сипаттамасы |
 |----------|-------|----------|
 | `/admin/claude-code/sessions` | `GET` | Ағымдағы пайдаланушының сессиялар тізімі |
+| `/admin/claude-code/sessions/by-chat/{chat_session_id}` | `GET` | Чатқа байланыстырылған сессиялар |
 | `/admin/claude-code/sessions/{id}` | `GET` | Нақты сессияның мәліметтері |
+| `/admin/claude-code/sessions/{id}/transcript` | `GET` | Толық транскрипті бар сессия |
+| `/admin/claude-code/sessions/{id}` | `PATCH` | `title`, `kanban_task_id`, `chat_session_id` өзгерту |
 | `/admin/claude-code/sessions/{id}` | `DELETE` | Сессияны жою |
 | `/admin/claude-code/directories` | `GET` | Рұқсат етілген жұмыс директорияларының тізімі және әдепкі директория |
+| `/admin/claude-code/projects` | `GET` | Жобалар: кірістірілген директориялар + сақталғандар |
+| `/admin/claude-code/projects` | `POST` | Жоба құру (`name`, `path`, `type`: `local` немесе `ssh`; SSH үшін — `ssh_host`, `ssh_user`, `ssh_port`, `ssh_key_path`) |
+| `/admin/claude-code/projects/{id}` | `DELETE` | Жобаны жою |
 
 ### Жауаптар пішімі
 
@@ -204,8 +216,8 @@ Claude CLI-дің әр іске қосылуы `claude_code_sessions` кесте
 **GET /directories:**
 ```json
 {
-  "directories": ["/root", "/opt/ai-secretary", "/tmp"],
-  "default": "/root"
+  "directories": ["/opt/ai-secretary", "/app", "/root", "/tmp"],
+  "default": "/opt/ai-secretary"
 }
 ```
 
@@ -218,6 +230,7 @@ Claude CLI-дің әр іске қосылуы `claude_code_sessions` кесте
 | Сессия мәліметтері | admin |
 | Сессияны жою | admin |
 | Директориялар тізімі | admin |
+| Жобалар (тізім, құру, жою) | admin |
 
 Қонақтар, `user`, `web`, `guest` рөлдері бар пайдаланушылардың Claude Code-қа қолжетімділігі жоқ.
 

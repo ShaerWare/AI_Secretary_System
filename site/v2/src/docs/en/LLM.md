@@ -1,5 +1,5 @@
 <!--
-source: d2d6621684a0
+source: 16f959ac64f5
 name: Language Models
 title: Language Models for the AI Secretary: Local and Cloud — Sekretar24
 description: Language models for the AI secretary: local and cloud, personas and generation settings. How to choose a model and connect it in the admin panel.
@@ -21,12 +21,13 @@ Configure language models, personas, generation parameters and cloud providers.
 |--------|----------|------------|
 | **vLLM** | Local model | GPU 12GB+ |
 | **Cloud AI** | Cloud providers | API key |
+| **llama.cpp / Strata** | Local engines, connected as providers (the «Start» button), see [[Cloud-LLM-Providers]] | GPU |
 
 ### Switching the backend
 
-1. Select a backend from the dropdown
-2. If you choose Cloud AI, select a specific provider
-3. Click "Apply"
+1. Click «vLLM (Local)» or «Cloud AI» (turns on the default provider)
+2. To choose a specific provider, click its tile under the switch
+3. An LLM chosen manually is pinned («Pinned manually»); the «Auto» button returns automatic switching: online — Claude bridge or the default provider, offline — the local model
 
 ## Personas
 
@@ -39,7 +40,8 @@ The system supports several personas (personalities) of the AI assistant:
 
 ### Choosing a persona
 
-- Select a persona from the list
+- Click a persona's card to make it active
+- The «Add» button creates a new persona; built-in personas cannot be deleted
 - Each persona has its own system prompt
 - You can edit the prompt for each persona
 
@@ -48,8 +50,8 @@ The system supports several personas (personalities) of the AI assistant:
 | Parameter | Description | Range | Default |
 |----------|----------|----------|--------------|
 | **Temperature** | Creativity of responses | 0.0 - 2.0 | 0.7 |
-| **Max Tokens** | Max. response length | 1 - 4096 | 2048 |
-| **Top P** | Nucleus sampling | 0.0 - 1.0 | 0.9 |
+| **Max Tokens** | Max. response length | 64 - 2048 | 512 |
+| **Top P** | Nucleus sampling | 0.1 - 1.0 | 0.9 |
 | **Repetition Penalty** | Penalty for repetition | 1.0 - 2.0 | 1.1 |
 
 ## Cloud providers
@@ -61,7 +63,7 @@ The system supports several personas (personalities) of the AI assistant:
 A list of all added cloud LLM providers:
 - Status (enabled/disabled)
 - Default provider (⭐)
-- Buttons: Test / Edit / Delete
+- Buttons: Test / Use / Edit / Delete (local engines also have «Start»)
 
 ### Adding a provider
 
@@ -101,13 +103,9 @@ More: [[VLESS-Proxy]]
 
 ### Editing
 
-1. Select a persona
-2. Edit the prompt in the text field
-3. Click "Save"
-
-### Reset
-
-The "Reset" button restores the default prompt for the selected persona.
+1. On the persona's card, click «Edit Persona»
+2. Edit the prompt in the «System Prompt» field
+3. Click "Update"
 
 ---
 

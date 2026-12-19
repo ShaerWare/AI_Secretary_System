@@ -1,5 +1,5 @@
 <!--
-source: 55657fda201a
+source: f03cda7379bb
 name: System architecture
 description: Sekretar24 technical architecture: the orchestrator, the modular infrastructure (EventBus, TaskRegistry, HealthRegistry) and the migration plan.
 -->
@@ -12,9 +12,9 @@ Sekretar24 technical architecture: the current state, the modular infrastructure
 ```
 ┌──────────────────────────────────────────────────────────────┐
 │                  Orchestrator (port 8002)                     │
-│  orchestrator.py + app/routers/ (28 routers, ~400 endpoints) │
+│  orchestrator.py + modules/*/router*.py (~50 routers)        │
 │  ┌────────────────────────────────────────────────────────┐  │
-│  │        Vue 3 Admin Panel (23 views, PWA)                │  │
+│  │        Vue 3 Admin Panel (25 views, PWA)                │  │
 │  │                admin/dist/                              │  │
 │  └────────────────────────────────────────────────────────┘  │
 │  ┌────────────────────────────────────────────────────────┐  │
@@ -40,16 +40,16 @@ Sekretar24 technical architecture: the current state, the modular infrastructure
 
 | Component | Size | What it contains |
 |-----------|--------|-------------|
-| `orchestrator.py` | ~320 lines | Pure wiring: imports, middleware, registration of 28 routers, calls to domain init functions, static files |
-| `db/models.py` | ~200 lines (facade) | Re-export of models from `modules/*/models.py` (54 models) |
+| `orchestrator.py` | ~440 lines | Pure wiring: imports, middleware, registration of ~50 routers, calls to domain init functions, static files |
+| `db/models.py` | ~200 lines (facade) | Re-export of models from `modules/*/models.py` (70 models) |
 | `db/integration.py` | ~100 lines (facade) | Import of singletons and classes from `modules/*/service.py` under their old names |
 
 ### What is already well structured
 
 | Component | Description |
 |-----------|----------|
-| `app/routers/` | 28 re-export facades (1–3 lines), the logic is in `modules/*/router*.py` |
-| `db/repositories/` | 45 files, clean isolation, `BaseRepository` with generic CRUD |
+| `app/routers/` | 29 re-export facades (1–3 lines), the logic is in `modules/*/router*.py`; new routers are wired directly from `modules/` |
+| `db/repositories/` | 46 files, clean isolation, `BaseRepository` with generic CRUD |
 | `telegram_bot/`, `whatsapp_bot/` | Separate processes, communicate via the HTTP API |
 | `app/services/` | Domain services (amoCRM, Wiki RAG, backup and others) |
 | `app/dependencies.py` | `ServiceContainer` — DI via FastAPI `Depends` |
@@ -151,6 +151,8 @@ await bus.publish(UserCreated(user_id=42, username="alice"))
 | `WidgetSessionCreated` | `modules/channels/widget/events.py` | `widget/router_public.py` (first message) | `setup_crm_event_subscriptions()` → create an amoCRM lead |
 | `WidgetMessageSent` | `modules/channels/widget/events.py` | `widget/router_public.py` (every reply) | `setup_crm_event_subscriptions()` → note in the amoCRM lead |
 | `WidgetContactSubmitted` | `modules/channels/widget/events.py` | `widget/router_public.py` (contact form) | `setup_crm_event_subscriptions()` → contact + link to the amoCRM lead |
+| `WhatsAppSessionCreated` | `modules/channels/whatsapp/events.py` | `modules/chat/router.py` (first message of a WhatsApp session) | `setup_crm_event_subscriptions()` → amoCRM contact + lead |
+| `WhatsAppMessageSent` | `modules/channels/whatsapp/events.py` | `modules/chat/router.py` (every reply), `modules/outbound/service.py` (approved reply) | `setup_crm_event_subscriptions()` → note in the amoCRM lead |
 | `BotProcessDied` | `modules/channels/events.py` | `watch_bot_processes()` (periodic task, 30s) | `setup_channel_event_subscriptions()` → audit + auto-restart with backoff |
 | `ConfigChanged` | `modules/core/events.py` | `ConfigService.set()`, `set_telegram()`, `set_widget()` | `on_config_changed` → audit log of the config change |
 

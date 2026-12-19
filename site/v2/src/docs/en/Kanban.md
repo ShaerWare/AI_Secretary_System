@@ -1,5 +1,5 @@
 <!--
-source: 7377e0608aa5
+source: 053b5670ffbd
 name: Kanban Task Board
 description: The built-in Sekretar24 kanban board: drag-and-drop columns, cards with checklists, task dependencies, a Gantt roadmap, API and access roles.
 -->
@@ -17,7 +17,8 @@ A kanban board for managing project tasks: drag & drop columns, cards with check
 A built-in task management system in the **Trello/Kanban** style. It provides:
 
 - **Visual management** — dragging cards between status columns
-- **Private tasks** — new tasks are created as drafts (`draft`) and are visible only to their author
+- **Private tasks** — a new task is visible only to its author until it is moved or its status is changed
+- **Multiple boards** — «Local Tasks» and project boards linked to GitHub repositories (two-way Issues sync)
 - **Checklists** — subtasks inside each card with completion tracking
 - **Dependencies** — "blocks / depends on" links between tasks
 - **Roadmap** — visualizing tasks on a Gantt timeline
@@ -25,17 +26,17 @@ A built-in task management system in the **Trello/Kanban** style. It provides:
 
 ## Task Statuses
 
-Each task goes through 5 statuses (`KanbanTaskStatus`):
+There are 5 statuses (`KanbanTaskStatus`) and 4 columns on the board — drafts (`draft`) are shown in the «To Do» column:
 
 | Status | Value | Description |
 |--------|----------|----------|
-| **Draft** | `draft` | Draft — visible only to its author, the initial status on creation |
+| **Draft** | `draft` | Draft — visible only to its author; there is no separate column (the status is kept for old tasks) |
 | **To Do** | `todo` | Planned — ready to be worked on |
 | **In Progress** | `in_progress` | In progress — the task is being worked on |
 | **Review** | `review` | Under review — awaiting review |
 | **Done** | `done` | Done — the task is complete |
 
-New tasks are always created with the `draft` status and the `is_private=true` flag. For a task to appear on the shared board, change its status to `todo` and clear the private flag.
+A task is created with the «+» button in a column header — with that column's status (`todo` by default) and the `is_private=true` flag. It becomes public automatically on its first status change or move on the board (to any status except `draft`).
 
 ## Kanban Board
 
@@ -43,7 +44,7 @@ A visual board with columns by status (`KanbanBoard.vue`):
 
 | Feature | Description |
 |---------|----------|
-| **Columns by status** | Each column corresponds to one of the 5 statuses |
+| **Columns by status** | 4 columns: «To Do», «In Progress», «Review», «Done» |
 | **Drag & Drop** | Dragging cards between columns changes their status and position |
 | **Card order** | Within a column, tasks are ordered by the `position` field |
 | **Auto-refresh** | The task list refreshes after every action |
@@ -54,13 +55,14 @@ Dragging a card calls `POST /admin/kanban/reorder` with the new status and posit
 
 | Component | Purpose |
 |-----------|------------|
-| `KanbanView.vue` | Main page — switching between the board and the roadmap |
+| `KanbanView.vue` | Main page — the list of boards on the left, switching between the board and the roadmap |
 | `KanbanBoard.vue` | Board with columns and drag & drop |
 | `KanbanCard.vue` | Task card in a column |
-| `KanbanCardDetail.vue` | Side panel with task details |
+| `KanbanCardDetail.vue` | Modal window with task details |
 | `KanbanTaskForm.vue` | Task create/edit form |
 | `KanbanRoadmap.vue` | Gantt roadmap (timeline) |
 | `KanbanStatusBadge.vue` | Color-coded status badge |
+| `KanbanProjectForm.vue` | Project create/settings form (GitHub repository) |
 
 ## Task Card
 
@@ -79,14 +81,18 @@ The `KanbanTask` model (`kanban_tasks` table):
 | `due_date` | string(10) | Deadline (`YYYY-MM-DD` format) |
 | `position` | int | Position in the column for drag-reorder (default `0`) |
 | `tags` | JSON text | Array of tags in JSON format (`["backend", "urgent"]`) |
+| `owner_id` | int | FK to the owning user (permission checks) |
+| `project_id` | int | FK to the project (`kanban_projects.id`); empty — «Local Tasks» |
+| `github_issue_number` | int | Number of the linked GitHub Issue |
+| `workspace_id` | int | FK to the workspace |
 | `created` | datetime | Creation date |
 | `updated` | datetime | Last update date |
 
 ### Task Visibility
 
-- **Private tasks** (`is_private=true`) — visible only to their author (`created_by`) and administrators
+- **Private tasks** (`is_private=true`) — visible only to their author (`owner_id`) and administrators
 - **Public tasks** (`is_private=false`) — visible to all users
-- The `GET /admin/kanban/tasks` endpoint filters tasks via `get_visible_tasks(username, is_admin)`
+- The `GET /admin/kanban/tasks` endpoint filters tasks via `get_visible_tasks_for_project(project_id, user_id, is_admin)`; the `project_id` parameter selects the board
 
 ## Checklists
 
@@ -141,28 +147,56 @@ Visualizing tasks on a timeline (`KanbanRoadmap.vue`):
 
 - **Horizontal axis** — time (days/weeks)
 - **Vertical axis** — tasks
-- Only tasks with a `start_date` and/or `due_date` set are shown
+- Tasks without a `start_date` start at their creation date; tasks without a `due_date` get 7 days
 - Bars are colored by task status
 - Dependencies between tasks are shown as connecting arrows
 
 The roadmap is opened with the view switcher in `KanbanView.vue` (the "Board" / "Roadmap" tabs).
 
+## Projects and GitHub Sync
+
+On the left of the page is the list of boards: **«Local Tasks»** (tasks without a project) and projects, each linked to a GitHub repository. A user with the `kanban:manage` permission adds a project with the «Add Project» button; settings are behind the ⚙ icon next to the project.
+
+| Field | Description |
+|------|----------|
+| **Project Name** | What the board is called in the list |
+| **GitHub Owner / GitHub Repo** | The repository whose Issues go onto the board |
+| **GitHub Token** | Repository access token (stored, not shown in API responses) |
+| **Webhook Secret** | Secret for verifying the GitHub webhook signature |
+| **Status Label Mapping** | Which GitHub label corresponds to a status (by default `status:todo`, `status:in_progress`, `status:review`) |
+| **Sync enabled** | Whether the project takes part in auto-sync |
+
+How the sync works (`app/services/github_kanban_sync.py`):
+
+- **GitHub → board**: the «Sync» button in the board header, the `kanban-sync` background task every 15 minutes, and the `POST /webhooks/github` webhook (Issues events: opened, edited, closed, reopened, labels, assignment). A closed Issue gets the «Done» status, other statuses come from labels.
+- **Board → GitHub**: changing a task's status changes the Issue's label; «Done» closes the Issue, moving back out of «Done» reopens it.
+- The **«Knowledge Base»** button exports the project's tasks to a knowledge base collection (RAG) so that the assistant can answer questions about them.
+
 ## API Endpoints
 
-All endpoints live in `app/routers/kanban.py` under the `/admin/kanban` prefix.
+All endpoints live in `modules/kanban/router.py` under the `/admin/kanban` prefix. Access is by the `kanban` module permission level (view / edit / manage, see [[RBAC]]).
 
 | Method | Endpoint | Description | Access |
 |-------|----------|----------|--------|
-| GET | `/admin/kanban/tasks` | Get all visible tasks | Any authenticated user |
-| POST | `/admin/kanban/tasks` | Create a task (status `draft`, `is_private=true`) | Not guest |
-| PATCH | `/admin/kanban/tasks/{task_id}` | Update a task (non-admins — own tasks only) | Not guest |
-| DELETE | `/admin/kanban/tasks/{task_id}` | Delete a task | Admin only |
-| POST | `/admin/kanban/reorder` | Move a task (status + position) | Not guest |
-| POST | `/admin/kanban/dependencies` | Add a dependency between tasks | Not guest |
-| DELETE | `/admin/kanban/dependencies` | Remove a dependency (query: `blocker_id`, `dependent_id`) | Not guest |
-| POST | `/admin/kanban/tasks/{task_id}/checklist` | Add a checklist item | Not guest |
-| PATCH | `/admin/kanban/checklist/{item_id}/toggle` | Toggle a checklist item's state | Not guest |
-| DELETE | `/admin/kanban/checklist/{item_id}` | Delete a checklist item | Not guest |
+| GET | `/admin/kanban/tasks` | Get visible tasks (query: `project_id`) | view |
+| POST | `/admin/kanban/tasks` | Create a task (status from the request, `todo` by default; `is_private=true`) | edit |
+| PATCH | `/admin/kanban/tasks/{task_id}` | Update a task (non-admins — own tasks only) | edit |
+| DELETE | `/admin/kanban/tasks/{task_id}` | Delete a task | manage |
+| GET | `/admin/kanban/tasks/{task_id}/cc-sessions` | Claude Code sessions linked to the task | view |
+| POST | `/admin/kanban/reorder` | Move a task (status + position) | edit |
+| POST | `/admin/kanban/dependencies` | Add a dependency between tasks | edit |
+| DELETE | `/admin/kanban/dependencies` | Remove a dependency (query: `blocker_id`, `dependent_id`) | edit |
+| POST | `/admin/kanban/tasks/{task_id}/checklist` | Add a checklist item | edit |
+| PATCH | `/admin/kanban/checklist/{item_id}/toggle` | Toggle a checklist item's state | edit |
+| DELETE | `/admin/kanban/checklist/{item_id}` | Delete a checklist item | edit |
+| GET | `/admin/kanban/projects` | List projects | view |
+| POST | `/admin/kanban/projects` | Create a project | manage |
+| PATCH | `/admin/kanban/projects/{project_id}` | Change a project | manage |
+| DELETE | `/admin/kanban/projects/{project_id}` | Delete a project | manage |
+| POST | `/admin/kanban/projects/{project_id}/sync` | Sync Issues from GitHub | edit |
+| POST | `/admin/kanban/projects/{project_id}/dataset-sync` | Export the project's tasks to the knowledge base | edit |
+| GET | `/admin/kanban/projects/{project_id}/dataset-status` | Knowledge base collection status | view |
+| DELETE | `/admin/kanban/projects/{project_id}/dataset` | Delete the task collection from the knowledge base | manage |
 
 ### Example: Creating a Task
 
@@ -189,7 +223,7 @@ Content-Type: application/json
     "id": 1,
     "title": "Implement CSV export",
     "description": "Add an export button to the audit table",
-    "status": "draft",
+    "status": "todo",
     "is_private": true,
     "assignee": "admin",
     "created_by": "admin",
@@ -226,27 +260,28 @@ Content-Type: application/json
 | **web** | Same as `user` (the Tasks tab is available) |
 | **guest** | View public tasks only, no creating or editing |
 
-All task actions (create, update, delete) are written to the audit log via `async_audit_logger`.
+All task actions (create, update, delete) are written to the audit log via `audit_service`.
 
 ## Migration
 
-A migration script is used to create the kanban board tables:
+The kanban board tables are created by Alembic migrations:
 
 ```bash
-python scripts/migrate_kanban.py
+alembic upgrade head
 ```
 
-The script creates 3 tables:
+Tables:
 - `kanban_tasks` — tasks
 - `kanban_task_dependencies` — dependencies between tasks
 - `kanban_checklist_items` — checklist items
+- `kanban_projects` — projects (link to GitHub repositories)
 
-> **Note**: the tables are also created automatically via `Base.metadata.create_all` when the application starts. The migration script is only needed when upgrading an already running system.
+> **Note**: the tables are also created automatically via `Base.metadata.create_all` when the application starts. Migrations are needed when upgrading an already running system.
 
 ## Architecture
 
 ```
-app/routers/kanban.py (10 endpoints)
+modules/kanban/router.py
   -> modules/kanban/service.py (KanbanService)
     -> db/repositories/kanban.py (KanbanRepository)
       -> modules/kanban/models.py (KanbanTask, KanbanTaskDependency, KanbanChecklistItem)
@@ -259,7 +294,7 @@ Frontend:
 admin/src/views/KanbanView.vue
   -> KanbanBoard.vue (drag & drop columns)
      -> KanbanCard.vue (task card)
-  -> KanbanCardDetail.vue (side panel)
+  -> KanbanCardDetail.vue (modal window)
   -> KanbanTaskForm.vue (create/edit form)
   -> KanbanRoadmap.vue (Gantt roadmap)
   -> KanbanStatusBadge.vue (status badge)

@@ -1,5 +1,5 @@
 <!--
-source: 4b1ed0082330
+source: 2e3498a26a82
 name: Мәселелерді шешу
 description: Секретарь24-те жиі кездесетін мәселелер және оларды шешу: vLLM және бұлттық LLM, TTS, Telegram-боттар, виджеттер, amoCRM, Docker, дерекқор және логтар.
 -->
@@ -45,15 +45,15 @@ curl http://localhost:11434/v1/models
 
 | Мәселе | Шешім |
 |----------|---------|
-| API кілті қате | Кілтті Admin Panel → Services → LLM → Cloud Providers ішінде тексеріңіз |
+| API кілті қате | Кілтті Admin Panel → LLM → Бұлттық LLM провайдерлер ішінде тексеріңіз |
 | Провайдер қолжетімсіз | Қолжетімділікті тексеру үшін «Тест» батырмасын басыңыз |
 | Gemini бұғатталған | VLESS прокси баптаңыз ([[VLESS-Proxy]] қараңыз) |
 | Лимит асып кетті | Басқа провайдерге ауысыңыз немесе квота қалпына келгенше күтіңіз |
 
 **Тексеру:**
 ```bash
-# API арқылы Gemini тесті
-curl -X POST http://localhost:8002/admin/cloud-llm/test/1 \
+# API арқылы провайдер тесті (провайдер ID-і LLM бөлімінен)
+curl -X POST http://localhost:8002/admin/llm/providers/<id>/test \
   -H "Authorization: Bearer <token>"
 ```
 
@@ -87,14 +87,14 @@ curl -X POST http://localhost:8002/admin/cloud-llm/test/1 \
 | GTX 1080 Ti | 6.1 | ❌ (OpenVoice пайдаланыңыз) |
 | GTX 1060 | 6.1 | ❌ (Piper пайдаланыңыз) |
 
-**Шешім:** Admin Panel → Services → TTS ішінде OpenVoice немесе Piper-ге ауысыңыз
+**Шешім:** Admin Panel → Дауыс ішінде OpenVoice немесе Piper-ге ауысыңыз
 
 ### Чатта дыбыс жоқ
 
 **Тексеру:**
-1. Admin Panel → Services → TTS → TTS engine таңдаңыз (XTTS, OpenVoice, Piper)
-2. Admin Panel → Services → TTS → voice preset таңдаңыз
-3. Дауысты тестілеңіз: мәтін енгізіңіз → "Test Voice"
+1. Admin Panel → Дауыс → қажетті қозғалтқыштың дауысын таңдаңыз (XTTS, OpenVoice, Piper)
+2. Admin Panel → Дауыс → XTTS пресетін таңдаңыз
+3. Дауысты тестілеңіз: "Test Synthesis" секциясында мәтін енгізіңіз → "Synthesize"
 
 **Ықтимал себептер:**
 
@@ -102,7 +102,7 @@ curl -X POST http://localhost:8002/admin/cloud-llm/test/1 \
 |----------|---------|
 | TTS engine таңдалмаған | XTTS, OpenVoice немесе Piper таңдаңыз |
 | Voice preset жоқ | Admin Panel → TTS ішінде пресет құрыңыз |
-| Синтез қатесі | orchestrator логтарын тексеріңіз: `docker logs ai-secretary-orchestrator` |
+| Синтез қатесі | orchestrator логтарын тексеріңіз: `docker logs ai-secretary` |
 
 ### TTS кезінде GPU out of memory
 
@@ -149,17 +149,17 @@ tail -f logs/telegram_bot_1.log
 
 1. **LLM backend бапталмаған:** Admin Panel → Telegram Bots → [Bot] → AI Settings → LLM backend таңдаңыз
 2. **vLLM қолжетімсіз:** `curl http://localhost:11434/v1/models` тексеріңіз
-3. **Cloud LLM провайдері өшірулі:** Admin Panel → Services → LLM → Cloud Providers → провайдерді қосыңыз
+3. **Cloud LLM провайдері өшірулі:** Admin Panel → LLM → Бұлттық LLM провайдерлер → провайдерді қосыңыз
 4. **Промптта қате бар:** боттың жүйелік промптының дұрыстығын тексеріңіз
 
 **Дебаг:**
 ```bash
 # Бот статусын тексеру
-curl -X GET http://localhost:8002/admin/telegram/bots/1 \
+curl -X GET http://localhost:8002/admin/telegram/instances/<id>/status \
   -H "Authorization: Bearer <token>"
 
-# Тестілік хабарлама жіберу
-curl -X POST http://localhost:8002/admin/telegram/bots/1/test \
+# Бот логының соңғы жолдары
+curl -X GET http://localhost:8002/admin/telegram/instances/<id>/logs \
   -H "Authorization: Bearer <token>"
 ```
 
@@ -173,7 +173,7 @@ curl -X POST http://localhost:8002/admin/telegram/bots/1/test \
 
 **Telegram Stars:**
 
-1. Бот баптауларында (Payment tab) Stars қосылғанына көз жеткізіңіз
+1. Бот баптауларында (ботты өңдеу терезесіндегі «Төлемдер» бөлімі) Stars қосылғанына көз жеткізіңіз
 2. Боттың төлем қабылдауға құқығы бар екенін тексеріңіз (@BotFather → /mybots → Bot Settings → Payments)
 
 ## Виджеттер
@@ -181,21 +181,21 @@ curl -X POST http://localhost:8002/admin/telegram/bots/1/test \
 ### Виджет сайтта көрінбейді
 
 **Белгілері:**
-- `ai-chat-widget.js` скрипті жүктеледі, бірақ белгіше пайда болмайды
-- Браузер консолі: "Widget instance disabled"
+- `widget.js` скрипті жүктеледі, бірақ белгіше пайда болмайды
+- Консольде қателер жоқ — өшірулі виджет жай ғана сызылмайды
 
 **Себептері:**
 
 | Мәселе | Шешім |
 |----------|---------|
-| Виджет өшірулі | Admin Panel → Chat Widgets → виджетті қосыңыз |
+| Виджет өшірулі | Admin Panel → Чат-виджет → виджетті қосыңыз |
 | Домен whitelist-те жоқ | Доменді `allowed_domains` ішіне қосыңыз (мысалы: `example.com`) |
 | `/widget/status` `enabled: false` қайтарады | Виджет статусын API арқылы тексеріңіз |
 
 **Статусты тексеру (жария эндпоинт):**
 ```bash
-curl http://localhost:8002/widget/status?instance_id=123
-# Жауап: {"enabled": true, "name": "My Widget"}
+curl http://localhost:8002/widget/status?instance=<id>
+# Жауап: {"enabled": true}
 ```
 
 ### CORS қателері
@@ -204,11 +204,11 @@ curl http://localhost:8002/widget/status?instance_id=123
 - Браузер API-ге сұраныстарды бұғаттайды
 - "Access-Control-Allow-Origin" қатесі
 
-**Шешім:** `ai-chat-widget.js` `Access-Control-Allow-Origin: *` тақырыбын автоматты түрде қосады. Егер мәселе сақталса:
+**Шешім:** CORS тақырыптарын сервер қояды. Әдепкі бойынша `CORS_ORIGINS=*` кез келген доменге рұқсат береді; егер `CORS_ORIGINS` ішінде домендер тізімі берілсе, тек солар және виджеттердің `allowed_domains` ішіндегі домендер рұқсат етіледі. Егер мәселе сақталса:
 
 1. Виджеттің өзекті нұсқасын пайдаланып жатқаныңызды тексеріңіз
 2. tunnel URL дұрыс екеніне көз жеткізіңіз (ngrok, cloudflare, etc.)
-3. orchestrator-дағы CORS баптауларын тексеріңіз (widget endpoints үшін `*` рұқсат етілуі керек)
+3. `.env` ішіндегі `CORS_ORIGINS` және виджеттің `allowed_domains` тексеріңіз
 
 ## amoCRM
 
@@ -225,12 +225,12 @@ curl http://localhost:8002/widget/status?instance_id=123
 |----------|---------|
 | subdomain қате | Тексеріңіз: `yourcompany` болуы керек (`yourcompany.amocrm.ru` емес) |
 | client_id / secret қате | amoCRM-дегі интеграция баптауларынан көшіріп алыңыз |
-| redirect_uri қате | Интеграцияда көрсетілгенмен сәйкес келуі керек (мысалы: `http://localhost:8002/admin/amocrm/callback`) |
+| redirect_uri қате | Интеграцияда көрсетілгенмен сәйкес келуі керек (мысалы: `http://localhost:8002/admin/crm/oauth-redirect`) |
 
-**Жеке интеграциялар үшін:**
-1. amoCRM-дегі интеграция баптауларынан авторизация кодын алыңыз
-2. Admin Panel → Services → amoCRM → "Authorization Code" өрісіне қойыңыз
-3. «Сақтау» батырмасын басыңыз — жүйе кодты токендерге алмастырады
+**Қосылу:**
+1. Admin Panel → CRM → «Баптаулар» қойындысы: субдоменді, Client ID, Client Secret және Redirect URI енгізіңіз
+2. «Қосу» батырмасын басып, amoCRM-де қолжетімділікті растаңыз
+3. Қайтып оралғаннан кейін жүйе кодты токендерге өзі алмастырады
 
 ### Docker amoCRM-ді көрмейді (хосттағы VPN)
 
@@ -347,12 +347,12 @@ http://172.17.0.1:11434
 | Мәселе | Шешім |
 |----------|---------|
 | Дискіде орын жеткіліксіз | Дискіні тазалаңыз: `df -h`, ескі логтарды жойыңыз |
-| ДҚ файлы зақымданған | Сақтық көшірмеден қалпына келтіріңіз: Admin Panel → Settings → Backup |
-| Миграция қолданылмаған | Миграцияларды іске қосыңыз: `python scripts/migrate_*.py` |
+| ДҚ файлы зақымданған | Сақтық көшірмеден API арқылы қалпына келтіріңіз: `GET /admin/backup/list`, содан кейін `POST /admin/backup/restore` ([[Backup]] қараңыз) |
+| Миграция қолданылмаған | Миграцияларды іске қосыңыз: `alembic upgrade head` (және қажетті `python scripts/migrate_*.py`) |
 
 **ДҚ тұтастығын тексеру:**
 ```bash
-sqlite3 data.db "PRAGMA integrity_check;"
+sqlite3 data/secretary.db "PRAGMA integrity_check;"
 # Жауап мынадай болуы керек: ok
 ```
 
@@ -362,10 +362,10 @@ sqlite3 data.db "PRAGMA integrity_check;"
 
 | Сервис | Логтар жолы |
 |--------|--------------|
-| Orchestrator | `docker logs ai-secretary-orchestrator` |
+| Orchestrator | `docker logs ai-secretary` (жергілікті: `logs/orchestrator.log`) |
 | vLLM | `docker logs ai-secretary-vllm` |
 | Telegram бот | `logs/telegram_bot_{id}.log` |
-| GSM | `logs/gsm_service.log` |
+| GSM | orchestrator логтарында |
 
 ### Пайдалы командалар
 

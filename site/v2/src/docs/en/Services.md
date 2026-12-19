@@ -1,5 +1,5 @@
 <!--
-source: 1580b553f8d6
+source: 272ab173c9aa
 name: System Services
 description: Manage Sekretar24 background services: start, stop and restart vLLM, TTS and STT, monitor their status and view logs in real time.
 -->
@@ -17,10 +17,9 @@ Manage the system's background services: start, stop, restart, monitor status an
 |--------|----------|------|-----|------------|
 | **vLLM** | Local LLM server | 11434 | Yes | Subprocess / Docker |
 | **Orchestrator** | Main FastAPI server | 8002 | — | Internal (systemd) |
-| **XTTS** | Voice cloning | — | Yes (CC ≥ 7.0) | Internal |
+| **XTTS** (Anna, Marina) | Voice cloning | — | Yes (CC ≥ 7.0) | Internal |
 | **OpenVoice** | Alternative TTS | — | Yes (CC ≥ 6.1) | Internal |
 | **Piper** | Pre-trained TTS (CPU) | — | No | Internal |
-| **STT** | Speech recognition | — | No | Internal |
 
 **Internal** services start together with the orchestrator and cannot be managed separately.
 
@@ -37,11 +36,11 @@ Each service is shown as a card:
 
 | Field | Description |
 |------|----------|
-| **State** | Running (green) / Stopped (gray) / Error (red) |
+| **State** | Running (green) / Not running (red) |
 | **PID** | Process ID (or container_id for Docker) |
 | **Memory** | RAM usage (MB) |
-| **Uptime** | Time since the last start |
-| **Last Error** | The last error (if any) |
+| **Port** | Service port (if any) |
+| **Last Error** | The last error (for a stopped service) |
 
 ## Management
 
@@ -91,7 +90,7 @@ Each service is shown as a card:
 | `VLLM_API_URL` | API server URL | `http://localhost:11434` |
 | `VLLM_CONTAINER_NAME` | Docker container name | `ai-secretary-vllm` |
 | `VLLM_GPU_ID` | GPU ID for the container | `1` |
-| `GPU_MEMORY_UTILIZATION` | VRAM limit | `0.5` (50%) |
+| `--gpu-memory-utilization` | VRAM limit (container flag, set in `service_manager.py`) | `0.5` (50%) |
 
 ## API
 

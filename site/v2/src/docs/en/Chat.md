@@ -1,5 +1,5 @@
 <!--
-source: 28a13cfa86f7
+source: 7e6b98aca7d3
 name: Chats with Assistants
 title: AI Assistant Chat: Voice, Files, Conversation Branches — Sekretar24
 description: A full-featured AI assistant chat: streaming, voice input and output, conversation branching, context files, choice of LLM and knowledge base collections.
@@ -41,15 +41,18 @@ The header contains the session name (click to edit) and a row of control button
 Under the name is a line with metrics:
 - Number of messages
 - A `(custom prompt)` label if a custom prompt is set
-- **Token bar** — a progress bar of context window usage:
+
+**Context bar** — a bar under the input field (for all users, including on a phone and in zen mode) that shows how full the context window is for the model answering in this chat:
   - Green — < 70%
-  - Yellow — 70–90%
+  - Orange — 70–90%
   - Red — > 90% (with the warning "Context nearly full")
+  - Captions: "N used · %" on the left and "N free of N" on the right; if older messages no longer fit — "older messages no longer fit"
 
 ### Header buttons
 
 | Button | Icon | Description |
 |--------|--------|----------|
+| **Switch assistant** | Bot | List of assistants and the "+ New assistant" button (see below) |
 | **LLM picker** | Brain + dropdown | Switch the LLM provider for the current session |
 | **RAG collections** | BookOpen + checkboxes | Choose knowledge base collections (if any) |
 | **Export** | Download | Chat export dropdown menu |
@@ -57,14 +60,13 @@ Under the name is a line with metrics:
 | **Voice Mode** | Volume2 / VolumeX | Turn automatic reading of answers on/off |
 | **Branch tree** | GitBranch | Show/hide the BranchTree panel |
 | **Settings** | Settings2 | Show/hide the settings panel |
-| **New branch** | Plus | Start a new branch from a clean slate |
 | **Delete chat** | Trash2 (red) | Delete the current session (with confirmation) |
 
 ### Choosing the LLM provider
 
 The dropdown in the chat header lets you switch the LLM on the fly:
 
-- **System** — uses the global setting from the LLM section
+- **Default** — uses the global setting from the LLM section
 - **vLLM (Local)** — a local model (Qwen/Llama/DeepSeek)
 - **Cloud providers** — any configured cloud provider (Gemini, Claude, OpenAI, etc.)
 
@@ -120,10 +122,10 @@ When you hover over a message, an action panel appears. The set of buttons depen
 | **Read aloud** | Volume2 / Square | Read aloud via TTS. Press again to stop |
 | **Regenerate** | RefreshCw | Create a new version of the answer (keeps the old one as a sibling) |
 | **Copy** | Copy | Copy the message text to the clipboard |
+| **Download as file (.txt)** | Download | Download the answer text as a file |
 | **Summarize branch** | ListChecks | Summarize the conversation up to this message → saved as a context file |
 | **To context** | FileOutput | Save the answer text as a context file (`response_YYYY-MM-DD_HH:MM.md`) |
 | **Edit** | Edit3 | Edit the answer text (without regeneration) |
-| **New branch** | Plus | Start a new branch from a clean slate |
 | **Delete** | Trash2 (red) | Delete this message and all following ones |
 
 ### User messages
@@ -134,7 +136,6 @@ When you hover over a message, an action panel appears. The set of buttons depen
 | **Summarize branch** | ListChecks | Summarize the conversation up to this message |
 | **Edit** | Edit3 | Edit the text → the AI generates a new answer (creates a sibling) |
 | **Regenerate** | RefreshCw | Resend this message to get a new answer |
-| **New branch** | Plus | Start a new branch from a clean slate |
 | **Delete** | Trash2 (red) | Delete this message and all following ones |
 
 ### Saving an answer to context
@@ -235,10 +236,9 @@ Each message (`ChatMessage`) has:
 
 The **"New branch"** button (Plus) creates a fresh conversation branch within the same session — it keeps the system_prompt + context files but starts with an empty history (0 tokens from the old branches).
 
-The button is available in **three places**:
-1. **Chat header** — next to the branch tree button
+The button is available in **two places**:
+1. **Input field** — the yellow button next to the input field
 2. **Branch Tree panel** — in the panel header
-3. **Every message** — in the action panel (next to "delete")
 
 Mechanics: `POST /admin/chat/sessions/{id}/branches/new` deactivates all `is_active` messages → the next message sent automatically becomes a new root.
 
@@ -315,7 +315,7 @@ The session prompt is chosen by priority (`modules/chat/facade.py:_build_prompt`
 1. Explicit override from the request (`llm_override.system_prompt`, the widget/mobile instance prompt)
 2. The session's custom prompt (settings panel, "Session Prompt" tab)
 3. The bound persona's prompt — see [[Personas]]
-4. `prompts/platform-agent.md` (the path is overridden via `PLATFORM_AGENT_PROMPT_FILE`)
+4. `prompts/platform-agent.md` (the path is overridden via `PLATFORM_AGENT_PROMPT_FILE`); not applied to client channels (widget, Telegram, WhatsApp) or to "clean" assistants (the user's own assistants and "My assistant") — without their own prompt they have no system prompt at all
 5. The LLM service prompt, then the code fallback `_DEFAULT_RAG_PROMPT`
 
 The persona sits **below** the chat prompt (a local edit always wins) and **above** platform-agent — so binding a persona really changes the assistant's behavior. When a persona is set, the generation parameters (`temperature`, `max_tokens`, `top_p`, `repetition_penalty`) are taken from it and passed to the model on every call.
@@ -388,26 +388,21 @@ Instead of the usual header, zen mode shows a narrow vertical bar (48px) on the 
 
 | Position | Icon | Description |
 |---------|--------|----------|
-| **Top** | Avatar (letter) | The first letter of the session name. Click to rename |
-| | Minimize2 | Exit zen mode |
-| **Main** | Terminal | Turn Claude Code on/off (for admin) |
-| | Brain | Choose the LLM provider (dropdown to the right) |
+| **Top** | Minimize2 | Exit zen mode |
+| **Main** | Brain | Choose the LLM provider (dropdown to the right) |
 | | BookOpen | RAG collections (dropdown to the right) |
 | | Share2 | Share the chat |
 | | GitFork | Fork (for read-only sessions) |
+| | Bot | Switch assistant / "+ New assistant" |
 | | Download | Export (copy / md / json) |
-| **Modes** | ArrowDown/Up | Move the input field up/down |
-| | Volume2 | Voice mode on/off |
-| | GitBranch | Branch tree panel |
+| **Modes** | GitBranch | Branch tree panel |
 | | FolderOpen | CC working directory |
 | | Paperclip | CC context files |
 | **Settings** | Settings2 | Open the full settings panel |
-| **Bottom** | Plus | New branch / new CC session |
+| **Bottom** | Plus | New CC session |
+| | ArrowDown/Up | Move the input field up/down |
 | | Trash2 | Delete chat / turn off CC |
-
-### Inline header
-
-A compact session name is shown at the top of the message area. Click to edit inline (Enter — save, Esc — cancel).
+| | Minimize2 | Exit zen mode |
 
 ### Dropdown menus
 
@@ -426,6 +421,10 @@ The administrator creates assistants (Lawyer RF/RK, Accountant RF/RK, etc.) in t
 > Previously an assistant could open in **"Read-only"** mode — a chat shared by everyone that you could not write to. That no longer happens: every user has a separate conversation with each assistant.
 
 Sending messages requires the `chat: edit` permission (roles user / web / operator). The "view only" role (guest / viewer) stays read-only by design.
+
+### Your own assistants
+
+The **"Switch assistant"** button (Bot) in the chat header opens the list of assistants; at the bottom is **"+ New assistant"**: enter a name → "Create". You can create as many of your own assistants as you like, each with its own history; a new one opens right away with the prompt panel. A new assistant starts **without a system prompt** (the panel shows "No system prompt — the assistant answers without instructions") — it behaves the way you set it up. To delete your assistant, use the trash icon next to it in the list (it is deleted together with all its conversation).
 
 ## Keyboard shortcuts
 

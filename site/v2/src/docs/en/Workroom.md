@@ -1,5 +1,5 @@
 <!--
-source: 2fc499fe3959
+source: d88f27e91a68
 name: Telegram workspace
 title: Telegram workspace for your team — Sekretar24
 description: Turn the company Telegram bot into an internal workspace: shared and private projects, chats, replies from any point, files and photos.
@@ -14,8 +14,9 @@ The company Telegram bot becomes a working tool for the director and staff, like
 - **Chats.** A project can have any number of chats. You can come back to any of them a week or a month later and continue. The position is stored on the server and survives restarts.
 - **Continue from any point.** Reply to any assistant message and the conversation continues from that point. Replying to your own question asks it again. The previous continuation is kept as a separate branch, visible in the admin panel chat.
 - **Files and photos.** PDF, DOCX, XLSX, TXT, photos and albums, up to 20 MB (a Telegram limit). The file caption becomes the question. The assistant **sees photos as images**: diagrams, nameplates, switchboards, equipment, not just the text on them.
+- **Projects in the admin panel and the app.** The same projects and chats open in the admin panel chat (the «Projects» section in the sidebar) and in the Android app. To link the account to your staff record, click «Get code» and send the bot `/link CODE` (the code is valid for 10 minutes).
 
-Menu: «📁 Projects», «💬 Chats», «🆕 New chat». Commands: `/projects`, `/chats`, `/new`, `/project`, `/instructions`, `/staff`, `/cancel`.
+Menu: «📁 Projects», «💬 Chats», «🆕 New chat». Commands: `/projects`, `/chats`, `/new`, `/project`, `/instructions`, `/staff`, `/link`, `/cancel`.
 
 ## Access
 
@@ -30,6 +31,7 @@ python scripts/workroom.py list                       # bots and their state
 python scripts/workroom.py add <bot_id> <tg_id> Name --admin
 python scripts/workroom.py on <bot_id>                # the bot becomes internal
 python scripts/workroom.py off <bot_id>
+python scripts/workroom.py link <bot_id> <tg_id> <login>  # link an admin panel account to a staff member
 ```
 
 The bot picks up the change within 30 seconds, no restart needed. While the mode is on, the sales funnel, technical specs and news do not work in this bot.

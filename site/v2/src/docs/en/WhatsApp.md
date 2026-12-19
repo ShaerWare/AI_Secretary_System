@@ -1,5 +1,5 @@
 <!--
-source: 28c86a55bf9c
+source: 4e32f1c2eced
 name: WhatsApp Bots
 title: AI WhatsApp Bot: Cloud API or a Phone via QR — Sekretar24
 description: An AI WhatsApp bot for business: connect via Meta Cloud API or a regular phone by QR code, custom answer settings, quotes from the catalog approved by a manager.
@@ -26,9 +26,9 @@ The second option is [our own bridge](#self-hosted-provider--linking-a-phone-by-
 
 The system supports **several WhatsApp bots at the same time**. Each bot:
 - Runs as a **separate Python subprocess** (like Telegram bots)
-- Uses the **WhatsApp Cloud API** (Meta Business Platform)
-- Has its own LLM backend, persona and system prompt
-- Can have its own sales funnel (quiz, segments, agent prompts)
+- Uses the **WhatsApp Cloud API** (Meta Business Platform) or a self-hosted provider (phone via QR)
+- Has its own LLM backend, knowledge base and system prompt
+- Can turn on the Sekretar24 sales funnel (quiz, segments, FAQ) — off by default
 - Supports interactive messages (quick reply, list messages)
 - Is managed (start/stop/restart) from the admin panel
 
@@ -69,7 +69,9 @@ WHATSAPP_BRIDGE_CALLBACK_HOST=127.0.0.1    # where the bridge calls back with in
 3. On the phone: **Settings → Linked devices → Link a device**
 4. Point the camera at the QR code in the dialog
 
-The link status is shown in the same place: `Not started` → `Connecting…` → `Waiting for scan` → `Connected`. Credentials are saved on disk, so after a restart the bridge reconnects silently, without a new QR. The **"Unlink phone"** button erases the credentials — the next connection will require scanning again.
+Instead of the QR you can choose **"By phone number"**: enter the number with the country code, click **"Get code"**, and on the phone in "Link a device" choose "Link with phone number instead" and enter the 8-character code shown.
+
+The link status is shown in the same place: `Not started` → `Connecting…` → `Waiting for scan` (or `Waiting for the code`) → `Connected`. Credentials are saved on disk, so after a restart the bridge reconnects silently, without a new QR. The **"Unlink phone"** button erases the credentials — the next connection will require scanning again.
 
 ### How it differs from the Cloud API
 
@@ -78,7 +80,7 @@ The link status is shown in the same place: `Not started` → `Connecting…` �
 | Buttons and lists | Native interactive elements | **Emulated** with numbered text; a reply of "2" or the item's name is recognized automatically |
 | Templates, 24-hour window | Yes | No — the linked phone simply sends messages |
 | Group chats | — | Ignored, so the assistant does not jump into every group on the phone |
-| Voice messages and photos | Processed | Downloaded by the bridge but not yet wired into STT — the bot asks the user to type |
+| Voice messages and photos | Not processed yet | Downloaded by the bridge but not yet wired into STT — the bot asks the user to type (a photo caption is handled as text) |
 | Protocol status | Official | Unofficial (as with all QR providers) |
 
 The sales funnel, FAQ navigation and the LLM router work **the same way** on both providers: `BridgeClient` implements the same interface as the Cloud client.
@@ -88,6 +90,7 @@ The sales funnel, FAQ navigation and the LLM router work **the same way** on bot
 - **A separate SIM card for production.** The protocol is unofficial: a number that behaves like a mass sender can be banned. Keep the assistant reactive (it answers incoming messages), don't turn it into a broadcaster.
 - **One phone — one session.** If you open WhatsApp Web from the same account, our connection may be pushed out; the bridge detects this and stays off instead of taking the slot back.
 - **A volume for credentials is mandatory** in Docker, otherwise every restart = a new QR.
+- **Old messages get no reply.** After reconnecting, WhatsApp delivers the messages that piled up; the bot skips those older than 10 minutes (the threshold is `WHATSAPP_MAX_MESSAGE_AGE` in seconds, `0` turns it off).
 
 ### Bridge API
 
@@ -96,7 +99,7 @@ All routes except `/health` require the `X-Bridge-Token` header.
 | Method | Path | Purpose |
 |-------|------|-----------|
 | GET | `/health` | Liveness + state of all sessions |
-| POST | `/sessions/:id/start` | Open the socket, body `{webhook_url}` |
+| POST | `/sessions/:id/start` | Open the socket, body `{webhook_url, pairing_phone?}` (`pairing_phone` — link by code instead of QR) |
 | GET | `/sessions/:id` | State + QR (data URL, while linking is in progress) |
 | POST | `/sessions/:id/stop` | Close the socket, keep the credentials |
 | POST | `/sessions/:id/logout` | Unlink the phone and erase the credentials |
@@ -135,7 +138,7 @@ WhatsApp requires a public HTTPS URL for the webhook:
 
 ## Reply approval
 
-For any WhatsApp number you can enable a mode in which the assistant does not reply to the client on its own: replies pile up in a queue on the CRM page → **Approval** tab, and the client immediately gets only an auto-reply confirming receipt. In the **Monitoring** tab on the same page you can see whether the bot is running, whether the phone is online and whether there are unanswered dialogues. More: [[CRM]].
+For any WhatsApp number you can enable a mode in which the assistant does not reply to the client on its own: replies pile up in a queue on the CRM page → **Approval** tab, and the client immediately gets only an auto-reply confirming receipt. In the **Monitoring** tab on the same page you can see whether the bot is running, whether the phone is online and whether there are unanswered dialogues. The **Clients** tab shows client cards — what the assistant remembers about each number between conversations. More: [[CRM]].
 
 ## Bot list
 
@@ -181,9 +184,10 @@ The configuration is organized into tabs:
 
 | Parameter | Description |
 |----------|----------|
-| **LLM Backend** | `vllm`, `gemini` or `cloud:{provider_id}` |
+| **LLM Backend** | `vllm` or `cloud:{provider_id}` |
+| **Knowledge Base** | `All documents`, `Selected` (the checked collections) or `Disabled` |
 | **System Prompt** | Custom system prompt |
-| **LLM Params** | JSON with parameters: `temperature`, `max_tokens`, `top_p` |
+| **AI Secretary sales funnel** | Only for your own marketing numbers: a greeting with a product presentation, a quiz and an FAQ about the platform. Must be off for a client's bot (off by default) |
 
 ### TTS settings
 
@@ -207,12 +211,12 @@ With TTS enabled, the bot sends audio messages along with text replies.
 
 | Parameter | Description | Default |
 |----------|----------|--------------|
-| **Rate Limit Count** | Maximum messages per period | 5 |
-| **Rate Limit Hours** | Period in hours | 5 |
+| **Rate Limit Count** | Maximum messages per period | empty — no limit |
+| **Rate Limit Hours** | Period in hours | empty — no limit |
 
 ## Sales funnel
 
-The WhatsApp bot supports a full sales funnel, similar to Telegram:
+The WhatsApp bot supports a full sales funnel, similar to Telegram. It is turned on with the **"AI Secretary sales funnel"** checkbox in the bot settings; when the checkbox is off, greetings and all other messages go to the LLM:
 
 ### Interactive messages
 
@@ -315,7 +319,8 @@ Inside the subprocess:
 ```
 Incoming webhook → Signature verification (X-Hub-Signature-256)
   → Text message:
-    1. Greeting check (9 trigger words) → Welcome buttons
+    0. Manager command (for example, approving a quote) → reply without the assistant
+    1. Greeting check (9 trigger words) → Welcome buttons (only with the funnel on)
     2. funnel_state check (free input: custom_step_1, diy_gpu_custom)
     3. Fallback → LLM via the orchestrator API
   → Interactive reply:
@@ -350,12 +355,14 @@ Each WhatsApp bot stores its funnel data in a separate SQLite DB:
 | POST | `/admin/whatsapp/instances/{id}/restart` | Restart the bot |
 | GET | `/admin/whatsapp/instances/{id}/status` | Bot status |
 | GET | `/admin/whatsapp/instances/{id}/logs` | Last N log lines |
+| GET/POST | `/admin/whatsapp/instances/{id}/shares` | Shared access to the bot (view / edit) |
+| PUT/DELETE | `/admin/whatsapp/instances/{id}/shares/{user_id}` | Change / remove a user's access |
 
 ### Self-hosted provider: linking a phone
 
 | Method | Endpoint | Description |
 |-------|----------|----------|
-| POST | `/admin/whatsapp/instances/{id}/bridge/start` | Open a session, return the QR |
+| POST | `/admin/whatsapp/instances/{id}/bridge/start` | Open a session, return the QR (or a code if `pairing_phone` is passed in the body) |
 | GET | `/admin/whatsapp/instances/{id}/bridge/status` | Link state + QR |
 | POST | `/admin/whatsapp/instances/{id}/bridge/stop` | Close the socket, keep the credentials |
 | POST | `/admin/whatsapp/instances/{id}/bridge/logout` | Unlink the phone, erase the credentials |
@@ -372,7 +379,7 @@ These require `channels:edit` (except `status` — `channels:view`). If the brid
 ## RBAC
 
 - **Admin** — sees and manages all bots in the workspace
-- **User/Web** — only their own bots (`owner_id`)
+- **User/Web** — only their own bots (`owner_id`) and bots shared with them ("Share")
 - **Guest** — read only
 
 All CRUD endpoints and action endpoints (start/stop/restart/status/logs) are filtered by `workspace_id` from the JWT. System methods (`get_auto_start_instances`, `get_instance_with_token`) are not filtered — they work without a JWT context.
@@ -382,6 +389,7 @@ All CRUD endpoints and action endpoints (start/stop/restart/status/logs) are fil
 ```bash
 python scripts/migrate_whatsapp.py           # creates the whatsapp_instances table
 python scripts/migrate_whatsapp_provider.py  # adds provider / bridge_url / bridge_token
+python scripts/migrate_whatsapp_sales_funnel.py  # adds sales_funnel_enabled (funnel off)
 ```
 
 The second migration is idempotent and pins all existing instances to `provider='cloud'` — the transport under a running bot does not change.

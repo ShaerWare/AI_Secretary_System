@@ -1,5 +1,5 @@
 <!--
-source: 8b73613b6ac0
+source: a92d906e4ddd
 name: Data privacy
 title: Data Privacy with Cloud LLMs in an AI Secretary — Sekretar24
 description: What data leaves your infrastructure when Sekretar24 uses cloud LLMs, how RAG gradually exposes your knowledge base, and how to keep data private.
@@ -89,7 +89,7 @@ Each provider has its own policy:
 | Passwords and JWT tokens | No | Not included in prompts |
 | Voice data (TTS) | No* | TTS runs locally (XTTS/Piper), except when cloud TTS is used |
 
-### Local LLM (vLLM + Qwen/Llama/DeepSeek)
+### Local LLM (vLLM, llama.cpp, Strata + Qwen/Llama/DeepSeek)
 
 | Data | Sent? | Comment |
 |--------|-------------|-------------|
@@ -108,7 +108,7 @@ A special case: the bridge uses the Claude Code CLI, which **sends data to Anthr
 
 ### For maximum privacy
 
-1. **Use only local LLMs** (`LLM_BACKEND=vllm`) — data does not leave the server
+1. **Use only local LLMs** (`LLM_BACKEND=vllm` or a local llama.cpp / Strata provider) — data does not leave the server
 2. **Use local embeddings** (`DEPLOYMENT_MODE=full` + `sentence-transformers`) — even RAG semantic search does not go to the cloud
 3. **Use local TTS** (XTTS v2, Piper) — voice data stays with you
 4. **Disable cloud providers** — delete or deactivate the Cloud LLM providers
@@ -131,17 +131,22 @@ If you need cloud models for some tasks:
 - Enable **audit** to track all LLM requests
 - Carry out a **risk assessment** before connecting confidential datasets
 
+## Deleting personal data and consents
+
+- The public pages `/privacy-policy`, `/terms` and `/consent` (consent to personal data processing for the lead form) are in Russian, English via `?lang=en`. The personal data operator in `/consent` is set in `.env`: `LEGAL_OPERATOR_NAME`, `LEGAL_OPERATOR_ID`, `LEGAL_OPERATOR_ADDRESS`, `LEGAL_OPERATOR_EMAIL`, `LEGAL_OPERATOR_PHONE`, `LEGAL_OPERATOR_SITE`.
+- `POST /admin/legal/gdpr/delete` (permission `settings: manage`) deletes the data of an admin panel user (`user_id`) or of an external channel contact (`provider`: telegram / whatsapp / widget + `provider_uid`); it requires `"confirm": true`. Personal data is deleted in cascade, audit and payment records are anonymized; the operation is written to the [[Audit]] log as `gdpr_delete`.
+
 ## Summary
 
 | Mode | Privacy | Who sees the data |
 |-------|-------------------|------------------|
-| **Local LLM** (vLLM) | Full | Only you |
+| **Local LLM** (vLLM, llama.cpp, Strata) | Full | Only you |
 | **Local LLM + local embeddings** | Maximum | Only you |
 | **Cloud LLM without RAG** | Partial | The provider sees prompts and dialogues |
 | **Cloud LLM + RAG** | Minimal | The provider gradually gets the whole knowledge base |
 | **Claude Code Bridge** | Partial | Anthropic sees all requests through the CLI |
 
-**True privacy is possible only with fully local models.** If your data is a competitive advantage (unique product databases, know-how, client base), use `DEPLOYMENT_MODE=full` with `LLM_BACKEND=vllm` and local embeddings.
+**True privacy is possible only with fully local models.** If your data is a competitive advantage (unique product databases, know-how, client base), use `DEPLOYMENT_MODE=full` with a local model (`LLM_BACKEND=vllm` or a llama.cpp / Strata provider) and local embeddings.
 
 ---
 

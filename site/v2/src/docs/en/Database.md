@@ -1,5 +1,5 @@
 <!--
-source: 570a6f61ecb6
+source: e0bc44b8ac60
 name: Database
 description: How Sekretar24 stores data in SQLite: three database files, WAL mode and PRAGMA settings, SQLITE_BUSY retries, Unit of Work, models and migrations.
 -->
@@ -78,15 +78,16 @@ SQLite WAL mode with `busy_timeout=5000` handles most concurrent writes automati
 | Logging | WARNING on every retry, ERROR when exhausted |
 | Metric | `busy_retry_count` in `/health` |
 
-The decorator is applied to **all 16 write methods** in `db/integration.py`:
+The decorator is applied to the write methods of domain services (`modules/*/service.py`), including:
 
-- `AsyncChatManager` — 10 methods (create/update/delete session, add/edit/delete message, branch, switch)
-- `AsyncTelegramSessionManager.set_session`
-- `AsyncAuditLogger.log`
-- `AsyncPaymentManager.log_payment`
-- `AsyncUserSessionManager` — 3 methods (create, revoke, cleanup)
+- `ChatService` — 11 methods (create/update/delete session, bulk delete, add/edit/delete message, branch, switch, rename branch)
+- `TelegramSessionService.set_session`
+- `AuditService.log`
+- `PaymentService.log_payment`
+- `UserSessionService` — 4 methods (create, revoke by jti, revoke by user-agent, cleanup)
+- as well as the services for the outbound message queue, quotes, the workroom, client cards and procurement
 
-Each manager method is a full transaction (`async with AsyncSessionLocal(): ... commit()`), so a retry automatically gets a fresh session.
+Each service method is a full transaction (`async with AsyncSessionLocal(): ... commit()`), so a retry automatically gets a fresh session.
 
 ## Health Check
 
@@ -136,7 +137,7 @@ SQLite does not return disk space after deletions. `VACUUM` rebuilds the DB file
 
 ## Unit of Work (transactions)
 
-The main DB uses the **Unit of Work** pattern: repositories **only** call `flush()` (send SQL to the DB without committing), and the **commit** is done by the calling code — a manager (`db/integration.py`), a router or a service.
+The main DB uses the **Unit of Work** pattern: repositories **only** call `flush()` (send SQL to the DB without committing), and the **commit** is done by the calling code — a domain service (`modules/*/service.py`) or a router.
 
 ```
 ┌──────────────────────────────────────────┐
@@ -161,8 +162,8 @@ The main DB uses the **Unit of Work** pattern: repositories **only** call `flush
 |------|-----------|------------|---------------|
 | **Repositories** (`db/repositories/`) | Yes | No | No |
 | **BaseRepository** (`create`, `update`, `delete`) | Yes (automatically) | No | No |
-| **Managers** (`db/integration.py`) | No | Yes (after all operations) | No (handled by the session context) |
-| **Routers** (`app/routers/`) | No | Yes (write blocks with `AsyncSessionLocal`) | No |
+| **Domain services** (`modules/*/service.py`) | No | Yes (after all operations) | No (handled by the session context) |
+| **Routers** (`modules/*/router*.py`) | No | Yes (write blocks with `AsyncSessionLocal`) | No |
 | **`get_async_session()`** (FastAPI DI) | No | Yes (automatically on success) | Yes (on exception) |
 | **`get_session_context()`** | No | Yes (automatically on success) | Yes (on exception) |
 
@@ -175,7 +176,7 @@ async def create(self, entity):
     await self.session.flush()  # SQL INSERT, but not committed
     return entity
 
-# db/integration.py — commit in the manager
+# modules/core/service.py — commit in the domain service
 async def create_user(self, ...):
     async with AsyncSessionLocal() as session:
         repo = UserRepository(session)
@@ -201,17 +202,18 @@ async with AsyncSessionLocal() as session:
 
 ## Models
 
-53 SQLAlchemy models are split across 16 domain files `modules/{domain}/models.py`. `Base` is defined in `db/database.py`. `db/models.py` is a re-export facade for backward compatibility.
+70 SQLAlchemy models are split across 23 domain files `modules/{domain}/models.py`. `Base` is defined in `db/database.py`. `db/models.py` is a re-export facade for backward compatibility.
 
 | Domain | File | Models |
 |-------|------|--------|
 | core | `modules/core/models.py` | User, UserIdentity, UserSession, Role, RolePermission, Workspace, WorkspaceMember, WorkspaceInvite, SystemConfig |
-| chat | `modules/chat/models.py` | ChatSession, ChatMessage, ChatSessionShare, ResourceShare |
+| chat | `modules/chat/models.py` | ChatSession, ChatSessionPrompt, ChatMessage, ChatSessionShare, ResourceShare |
 | telegram | `modules/channels/telegram/models.py` | BotInstance, TelegramSession + 13 Bot* models |
 | whatsapp | `modules/channels/whatsapp/models.py` | WhatsAppInstance |
 | widget | `modules/channels/widget/models.py` | WidgetInstance |
+| mobile | `modules/channels/mobile/models.py` | MobileAppInstance, MobilePushToken |
 | llm | `modules/llm/models.py` | CloudLLMProvider, LLMPreset |
-| knowledge | `modules/knowledge/models.py` | KnowledgeCollection, KnowledgeDocument, FAQEntry, GitHubRepoProject |
+| knowledge | `modules/knowledge/models.py` | KnowledgeCollection, KnowledgeDocument, FAQEntry, GitHubRepoProject, RSSFeed, RSSFeedItem, GoogleDriveProject |
 | speech | `modules/speech/models.py` | TTSPreset |
 | monitoring | `modules/monitoring/models.py` | AuditLog, UsageLog, UsageLimits |
 | crm | `modules/crm/models.py` | AmoCRMConfig, AmoCRMSyncLog |
@@ -221,6 +223,12 @@ async with AsyncSessionLocal() as session:
 | sales | `modules/sales/models.py` | PaymentLog |
 | admin | `modules/admin/models.py` | UserConsent |
 | telephony | `modules/telephony/models.py` | GSMCallLog, GSMSMSLog |
+| google | `modules/google/models.py` | GoogleOAuthToken |
+| outbound | `modules/outbound/models.py` | OutboundMessage |
+| kp | `modules/kp/models.py` | KpQuote, KpTimerRule, KpEvent |
+| clients | `modules/clients/models.py` | ClientProfile |
+| procurement | `modules/procurement/models.py` | ProductOffer |
+| workroom | `modules/workroom/models.py` | WorkProject, WorkProjectChat, WorkUserState, WorkMessageLink |
 
 ### Adding a new model
 
@@ -300,7 +308,7 @@ sqlite3 data/secretary.db "PRAGMA foreign_key_check;"
 
 ## Tests
 
-65 tests in `tests/unit/`:
+About 580 tests in `tests/unit/`:
 
 ```bash
 pytest tests/unit/ -v -o asyncio_mode=auto

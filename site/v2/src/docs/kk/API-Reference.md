@@ -1,5 +1,5 @@
 <!--
-source: d2a21af894f1
+source: c92b3e8ddd2a
 name: API анықтамалығы
 title: ЖИ-хатшының REST API: мысалдары бар анықтамалық — Секретарь24
 description: Секретарь24 REST API бойынша толық құжаттама: аутентификация, OpenAI-үйлесімді эндпоинттер, TTS, STT, чат, RBAC, сұрау және жауап мысалдары.
@@ -57,6 +57,10 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 | GET | `/admin/auth/sessions` | Ағымдағы пайдаланушының белсенді сессиялар тізімі |
 | DELETE | `/admin/auth/sessions/{jti}` | Нақты сессияны кері қайтару |
 | GET | `/admin/auth/permissions` | Ағымдағы пайдаланушының тиімді құқықтары |
+| GET | `/admin/auth/signup/config` | Жария: өздігінен тіркелу ашық па (`SELF_SIGNUP_ENABLED`) |
+| POST | `/admin/auth/signup/challenge` | Жария: тіркелу және қалпына келтіру формаларына арналған proof-of-work тапсырмасы |
+| POST | `/admin/auth/register` | Жария: тіркелу (логин + құпиясөз), JWT мен қалпына келтіруге арналған 12 сөзді қайтарады |
+| POST | `/admin/auth/recover` | Жария: қалпына келтірудің 12 сөзі бойынша жаңа құпиясөз, JWT мен логинді қайтарады |
 
 ### Сессияларды басқару
 
@@ -98,7 +102,7 @@ Authorization: Bearer <token>
 
 #### Құпиясөзді ауыстыру (жаңартылған әрекет)
 
-`settings:edit` қажет. Rate-limit: `RATE_LIMIT_AUTH` (әдепкі `10/minute`).
+Қонақ аккаунтынан басқа кез келген кірген пайдаланушыға қолжетімді. Rate-limit: `RATE_LIMIT_AUTH` (әдепкі `10/minute`).
 
 ```bash
 POST /admin/auth/change-password
@@ -147,13 +151,13 @@ Authorization: Bearer <token>
       "id": "anna-secretary-vllm",
       "object": "model",
       "created": 1234567890,
-      "owned_by": "system"
+      "owned_by": "ai-secretary"
     },
     {
       "id": "marina-secretary-gemini",
       "object": "model",
       "created": 1234567890,
-      "owned_by": "system"
+      "owned_by": "ai-secretary"
     }
   ]
 }
@@ -489,6 +493,7 @@ Content-Type: application/json
 |-------|----------|----------|
 | GET | `/privacy-policy?lang=ru` | Құпиялылық саясаты беті (HTML) |
 | GET | `/terms?lang=ru` | Пайдалану шарттары беті (HTML) |
+| GET | `/consent?lang=ru` | Лендингтегі өтінім формасы үшін дербес деректерді өңдеуге келісім (HTML) |
 | GET | `/consent-types` | Келісім түрлерінің тізімі |
 | POST | `/legal/consents/grant` | Келісім беру (user_id, user_type, consent_type) |
 | POST | `/legal/consents/grant-bulk` | Бірнеше келісім беру (consent_types[]) |
@@ -600,7 +605,7 @@ data: [DONE]\n\n
 | `GET /admin/monitor/gpu/stream` | `system:view` | GPU метрикалары (SSE) |
 | `GET /admin/logs/stream/{logfile}` | `system:view` | Логтар стримингі |
 | `GET /admin/finetune/train/log` | `system:view` | Оқыту логының стримингі |
-| `POST /admin/chat/stream` | `chat:edit` | Чат стримингі (жеке flow) |
+| `POST /admin/chat/sessions/{id}/stream` | `chat:edit` | Чат стримингі (жеке flow) |
 
 ### Webhooks
 
@@ -612,6 +617,8 @@ data: [DONE]\n\n
 - `/webhooks/amocrm` — amoCRM webhook
 - `/webhooks/yoomoney` — YooMoney төлемдері
 - `/webhooks/github` — GitHub PR events + Issues (kanban sync)
+- `/webhooks/github/release` — GitHub release events (мобильді қосымшаға жаңа нұсқа туралы хабарлау)
+- `/webhooks/pim` — PIM-нен КҰ оқиғалары (`ARGS_PIM_WEBHOOK_SECRET` құпиясы)
 
 ## Security Headers
 
@@ -619,7 +626,7 @@ data: [DONE]\n\n
 
 | Тақырып | Мәні | Мақсаты |
 |-----------|----------|------------|
-| `Content-Security-Policy` | `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'` | Скрипттердің XSS-инъекцияларын бұғаттайды (PR #422) |
+| `Content-Security-Policy` | `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self'; media-src 'self' blob:; frame-ancestors 'none'; object-src 'none'; base-uri 'self'` | Скрипттердің XSS-инъекцияларын бұғаттайды (PR #422) |
 | `X-Content-Type-Options` | `nosniff` | MIME-sniffing бұғаттайды |
 | `X-Frame-Options` | `DENY` | Clickjacking-тің алдын алады |
 | `X-XSS-Protection` | `1; mode=block` | Legacy XSS қорғанысы |
@@ -655,10 +662,11 @@ data: [DONE]\n\n
 | **user** | operator (edit) | Өз ресурстарын Read + Write | Әкімші панеліне толық қолжетімділік |
 | **web** | operator (edit) | user сияқты, бірақ жеңілдетілген UI | Жасырылған: Dashboard, Services, vLLM, Models |
 | **guest** | viewer (view) | Read-only (demo) | Тек қарау, өзгертусіз |
+| **member** | member (`chat:edit`) | Тек чат | Өздігінен тіркелген аккаунттар |
 
 ### Динамикалық RBAC рөлдері
 
-Құқықтар матрицасы: 16 модуль × 3 деңгей (view/edit/manage). Legacy рөлдер `get_role_for_legacy()` арқылы RBAC-қа автоматты түрде сәйкестендіріледі.
+Құқықтар матрицасы: 16 модуль × 3 деңгей (view/edit/manage). Legacy рөлдер іске қосу кезінде RBAC-қа автоматты түрде сәйкестендіріледі (`modules/core/startup.py` ішіндегі `seed_default_workspace()`).
 
 Толығырақ: [[RBAC]]
 

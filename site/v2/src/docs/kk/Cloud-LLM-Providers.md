@@ -1,5 +1,5 @@
 <!--
-source: 94fc53c2b203
+source: 9d8ff6bbf946
 name: Бұлттық тілдік модельдер
 title: Бұлттық LLM: OpenRouter, Claude, Gemini, GPT, DeepSeek — Секретарь24
 description: ЖИ-хатшыға арналған бұлттық модельдер: тегін модельдері бар OpenRouter, Claude, Gemini, OpenAI, DeepSeek, Kimi. Қосу, модельдер және автоматты fallback.
@@ -74,7 +74,7 @@ venv/bin/python scripts/seed_openrouter_provider.py
 
 Сидерден кейін мыналар қалады:
 1. [openrouter.ai](https://openrouter.ai) сайтында тіркеліп, API key алу
-2. `/admin/llm` әкімші панелінде кілтті `openrouter-default` провайдеріне қойып, қосу
+2. Әкімші панелінің LLM бөлімінде кілтті `openrouter-default` провайдеріне қойып, қосу
 3. Қосымша — оны default ету немесе Telegram-боттарда / виджеттерде `llm_backend = cloud:openrouter-default` арқылы таңдау
 
 ### Қолмен баптау (сидерсіз)
@@ -85,7 +85,7 @@ venv/bin/python scripts/seed_openrouter_provider.py
    - Түрі: OpenRouter
    - API Key: сіздің кілтіңіз
    - Модель: тізбектегі біріншісі
-   - `config` JSON-ына қажетті ретпен `"fallback_models": [...]` қосыңыз
+   - Формада тізбекке арналған өріс жоқ: қажетті ретпен `"fallback_models": [...]` API арқылы `config` ішінде беріледі (`PUT /admin/llm/providers/{id}`)
 
 ## Google Gemini
 

@@ -26,7 +26,7 @@
 <meta property="og:locale:alternate" content="ru_RU">
 <meta property="og:locale:alternate" content="kk_KZ">
 <meta property="article:published_time" content="2026-02-11">
-<meta property="article:modified_time" content="2026-02-25">
+<meta property="article:modified_time" content="2026-12-19">
 <meta property="article:section" content="Reference">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="AI Secretary REST API: Reference with Examples — Sekretar24">
@@ -46,7 +46,7 @@
    "url": "https://ai-sekretar24.ru/en/docs/api-reference/",
    "mainEntityOfPage": "https://ai-sekretar24.ru/en/docs/api-reference/",
    "datePublished": "2026-02-11",
-   "dateModified": "2026-02-25",
+   "dateModified": "2026-12-19",
    "image": "https://ai-sekretar24.ru/og-image-en.png",
    "author": {
     "@id": "https://ai-sekretar24.ru/#org"
@@ -443,7 +443,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
   <a href="/en/docs/" aria-current="page">Docs</a>
   <div class="cta"><a class="btn" href="/admin/#/login">Log in</a><a class="btn p" href="/admin/#/demo">Admin demo</a></div>
 </div></nav>
-<main class="docs" lang="en"><nav class="side" aria-label="Docs sections"><details><summary>Docs sections</summary><div><b>Getting started</b><a href="/en/docs/">Overview</a><a href="/en/docs/architecture/">System architecture</a><a href="/en/docs/landing-site/">Landing site: structure and build</a><b>Monitoring</b><a href="/en/docs/dashboard/">Dashboard</a><a href="/en/docs/monitoring/">Server monitoring</a><a href="/en/docs/services/">System Services</a><a href="/en/docs/audit/">Audit Log</a><a href="/en/docs/usage/">Usage and limits</a><b>AI and models</b><a href="/en/docs/llm/">Language Models</a><a href="/en/docs/tts/">Speech Synthesis and Voices</a><a href="/en/docs/models/">Local models</a><a href="/en/docs/finetune/">Model fine-tuning (LoRA)</a><a href="/en/docs/personas/">Assistant Personas</a><a href="/en/docs/prompts/">System Prompts</a><b>Channels</b><a href="/en/docs/chat/">Chats with Assistants</a><a href="/en/docs/chat-sharing/">Chat sharing</a><a href="/en/docs/telegram/">Telegram Bots</a><a href="/en/docs/workroom/">Telegram workspace</a><a href="/en/docs/whatsapp/">WhatsApp Bots</a><a href="/en/docs/widget/">Website Chat Widget</a><a href="/en/docs/mobile-app/">Mobile app</a><a href="/en/docs/gsm/">GSM Telephony</a><b>Business</b><a href="/en/docs/kp/">Quotes from client chats</a><a href="/en/docs/faq/">Quick Answers (FAQ)</a><a href="/en/docs/sales/">Telegram Sales Funnel</a><a href="/en/docs/crm/">CRM and amoCRM</a><a href="/en/docs/woocommerce/">WooCommerce Integration</a><a href="/en/docs/product-search/">Unified Product Search</a><a href="/en/docs/payments/">Accepting payments in bots</a><a href="/en/docs/kanban/">Kanban Task Board</a><b>System</b><a href="/en/docs/users/">Users and invitations</a><a href="/en/docs/settings/">Settings</a><a href="/en/docs/backup/">Backup and Settings Transfer</a><a href="/en/docs/wiki-rag/">Knowledge Base (RAG)</a><a href="/en/docs/deployment-profiles/">Deployment profiles</a><a href="/en/docs/internet-access/">Internet access</a><b>Integrations</b><a href="/en/docs/cloud-llm-providers/">Cloud language models</a><a href="/en/docs/claude-code/">Claude Code in the admin panel</a><a href="/en/docs/vector-search/">Vector Search</a><a href="/en/docs/vless-proxy/">VLESS Proxy for Gemini</a><b>Security</b><a href="/en/docs/registration/">Registration and Access Recovery</a><a href="/en/docs/data-privacy/">Data privacy</a><a href="/en/docs/rbac/">Roles and Access Rights</a><b>Reference</b><a href="/en/docs/installation/">Installing Sekretar24</a><a href="/en/docs/cloud-ai-training/">Cloud AI: dataset and training</a><a href="/en/docs/response-pipeline/">How the assistant builds an answer</a><a href="/en/docs/api-reference/" aria-current="page">API reference</a><a href="/en/docs/troubleshooting/">Troubleshooting</a><b>More</b><a href="/en/docs/agentic-rag/">Agentic Knowledge Base Search</a><a href="/en/docs/database/">Database</a><a href="/en/docs/tasks/">Tasks: Kanban and Gantt Chart</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/en/">Sekretar24</a> › <a href="/en/docs/">Docs</a> › <span>API reference</span></div><h1>API reference</h1><p class="upd">Updated 25.02.2026</p><div class="prose"><p>Full REST API documentation for Sekretar24 with request and response examples.</p>
+<main class="docs" lang="en"><nav class="side" aria-label="Docs sections"><details><summary>Docs sections</summary><div><b>Getting started</b><a href="/en/docs/">Overview</a><a href="/en/docs/architecture/">System architecture</a><a href="/en/docs/landing-site/">Landing site: structure and build</a><b>Monitoring</b><a href="/en/docs/dashboard/">Dashboard</a><a href="/en/docs/monitoring/">Server monitoring</a><a href="/en/docs/services/">System Services</a><a href="/en/docs/audit/">Audit Log</a><a href="/en/docs/usage/">Usage and limits</a><b>AI and models</b><a href="/en/docs/llm/">Language Models</a><a href="/en/docs/tts/">Speech Synthesis and Voices</a><a href="/en/docs/models/">Local models</a><a href="/en/docs/finetune/">Model fine-tuning (LoRA)</a><a href="/en/docs/personas/">Assistant Personas</a><a href="/en/docs/prompts/">System Prompts</a><b>Channels</b><a href="/en/docs/chat/">Chats with Assistants</a><a href="/en/docs/chat-sharing/">Chat sharing</a><a href="/en/docs/telegram/">Telegram Bots</a><a href="/en/docs/workroom/">Telegram workspace</a><a href="/en/docs/whatsapp/">WhatsApp Bots</a><a href="/en/docs/widget/">Website Chat Widget</a><a href="/en/docs/mobile-app/">Mobile app</a><a href="/en/docs/gsm/">GSM Telephony</a><b>Business</b><a href="/en/docs/kp/">Quotes from client chats</a><a href="/en/docs/faq/">Quick Answers (FAQ)</a><a href="/en/docs/sales/">Telegram Sales Funnel</a><a href="/en/docs/crm/">CRM and amoCRM</a><a href="/en/docs/woocommerce/">WooCommerce Integration</a><a href="/en/docs/product-search/">Unified Product Search</a><a href="/en/docs/payments/">Accepting payments in bots</a><a href="/en/docs/kanban/">Kanban Task Board</a><a href="/en/docs/tasks/">Tasks: Kanban and Gantt Chart</a><b>System</b><a href="/en/docs/users/">Users and invitations</a><a href="/en/docs/settings/">Settings</a><a href="/en/docs/backup/">Backup and Settings Transfer</a><a href="/en/docs/wiki-rag/">Knowledge Base (RAG)</a><a href="/en/docs/agentic-rag/">Agentic Knowledge Base Search</a><a href="/en/docs/deployment-profiles/">Deployment profiles</a><a href="/en/docs/internet-access/">Internet access</a><b>Integrations</b><a href="/en/docs/cloud-llm-providers/">Cloud language models</a><a href="/en/docs/claude-code/">Claude Code in the admin panel</a><a href="/en/docs/vector-search/">Vector Search</a><a href="/en/docs/vless-proxy/">VLESS Proxy for Gemini</a><b>Security</b><a href="/en/docs/registration/">Registration and Access Recovery</a><a href="/en/docs/data-privacy/">Data privacy</a><a href="/en/docs/rbac/">Roles and Access Rights</a><b>Reference</b><a href="/en/docs/installation/">Installing Sekretar24</a><a href="/en/docs/cloud-ai-training/">Cloud AI: dataset and training</a><a href="/en/docs/response-pipeline/">How the assistant builds an answer</a><a href="/en/docs/api-reference/" aria-current="page">API reference</a><a href="/en/docs/database/">Database</a><a href="/en/docs/troubleshooting/">Troubleshooting</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/en/">Sekretar24</a> › <a href="/en/docs/">Docs</a> › <span>API reference</span></div><h1>API reference</h1><p class="upd">Updated 19.12.2026</p><div class="prose"><p>Full REST API documentation for Sekretar24 with request and response examples.</p>
 <h2 id="authentication">Authentication</h2>
 <h3 id="getting-a-token">Getting a token</h3>
 <pre><code class="language-bash">POST /admin/auth/login
@@ -523,6 +523,26 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 <td><code>/admin/auth/permissions</code></td>
 <td>Effective permissions of the current user</td>
 </tr>
+<tr>
+<td>GET</td>
+<td><code>/admin/auth/signup/config</code></td>
+<td>Public: whether self-registration is open (<code>SELF_SIGNUP_ENABLED</code>)</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/admin/auth/signup/challenge</code></td>
+<td>Public: proof-of-work challenge for the registration and recovery forms</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/admin/auth/register</code></td>
+<td>Public: registration (login + password), returns a JWT and 12 recovery words</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/admin/auth/recover</code></td>
+<td>Public: a new password using the 12 recovery words, returns a JWT and the login</td>
+</tr>
 </tbody>
 </table></div>
 <h3 id="session-management">Session management</h3>
@@ -554,7 +574,7 @@ Authorization: Bearer &lt;token&gt;
 </ul>
 <p><strong>Response:</strong> <code>{"message": "Session revoked"}</code></p>
 <h4 id="changing-the-password-updated-behavior">Changing the password (updated behavior)</h4>
-<p>Requires <code>settings:edit</code>. Rate limit: <code>RATE_LIMIT_AUTH</code> (default <code>10/minute</code>).</p>
+<p>Available to any signed-in user except the guest account. Rate limit: <code>RATE_LIMIT_AUTH</code> (default <code>10/minute</code>).</p>
 <pre><code class="language-bash">POST /admin/auth/change-password
 Authorization: Bearer &lt;token&gt;
 Content-Type: application/json
@@ -592,13 +612,13 @@ Authorization: Bearer &lt;token&gt;
       &quot;id&quot;: &quot;anna-secretary-vllm&quot;,
       &quot;object&quot;: &quot;model&quot;,
       &quot;created&quot;: 1234567890,
-      &quot;owned_by&quot;: &quot;system&quot;
+      &quot;owned_by&quot;: &quot;ai-secretary&quot;
     },
     {
       &quot;id&quot;: &quot;marina-secretary-gemini&quot;,
       &quot;object&quot;: &quot;model&quot;,
       &quot;created&quot;: 1234567890,
-      &quot;owned_by&quot;: &quot;system&quot;
+      &quot;owned_by&quot;: &quot;ai-secretary&quot;
     }
   ]
 }
@@ -988,6 +1008,11 @@ Content-Type: application/json
 </tr>
 <tr>
 <td>GET</td>
+<td><code>/consent?lang=ru</code></td>
+<td>Consent to personal data processing for the landing page request form (HTML)</td>
+</tr>
+<tr>
+<td>GET</td>
 <td><code>/consent-types</code></td>
 <td>List of consent types</td>
 </tr>
@@ -1207,7 +1232,7 @@ data: [DONE]\n\n
 <td>Training log streaming</td>
 </tr>
 <tr>
-<td><code>POST /admin/chat/stream</code></td>
+<td><code>POST /admin/chat/sessions/{id}/stream</code></td>
 <td><code>chat:edit</code></td>
 <td>Chat streaming (separate flow)</td>
 </tr>
@@ -1235,6 +1260,8 @@ data: [DONE]\n\n
 <li><code>/webhooks/amocrm</code> — amoCRM webhook</li>
 <li><code>/webhooks/yoomoney</code> — YooMoney payments</li>
 <li><code>/webhooks/github</code> — GitHub PR events + Issues (kanban sync)</li>
+<li><code>/webhooks/github/release</code> — GitHub release events (notifying the mobile app about a new version)</li>
+<li><code>/webhooks/pim</code> — quote events from the PIM (secret <code>ARGS_PIM_WEBHOOK_SECRET</code>)</li>
 </ul>
 <h2 id="security-headers">Security Headers</h2>
 <p>The <code>SecurityHeadersMiddleware</code> middleware (<code>app/security_headers.py</code>) adds protective headers to all HTTP responses.</p>
@@ -1249,7 +1276,7 @@ data: [DONE]\n\n
 <tbody>
 <tr>
 <td><code>Content-Security-Policy</code></td>
-<td><code>default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'</code></td>
+<td><code>default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self'; media-src 'self' blob:; frame-ancestors 'none'; object-src 'none'; base-uri 'self'</code></td>
 <td>Blocks XSS script injection (PR #422)</td>
 </tr>
 <tr>
@@ -1351,10 +1378,16 @@ data: [DONE]\n\n
 <td>Read-only (demo)</td>
 <td>View only, no changes</td>
 </tr>
+<tr>
+<td><strong>member</strong></td>
+<td>member (<code>chat:edit</code>)</td>
+<td>Chat only</td>
+<td>Self-registered accounts</td>
+</tr>
 </tbody>
 </table></div>
 <h3 id="dynamic-rbac-roles">Dynamic RBAC roles</h3>
-<p>Permission matrix: 16 modules × 3 levels (view/edit/manage). Legacy roles are automatically mapped to RBAC via <code>get_role_for_legacy()</code>.</p>
+<p>Permission matrix: 16 modules × 3 levels (view/edit/manage). Legacy roles are automatically mapped to RBAC at startup (<code>seed_default_workspace()</code> in <code>modules/core/startup.py</code>).</p>
 <p>More: <a href="/en/docs/rbac/">Roles and Access Rights</a></p>
 <h3 id="rbac-endpoints">RBAC endpoints</h3>
 <h4 id="current-users-permissions">Current user's permissions</h4>
@@ -1667,7 +1700,7 @@ response = requests.get(&quot;http://localhost:8002/v1/models&quot;, headers=hea
 print(response.json())
 </code></pre>
 <hr />
-<p>← <a href="/en/docs/personas/">Assistant Personas</a> | <a href="/en/docs/troubleshooting/">Troubleshooting</a> →</p></div><nav class="pn" aria-label="Adjacent pages"><a href="/en/docs/response-pipeline/"><small>← Previous</small>How the assistant builds an answer</a><a class="nx" href="/en/docs/troubleshooting/"><small>Next →</small>Troubleshooting</a></nav><aside class="dcta">
+<p>← <a href="/en/docs/personas/">Assistant Personas</a> | <a href="/en/docs/troubleshooting/">Troubleshooting</a> →</p></div><nav class="pn" aria-label="Adjacent pages"><a href="/en/docs/response-pipeline/"><small>← Previous</small>How the assistant builds an answer</a><a class="nx" href="/en/docs/database/"><small>Next →</small>Database</a></nav><aside class="dcta">
   <h2>Try Sekretar24</h2>
   <p>Open a working admin panel with sample data, no sign-up needed, or order installation on your server within one working day.</p>
   <div class="cta"><a class="btn p" href="/admin/#/demo">Admin demo</a><a class="btn" href="/en/#lead">Setup for 5,000 ₽</a></div>

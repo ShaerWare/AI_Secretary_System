@@ -26,7 +26,7 @@
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:locale:alternate" content="kk_KZ">
 <meta property="article:published_time" content="2026-03-20">
-<meta property="article:modified_time" content="2026-03-23">
+<meta property="article:modified_time" content="2026-12-19">
 <meta property="article:section" content="Интеграции">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Векторный поиск — документация Секретарь24">
@@ -46,7 +46,7 @@
    "url": "https://ai-sekretar24.ru/docs/vector-search/",
    "mainEntityOfPage": "https://ai-sekretar24.ru/docs/vector-search/",
    "datePublished": "2026-03-20",
-   "dateModified": "2026-03-23",
+   "dateModified": "2026-12-19",
    "image": "https://ai-sekretar24.ru/og-image.png",
    "author": {
     "@id": "https://ai-sekretar24.ru/#org"
@@ -443,7 +443,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
   <a href="/docs/" aria-current="page">Документация</a>
   <div class="cta"><a class="btn" href="/admin/#/login">Войти</a><a class="btn p" href="/admin/#/demo">Демо админки</a></div>
 </div></nav>
-<main class="docs" lang="ru"><nav class="side" aria-label="Разделы документации"><details><summary>Разделы документации</summary><div><b>Главная</b><a href="/docs/">Обзор</a><a href="/docs/architecture/">Архитектура системы</a><a href="/docs/landing-site/">Лендинг: устройство и сборка</a><b>Мониторинг</b><a href="/docs/dashboard/">Главная панель</a><a href="/docs/monitoring/">Мониторинг сервера</a><a href="/docs/services/">Сервисы системы</a><a href="/docs/audit/">Журнал аудита</a><a href="/docs/usage/">Статистика и лимиты</a><b>ИИ и модели</b><a href="/docs/llm/">Языковые модели</a><a href="/docs/tts/">Синтез речи и голоса</a><a href="/docs/models/">Локальные модели</a><a href="/docs/finetune/">Дообучение моделей (LoRA)</a><a href="/docs/personas/">Персоны ассистента</a><a href="/docs/prompts/">Системные промпты</a><b>Каналы</b><a href="/docs/chat/">Чаты с ассистентами</a><a href="/docs/chat-sharing/">Совместный доступ к чатам</a><a href="/docs/telegram/">Telegram-боты</a><a href="/docs/workroom/">Рабочее пространство в Telegram</a><a href="/docs/whatsapp/">WhatsApp-боты</a><a href="/docs/widget/">Чат-виджет для сайта</a><a href="/docs/mobile-app/">Мобильное приложение</a><a href="/docs/gsm/">GSM-телефония</a><b>Бизнес</b><a href="/docs/kp/">КП — коммерческие предложения из переписки</a><a href="/docs/faq/">Быстрые ответы (FAQ)</a><a href="/docs/sales/">Воронка продаж в Telegram</a><a href="/docs/crm/">CRM и amoCRM</a><a href="/docs/woocommerce/">Интеграция с WooCommerce</a><a href="/docs/product-search/">Единый поиск товара</a><a href="/docs/payments/">Приём платежей в ботах</a><a href="/docs/kanban/">Канбан-доска задач</a><b>Система</b><a href="/docs/users/">Пользователи и приглашения</a><a href="/docs/settings/">Настройки</a><a href="/docs/backup/">Резервное копирование и перенос настроек</a><a href="/docs/wiki-rag/">База знаний (RAG)</a><a href="/docs/deployment-profiles/">Профили развёртывания</a><a href="/docs/internet-access/">Доступ из интернета (секретарь на своём компьютере)</a><b>Интеграции</b><a href="/docs/cloud-llm-providers/">Облачные языковые модели</a><a href="/docs/claude-code/">Claude Code в админке</a><a href="/docs/vector-search/" aria-current="page">Векторный поиск</a><a href="/docs/vless-proxy/">Прокси VLESS для Gemini</a><b>Безопасность</b><a href="/docs/registration/">Регистрация и восстановление доступа</a><a href="/docs/data-privacy/">Конфиденциальность данных</a><a href="/docs/rbac/">Роли и права доступа</a><b>Справка</b><a href="/docs/installation/">Установка Секретарь24</a><a href="/docs/cloud-ai-training/">Облачный ИИ: датасет и обучение</a><a href="/docs/response-pipeline/">Как ассистент формирует ответ</a><a href="/docs/api-reference/">Справочник API</a><a href="/docs/troubleshooting/">Решение проблем</a><b>Ещё</b><a href="/docs/agentic-rag/">Агентный поиск по базе знаний</a><a href="/docs/database/">База данных</a><a href="/docs/tasks/">Задачи: канбан и диаграмма Ганта</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/">Секретарь24</a> › <a href="/docs/">Документация</a> › <span>Векторный поиск</span></div><h1>Векторный поиск</h1><p class="upd">Обновлено 23.03.2026</p><div class="prose"><p>Микросервис семантического поиска по текстовым документам. Работает полностью локально — без внешних API.</p>
+<main class="docs" lang="ru"><nav class="side" aria-label="Разделы документации"><details><summary>Разделы документации</summary><div><b>Главная</b><a href="/docs/">Обзор</a><a href="/docs/architecture/">Архитектура системы</a><a href="/docs/landing-site/">Лендинг: устройство и сборка</a><b>Мониторинг</b><a href="/docs/dashboard/">Главная панель</a><a href="/docs/monitoring/">Мониторинг сервера</a><a href="/docs/services/">Сервисы системы</a><a href="/docs/audit/">Журнал аудита</a><a href="/docs/usage/">Статистика и лимиты</a><b>ИИ и модели</b><a href="/docs/llm/">Языковые модели</a><a href="/docs/tts/">Синтез речи и голоса</a><a href="/docs/models/">Локальные модели</a><a href="/docs/finetune/">Дообучение моделей (LoRA)</a><a href="/docs/personas/">Персоны ассистента</a><a href="/docs/prompts/">Системные промпты</a><b>Каналы</b><a href="/docs/chat/">Чаты с ассистентами</a><a href="/docs/chat-sharing/">Совместный доступ к чатам</a><a href="/docs/telegram/">Telegram-боты</a><a href="/docs/workroom/">Рабочее пространство в Telegram</a><a href="/docs/whatsapp/">WhatsApp-боты</a><a href="/docs/widget/">Чат-виджет для сайта</a><a href="/docs/mobile-app/">Мобильное приложение</a><a href="/docs/gsm/">GSM-телефония</a><b>Бизнес</b><a href="/docs/kp/">КП — коммерческие предложения из переписки</a><a href="/docs/faq/">Быстрые ответы (FAQ)</a><a href="/docs/sales/">Воронка продаж в Telegram</a><a href="/docs/crm/">CRM и amoCRM</a><a href="/docs/woocommerce/">Интеграция с WooCommerce</a><a href="/docs/product-search/">Единый поиск товара</a><a href="/docs/payments/">Приём платежей в ботах</a><a href="/docs/kanban/">Канбан-доска задач</a><a href="/docs/tasks/">Задачи: канбан и диаграмма Ганта</a><b>Система</b><a href="/docs/users/">Пользователи и приглашения</a><a href="/docs/settings/">Настройки</a><a href="/docs/backup/">Резервное копирование и перенос настроек</a><a href="/docs/wiki-rag/">База знаний (RAG)</a><a href="/docs/agentic-rag/">Агентный поиск по базе знаний</a><a href="/docs/deployment-profiles/">Профили развёртывания</a><a href="/docs/internet-access/">Доступ из интернета (секретарь на своём компьютере)</a><b>Интеграции</b><a href="/docs/cloud-llm-providers/">Облачные языковые модели</a><a href="/docs/claude-code/">Claude Code в админке</a><a href="/docs/vector-search/" aria-current="page">Векторный поиск</a><a href="/docs/vless-proxy/">Прокси VLESS для Gemini</a><b>Безопасность</b><a href="/docs/registration/">Регистрация и восстановление доступа</a><a href="/docs/data-privacy/">Конфиденциальность данных</a><a href="/docs/rbac/">Роли и права доступа</a><b>Справка</b><a href="/docs/installation/">Установка Секретарь24</a><a href="/docs/cloud-ai-training/">Облачный ИИ: датасет и обучение</a><a href="/docs/response-pipeline/">Как ассистент формирует ответ</a><a href="/docs/api-reference/">Справочник API</a><a href="/docs/database/">База данных</a><a href="/docs/troubleshooting/">Решение проблем</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/">Секретарь24</a> › <a href="/docs/">Документация</a> › <span>Векторный поиск</span></div><h1>Векторный поиск</h1><p class="upd">Обновлено 19.12.2026</p><div class="prose"><p>Микросервис семантического поиска по текстовым документам. Работает полностью локально — без внешних API.</p>
 <h2 id="концепция">Концепция</h2>
 <p><strong>Vector Search</strong> — отдельный HTTP-микросервис, который:</p>
 <ul>
@@ -492,10 +492,10 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 └──────────┘     └──────────┘     └──────────┘
 </code></pre>
 <ol>
-<li>Текст нормализуется и разбивается на чанки (~2000 символов)</li>
+<li>Текст разбивается на чанки (по умолчанию 500 символов с перекрытием 50)</li>
 <li>Каждый чанк превращается в вектор из 768 чисел</li>
-<li>Вектор + метаданные сохраняются в ChromaDB</li>
-<li>При повторном upsert с тем же <code>doc_id</code> — старые чанки заменяются</li>
+<li>Вектор + метаданные сохраняются в ChromaDB (одна коллекция ChromaDB на <code>group</code>)</li>
+<li>ID записи вычисляется из <code>doc_id</code>, номера чанка и текста — повторный upsert того же текста перезаписывает запись</li>
 </ol>
 <h3 id="процесс-поиска-search">Процесс поиска (Search)</h3>
 <pre><code>&quot;поисковый запрос&quot;
@@ -511,7 +511,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <li>Запрос превращается в вектор</li>
 <li>ChromaDB находит ближайшие векторы (cosine similarity)</li>
 <li>Фильтрация по <code>min_similarity</code>, <code>doc_id</code>, <code>group</code></li>
-<li>Пагинация и возврат результатов</li>
+<li>Возврат до <code>limit</code> результатов</li>
 </ol>
 <h3 id="chunking-разбивка-текста">Chunking (разбивка текста)</h3>
 <div class="tw"><table>
@@ -523,31 +523,23 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </thead>
 <tbody>
 <tr>
-<td><strong>Нормализация</strong></td>
-<td>Убирает лишние пробелы и переносы</td>
-</tr>
-<tr>
-<td><strong>Структурная разбивка</strong></td>
-<td>По заголовкам (<code>#</code>), абзацам (<code>\n\n</code>), предложениям (<code>.!?</code>)</td>
-</tr>
-<tr>
 <td><strong>Сборка чанков</strong></td>
-<td>Накапливает блоки до <code>chunk_size</code> символов (по умолчанию 2000)</td>
+<td>Текст режется на куски по <code>chunk_size</code> символов (по умолчанию 500)</td>
 </tr>
 <tr>
-<td><strong>Overlap 15%</strong></td>
-<td>Конец предыдущего чанка дублируется в начале следующего</td>
+<td><strong>Overlap</strong></td>
+<td>Последние <code>chunk_overlap</code> символов (по умолчанию 50) повторяются в начале следующего чанка</td>
 </tr>
 <tr>
-<td><strong>Word-safe</strong></td>
-<td>Никогда не рвёт слово пополам</td>
+<td><strong>Без разбивки</strong></td>
+<td>Если текст короче <code>chunk_size</code> — сохраняется одной записью</td>
 </tr>
 </tbody>
 </table></div>
 <h2 id="api">API</h2>
-<p><strong>Base URL:</strong> <code>https://ai-sekretar24.ru/vector-search</code>
-<strong>Swagger UI:</strong> <a href="https://ai-sekretar24.ru/vector-search/docs">/vector-search/docs</a>
-<strong>Auth:</strong> заголовок <code>Authorization: Bearer &lt;AUTH_KEY&gt;</code> (кроме <code>/health</code>)</p>
+<p><strong>Base URL:</strong> <code>http://localhost:8003</code> (Docker profile <code>vector-search</code>)
+<strong>Swagger UI:</strong> <code>/docs</code>
+<strong>Auth:</strong> заголовок <code>Authorization: Bearer &lt;VECTOR_SEARCH_TOKEN&gt;</code> (кроме <code>/health</code>; если <code>VECTOR_SEARCH_TOKEN</code> пустой — авторизация выключена)</p>
 <h3 id="загрузка-данных">Загрузка данных</h3>
 <div class="tw"><table>
 <thead>
@@ -563,6 +555,11 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <td><code>/upsert</code></td>
 <td>Загрузить текст (авто-chunking + embedding)</td>
 </tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/upsert-batch</code></td>
+<td>Загрузить много коротких текстов за один вызов (без chunking, одна запись на текст)</td>
+</tr>
 </tbody>
 </table></div>
 <p><strong>Тело запроса:</strong></p>
@@ -570,15 +567,19 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
   &quot;text&quot;: &quot;Текст документа...&quot;,
   &quot;doc_id&quot;: &quot;catalog-v2&quot;,
   &quot;group&quot;: &quot;products&quot;,
-  &quot;chunk_size&quot;: 2000
+  &quot;chunk_size&quot;: 500,
+  &quot;chunk_overlap&quot;: 50,
+  &quot;metadata&quot;: {}
 }
 </code></pre>
 <ul>
-<li><code>doc_id</code> (опционально) — при повторном upsert с тем же ID старые чанки заменяются</li>
-<li><code>group</code> (опционально) — группировка для фильтрации при поиске</li>
-<li><code>chunk_size</code> (опционально) — размер чанка в символах (по умолчанию 2000)</li>
+<li><code>doc_id</code> (опционально) — идентификатор документа, по нему можно фильтровать и удалять</li>
+<li><code>group</code> (опционально, по умолчанию <code>default</code>) — группа; поиск идёт внутри одной группы</li>
+<li><code>chunk_size</code> (опционально) — размер чанка в символах (по умолчанию 500)</li>
+<li><code>chunk_overlap</code> (опционально) — перекрытие чанков (по умолчанию 50)</li>
 </ul>
-<p><strong>Ответ:</strong> <code>{"ids": ["uuid1", "uuid2", ...]}</code></p>
+<p><strong>Ответ:</strong> <code>{"status": "ok", "record_ids": ["...", "..."], "chunks": 2}</code></p>
+<p><strong>Тело <code>/upsert-batch</code>:</strong> <code>{"group": "products", "items": [{"text": "...", "doc_id": "...", "metadata": {}}]}</code></p>
 <h3 id="поиск">Поиск</h3>
 <div class="tw"><table>
 <thead>
@@ -605,27 +606,22 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <pre><code class="language-json">{
   &quot;text&quot;: &quot;поисковый запрос&quot;,
   &quot;doc_id&quot;: &quot;optional&quot;,
-  &quot;group&quot;: &quot;optional&quot;,
-  &quot;min_similarity&quot;: 0.5,
-  &quot;limit&quot;: 10,
-  &quot;page&quot;: 1
+  &quot;group&quot;: &quot;default&quot;,
+  &quot;min_similarity&quot;: 0.3,
+  &quot;limit&quot;: 5
 }
 </code></pre>
 <p><strong>Ответ:</strong></p>
 <pre><code class="language-json">{
-  &quot;items&quot;: [
+  &quot;results&quot;: [
     {
-      &quot;id&quot;: &quot;uuid&quot;,
+      &quot;record_id&quot;: &quot;...&quot;,
       &quot;text&quot;: &quot;найденный чанк...&quot;,
-      &quot;doc_id&quot;: &quot;catalog-v2&quot;,
-      &quot;group&quot;: &quot;products&quot;,
-      &quot;chunk_index&quot;: 0,
-      &quot;similarity&quot;: 0.87
+      &quot;similarity&quot;: 0.87,
+      &quot;metadata&quot;: {&quot;doc_id&quot;: &quot;catalog-v2&quot;, &quot;chunk_index&quot;: 0, &quot;chunk_count&quot;: 1}
     }
   ],
-  &quot;total&quot;: 5,
-  &quot;page&quot;: 1,
-  &quot;limit&quot;: 10
+  &quot;total&quot;: 1
 }
 </code></pre>
 <p><strong>Тело <code>/compare</code>:</strong></p>
@@ -634,7 +630,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
   &quot;record_id&quot;: &quot;uuid конкретной записи&quot;
 }
 </code></pre>
-<p><strong>Ответ:</strong> <code>{"similarity": 0.87}</code></p>
+<p><strong>Ответ:</strong> <code>{"similarity": 0.87, "record_id": "..."}</code></p>
 <h3 id="получение-данных">Получение данных</h3>
 <div class="tw"><table>
 <thead>
@@ -648,7 +644,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <tr>
 <td><code>GET</code></td>
 <td><code>/count</code></td>
-<td>Количество записей (query params: <code>text?</code>, <code>doc_id?</code>, <code>group?</code>, <code>min_similarity?</code>)</td>
+<td>Количество записей в группе (query params: <code>group?</code>)</td>
 </tr>
 <tr>
 <td><code>GET</code></td>
@@ -658,7 +654,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <tr>
 <td><code>GET</code></td>
 <td><code>/records</code></td>
-<td>Пагинированный список (query params: <code>doc_id?</code>, <code>group?</code>, <code>limit?</code>, <code>page?</code>)</td>
+<td>Записи с текстом и метаданными (query params: <code>doc_id?</code>, <code>group?</code>, <code>limit?</code>)</td>
 </tr>
 </tbody>
 </table></div>
@@ -673,22 +669,22 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </thead>
 <tbody>
 <tr>
-<td><code>DELETE</code></td>
-<td><code>/record/{id}</code></td>
-<td>Удалить одну запись</td>
+<td><code>POST</code></td>
+<td><code>/delete/record</code></td>
+<td>Удалить одну запись (<code>{"record_id": "..."}</code>)</td>
 </tr>
 <tr>
-<td><code>DELETE</code></td>
-<td><code>/document/{doc_id}</code></td>
-<td>Удалить все чанки документа</td>
+<td><code>POST</code></td>
+<td><code>/delete/document</code></td>
+<td>Удалить все чанки документа (<code>{"doc_id": "...", "group": "..."}</code>)</td>
 </tr>
 <tr>
-<td><code>DELETE</code></td>
-<td><code>/group/{group}</code></td>
-<td>Удалить все записи группы</td>
+<td><code>POST</code></td>
+<td><code>/delete/group</code></td>
+<td>Удалить всю группу (<code>{"group": "..."}</code>)</td>
 </tr>
 <tr>
-<td><code>DELETE</code></td>
+<td><code>POST</code></td>
 <td><code>/clear</code></td>
 <td>Очистить всё</td>
 </tr>
@@ -709,36 +705,39 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <td><code>GET</code></td>
 <td><code>/health</code></td>
 <td>Нет</td>
-<td><code>{"status": "ok", "model": "paraphrase-multilingual-mpnet-base-v2"}</code></td>
+<td><code>{"status": "ok", "model": "paraphrase-multilingual-mpnet-base-v2", "dims": 768, "collections": 3}</code></td>
 </tr>
 </tbody>
 </table></div>
 <h2 id="деплой">Деплой</h2>
-<p><strong>Сервер:</strong> <code>your-server</code> (тот же VPS что AI Secretary)
-<strong>Порт:</strong> 8003 (проксируется nginx как <code>/vector-search/</code>)
-<strong>Systemd:</strong> <code>vector-search.service</code>
-<strong>Данные:</strong> <code>/opt/vector-search/data/chroma/</code>
-<strong>Модель:</strong> <code>/opt/vector-search/.cache/huggingface/</code> (~420MB)</p>
-<h3 id="управление-сервисом">Управление сервисом</h3>
-<pre><code class="language-bash">systemctl status vector-search     # Статус
-systemctl restart vector-search    # Перезапуск
-journalctl -u vector-search -f     # Логи
-</code></pre>
-<h3 id="структура-на-сервере">Структура на сервере</h3>
-<pre><code>/opt/vector-search/
-├── app/                    # Исходный код
-│   ├── main.py             # FastAPI + роуты
-│   ├── auth.py             # Bearer token
-│   ├── chunker.py          # Разбивка текста
-│   ├── embedder.py         # sentence-transformers
-│   ├── storage.py          # ChromaDB обёртка
-│   └── config.py           # Настройки (.env)
-├── tests/                  # Тесты (pytest)
-├── data/chroma/            # Данные ChromaDB
-├── .cache/huggingface/     # Кеш модели
-├── venv/                   # Python виртуальное окружение
-└── .env                    # Конфигурация (AUTH_KEY)
-</code></pre>
+<p>Микросервис входит в репозиторий (<code>services/vector-search/</code>, один файл <code>main.py</code>) и запускается как Docker profile — см. раздел <a href="#docker-compose">Docker Compose</a> ниже.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Переменная</th>
+<th>По умолчанию</th>
+<th>Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>VECTOR_SEARCH_TOKEN</code></td>
+<td>пусто</td>
+<td>Bearer-токен; пусто — без авторизации</td>
+</tr>
+<tr>
+<td><code>VECTOR_SEARCH_MODEL</code></td>
+<td><code>paraphrase-multilingual-mpnet-base-v2</code></td>
+<td>Модель sentence-transformers</td>
+</tr>
+<tr>
+<td><code>VECTOR_SEARCH_DATA_DIR</code></td>
+<td><code>./data</code></td>
+<td>Каталог данных ChromaDB</td>
+</tr>
+</tbody>
+</table></div>
+<p>Модель скачивается при сборке образа, поэтому изменения <code>main.py</code> требуют пересборки: <code>docker compose --profile vector-search build vector-search</code>.</p>
 <h2 id="стек">Стек</h2>
 <div class="tw"><table>
 <thead>
@@ -750,7 +749,7 @@ journalctl -u vector-search -f     # Логи
 <tbody>
 <tr>
 <td><strong>Язык</strong></td>
-<td>Python 3.12</td>
+<td>Python 3.11</td>
 </tr>
 <tr>
 <td><strong>Фреймворк</strong></td>
@@ -762,11 +761,11 @@ journalctl -u vector-search -f     # Логи
 </tr>
 <tr>
 <td><strong>Векторная БД</strong></td>
-<td>ChromaDB 0.6.x (persistent, cosine similarity)</td>
+<td>ChromaDB (persistent, cosine similarity)</td>
 </tr>
 <tr>
 <td><strong>Конфигурация</strong></td>
-<td>pydantic-settings + .env</td>
+<td>переменные окружения</td>
 </tr>
 <tr>
 <td><strong>Потребление RAM</strong></td>
@@ -777,7 +776,7 @@ journalctl -u vector-search -f     # Логи
 <h2 id="примеры-использования">Примеры использования</h2>
 <h3 id="из-curl">Из curl</h3>
 <pre><code class="language-bash">AUTH=&quot;Authorization: Bearer YOUR_KEY&quot;
-URL=&quot;https://ai-sekretar24.ru/vector-search&quot;
+URL=&quot;http://localhost:8003&quot;
 
 # Загрузить документ
 curl -X POST $URL/upsert \
@@ -787,13 +786,15 @@ curl -X POST $URL/upsert \
 # Поиск по смыслу
 curl -X POST $URL/search \
   -H &quot;$AUTH&quot; -H &quot;Content-Type: application/json&quot; \
-  -d '{&quot;text&quot;: &quot;запрос&quot;, &quot;min_similarity&quot;: 0.4}'
+  -d '{&quot;text&quot;: &quot;запрос&quot;, &quot;group&quot;: &quot;knowledge&quot;, &quot;min_similarity&quot;: 0.4}'
 
-# Количество записей
-curl &quot;$URL/count&quot; -H &quot;$AUTH&quot;
+# Количество записей в группе
+curl &quot;$URL/count?group=knowledge&quot; -H &quot;$AUTH&quot;
 
 # Удалить документ
-curl -X DELETE &quot;$URL/document/doc-1&quot; -H &quot;$AUTH&quot;
+curl -X POST $URL/delete/document \
+  -H &quot;$AUTH&quot; -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;doc_id&quot;: &quot;doc-1&quot;, &quot;group&quot;: &quot;knowledge&quot;}'
 </code></pre>
 <h3 id="интеграция-с-ai-secretary-rag">Интеграция с AI Secretary (RAG)</h3>
 <p>Начиная с PR #637, Vector Search <strong>автоматически интегрирован</strong> в WikiRAGService как параллельный движок поиска.</p>
@@ -801,7 +802,7 @@ curl -X DELETE &quot;$URL/document/doc-1&quot; -H &quot;$AUTH&quot;
 <pre><code>WikiRAGService.search_async() / retrieve_async()
       │
       ├── BM25 (всегда, sync → asyncio.to_thread)
-      ├── Embeddings (Local/Gemini/OpenAI, sync → asyncio.to_thread)
+      ├── Embeddings (Local/Gemini/OpenAI, sync → asyncio.to_thread; не строятся, если задан VECTOR_SEARCH_URL)
       └── Vector Search (async HTTP → микросервис)
       │
       └── asyncio.gather → Merge + Deduplicate → Top-K results

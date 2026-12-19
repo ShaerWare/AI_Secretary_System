@@ -26,7 +26,7 @@
 <meta property="og:locale:alternate" content="ru_RU">
 <meta property="og:locale:alternate" content="kk_KZ">
 <meta property="article:published_time" content="2026-01-30">
-<meta property="article:modified_time" content="2026-02-24">
+<meta property="article:modified_time" content="2026-12-19">
 <meta property="article:section" content="AI and models">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Speech Synthesis and Voice Cloning (XTTS, Piper) — Sekretar24">
@@ -46,7 +46,7 @@
    "url": "https://ai-sekretar24.ru/en/docs/tts/",
    "mainEntityOfPage": "https://ai-sekretar24.ru/en/docs/tts/",
    "datePublished": "2026-01-30",
-   "dateModified": "2026-02-24",
+   "dateModified": "2026-12-19",
    "image": "https://ai-sekretar24.ru/img/docs/tts.webp",
    "author": {
     "@id": "https://ai-sekretar24.ru/#org"
@@ -443,7 +443,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
   <a href="/en/docs/" aria-current="page">Docs</a>
   <div class="cta"><a class="btn" href="/admin/#/login">Log in</a><a class="btn p" href="/admin/#/demo">Admin demo</a></div>
 </div></nav>
-<main class="docs" lang="en"><nav class="side" aria-label="Docs sections"><details><summary>Docs sections</summary><div><b>Getting started</b><a href="/en/docs/">Overview</a><a href="/en/docs/architecture/">System architecture</a><a href="/en/docs/landing-site/">Landing site: structure and build</a><b>Monitoring</b><a href="/en/docs/dashboard/">Dashboard</a><a href="/en/docs/monitoring/">Server monitoring</a><a href="/en/docs/services/">System Services</a><a href="/en/docs/audit/">Audit Log</a><a href="/en/docs/usage/">Usage and limits</a><b>AI and models</b><a href="/en/docs/llm/">Language Models</a><a href="/en/docs/tts/" aria-current="page">Speech Synthesis and Voices</a><a href="/en/docs/models/">Local models</a><a href="/en/docs/finetune/">Model fine-tuning (LoRA)</a><a href="/en/docs/personas/">Assistant Personas</a><a href="/en/docs/prompts/">System Prompts</a><b>Channels</b><a href="/en/docs/chat/">Chats with Assistants</a><a href="/en/docs/chat-sharing/">Chat sharing</a><a href="/en/docs/telegram/">Telegram Bots</a><a href="/en/docs/workroom/">Telegram workspace</a><a href="/en/docs/whatsapp/">WhatsApp Bots</a><a href="/en/docs/widget/">Website Chat Widget</a><a href="/en/docs/mobile-app/">Mobile app</a><a href="/en/docs/gsm/">GSM Telephony</a><b>Business</b><a href="/en/docs/kp/">Quotes from client chats</a><a href="/en/docs/faq/">Quick Answers (FAQ)</a><a href="/en/docs/sales/">Telegram Sales Funnel</a><a href="/en/docs/crm/">CRM and amoCRM</a><a href="/en/docs/woocommerce/">WooCommerce Integration</a><a href="/en/docs/product-search/">Unified Product Search</a><a href="/en/docs/payments/">Accepting payments in bots</a><a href="/en/docs/kanban/">Kanban Task Board</a><b>System</b><a href="/en/docs/users/">Users and invitations</a><a href="/en/docs/settings/">Settings</a><a href="/en/docs/backup/">Backup and Settings Transfer</a><a href="/en/docs/wiki-rag/">Knowledge Base (RAG)</a><a href="/en/docs/deployment-profiles/">Deployment profiles</a><a href="/en/docs/internet-access/">Internet access</a><b>Integrations</b><a href="/en/docs/cloud-llm-providers/">Cloud language models</a><a href="/en/docs/claude-code/">Claude Code in the admin panel</a><a href="/en/docs/vector-search/">Vector Search</a><a href="/en/docs/vless-proxy/">VLESS Proxy for Gemini</a><b>Security</b><a href="/en/docs/registration/">Registration and Access Recovery</a><a href="/en/docs/data-privacy/">Data privacy</a><a href="/en/docs/rbac/">Roles and Access Rights</a><b>Reference</b><a href="/en/docs/installation/">Installing Sekretar24</a><a href="/en/docs/cloud-ai-training/">Cloud AI: dataset and training</a><a href="/en/docs/response-pipeline/">How the assistant builds an answer</a><a href="/en/docs/api-reference/">API reference</a><a href="/en/docs/troubleshooting/">Troubleshooting</a><b>More</b><a href="/en/docs/agentic-rag/">Agentic Knowledge Base Search</a><a href="/en/docs/database/">Database</a><a href="/en/docs/tasks/">Tasks: Kanban and Gantt Chart</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/en/">Sekretar24</a> › <a href="/en/docs/">Docs</a> › <span>Speech Synthesis and Voices</span></div><h1>Speech Synthesis and Voices</h1><p class="upd">Updated 24.02.2026</p><div class="prose"><p>Configuring voices and synthesis parameters, and testing TTS.</p>
+<main class="docs" lang="en"><nav class="side" aria-label="Docs sections"><details><summary>Docs sections</summary><div><b>Getting started</b><a href="/en/docs/">Overview</a><a href="/en/docs/architecture/">System architecture</a><a href="/en/docs/landing-site/">Landing site: structure and build</a><b>Monitoring</b><a href="/en/docs/dashboard/">Dashboard</a><a href="/en/docs/monitoring/">Server monitoring</a><a href="/en/docs/services/">System Services</a><a href="/en/docs/audit/">Audit Log</a><a href="/en/docs/usage/">Usage and limits</a><b>AI and models</b><a href="/en/docs/llm/">Language Models</a><a href="/en/docs/tts/" aria-current="page">Speech Synthesis and Voices</a><a href="/en/docs/models/">Local models</a><a href="/en/docs/finetune/">Model fine-tuning (LoRA)</a><a href="/en/docs/personas/">Assistant Personas</a><a href="/en/docs/prompts/">System Prompts</a><b>Channels</b><a href="/en/docs/chat/">Chats with Assistants</a><a href="/en/docs/chat-sharing/">Chat sharing</a><a href="/en/docs/telegram/">Telegram Bots</a><a href="/en/docs/workroom/">Telegram workspace</a><a href="/en/docs/whatsapp/">WhatsApp Bots</a><a href="/en/docs/widget/">Website Chat Widget</a><a href="/en/docs/mobile-app/">Mobile app</a><a href="/en/docs/gsm/">GSM Telephony</a><b>Business</b><a href="/en/docs/kp/">Quotes from client chats</a><a href="/en/docs/faq/">Quick Answers (FAQ)</a><a href="/en/docs/sales/">Telegram Sales Funnel</a><a href="/en/docs/crm/">CRM and amoCRM</a><a href="/en/docs/woocommerce/">WooCommerce Integration</a><a href="/en/docs/product-search/">Unified Product Search</a><a href="/en/docs/payments/">Accepting payments in bots</a><a href="/en/docs/kanban/">Kanban Task Board</a><a href="/en/docs/tasks/">Tasks: Kanban and Gantt Chart</a><b>System</b><a href="/en/docs/users/">Users and invitations</a><a href="/en/docs/settings/">Settings</a><a href="/en/docs/backup/">Backup and Settings Transfer</a><a href="/en/docs/wiki-rag/">Knowledge Base (RAG)</a><a href="/en/docs/agentic-rag/">Agentic Knowledge Base Search</a><a href="/en/docs/deployment-profiles/">Deployment profiles</a><a href="/en/docs/internet-access/">Internet access</a><b>Integrations</b><a href="/en/docs/cloud-llm-providers/">Cloud language models</a><a href="/en/docs/claude-code/">Claude Code in the admin panel</a><a href="/en/docs/vector-search/">Vector Search</a><a href="/en/docs/vless-proxy/">VLESS Proxy for Gemini</a><b>Security</b><a href="/en/docs/registration/">Registration and Access Recovery</a><a href="/en/docs/data-privacy/">Data privacy</a><a href="/en/docs/rbac/">Roles and Access Rights</a><b>Reference</b><a href="/en/docs/installation/">Installing Sekretar24</a><a href="/en/docs/cloud-ai-training/">Cloud AI: dataset and training</a><a href="/en/docs/response-pipeline/">How the assistant builds an answer</a><a href="/en/docs/api-reference/">API reference</a><a href="/en/docs/database/">Database</a><a href="/en/docs/troubleshooting/">Troubleshooting</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/en/">Sekretar24</a> › <a href="/en/docs/">Docs</a> › <span>Speech Synthesis and Voices</span></div><h1>Speech Synthesis and Voices</h1><p class="upd">Updated 19.12.2026</p><div class="prose"><p>Configuring voices and synthesis parameters, and testing TTS.</p>
 <figure class="shot"><a href="/img/docs/tts.webp" target="_blank" rel="noopener"><img src="/img/docs/tts.webp" alt="Voice selection and XTTS parameters" width="1440" height="900" loading="lazy" decoding="async"></a><figcaption>Voice selection and XTTS parameters</figcaption></figure>
 
 <h2 id="available-voices">Available Voices</h2>
@@ -467,6 +467,23 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <td><strong>Marina</strong></td>
 <td>Female voice, professional</td>
 <td>CUDA GPU</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="openvoice-v2-gpu">OpenVoice v2 (GPU)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Voice</th>
+<th>Description</th>
+<th>Requirements</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Marina (OpenVoice)</strong></td>
+<td>A clone of Marina's voice for GPUs where XTTS doesn't work</td>
+<td>CUDA GPU (CC 6.1+)</td>
 </tr>
 </tbody>
 </table></div>
@@ -495,9 +512,9 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </table></div>
 <h2 id="choosing-a-voice">Choosing a Voice</h2>
 <ol>
-<li>Choose the engine (XTTS or Piper)</li>
-<li>Choose a voice from the list</li>
-<li>Click "Apply"</li>
+<li>Voices are grouped by engine (XTTS, OpenVoice, Piper)</li>
+<li>Click a voice card — it becomes active right away</li>
+<li>The play button on the card plays a sample of the voice</li>
 </ol>
 <p>The current voice is shown in the section header.</p>
 <h2 id="xtts-parameters">XTTS Parameters</h2>
@@ -515,37 +532,37 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <td><strong>Speed</strong></td>
 <td>Speech rate</td>
 <td>0.5 - 2.0</td>
-<td>1.0</td>
+<td>0.98</td>
 </tr>
 <tr>
 <td><strong>Temperature</strong></td>
 <td>Variability</td>
 <td>0.1 - 1.0</td>
-<td>0.7</td>
+<td>0.75</td>
 </tr>
 <tr>
 <td><strong>Top K</strong></td>
 <td>Sampling</td>
 <td>1 - 100</td>
-<td>50</td>
+<td>55</td>
 </tr>
 <tr>
 <td><strong>Top P</strong></td>
 <td>Nucleus sampling</td>
-<td>0.0 - 1.0</td>
-<td>0.85</td>
+<td>0.1 - 1.0</td>
+<td>0.88</td>
 </tr>
 <tr>
 <td><strong>Repetition Penalty</strong></td>
 <td>Penalty for repetition</td>
-<td>1.0 - 2.0</td>
-<td>1.0</td>
+<td>1.0 - 10.0</td>
+<td>4.0</td>
 </tr>
 <tr>
-<td><strong>Length Penalty</strong></td>
-<td>Penalty for length</td>
-<td>0.5 - 2.0</td>
-<td>1.0</td>
+<td><strong>GPT Cond Length</strong></td>
+<td>Length of the voice sample used for conditioning, sec</td>
+<td>6 - 30</td>
+<td>20</td>
 </tr>
 </tbody>
 </table></div>
@@ -556,15 +573,14 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <h3 id="creating-a-preset">Creating a Preset</h3>
 <ol>
 <li>Adjust the parameters</li>
-<li>Click "Save as preset"</li>
-<li>Enter a name</li>
+<li>In the Custom Presets section, click "Create"</li>
+<li>Enter a name and click "Create"</li>
 <li>The preset appears in the list</li>
 </ol>
 <h3 id="managing-presets">Managing Presets</h3>
 <ul>
-<li><strong>Load</strong> — apply the preset's parameters</li>
-<li><strong>Update</strong> — save the current parameters to the preset</li>
-<li><strong>Delete</strong> — delete the preset</li>
+<li><strong>Built-in preset</strong> — click its button above the parameters to apply it</li>
+<li><strong>Delete</strong> — delete a custom preset (trash icon)</li>
 </ul>
 <h3 id="built-in-presets">Built-in Presets</h3>
 <div class="tw"><table>
@@ -576,20 +592,24 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </thead>
 <tbody>
 <tr>
-<td><strong>Default</strong></td>
-<td>Balanced settings</td>
+<td><strong>Natural</strong></td>
+<td>As natural as possible, used by default</td>
 </tr>
 <tr>
-<td><strong>Fast</strong></td>
-<td>Fast synthesis, lower quality</td>
+<td><strong>Neutral</strong></td>
+<td>Neutral business tone</td>
 </tr>
 <tr>
-<td><strong>Quality</strong></td>
-<td>High quality, slower</td>
+<td><strong>Warm</strong></td>
+<td>Soft, friendly speech</td>
 </tr>
 <tr>
-<td><strong>Expressive</strong></td>
-<td>Emotional speech</td>
+<td><strong>Energetic</strong></td>
+<td>Faster and more expressive</td>
+</tr>
+<tr>
+<td><strong>Calm</strong></td>
+<td>Slower and steadier</td>
 </tr>
 </tbody>
 </table></div>
@@ -604,7 +624,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <h3 id="caching">Caching</h3>
 <ul>
 <li><strong>Cache status</strong> — shows the number of cached phrases</li>
-<li><strong>Clear cache</strong> — delete all cached audio</li>
+<li><strong>Clear</strong> — delete all cached audio</li>
 <li>Caching speeds up repeated synthesis of identical phrases</li>
 </ul>
 <h2 id="tts-streaming">TTS Streaming</h2>

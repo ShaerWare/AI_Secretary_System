@@ -1,5 +1,5 @@
 <!--
-source: acc48d94303c
+source: 8c6b5f547611
 name: Quotes from client chats
 title: Quotes from WhatsApp chats built from your catalog — Sekretar24
 description: A client asks for a quote in WhatsApp, the assistant drafts it from your live catalog, a manager approves or edits it in Telegram. Timers keep deals alive.
@@ -61,6 +61,8 @@ You can also skip the buttons and reply in the chat with «ок 18».
 ### WhatsApp
 
 Manager numbers listed in the «WhatsApp numbers for notifications» setting receive the same card and control it with commands. Messages from these numbers **are not passed to the assistant**: this is a service channel.
+
+WhatsApp has no buttons, so the card is followed by a «Send a digit» menu: **1** — send to the client, **2** — change the text to the client (your next message becomes the new text, «0» keeps the old one; the quote stays a draft), **3** — do not send. The digits refer to the last card shown. To see the card of another quote, send its number (`18` or `кп 18`).
 
 | Command | Action |
 |---------|----------|

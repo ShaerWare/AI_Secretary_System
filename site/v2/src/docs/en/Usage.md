@@ -1,5 +1,5 @@
 <!--
-source: ee42933783b4
+source: 96946a213dd7
 name: Usage and limits
 description: Track LLM, TTS and STT usage with daily and monthly limits, per-user Claude token accounting, request logs and automatic log cleanup.
 -->
@@ -16,10 +16,10 @@ Tracking of LLM, TTS, and STT service usage with configurable limits and automat
 
 The **Usage** system tracks consumption of AI services in real time:
 
-- **Logging of all requests**: LLM (text generation), TTS (speech synthesis), STT (speech recognition)
+- **Request logging**: responses of the `claude` and `claude_bridge` LLM providers in chats are recorded automatically; other events (including TTS and STT) can be recorded via `POST /admin/usage/log`
 - **Usage limits**: daily and monthly limits per service
-- **Hard/Soft limits**: block when exceeded, or only warn
-- **Automatic cleanup**: deletion of old logs on a schedule
+- **Hard/Soft limits**: the blocking flag is stored and checked via `GET /admin/usage/check/{service_type}`; the system itself does not block requests by limits
+- **Cleanup**: deletion of old logs via the API
 - **Analytics**: aggregated statistics by period and source
 - **Per-user Claude token accounting**: every `usage_log` record from a Claude provider stores the `user_id` of the chat owner → you can see who spent how much in a period
 
@@ -47,9 +47,9 @@ For a shared Anthropic plan ($100/month for everyone) there is separate per-user
 
 ## The Usage page
 
-Managed via `UsageView.vue` with three main tabs:
+The `#/usage` page (`UsageView.vue`; there is no link to it in the sidebar) is a single page without tabs: TTS/STT/LLM cards with daily and monthly usage against the limits, totals, the log and the «Configure Limits» dialog.
 
-### Stats tab
+### Statistics
 
 Aggregated data on service consumption.
 
@@ -57,30 +57,23 @@ Aggregated data on service consumption.
 
 | Filter | Description |
 |--------|----------|
-| **Service Type** | Service type: `tts`, `llm`, `stt` (or "All") |
-| **Period** | Statistics period: 7 days, 30 days, 90 days, a year (30 days by default) |
-| **From Date** | Start date (optional) |
-| **To Date** | End date (optional) |
+| **service_type** | Service type: `tts`, `llm`, `stt` (API only) |
+| **period_days** | Statistics period, 1–365 days (always 30 days on the page) |
 
 #### Metrics
 
 | Metric | Description |
 |---------|----------|
 | **Total Requests** | Total number of requests in the period |
-| **Unique Users** | Number of unique users |
-| **Total Tokens** | Total number of tokens (for LLM) |
-| **Total Duration** | Total duration (for TTS/STT, seconds) |
-| **Avg Response Time** | Average response time (ms) |
+| **Total Cost** | Sum of `cost_usd` for the period |
+| **Active Limits** | How many limits are enabled |
+| **By Service** | Requests and units (`units`) for each service |
 
 #### Usage chart
 
-Visualization of service usage by day/hour:
+There is no chart on the page. The API (`GET /admin/usage/stats`) returns a breakdown by day for the last 7 days (`daily`: requests, units, cost) and by source (`by_source`).
 
-- **LLM**: number of tokens
-- **TTS**: seconds of synthesis
-- **STT**: seconds of recognition
-
-### Logs tab (request logs)
+### Usage Logs
 
 A detailed table of all requests to AI services.
 
@@ -89,24 +82,22 @@ A detailed table of all requests to AI services.
 | Column | Description |
 |---------|----------|
 | **Timestamp** | Date and time of the request |
-| **Service Type** | Service type (`tts`, `llm`, `stt`) |
-| **Action** | Action (for example, `generate`, `synthesize`, `transcribe`) |
-| **Source** | Request source (`telegram_bot:{id}`, `widget:{id}`, `api`, `admin`) |
-| **User ID** | User identifier (if applicable) |
-| **Tokens/Duration** | Number of tokens (LLM) or duration (TTS/STT) |
-| **Status** | Request status (`success`, `error`, `rate_limited`) |
-| **Details** | Additional information (model, parameters, errors) |
+| **Service** | Service type (`tts`, `llm`, `stt`) |
+| **Action** | Action (`chat` for an LLM chat) |
+| **Source** | Request source (`admin`, `telegram`, `widget`, etc.) |
+| **Units** | Tokens (LLM) or other usage units |
+| **Cost** | `cost_usd`, if provided |
 
 #### Log filters
 
 | Filter | Description |
 |--------|----------|
 | **Service Type** | Filter by service type |
-| **Action** | Filter by action |
+| **Action** | Filter by action (API only) |
 | **Source** | Filter by source |
-| **From Date** | Start date |
-| **To Date** | End date |
-| **Limit** | Number of records (100 by default) |
+| **From Date** | Start date (API only) |
+| **To Date** | End date (API only) |
+| **Limit** | Number of records (in the API 100 by default, 500 max; 50 on the page) |
 | **Offset** | Offset for pagination |
 
 #### Log example
@@ -116,20 +107,21 @@ A detailed table of all requests to AI services.
   "id": 12345,
   "timestamp": "2026-02-11T14:30:00Z",
   "service_type": "llm",
-  "action": "generate",
-  "source": "telegram_bot:sales-bot",
-  "user_id": "123456789",
-  "tokens": 450,
-  "status": "success",
+  "action": "chat",
+  "source": "telegram",
+  "source_id": "<session id>",
+  "user_id": 3,
+  "units_consumed": 450,
   "details": {
-    "model": "qwen2.5-7b",
-    "temperature": 0.7,
-    "max_tokens": 500
+    "input_tokens": 400,
+    "output_tokens": 50,
+    "model": "claude-sonnet-4-6",
+    "estimated": false
   }
 }
 ```
 
-### Limits tab
+### Limits («Configure Limits» dialog)
 
 Configuration of usage limits, with the ability to create, edit, and delete rules.
 
@@ -156,8 +148,8 @@ Configuration of usage limits, with the ability to create, edit, and delete rule
 ```
 
 **Behavior:**
-- On reaching **80%** (80,000 tokens) the system sends a warning (if notifications are configured)
-- On exceeding **100%** (100,000 tokens) requests are **blocked** (hard_limit = true)
+- On reaching **80%** (80,000 tokens) `GET /admin/usage/check/llm` returns a warning
+- On exceeding **100%** (100,000 tokens) the check returns a denial (hard_limit = true); chats themselves are not blocked by limits
 
 #### Soft Limit
 
@@ -173,35 +165,34 @@ Configuration of usage limits, with the ability to create, edit, and delete rule
 
 **Behavior:**
 - On reaching **90%** (32,400 seconds) — a warning
-- On exceeding **100%** requests are **NOT blocked**; the overrun is only logged
+- On exceeding **100%** the check does not deny the request
 
 ### Summary
 
-An overall summary for all services for the selected period:
+A summary for each service (`tts`, `stt`, `llm`) — the cards at the top of the page, `GET /admin/usage/summary`:
 
 | Metric | Description |
 |---------|----------|
-| **Total LLM Tokens** | Total LLM tokens used |
-| **Total TTS Seconds** | Total seconds of TTS synthesis |
-| **Total STT Seconds** | Total seconds of STT recognition |
-| **Total Cost** | Approximate cost (if rates are configured) |
+| **daily.used / daily.limit** | Usage today and the daily limit |
+| **monthly.used / monthly.limit** | Usage this month and the monthly limit |
+| **percent** | Percentage of the limit |
 
 ## Cleanup (removing old logs)
 
-Automatic cleanup of outdated logs to save database space.
+Cleanup of outdated logs to save database space — API only, there is no button on the page.
 
 ### Parameters
 
 | Parameter | Description |
 |----------|----------|
-| **Days to Keep** | Number of days to keep logs (30 by default) |
+| **days** | Number of days to keep logs (90 by default, from 7 to 365) |
 
-### The "Clear logs" button
+### Cleanup request
 
-Clicking it deletes all logs older than the specified number of days.
+All logs older than the specified number of days are deleted.
 
 **Example:**
-- `Days to Keep = 30` → all logs older than 30 days from the current date are deleted
+- `days=30` → all logs older than 30 days from the current date are deleted
 
 ### Automatic cleanup
 
@@ -209,9 +200,8 @@ You can set up a cron job for periodic cleanup:
 
 ```bash
 # Every day at 3:00 delete logs older than 90 days
-0 3 * * * curl -X POST http://localhost:8002/admin/usage/cleanup \
-  -H "Authorization: Bearer <admin_token>" \
-  -d '{"days": 90}'
+0 3 * * * curl -X POST "http://localhost:8002/admin/usage/cleanup?days=90" \
+  -H "Authorization: Bearer <admin_token>"
 ```
 
 ## API endpoints
@@ -223,13 +213,15 @@ You can set up a cron job for periodic cleanup:
 | GET | `/admin/usage/summary` | Summary for all services |
 | GET | `/admin/usage/limits` | List limits |
 | POST | `/admin/usage/limits` | Create or update a limit |
-| DELETE | `/admin/usage/limits` | Delete a limit |
-| POST | `/admin/usage/cleanup` | Clear old logs |
+| DELETE | `/admin/usage/limits/{service_type}/{limit_type}` | Delete a limit |
+| GET | `/admin/usage/check/{service_type}` | Check usage against the limit |
+| POST | `/admin/usage/log` | Record a usage event |
+| POST | `/admin/usage/cleanup?days=` | Clear old logs |
 
 ### Example: get statistics
 
 ```http
-GET /admin/usage/stats?service_type=llm&period=30
+GET /admin/usage/stats?service_type=llm&period_days=30
 Authorization: Bearer <jwt_token>
 ```
 
@@ -237,22 +229,19 @@ Authorization: Bearer <jwt_token>
 
 ```json
 {
-  "total_requests": 1523,
-  "unique_users": 47,
-  "total_tokens": 856340,
-  "avg_response_time": 1250,
-  "by_day": [
-    {
-      "date": "2026-02-01",
-      "requests": 52,
-      "tokens": 28400
+  "stats": {
+    "period_days": 30,
+    "from_date": "2026-01-12T10:00:00",
+    "by_service": {
+      "llm": {"units": 856340, "requests": 1523, "cost_usd": 0.0}
     },
-    {
-      "date": "2026-02-02",
-      "requests": 61,
-      "tokens": 31200
-    }
-  ]
+    "by_source": {
+      "telegram": {"units": 256000, "requests": 450}
+    },
+    "daily": [
+      {"date": "2026-02-01", "units": 28400, "requests": 52, "cost_usd": 0.0}
+    ]
+  }
 }
 ```
 
@@ -275,70 +264,64 @@ Content-Type: application/json
 ### Example: clear logs
 
 ```http
-POST /admin/usage/cleanup
+POST /admin/usage/cleanup?days=90
 Authorization: Bearer <jwt_token>
-Content-Type: application/json
-
-{
-  "days": 90
-}
 ```
 
 **Response:**
 
 ```json
 {
-  "status": "success",
-  "deleted_count": 3542,
-  "message": "Deleted 3542 records older than 90 days"
+  "status": "ok",
+  "deleted": 3542,
+  "retention_days": 90
 }
 ```
 
 ## Limit monitoring
 
-The system automatically checks limits on every request to AI services:
+Limit checks are available via `GET /admin/usage/check/{service_type}?limit_type=daily|monthly`; the orchestrator itself does not call it before requests to AI services:
 
 ### Check flow
 
 ```
 1. Request to LLM/TTS/STT
    ↓
-2. UsageService.check_limit(service_type, limit_type)
+2. GET /admin/usage/check/{service_type} → check_limit()
    ↓
 3. Get current usage for the period (day/month)
    ↓
 4. Compare with the limit
    ↓
-5a. If < warning_threshold → allow the request
-5b. If ≥ warning_threshold < limit → allow + warning
-5c. If ≥ limit and hard_limit=true → block
-5d. If ≥ limit and hard_limit=false → allow + log the overrun
+5a. If < warning_threshold → within_limits: true
+5b. If ≥ warning_threshold < limit → within_limits: true + warnings
+5c. If ≥ limit and hard_limit=true → blocked: true
+5d. If ≥ limit and hard_limit=false → within_limits: true + warnings
 ```
 
-### Response when blocked
+### Check response
 
 ```json
 {
-  "error": "Rate limit exceeded",
   "service_type": "llm",
   "limit_type": "daily",
   "current_usage": 105000,
-  "limit_value": 100000,
-  "reset_at": "2026-02-12T00:00:00Z"
+  "within_limits": false,
+  "blocked": true,
+  "warnings": ["llm daily лимит превышен (105000/100000)"],
+  "limits": [...]
 }
 ```
 
 ## Integration with sources
 
-Each request source is logged with a unique identifier:
+The source is written to the `source` field, and the identifier (for chats, the session ID) to `source_id`:
 
 | Source | `source` format | Example |
 |----------|-----------------|--------|
-| **Telegram Bot** | `telegram_bot:{instance_id}` | `telegram_bot:sales-bot` |
-| **Widget** | `widget:{instance_id}` | `widget:support-widget` |
-| **API** | `api` | `api` |
-| **Admin Panel** | `admin:{user_id}` | `admin:1` |
-| **GSM** | `gsm:{modem_id}` | `gsm:sim7600` |
+| **Telegram Bot** | `telegram` | `telegram` |
+| **Widget** | `widget` | `widget` |
+| **Admin Panel** | `admin` | `admin` |
 
 ## Analytics by source
 
@@ -347,17 +330,17 @@ Statistics are broken down by source:
 ```json
 {
   "by_source": {
-    "telegram_bot:sales-bot": {
+    "telegram": {
       "requests": 450,
-      "tokens": 256000
+      "units": 256000
     },
-    "widget:support-widget": {
+    "widget": {
       "requests": 120,
-      "tokens": 68000
+      "units": 68000
     },
-    "api": {
+    "admin": {
       "requests": 30,
-      "tokens": 15000
+      "units": 15000
     }
   }
 }
@@ -365,9 +348,9 @@ Statistics are broken down by source:
 
 ## RBAC
 
-- **Admin** — full access to all statistics and limits
-- **User** — read statistics + manage their own limits
-- **Guest** — read statistics only (no editing of limits)
+- **Admin** — full access to all statistics, limits and cleanup (`usage:manage`)
+- **User** (workspace role `operator`) — read-only statistics (`usage:view`), cannot change limits
+- **Guest** (role `viewer`) — no access to Usage
 
 ---
 

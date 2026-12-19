@@ -1,5 +1,5 @@
 <!--
-source: 55657fda201a
+source: f03cda7379bb
 name: Жүйе архитектурасы
 description: Секретарь24 техникалық архитектурасы: ағымдағы күйі, modules/ модульдік инфрақұрылымы (EventBus, TaskRegistry, HealthRegistry) және көшу жоспары.
 -->
@@ -12,9 +12,9 @@ description: Секретарь24 техникалық архитектурас�
 ```
 ┌──────────────────────────────────────────────────────────────┐
 │                  Orchestrator (port 8002)                     │
-│  orchestrator.py + app/routers/ (28 роутер, ~400 endpoints)  │
+│  orchestrator.py + modules/*/router*.py (~50 роутер)         │
 │  ┌────────────────────────────────────────────────────────┐  │
-│  │        Vue 3 Admin Panel (23 views, PWA)                │  │
+│  │        Vue 3 Admin Panel (25 views, PWA)                │  │
 │  │                admin/dist/                              │  │
 │  └────────────────────────────────────────────────────────┘  │
 │  ┌────────────────────────────────────────────────────────┐  │
@@ -40,16 +40,16 @@ description: Секретарь24 техникалық архитектурас�
 
 | Компонент | Көлемі | Не қамтиды |
 |-----------|--------|-------------|
-| `orchestrator.py` | ~320 жол | Таза wiring: imports, middleware, 28 роутерді тіркеу, домендік init-функцияларды шақыру, static files |
-| `db/models.py` | ~200 жол (фасад) | `modules/*/models.py` модельдерінің реэкспорты (54 модель) |
+| `orchestrator.py` | ~440 жол | Таза wiring: imports, middleware, ~50 роутерді тіркеу, домендік init-функцияларды шақыру, static files |
+| `db/models.py` | ~200 жол (фасад) | `modules/*/models.py` модельдерінің реэкспорты (70 модель) |
 | `db/integration.py` | ~100 жол (фасад) | `modules/*/service.py` синглтондары мен кластарын ескі аттарымен импорттау |
 
 ### Не қазірдің өзінде жақсы құрылымдалған
 
 | Компонент | Сипаттамасы |
 |-----------|----------|
-| `app/routers/` | 28 реэкспорт-фасад (1–3 жол), логика `modules/*/router*.py` ішінде |
-| `db/repositories/` | 45 файл, таза оқшаулау, generic CRUD бар `BaseRepository` |
+| `app/routers/` | 29 реэкспорт-фасад (1–3 жол), логика `modules/*/router*.py` ішінде; жаңа роутерлер `modules/` ішінен тікелей қосылады |
+| `db/repositories/` | 46 файл, таза оқшаулау, generic CRUD бар `BaseRepository` |
 | `telegram_bot/`, `whatsapp_bot/` | Бөлек процестер, HTTP API арқылы байланысады |
 | `app/services/` | Домендік сервистер (amoCRM, Wiki RAG, backup және т.б.) |
 | `app/dependencies.py` | `ServiceContainer` — FastAPI `Depends` арқылы DI |
@@ -151,6 +151,8 @@ await bus.publish(UserCreated(user_id=42, username="alice"))
 | `WidgetSessionCreated` | `modules/channels/widget/events.py` | `widget/router_public.py` (бірінші хабарлама) | `setup_crm_event_subscriptions()` → amoCRM лидін жасау |
 | `WidgetMessageSent` | `modules/channels/widget/events.py` | `widget/router_public.py` (әр жауап) | `setup_crm_event_subscriptions()` → amoCRM лидіндегі жазба |
 | `WidgetContactSubmitted` | `modules/channels/widget/events.py` | `widget/router_public.py` (байланыс формасы) | `setup_crm_event_subscriptions()` → контакт + amoCRM лидіне байлау |
+| `WhatsAppSessionCreated` | `modules/channels/whatsapp/events.py` | `modules/chat/router.py` (WhatsApp-сессиясының бірінші хабарламасы) | `setup_crm_event_subscriptions()` → amoCRM контактісі + лиді |
+| `WhatsAppMessageSent` | `modules/channels/whatsapp/events.py` | `modules/chat/router.py` (әр жауап), `modules/outbound/service.py` (мақұлданған жауап) | `setup_crm_event_subscriptions()` → amoCRM лидіндегі жазба |
 | `BotProcessDied` | `modules/channels/events.py` | `watch_bot_processes()` (periodic task, 30с) | `setup_channel_event_subscriptions()` → аудит + backoff-пен auto-restart |
 | `ConfigChanged` | `modules/core/events.py` | `ConfigService.set()`, `set_telegram()`, `set_widget()` | `on_config_changed` → конфиг өзгерісінің аудит-логы |
 

@@ -26,7 +26,7 @@
 <meta property="og:locale:alternate" content="ru_RU">
 <meta property="og:locale:alternate" content="kk_KZ">
 <meta property="article:published_time" content="2026-02-11">
-<meta property="article:modified_time" content="2026-10-26">
+<meta property="article:modified_time" content="2026-12-19">
 <meta property="article:section" content="System">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Knowledge Base for an AI Assistant from Your Documents — Sekretar24">
@@ -46,7 +46,7 @@
    "url": "https://ai-sekretar24.ru/en/docs/wiki-rag/",
    "mainEntityOfPage": "https://ai-sekretar24.ru/en/docs/wiki-rag/",
    "datePublished": "2026-02-11",
-   "dateModified": "2026-10-26",
+   "dateModified": "2026-12-19",
    "image": "https://ai-sekretar24.ru/img/docs/cloud-ai-training.webp",
    "author": {
     "@id": "https://ai-sekretar24.ru/#org"
@@ -443,7 +443,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
   <a href="/en/docs/" aria-current="page">Docs</a>
   <div class="cta"><a class="btn" href="/admin/#/login">Log in</a><a class="btn p" href="/admin/#/demo">Admin demo</a></div>
 </div></nav>
-<main class="docs" lang="en"><nav class="side" aria-label="Docs sections"><details><summary>Docs sections</summary><div><b>Getting started</b><a href="/en/docs/">Overview</a><a href="/en/docs/architecture/">System architecture</a><a href="/en/docs/landing-site/">Landing site: structure and build</a><b>Monitoring</b><a href="/en/docs/dashboard/">Dashboard</a><a href="/en/docs/monitoring/">Server monitoring</a><a href="/en/docs/services/">System Services</a><a href="/en/docs/audit/">Audit Log</a><a href="/en/docs/usage/">Usage and limits</a><b>AI and models</b><a href="/en/docs/llm/">Language Models</a><a href="/en/docs/tts/">Speech Synthesis and Voices</a><a href="/en/docs/models/">Local models</a><a href="/en/docs/finetune/">Model fine-tuning (LoRA)</a><a href="/en/docs/personas/">Assistant Personas</a><a href="/en/docs/prompts/">System Prompts</a><b>Channels</b><a href="/en/docs/chat/">Chats with Assistants</a><a href="/en/docs/chat-sharing/">Chat sharing</a><a href="/en/docs/telegram/">Telegram Bots</a><a href="/en/docs/workroom/">Telegram workspace</a><a href="/en/docs/whatsapp/">WhatsApp Bots</a><a href="/en/docs/widget/">Website Chat Widget</a><a href="/en/docs/mobile-app/">Mobile app</a><a href="/en/docs/gsm/">GSM Telephony</a><b>Business</b><a href="/en/docs/kp/">Quotes from client chats</a><a href="/en/docs/faq/">Quick Answers (FAQ)</a><a href="/en/docs/sales/">Telegram Sales Funnel</a><a href="/en/docs/crm/">CRM and amoCRM</a><a href="/en/docs/woocommerce/">WooCommerce Integration</a><a href="/en/docs/product-search/">Unified Product Search</a><a href="/en/docs/payments/">Accepting payments in bots</a><a href="/en/docs/kanban/">Kanban Task Board</a><b>System</b><a href="/en/docs/users/">Users and invitations</a><a href="/en/docs/settings/">Settings</a><a href="/en/docs/backup/">Backup and Settings Transfer</a><a href="/en/docs/wiki-rag/" aria-current="page">Knowledge Base (RAG)</a><a href="/en/docs/deployment-profiles/">Deployment profiles</a><a href="/en/docs/internet-access/">Internet access</a><b>Integrations</b><a href="/en/docs/cloud-llm-providers/">Cloud language models</a><a href="/en/docs/claude-code/">Claude Code in the admin panel</a><a href="/en/docs/vector-search/">Vector Search</a><a href="/en/docs/vless-proxy/">VLESS Proxy for Gemini</a><b>Security</b><a href="/en/docs/registration/">Registration and Access Recovery</a><a href="/en/docs/data-privacy/">Data privacy</a><a href="/en/docs/rbac/">Roles and Access Rights</a><b>Reference</b><a href="/en/docs/installation/">Installing Sekretar24</a><a href="/en/docs/cloud-ai-training/">Cloud AI: dataset and training</a><a href="/en/docs/response-pipeline/">How the assistant builds an answer</a><a href="/en/docs/api-reference/">API reference</a><a href="/en/docs/troubleshooting/">Troubleshooting</a><b>More</b><a href="/en/docs/agentic-rag/">Agentic Knowledge Base Search</a><a href="/en/docs/database/">Database</a><a href="/en/docs/tasks/">Tasks: Kanban and Gantt Chart</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/en/">Sekretar24</a> › <a href="/en/docs/">Docs</a> › <span>Knowledge Base (RAG)</span></div><h1>Knowledge Base (RAG)</h1><p class="upd">Updated 26.10.2026</p><div class="prose"><p>A contextual search system over documentation with automatic injection into the LLM system prompt.</p>
+<main class="docs" lang="en"><nav class="side" aria-label="Docs sections"><details><summary>Docs sections</summary><div><b>Getting started</b><a href="/en/docs/">Overview</a><a href="/en/docs/architecture/">System architecture</a><a href="/en/docs/landing-site/">Landing site: structure and build</a><b>Monitoring</b><a href="/en/docs/dashboard/">Dashboard</a><a href="/en/docs/monitoring/">Server monitoring</a><a href="/en/docs/services/">System Services</a><a href="/en/docs/audit/">Audit Log</a><a href="/en/docs/usage/">Usage and limits</a><b>AI and models</b><a href="/en/docs/llm/">Language Models</a><a href="/en/docs/tts/">Speech Synthesis and Voices</a><a href="/en/docs/models/">Local models</a><a href="/en/docs/finetune/">Model fine-tuning (LoRA)</a><a href="/en/docs/personas/">Assistant Personas</a><a href="/en/docs/prompts/">System Prompts</a><b>Channels</b><a href="/en/docs/chat/">Chats with Assistants</a><a href="/en/docs/chat-sharing/">Chat sharing</a><a href="/en/docs/telegram/">Telegram Bots</a><a href="/en/docs/workroom/">Telegram workspace</a><a href="/en/docs/whatsapp/">WhatsApp Bots</a><a href="/en/docs/widget/">Website Chat Widget</a><a href="/en/docs/mobile-app/">Mobile app</a><a href="/en/docs/gsm/">GSM Telephony</a><b>Business</b><a href="/en/docs/kp/">Quotes from client chats</a><a href="/en/docs/faq/">Quick Answers (FAQ)</a><a href="/en/docs/sales/">Telegram Sales Funnel</a><a href="/en/docs/crm/">CRM and amoCRM</a><a href="/en/docs/woocommerce/">WooCommerce Integration</a><a href="/en/docs/product-search/">Unified Product Search</a><a href="/en/docs/payments/">Accepting payments in bots</a><a href="/en/docs/kanban/">Kanban Task Board</a><a href="/en/docs/tasks/">Tasks: Kanban and Gantt Chart</a><b>System</b><a href="/en/docs/users/">Users and invitations</a><a href="/en/docs/settings/">Settings</a><a href="/en/docs/backup/">Backup and Settings Transfer</a><a href="/en/docs/wiki-rag/" aria-current="page">Knowledge Base (RAG)</a><a href="/en/docs/agentic-rag/">Agentic Knowledge Base Search</a><a href="/en/docs/deployment-profiles/">Deployment profiles</a><a href="/en/docs/internet-access/">Internet access</a><b>Integrations</b><a href="/en/docs/cloud-llm-providers/">Cloud language models</a><a href="/en/docs/claude-code/">Claude Code in the admin panel</a><a href="/en/docs/vector-search/">Vector Search</a><a href="/en/docs/vless-proxy/">VLESS Proxy for Gemini</a><b>Security</b><a href="/en/docs/registration/">Registration and Access Recovery</a><a href="/en/docs/data-privacy/">Data privacy</a><a href="/en/docs/rbac/">Roles and Access Rights</a><b>Reference</b><a href="/en/docs/installation/">Installing Sekretar24</a><a href="/en/docs/cloud-ai-training/">Cloud AI: dataset and training</a><a href="/en/docs/response-pipeline/">How the assistant builds an answer</a><a href="/en/docs/api-reference/">API reference</a><a href="/en/docs/database/">Database</a><a href="/en/docs/troubleshooting/">Troubleshooting</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/en/">Sekretar24</a> › <a href="/en/docs/">Docs</a> › <span>Knowledge Base (RAG)</span></div><h1>Knowledge Base (RAG)</h1><p class="upd">Updated 19.12.2026</p><div class="prose"><p>A contextual search system over documentation with automatic injection into the LLM system prompt.</p>
 <figure class="shot"><a href="/img/docs/cloud-ai-training.webp" target="_blank" rel="noopener"><img src="/img/docs/cloud-ai-training.webp" alt="Knowledge base: index and collections" width="1440" height="900" loading="lazy" decoding="async"></a><figcaption>Knowledge base: index and collections</figcaption></figure>
 
 <figure class="shot"><a href="/img/docs/wiki-rag.webp" target="_blank" rel="noopener"><img src="/img/docs/wiki-rag.webp" alt="Knowledge base documents" width="1440" height="900" loading="lazy" decoding="async"></a><figcaption>Knowledge base documents</figcaption></figure>
@@ -507,7 +507,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
    a. Tokenize + stem the query
    b. BM25 Okapi ranking → top-k (score ≥ 0.3)
 4. Format into markdown context (up to max_chars characters)
-5. Inject at the start of the system prompt
+5. Inject into the system prompt (after the main prompt)
 6. If the context is empty — an anti-hallucination instruction is added
 7. The LLM answers taking the found documentation into account
 </code></pre>
@@ -538,19 +538,20 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </tr>
 <tr>
 <td><strong>Gemini</strong></td>
-<td>text-embedding-004</td>
+<td>gemini-embedding-001</td>
 <td>768</td>
-<td>Cloud LLM = Gemini</td>
+<td>Cloud LLM = Gemini, or a Gemini provider exists in the system</td>
 </tr>
 <tr>
 <td><strong>OpenAI-compatible</strong></td>
 <td>text-embedding-3-small</td>
 <td>varies</td>
-<td>Cloud LLM = OpenAI/DeepSeek/etc</td>
+<td>A cloud LLM with an OpenAI-compatible API, or an OpenAI/OpenRouter provider exists</td>
 </tr>
 </tbody>
 </table></div>
 <p><strong>Priority:</strong> Local → Cloud → BM25 fallback</p>
+<p>If <a href="/en/docs/vector-search/">Vector Search</a> is connected (<code>VECTOR_SEARCH_URL</code>), this embeddings layer is not used — vector search is performed by the microservice.</p>
 <p>Embeddings are cached in <code>data/wiki_embeddings.json</code> (~1.7MB for 573 sections). On restart they are loaded from the cache without recomputation.</p>
 <h2 id="knowledge-collections">Knowledge collections</h2>
 <p>Documents are grouped into <strong>collections</strong> — containers for logically separating the knowledge base.</p>
@@ -561,6 +562,13 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <li>On first launch, a <strong>"Default"</strong> collection is created automatically — all existing documents go into it</li>
 <li>Each collection is indexed separately (<code>CollectionIndex</code> with its own BM25 index)</li>
 <li>The "Default" collection cannot be deleted</li>
+</ul>
+<h3 id="shared-and-private-collections">Shared and private collections</h3>
+<ul>
+<li>A <strong>shared</strong> collection (no owner) is visible to all knowledge base users; only managers (<code>wiki: manage</code>, administrators) can change it</li>
+<li>A <strong>private</strong> collection (has an owner) is visible only to the owner and managers; the owner and managers can change it</li>
+<li>Collections created by a user without manager rights are always private; only a manager can assign an owner — the <strong>"Access"</strong> selector above the document list ("Shared — visible to all users" / "Private — …"). Private collections are marked with a lock icon</li>
+<li>In chat, the "all collections" mode searches only the shared collections and the user's own</li>
 </ul>
 <h3 id="ready-made-collections-digitax--legalaccountancy">Ready-made collections (DigiTax + Legal/Accountancy)</h3>
 <p>The <code>scripts/scrape_digitax/</code> script collects fixed corpora for ready-made assistants:</p>
@@ -588,9 +596,10 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <p><strong>Dev-architecture</strong> — <code>dev-architecture</code> (slug, <code>base_dir=wiki-pages/dev-architecture</code>), an internal collection for dev chat sessions: it helps the assistant answer questions about the project's architecture based on the real code. It contains:</p>
 <ul>
 <li><code>CLAUDE.md</code> (a copy of the root <code>/CLAUDE.md</code> — the project's main context file)</li>
+<li><code>arch-*.md</code> — copies of the <code>docs/arch/*.md</code> files (details by project area)</li>
 <li><code>Code-Patterns.md</code> — a digest of patterns with "do / don't" (modular structure, RBAC via <code>require_permission</code>, EventBus, <code>createSSE()</code> instead of raw EventSource, etc.)</li>
 </ul>
-<p>Bootstrap: <code>scripts/setup_dev_architecture_rag.sh</code> copies the files and creates <code>KnowledgeCollection</code> + <code>KnowledgeDocument</code> records. <strong>After changes to <code>CLAUDE.md</code> or <code>Code-Patterns.md</code>, rerun the script + <code>systemctl restart ai-secretary</code></strong>, otherwise the collection will drift away from the real code.</p>
+<p>Bootstrap: <code>scripts/setup_dev_architecture_rag.sh</code> copies the files and creates <code>KnowledgeCollection</code> + <code>KnowledgeDocument</code> records. <strong>After changes to <code>CLAUDE.md</code>, <code>docs/arch/</code> or <code>Code-Patterns.md</code>, rerun the script + <code>systemctl restart ai-secretary</code></strong>, otherwise the collection will drift away from the real code.</p>
 <p>Ready-made system prompts for widget instances are in <a href="https://github.com/ShaerWare/AI_Secretary_System/tree/main/prompts" target="_blank" rel="noopener"><code>prompts/</code></a>:
 <code>lawyer-ru.md</code>, <code>lawyer-kz.md</code>, <code>accountant-kz.md</code> + <code>README-roles.md</code> with a <code>slug → role</code> map.</p>
 <p>Update workflow: <code>scrape.py --site &lt;slug&gt;</code> → <code>parse.py --site &lt;slug&gt;</code> → <code>upload.py --site &lt;slug&gt;</code> → per-collection <code>POST /admin/wiki-rag/collections/{id}/reload</code> (the global <code>/wiki-rag/reload</code> indexes only the legacy WIKI_DIR in the root of <code>wiki-pages/</code>, not the collection subfolders).</p>
@@ -614,7 +623,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </tr>
 <tr>
 <td><strong>Reload</strong></td>
-<td>Reload button on a collection → <code>POST /admin/wiki-rag/collections/{id}/reload</code></td>
+<td>Via the API <code>POST /admin/wiki-rag/collections/{id}/reload</code> (<code>wiki: manage</code> rights)</td>
 </tr>
 <tr>
 <td><strong>Delete</strong></td>
@@ -631,7 +640,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </ul>
 <p>The standard <code>retrieve()</code> and <code>search()</code> accept an optional <code>collection_id</code> to search a specific collection.</p>
 <h3 id="per-instance-rag-configuration">Per-instance RAG configuration</h3>
-<p>Each bot, widget and WhatsApp instance can have its own RAG setting:</p>
+<p>Each bot, widget, WhatsApp instance and mobile app assistant can have its own RAG setting:</p>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -657,12 +666,13 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <ol>
 <li>Override in the request (<code>LLMOverrideConfig</code>)</li>
 <li>Widget settings (<code>WidgetInstance</code>)</li>
+<li>Mobile app assistant settings</li>
 <li>Telegram bot settings (<code>BotInstance</code>)</li>
 <li>WhatsApp bot settings (<code>WhatsAppInstance</code>)</li>
 <li>Session settings (<code>ChatSession</code>)</li>
-<li>Default: <code>"all"</code> + all enabled collections</li>
+<li>Default: <code>"all"</code> + all enabled collections visible to the user (shared + own)</li>
 </ol>
-<p>In the frontend: a RAG mode dropdown + multi-select collection checkboxes in the Widget, Telegram and WhatsApp instance edit forms. In ChatView — a RAG mode selector (saved in localStorage).</p>
+<p>In the frontend: a RAG mode dropdown + multi-select collection checkboxes in the Widget, Telegram and WhatsApp instance edit forms. In ChatView — a collection selection, saved in the session (<code>rag_mode</code>, <code>knowledge_collection_ids</code>).</p>
 <h3 id="collections-api">Collections API</h3>
 <div class="tw"><table>
 <thead>
@@ -725,7 +735,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </ol>
 <p>Sync limits: <code>MAX_ITEMS_PER_FEED=50</code>, <code>MAX_FULL_TEXT_BYTES=1.5MB</code>. The <code>rss-sync</code> task runs every hour with initial_delay=120s.</p>
 <h3 id="managing-feeds">Managing feeds</h3>
-<p>The UI is in the <strong>Fine-tune → Wiki</strong> tab, "RSS subscriptions" section (below the collections). Fields when creating a feed:</p>
+<p>The UI is in the <strong>Fine-tune → Cloud AI</strong> tab, "RSS subscriptions" section (below the collections). Fields when creating a feed:</p>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -816,11 +826,11 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <h3 id="migration">Migration</h3>
 <p><code>alembic/versions/20260427_0001_add_rss_feeds.py</code> creates the <code>rss_feeds</code> and <code>rss_feed_items</code> tables (with a uniqueness constraint on <code>(feed_id, guid)</code>).</p>
 <h2 id="google-drive-documents-with-a-daily-check">Google Drive (documents with a daily check)</h2>
-<p><strong>Knowledge base → Google Drive tab → "Connect a folder or files"</strong>: a folder (including one from the "Shared with me" section or via a pasted link) or individual files become a knowledge base collection. PDF, Excel (xlsx/xls), Word (docx), Google Docs, Sheets and Slides, as well as text files are read. Large spreadsheets are split into sections of 200 rows with the header repeated — so the search finds the right chunk rather than the whole table.</p>
+<p><strong>Wiki → Google Drive tab → "Connect a folder or files"</strong>: a folder (including one from the "Shared with me" section or via a pasted link) or individual files become a knowledge base collection. PDF, Excel (xlsx/xls), Word (docx), Google Docs, Sheets and Slides, as well as text files are read. Large spreadsheets are split into sections of 200 rows with the header repeated — so the search finds the right chunk rather than the whole table.</p>
 <p>With the "Check for changes once a day" box ticked, the secretary checks the file dates on Drive every night and updates the collection only if something changed. If no file could be read, the collection stays as it was.</p>
 <p>The same source can also feed supplier price lists — see <a href="/en/docs/product-search/">Unified product search</a>.</p>
 <h2 id="managing-documents">Managing documents</h2>
-<p>The left panel shows all documents in the base:</p>
+<p>The <strong>"Knowledge base documents"</strong> section (Fine-tune → Cloud AI) shows the documents of the selected collection:</p>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -830,46 +840,45 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </thead>
 <tbody>
 <tr>
+<td><strong>File</strong></td>
+<td>File name</td>
+</tr>
+<tr>
 <td><strong>Name</strong></td>
 <td>File name or title from metadata</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>Document source (<code>source_type</code>)</td>
 </tr>
 <tr>
 <td><strong>Sections</strong></td>
 <td>Number of indexed sections</td>
 </tr>
 <tr>
-<td><strong>Tokens</strong></td>
-<td>Unique tokens</td>
-</tr>
-<tr>
-<td><strong>Source</strong></td>
-<td><code>source_file</code> (relative path)</td>
+<td><strong>Size</strong></td>
+<td>File size</td>
 </tr>
 <tr>
 <td><strong>Actions</strong></td>
-<td>View / Edit / Delete</td>
+<td>Delete</td>
 </tr>
 </tbody>
 </table></div>
+<p>To read documents, use the <strong>Wiki</strong> section ("Documents" tab).</p>
 <h3 id="uploading-a-document">Uploading a document</h3>
 <ol>
-<li>Click <strong>"Upload document"</strong></li>
-<li>Select a <code>.md</code> or <code>.txt</code> file</li>
+<li>Click <strong>"Choose file"</strong> and select a <code>.md</code> or <code>.txt</code> file</li>
+<li>Click <strong>"Upload"</strong></li>
 <li>The document is saved to <code>wiki-pages/</code> and indexed automatically</li>
 </ol>
 <h3 id="sync-with-disk">Sync with disk</h3>
-<p>On the first API call, the system automatically scans <code>wiki-pages/</code>:</p>
+<p>When the document list is requested, the system automatically scans <code>wiki-pages/</code>:</p>
 <ul>
-<li>New files on disk → added to the DB</li>
-<li>Files in the DB but missing on disk → marked as unavailable</li>
-<li>Changed files (by timestamp) → reindexed</li>
+<li>New files on disk → added to the DB (to the "Default" collection)</li>
 </ul>
 <h3 id="editing">Editing</h3>
-<ol>
-<li>Select a document from the list</li>
-<li>Open the editor (markdown)</li>
-<li>Save — the index updates automatically</li>
-</ol>
+<p>Via the API <code>PUT /admin/wiki-rag/documents/{id}</code> — the index updates automatically.</p>
 <h3 id="deleting">Deleting</h3>
 <p>Deleting a document:</p>
 <ul>
@@ -898,14 +907,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 }
 </code></pre>
 <h3 id="context-retrieve">Context (Retrieve)</h3>
-<p>API: <code>POST /admin/wiki-rag/retrieve</code></p>
-<pre><code class="language-json">{
-  &quot;query&quot;: &quot;telegram webhook&quot;,
-  &quot;top_k&quot;: 7,
-  &quot;max_chars&quot;: 4000
-}
-</code></pre>
-<p>Returns formatted markdown context for injection into the system prompt:</p>
+<p>The internal <code>retrieve()</code> method (there is no separate API endpoint) is called by the chat with <code>top_k=7</code>, <code>max_chars=4000</code> and returns formatted markdown context for injection into the system prompt:</p>
 <pre><code class="language-markdown">[Документация по теме:]
 
 ## Telegram (Telegram bots)
@@ -965,13 +967,18 @@ The YooMoney webhook accepts POST /webhooks/yoomoney...
 </tr>
 <tr>
 <td>POST</td>
-<td><code>/admin/wiki-rag/retrieve</code></td>
-<td>Get context for the prompt</td>
+<td><code>/admin/wiki-rag/reindex-embeddings</code></td>
+<td>Recreate all embeddings from scratch</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/admin/wiki-rag/vector-search/status</code></td>
+<td>Vector Search status</td>
 </tr>
 <tr>
 <td>POST</td>
-<td><code>/admin/wiki-rag/reindex-embeddings</code></td>
-<td>Recreate all embeddings from scratch</td>
+<td><code>/admin/wiki-rag/vector-search/sync</code></td>
+<td>Sync sections to Vector Search</td>
 </tr>
 </tbody>
 </table></div>
@@ -996,6 +1003,11 @@ The YooMoney webhook accepts POST /webhooks/yoomoney...
 <td>Upload a <code>.md</code> or <code>.txt</code></td>
 </tr>
 <tr>
+<td>POST</td>
+<td><code>/admin/wiki-rag/documents/bulk-upload</code></td>
+<td>Upload several <code>.md</code>/<code>.txt</code> at once</td>
+</tr>
+<tr>
 <td>GET</td>
 <td><code>/admin/wiki-rag/documents/{id}</code></td>
 <td>View a document</td>
@@ -1013,11 +1025,13 @@ The YooMoney webhook accepts POST /webhooks/yoomoney...
 </tbody>
 </table></div>
 <h2 id="rbac">RBAC</h2>
+<p>Access is determined by the <code>wiki</code> module permissions:</p>
 <ul>
-<li><strong>Admin</strong> — full access (upload, edit, delete)</li>
-<li><strong>User/Web</strong> — upload, edit and delete their own documents</li>
-<li><strong>Guest</strong> — read and search only</li>
+<li><strong><code>view</code></strong> — view collections and documents, search</li>
+<li><strong><code>edit</code></strong> — create collections, upload, edit and delete documents (in one's own private collections)</li>
+<li><strong><code>manage</code></strong> (administrators) — everything, including shared collections, assigning an owner, reloading indexes and Vector Search sync</li>
 </ul>
+<p>Another user's private collection is invisible to a user without <code>manage</code> (404). More — <a href="/en/docs/rbac/">Roles and Access Rights</a>.</p>
 <h2 id="technical-details">Technical details</h2>
 <h3 id="tokenization">Tokenization</h3>
 <ul>
@@ -1054,11 +1068,12 @@ TF_norm(t, d) = (tf × (k1 + 1)) / (tf + k1 × (1 - b + b × |d| / avg_dl))
 2. Wiki RAG → retrieve(&quot;telegram webhook&quot;, top_k=7, max_chars=4000)
 3. LLM system prompt:
    ---
-   Do NOT make up information that is not in the context below.
+   &lt;standard system_prompt&gt;
+   --- KNOWLEDGE BASE CONTEXT (must be used) ---
+   ... Do NOT make up information that is not in the context below.
    [Документация по теме:]
    &lt;found sections&gt;
    ---
-   &lt;standard system_prompt&gt;
 4. The LLM answers taking the documentation into account
 </code></pre>
 <h3 id="anti-hallucination">Anti-hallucination</h3>
@@ -1106,7 +1121,7 @@ contacting a manager or clarifying the question.
 <p>New employees ask questions of the AI assistant, which searches the corporate wiki for information.</p>
 <hr />
 <p>← <a href="/en/docs/faq/">Quick Answers (FAQ)</a> | <a href="/en/docs/agentic-rag/">Agentic Knowledge Base Search</a> | <a href="/en/docs/personas/">Assistant Personas</a> →</p>
-<p><strong>See also:</strong> <a href="/en/docs/agentic-rag/">Agentic Knowledge Base Search</a> — a mode in which the LLM itself decides when and what to search for in the knowledge base (tool calling).</p></div><nav class="pn" aria-label="Adjacent pages"><a href="/en/docs/backup/"><small>← Previous</small>Backup and Settings Transfer</a><a class="nx" href="/en/docs/deployment-profiles/"><small>Next →</small>Deployment profiles</a></nav><aside class="dcta">
+<p><strong>See also:</strong> <a href="/en/docs/agentic-rag/">Agentic Knowledge Base Search</a> — a mode in which the LLM itself decides when and what to search for in the knowledge base (tool calling).</p></div><nav class="pn" aria-label="Adjacent pages"><a href="/en/docs/backup/"><small>← Previous</small>Backup and Settings Transfer</a><a class="nx" href="/en/docs/agentic-rag/"><small>Next →</small>Agentic Knowledge Base Search</a></nav><aside class="dcta">
   <h2>Try Sekretar24</h2>
   <p>Open a working admin panel with sample data, no sign-up needed, or order installation on your server within one working day.</p>
   <div class="cta"><a class="btn p" href="/admin/#/demo">Admin demo</a><a class="btn" href="/en/#lead">Setup for 5,000 ₽</a></div>

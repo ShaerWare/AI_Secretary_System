@@ -1,7 +1,7 @@
 <!--
-source: 0a111f09705f
+source: 6a185593d959
 name: Quick Answers (FAQ)
-description: Manage a base of common questions with predefined answers: exact, wildcard and regex matching, instant replies without calling the LLM.
+description: Manage a base of common questions with predefined answers: exact and partial matching, instant replies without calling the LLM.
 -->
 # FAQ (Quick Answers)
 
@@ -20,17 +20,15 @@ The FAQ provides instant answers to frequent questions:
 
 This saves tokens/resources and gives predictable answers to typical questions.
 
-## FAQ table
+## FAQ entries
 
-All entries are shown in a table:
+There is no separate FAQ page in the admin panel (the **Wiki** section shows knowledge base documents) — FAQ entries are managed through the API, and export/import is in the **Settings** section.
 
-| Column | Description |
+| Field | Description |
 |---------|----------|
-| **Question (trigger)** | Pattern or exact text |
+| **Question (trigger)** | Question text |
 | **Answer** | Predefined answer |
-| **Priority** | Check order (higher number = checked earlier) |
-| **Active** | Whether the entry is enabled |
-| **Actions** | Edit / Delete |
+| **Active** | Whether the entry is enabled (disabled entries take no part in the search) |
 
 ## Question patterns
 
@@ -40,88 +38,74 @@ All entries are shown in a table:
 Как связаться с поддержкой?
 ```
 
-Fires only on the exact text.
+Case-insensitive comparison; the characters `?!.,` at the end of the message are dropped.
 
-### Keywords (wildcard)
+### Partial match
 
-```
-*поддержка*
-*контакт*связаться*
-```
+If there is no exact match, an entry fires when the question text is contained in the user's message (or the message in the question text). The first matching entry fires. There are no `*` wildcards or regular expressions.
 
-The `*` character matches any number of characters.
+### Variables in the answer
 
-### Regular expressions
-
-```
-/^(как|где) (связаться|найти)/i
-```
-
-Full regex support with flags. Syntax: `/pattern/flags`.
+The answer text substitutes `{current_time}` (HH:MM), `{current_date}` (DD.MM.YYYY) and `{day_of_week}` (the day of the week in Russian).
 
 ## CRUD operations
 
 ### Adding
 
-1. Click "Add FAQ"
-2. Enter the trigger (question pattern)
-3. Enter the answer (Markdown is supported)
-4. Set the priority (100 by default)
-5. Save
+`POST /admin/faq` with the body `{"trigger": "question text", "response": "answer"}`.
 
 ### Editing
 
-Click the edit icon → modal window → save.
+`PUT /admin/faq/{trigger}` with the same body (the question itself can be changed too).
 
 ### Deleting
 
-Click the trash icon → confirm.
+`DELETE /admin/faq/{trigger}`.
 
 ## Testing
 
-The "FAQ Test" section lets you check how it works:
+Check whether the FAQ fires on a question:
 
-1. Enter a test question
-2. Click "Test"
-3. Result:
-   - **Found** — trigger, answer, search time
-   - **Not found** — "FAQ match not found"
+**API:** `POST /admin/faq/test` with the body `{"text": "question text"}`
 
-**API:** `POST /admin/faq/test` with the body `{"question": "question text"}`
+Result:
+- **Found** — `{"match": true, "response": "answer"}`
+- **Not found** — `{"match": false, "response": null}`
 
 ## Import / Export
 
 ### Export
 
-The "Export" button downloads all FAQ entries as JSON.
+**Settings → Export → «FAQ Only»** downloads all FAQ entries as JSON (or «Full Configuration» — the FAQ together with presets and LLM parameters).
 
 ### Import
 
-1. Click "Import"
-2. Select a JSON file
-3. Confirm
+1. **Settings → Import**
+2. Select a JSON file with `"type": "faq"`, where `data` is a dictionary `{"question": "answer"}`
 
 ### JSON format
 
 ```json
-[
-  {
-    "trigger": "Как связаться с поддержкой?",
-    "response": "Напишите на support@example.com",
-    "priority": 100,
-    "enabled": true
+{
+  "version": "1.0",
+  "exportedAt": "2026-01-01T00:00:00.000Z",
+  "type": "faq",
+  "data": {
+    "faq": {
+      "как связаться с поддержкой": "Напишите на support@example.com"
+    }
   }
-]
+}
 ```
 
 ## Hot reload
 
-The "Reload" button (`POST /admin/faq/reload`) refreshes the FAQ in memory from the DB without a restart.
+`POST /admin/faq/reload` refreshes the FAQ in memory from the DB without a restart (adding, changing and deleting entries through the API does this automatically).
 
 ## Interaction with Wiki RAG
 
 The FAQ is checked **before** Wiki RAG. Answer priority:
-1. FAQ (exact/wildcard/regex match) → instant answer
+1. FAQ (exact or partial match) → instant answer
 2. Wiki RAG (semantic search over wiki-pages/) → context for the LLM
 3. LLM without additional context
 
@@ -129,13 +113,12 @@ The FAQ is checked **before** Wiki RAG. Answer priority:
 
 | Endpoint | Description |
 |----------|----------|
-| `GET /admin/faq` | List all FAQ entries |
+| `GET /admin/faq` | All active FAQ entries: `{"faq": {"question": "answer"}}` |
 | `POST /admin/faq` | Add an entry |
 | `PUT /admin/faq/{trigger}` | Update an entry |
 | `DELETE /admin/faq/{trigger}` | Delete an entry |
 | `POST /admin/faq/reload` | Hot reload |
 | `POST /admin/faq/test` | Test a match |
-| `GET /admin/faq/export` | Export to JSON |
 
 ---
 

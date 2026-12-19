@@ -26,8 +26,8 @@
 <meta property="og:locale:alternate" content="ru_RU">
 <meta property="og:locale:alternate" content="kk_KZ">
 <meta property="article:published_time" content="2026-03-05">
-<meta property="article:modified_time" content="2026-08-28">
-<meta property="article:section" content="More">
+<meta property="article:modified_time" content="2026-12-19">
+<meta property="article:section" content="System">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Agentic RAG: the Assistant Searches the Knowledge Base Itself — Sekretar24">
 <meta name="twitter:description" content="In agentic RAG mode the LLM decides when and what to search in the knowledge base, calling the knowledge_search tool several times per answer.">
@@ -46,7 +46,7 @@
    "url": "https://ai-sekretar24.ru/en/docs/agentic-rag/",
    "mainEntityOfPage": "https://ai-sekretar24.ru/en/docs/agentic-rag/",
    "datePublished": "2026-03-05",
-   "dateModified": "2026-08-28",
+   "dateModified": "2026-12-19",
    "image": "https://ai-sekretar24.ru/og-image-en.png",
    "author": {
     "@id": "https://ai-sekretar24.ru/#org"
@@ -443,7 +443,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
   <a href="/en/docs/" aria-current="page">Docs</a>
   <div class="cta"><a class="btn" href="/admin/#/login">Log in</a><a class="btn p" href="/admin/#/demo">Admin demo</a></div>
 </div></nav>
-<main class="docs" lang="en"><nav class="side" aria-label="Docs sections"><details><summary>Docs sections</summary><div><b>Getting started</b><a href="/en/docs/">Overview</a><a href="/en/docs/architecture/">System architecture</a><a href="/en/docs/landing-site/">Landing site: structure and build</a><b>Monitoring</b><a href="/en/docs/dashboard/">Dashboard</a><a href="/en/docs/monitoring/">Server monitoring</a><a href="/en/docs/services/">System Services</a><a href="/en/docs/audit/">Audit Log</a><a href="/en/docs/usage/">Usage and limits</a><b>AI and models</b><a href="/en/docs/llm/">Language Models</a><a href="/en/docs/tts/">Speech Synthesis and Voices</a><a href="/en/docs/models/">Local models</a><a href="/en/docs/finetune/">Model fine-tuning (LoRA)</a><a href="/en/docs/personas/">Assistant Personas</a><a href="/en/docs/prompts/">System Prompts</a><b>Channels</b><a href="/en/docs/chat/">Chats with Assistants</a><a href="/en/docs/chat-sharing/">Chat sharing</a><a href="/en/docs/telegram/">Telegram Bots</a><a href="/en/docs/workroom/">Telegram workspace</a><a href="/en/docs/whatsapp/">WhatsApp Bots</a><a href="/en/docs/widget/">Website Chat Widget</a><a href="/en/docs/mobile-app/">Mobile app</a><a href="/en/docs/gsm/">GSM Telephony</a><b>Business</b><a href="/en/docs/kp/">Quotes from client chats</a><a href="/en/docs/faq/">Quick Answers (FAQ)</a><a href="/en/docs/sales/">Telegram Sales Funnel</a><a href="/en/docs/crm/">CRM and amoCRM</a><a href="/en/docs/woocommerce/">WooCommerce Integration</a><a href="/en/docs/product-search/">Unified Product Search</a><a href="/en/docs/payments/">Accepting payments in bots</a><a href="/en/docs/kanban/">Kanban Task Board</a><b>System</b><a href="/en/docs/users/">Users and invitations</a><a href="/en/docs/settings/">Settings</a><a href="/en/docs/backup/">Backup and Settings Transfer</a><a href="/en/docs/wiki-rag/">Knowledge Base (RAG)</a><a href="/en/docs/deployment-profiles/">Deployment profiles</a><a href="/en/docs/internet-access/">Internet access</a><b>Integrations</b><a href="/en/docs/cloud-llm-providers/">Cloud language models</a><a href="/en/docs/claude-code/">Claude Code in the admin panel</a><a href="/en/docs/vector-search/">Vector Search</a><a href="/en/docs/vless-proxy/">VLESS Proxy for Gemini</a><b>Security</b><a href="/en/docs/registration/">Registration and Access Recovery</a><a href="/en/docs/data-privacy/">Data privacy</a><a href="/en/docs/rbac/">Roles and Access Rights</a><b>Reference</b><a href="/en/docs/installation/">Installing Sekretar24</a><a href="/en/docs/cloud-ai-training/">Cloud AI: dataset and training</a><a href="/en/docs/response-pipeline/">How the assistant builds an answer</a><a href="/en/docs/api-reference/">API reference</a><a href="/en/docs/troubleshooting/">Troubleshooting</a><b>More</b><a href="/en/docs/agentic-rag/" aria-current="page">Agentic Knowledge Base Search</a><a href="/en/docs/database/">Database</a><a href="/en/docs/tasks/">Tasks: Kanban and Gantt Chart</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/en/">Sekretar24</a> › <a href="/en/docs/">Docs</a> › <span>Agentic Knowledge Base Search</span></div><h1>Agentic Knowledge Base Search</h1><p class="upd">Updated 28.08.2026</p><div class="prose"><p>A mode in which the LLM itself decides when and what to search in the knowledge base. Instead of a one-time context injection before the request, the LLM gets the <code>knowledge_search</code> tool and calls it as needed — it can search several times with different queries within a single answer.</p>
+<main class="docs" lang="en"><nav class="side" aria-label="Docs sections"><details><summary>Docs sections</summary><div><b>Getting started</b><a href="/en/docs/">Overview</a><a href="/en/docs/architecture/">System architecture</a><a href="/en/docs/landing-site/">Landing site: structure and build</a><b>Monitoring</b><a href="/en/docs/dashboard/">Dashboard</a><a href="/en/docs/monitoring/">Server monitoring</a><a href="/en/docs/services/">System Services</a><a href="/en/docs/audit/">Audit Log</a><a href="/en/docs/usage/">Usage and limits</a><b>AI and models</b><a href="/en/docs/llm/">Language Models</a><a href="/en/docs/tts/">Speech Synthesis and Voices</a><a href="/en/docs/models/">Local models</a><a href="/en/docs/finetune/">Model fine-tuning (LoRA)</a><a href="/en/docs/personas/">Assistant Personas</a><a href="/en/docs/prompts/">System Prompts</a><b>Channels</b><a href="/en/docs/chat/">Chats with Assistants</a><a href="/en/docs/chat-sharing/">Chat sharing</a><a href="/en/docs/telegram/">Telegram Bots</a><a href="/en/docs/workroom/">Telegram workspace</a><a href="/en/docs/whatsapp/">WhatsApp Bots</a><a href="/en/docs/widget/">Website Chat Widget</a><a href="/en/docs/mobile-app/">Mobile app</a><a href="/en/docs/gsm/">GSM Telephony</a><b>Business</b><a href="/en/docs/kp/">Quotes from client chats</a><a href="/en/docs/faq/">Quick Answers (FAQ)</a><a href="/en/docs/sales/">Telegram Sales Funnel</a><a href="/en/docs/crm/">CRM and amoCRM</a><a href="/en/docs/woocommerce/">WooCommerce Integration</a><a href="/en/docs/product-search/">Unified Product Search</a><a href="/en/docs/payments/">Accepting payments in bots</a><a href="/en/docs/kanban/">Kanban Task Board</a><a href="/en/docs/tasks/">Tasks: Kanban and Gantt Chart</a><b>System</b><a href="/en/docs/users/">Users and invitations</a><a href="/en/docs/settings/">Settings</a><a href="/en/docs/backup/">Backup and Settings Transfer</a><a href="/en/docs/wiki-rag/">Knowledge Base (RAG)</a><a href="/en/docs/agentic-rag/" aria-current="page">Agentic Knowledge Base Search</a><a href="/en/docs/deployment-profiles/">Deployment profiles</a><a href="/en/docs/internet-access/">Internet access</a><b>Integrations</b><a href="/en/docs/cloud-llm-providers/">Cloud language models</a><a href="/en/docs/claude-code/">Claude Code in the admin panel</a><a href="/en/docs/vector-search/">Vector Search</a><a href="/en/docs/vless-proxy/">VLESS Proxy for Gemini</a><b>Security</b><a href="/en/docs/registration/">Registration and Access Recovery</a><a href="/en/docs/data-privacy/">Data privacy</a><a href="/en/docs/rbac/">Roles and Access Rights</a><b>Reference</b><a href="/en/docs/installation/">Installing Sekretar24</a><a href="/en/docs/cloud-ai-training/">Cloud AI: dataset and training</a><a href="/en/docs/response-pipeline/">How the assistant builds an answer</a><a href="/en/docs/api-reference/">API reference</a><a href="/en/docs/database/">Database</a><a href="/en/docs/troubleshooting/">Troubleshooting</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/en/">Sekretar24</a> › <a href="/en/docs/">Docs</a> › <span>Agentic Knowledge Base Search</span></div><h1>Agentic Knowledge Base Search</h1><p class="upd">Updated 19.12.2026</p><div class="prose"><p>A mode in which the LLM itself decides when and what to search in the knowledge base. Instead of a one-time context injection before the request, the LLM gets the <code>knowledge_search</code> tool and calls it as needed — it can search several times with different queries within a single answer.</p>
 <h2 id="how-it-works">How it works</h2>
 <h3 id="one-shot-rag-previous-mode">One-shot RAG (previous mode)</h3>
 <pre><code>1. User: &quot;What are the connection plans?&quot;
@@ -469,7 +469,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 │ Frontend │◄───────────────────│  Server   │
 │ ChatView │  tool_start/end    │  Router   │
 └─────────┘                     └────┬─────┘
-                                     │ loop (max 5)
+                                     │ loop (max 10)
                                      ▼
                                ┌──────────┐
                                │   LLM    │
@@ -487,7 +487,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
   &quot;type&quot;: &quot;function&quot;,
   &quot;function&quot;: {
     &quot;name&quot;: &quot;knowledge_search&quot;,
-    &quot;description&quot;: &quot;Search the knowledge base for relevant information.&quot;,
+    &quot;description&quot;: &quot;Search the knowledge base for relevant information. Use when the user asks something that might be answered by documentation.&quot;,
     &quot;parameters&quot;: {
       &quot;type&quot;: &quot;object&quot;,
       &quot;properties&quot;: {
@@ -502,7 +502,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 }
 </code></pre>
 <h3 id="the-loop-streaming-endpoint">The loop (streaming endpoint)</h3>
-<pre><code class="language-python">for iteration in range(MAX_TOOL_ITERATIONS):  # max 5
+<pre><code class="language-python">for iteration in range(MAX_TOOL_ITERATIONS):  # max 10
     # 1. Send messages to the LLM with tools=[knowledge_search]
     for event in llm.generate(messages, stream=True, tools=tools):
         if event.type == &quot;content&quot;:
@@ -534,7 +534,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <tbody>
 <tr>
 <td><code>MAX_TOOL_ITERATIONS</code></td>
-<td>5</td>
+<td>10</td>
 <td>Maximum loop iterations (protection against endless searching)</td>
 </tr>
 <tr>
@@ -594,6 +594,11 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </tr>
 <tr>
 <td><strong>vLLM (Qwen2.5)</strong></td>
+<td><code>true</code></td>
+<td>Agentic</td>
+</tr>
+<tr>
+<td><strong>llama.cpp / Strata</strong> (local model)</td>
 <td><code>true</code></td>
 <td>Agentic</td>
 </tr>
@@ -738,7 +743,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <li><code>wiki_rag</code> is initialized — the knowledge base service is available</li>
 <li>The provider supports tools — <code>supports_tools = True</code> (bridge emulation does NOT count here, only for web search)</li>
 </ol>
-<p>This is checked by the <code>_should_use_agentic_rag()</code> function in <code>modules/chat/router.py</code>.</p>
+<p>This is checked by the <code>_should_use_agentic_rag()</code> function in <code>modules/chat/facade.py</code>.</p>
 <h2 id="files">Files</h2>
 <div class="tw"><table>
 <thead>
@@ -757,7 +762,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <td><code>VLLMLLMService.supports_tools</code>, <code>generate_with_tools()</code></td>
 </tr>
 <tr>
-<td><code>modules/chat/router.py</code></td>
+<td><code>modules/chat/facade.py</code></td>
 <td><code>KNOWLEDGE_SEARCH_TOOL</code>, agentic loop, <code>_should_use_agentic_rag()</code>, <code>_execute_knowledge_search()</code></td>
 </tr>
 <tr>
@@ -775,7 +780,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </tbody>
 </table></div>
 <hr />
-<p>← <a href="/en/docs/wiki-rag/">Knowledge Base (RAG)</a> | <a href="/en/docs/chat/">Chats with Assistants</a> →</p></div><nav class="pn" aria-label="Adjacent pages"><a href="/en/docs/troubleshooting/"><small>← Previous</small>Troubleshooting</a><a class="nx" href="/en/docs/database/"><small>Next →</small>Database</a></nav><aside class="dcta">
+<p>← <a href="/en/docs/wiki-rag/">Knowledge Base (RAG)</a> | <a href="/en/docs/chat/">Chats with Assistants</a> →</p></div><nav class="pn" aria-label="Adjacent pages"><a href="/en/docs/wiki-rag/"><small>← Previous</small>Knowledge Base (RAG)</a><a class="nx" href="/en/docs/deployment-profiles/"><small>Next →</small>Deployment profiles</a></nav><aside class="dcta">
   <h2>Try Sekretar24</h2>
   <p>Open a working admin panel with sample data, no sign-up needed, or order installation on your server within one working day.</p>
   <div class="cta"><a class="btn p" href="/admin/#/demo">Admin demo</a><a class="btn" href="/en/#lead">Setup for 5,000 ₽</a></div>

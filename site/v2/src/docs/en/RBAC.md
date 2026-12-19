@@ -1,5 +1,5 @@
 <!--
-source: a91abf5b2348
+source: 10826578c7c9
 name: Roles and Access Rights
 description: Role-based access control in Sekretar24: workspaces, system and custom roles, a matrix of 16 modules × 3 access levels, API and database structure.
 -->
@@ -21,7 +21,7 @@ A dynamic role system with a permission matrix: 16 modules × 3 access levels.
 
 Since PR #366, permissions are resolved via `workspace_members`: the JWT contains `workspace_id`, `MemberRoleCache` caches `(user_id, workspace_id) → role_name`, and `PermissionsCache` caches `role_name → permissions`. The `get_role_for_legacy()` function has been **removed**.
 
-Legacy roles (`users.role`) are kept for backward compatibility. On first startup, `_seed_default_workspace()` creates workspace id=1 and maps all existing users:
+Legacy roles (`users.role`) are kept for backward compatibility. On first startup, `seed_default_workspace()` creates workspace id=1 and maps all existing users:
 
 | Legacy role | RBAC role in the workspace |
 |-------------|-----------|
@@ -29,6 +29,7 @@ Legacy roles (`users.role`) are kept for backward compatibility. On first startu
 | `user` | operator |
 | `web` | operator |
 | `guest` | viewer |
+| `member` | member |
 
 ### Access Levels
 
@@ -65,7 +66,7 @@ In cloud mode (`DEPLOYMENT_MODE=cloud`) the `speech` and `gsm` modules are autom
 
 ## System Roles
 
-On first startup the system creates 4 system roles (idempotently):
+On first startup the system creates 4 system roles (idempotently) and the `member` role for self-registration:
 
 ### Owner
 
@@ -91,6 +92,14 @@ For day-to-day work with content and channels. Has no access to system settings,
 | dashboard, chat, llm, faq, wiki, kanban, audit | `view` |
 
 Read-only access to key modules. For demo access and monitoring.
+
+### Member (Self-registration)
+
+| Modules | Level |
+|--------|---------|
+| chat | `edit` |
+
+The role of accounts registered from the login page (see [[Registration]]): only their own chats. It is created at startup if missing; its permissions are reset to `{"chat": "edit"}` on every startup, so they cannot be extended through the roles API.
 
 ## Custom Roles
 
@@ -124,7 +133,7 @@ Authorization: Bearer <token>
 }
 ```
 
-In cloud mode the `speech`, `gsm` and `system` modules are not included in the response.
+In cloud mode the `speech` and `gsm` modules are not included in the response.
 
 ### Managing Roles (admin only)
 
@@ -732,13 +741,14 @@ The WebSocket `/ws/claude-code` uses its own `_ws_auth` with a whitelist — unc
 
 ### auth.py — Infrastructure Router
 
-9 endpoints. Since PR #366:
+13 endpoints (including self-registration). Since PR #366:
 - `POST /login` — passes `workspace_id=1` to `create_session()`
 - `GET /me` — returns `workspace_id` in the response
-- `PUT /profile` — uses the `require_permission("settings", "edit")` Depends
-- `POST /change-password` — uses the `require_permission("settings", "edit")` Depends, passes `workspace_id` into the new token, rate limit `RATE_LIMIT_AUTH` (PR #418)
+- `PUT /profile` — uses the `require_own_account_edit` Depends: any user except `guest` can change their own account
+- `POST /change-password` — uses the `require_own_account_edit` Depends, passes `workspace_id` into the new token, rate limit `RATE_LIMIT_AUTH` (PR #418)
 - `DELETE /sessions/{jti}` — inline `level_gte(user.permissions.get("users", ""), "manage")`
 - The rest (`GET /sessions`, `GET /permissions`, `GET /status`, `GET /profile`) — `get_current_user` without an RBAC gate
+- `GET /signup/config`, `POST /signup/challenge`, `POST /register`, `POST /recover` — public, rate-limited (self-registration and recovery with 12 words)
 
 ### roles Permission Matrix (roles.py)
 
@@ -778,8 +788,10 @@ Route meta uses `module` and `minLevel` instead of `minRole`/`excludeRoles`:
 ```
 
 The navigation guard checks:
-1. `localOnly` + `isCloudMode` → redirect to `/chat`
-2. `module` → `permissions[module]` ≥ `minLevel` (default `view`)
+1. Chat-only mode (`isChatOnlyUser`: no `users: manage` permission, i.e. not an administrator) → redirect to `/chat` from any page
+2. `localOnly` + `isCloudMode` → redirect to `/chat`
+3. `lite` build variant — only allowlisted paths are permitted
+4. `module` → `permissions[module]` ≥ `minLevel` (default `view`)
 
 ### Navigation (`AccordionNav.vue`)
 

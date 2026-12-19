@@ -1,5 +1,5 @@
 <!--
-source: 07a24b32c39c
+source: cf3f46b8b7fa
 name: Жергілікті модельдер
 description: ЖИ модельдерін басқару: HuggingFace Hub-тан жүктеу, қарау, жою және ауыстыру. LLM, TTS, STT модельдері мен LoRA адаптерлері, VRAM бойынша таңдау.
 -->
@@ -30,7 +30,7 @@ description: ЖИ модельдерін басқару: HuggingFace Hub-тан 
 | ru_RU-dmitri-medium | Piper | ~60 MB | CPU |
 | ru_RU-irina-medium | Piper | ~60 MB | CPU |
 
-XTTS алғаш қолданылғанда `~/.cache/tts_models/` ішіне автоматты түрде жүктеледі. Piper модельдері `models/piper/` ішінде жатады.
+XTTS алғаш қолданылғанда `~/.local/share/tts/` ішіне автоматты түрде жүктеледі. Piper модельдері `models/piper/` ішінде жатады.
 
 ### STT модельдері
 
@@ -38,7 +38,7 @@ XTTS алғаш қолданылғанда `~/.cache/tts_models/` ішіне а�
 |--------|--------|------|--------|
 | vosk-model-ru-0.42 | Vosk | Орыс | ~1.5 GB |
 | vosk-model-small-ru | Vosk | Орыс (шағын) | ~45 MB |
-| Whisper | OpenAI Whisper | Көптілді | Авто |
+| Whisper | faster-whisper | Көптілді | Авто |
 
 Vosk моделін `models/vosk/` ішіне қолмен жүктеу керек. Whisper автоматты түрде жүктеледі.
 
@@ -48,56 +48,55 @@ Vosk моделін `models/vosk/` ішіне қолмен жүктеу кере
 
 | Адаптер | Негіз | Мақсаты |
 |---------|------|------------|
-| qwen2.5-7b-anna-lora | Qwen2.5-7B | Анна персонасы |
-| qwen2.5-7b-marina-lora | Qwen2.5-7B | Марина персонасы |
+| qwen2.5-7b-lydia-lora | Qwen2.5-7B | `start_gpu.sh` қосатын адаптер |
 
-Орналасуы: `models/lora/` немесе `finetune/output/`.
+Орналасуы: `finetune/adapters/`.
 
 ## Модельді жүктеу
 
 ### Әкімші панелі арқылы
 
-1. «Модельді жүктеу» батырмасын басыңыз
-2. HuggingFace ID енгізіңіз: `Qwen/Qwen2.5-7B-Instruct-AWQ`
+1. «Download from HuggingFace» бөлімінде модельді іздеу арқылы табыңыз немесе HuggingFace ID енгізіңіз: `Qwen/Qwen2.5-7B-Instruct-AWQ`
+2. «Download» батырмасын басыңыз
 3. Жүктелуін күтіңіз (прогресс-бар, жылдамдық, ETA)
-4. Модель тізімде пайда болады
+4. Модель «Local Models» тізімінде пайда болады («Scan Models» батырмасы дискіні қайта сканерлейді)
 
 ### API арқылы
 
 ```bash
-POST /admin/llm/models/download
-{"model_id": "Qwen/Qwen2.5-7B-Instruct-AWQ"}
+POST /admin/models/download
+{"repo_id": "Qwen/Qwen2.5-7B-Instruct-AWQ"}
 ```
 
-SSE арқылы прогресс: `GET /admin/llm/models/download/progress`
+Прогресс: `GET /admin/models/download/status` (сұрау арқылы)
 
 ## Басқару
 
 ### Жою
 
 1. Модельді таңдаңыз → себет белгішесі
-2. Жоюды растаңыз
+2. Жоюды растаңыз («Delete»)
 
-Белсенді vLLM пайдаланып отырған модельді жоюға болмайды.
+Тек HuggingFace кэшіндегі, `models/` және `finetune/` ішіндегі модельдерді жоюға болады. vLLM модельді пайдаланып отыр ма — тексеру жоқ, белсенді модельді жоймаңыз.
 
 ### LoRA белсендіру
 
 ```bash
 POST /admin/finetune/adapters/activate
-{"adapter": "qwen2.5-7b-anna-lora"}
+{"adapter": "qwen2.5-7b-lydia-lora"}
 ```
 
-vLLM-ді қайта іске қоспай hot-swap (егер vLLM қолдаса).
+Hot-swap әзірге іске асырылмаған: адаптер тек белсенді деп белгіленеді, vLLM адаптерді `start_gpu.sh` ішіндегі `LORA_PATH`-тен қосады — ауыстырғаннан кейін vLLM-ді қайта іске қосыңыз.
 
 ## Сақтау жолдары
 
 | Түрі | Жол |
 |-----|------|
 | LLM | `~/.cache/huggingface/` (HF Hub cache) |
-| XTTS | `~/.cache/tts_models/` |
+| XTTS | `~/.local/share/tts/` |
 | Piper | `models/piper/` |
 | Vosk | `models/vosk/` |
-| LoRA | `models/lora/` немесе `finetune/output/` |
+| LoRA | `finetune/adapters/` |
 
 ## VRAM бойынша модель таңдау
 
@@ -112,10 +111,12 @@ vLLM-ді қайта іске қоспай hot-swap (егер vLLM қолдас�
 
 | Endpoint | Сипаттамасы |
 |----------|----------|
-| `GET /admin/llm/models` | Модельдер тізімі |
-| `POST /admin/llm/models/download` | Жүктеуді бастау |
-| `GET /admin/llm/models/download/progress` | Прогресс SSE |
-| `DELETE /admin/llm/models/{model_id}` | Модельді жою |
+| `GET /admin/models/list` | Модельдер тізімі |
+| `POST /admin/models/scan` | Дискіні қайта сканерлеу |
+| `GET /admin/models/search?query=` | HuggingFace-те іздеу |
+| `POST /admin/models/download` | Жүктеуді бастау |
+| `GET /admin/models/download/status` | Жүктеу күйі |
+| `DELETE /admin/models/delete?path=` | Модельді жою |
 | `GET /admin/finetune/adapters` | LoRA адаптерлерінің тізімі |
 | `POST /admin/finetune/adapters/activate` | LoRA белсендіру |
 

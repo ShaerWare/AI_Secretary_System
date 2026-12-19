@@ -1,5 +1,5 @@
 <!--
-source: 872dde0dfbda
+source: 833491a8fae4
 name: How the assistant builds an answer
 description: The full message pipeline in Sekretar24: knowledge base indexing (RAG), FAQ check, prompt assembly and the LLM call in the chat, widget and Telegram.
 -->
@@ -15,7 +15,8 @@ Three entry points for user messages:
 |-------|----------|-----|-----|------|
 | **Admin Chat** | `POST /admin/chat/sessions/{id}/stream` | yes | yes | JWT |
 | **Telegram bot** | → proxies to Admin Chat over HTTP | yes | yes | internal token |
-| **Widget (public)** | `POST /widget/chat/session/{id}/stream` | no | yes | no |
+| **WhatsApp bot** | → proxies to Admin Chat over HTTP (`source="whatsapp"`) | yes | yes | internal token |
+| **Widget (public)** | `POST /widget/chat/session/{id}/stream` | yes | yes | no |
 | **Widget (in the admin panel)** | → goes through Admin Chat with `widget_instance_id` | yes | yes | JWT |
 
 ## 1. RAG: knowledge base indexing
@@ -49,10 +50,11 @@ Embeddings are cached in `data/wiki_embeddings.json` with a provider/model finge
 ### Search: `WikiRAGService.retrieve()`
 
 ```
-retrieve(query, top_k=3, max_chars=2500)
+retrieve(query, top_k=3, max_chars=2500)          # default values; the chat calls it with top_k=7, max_chars=4000
   │
   ├─ 1. Embedding search (cosine similarity > 0.3) — if a provider is available
-  ├─ 2. Fallback to BM25 Okapi (k1=1.5, b=0.75, min_score=0.5)
+  ├─ 2. Fallback to BM25 Okapi (k1=1.5, b=0.75, min_score=0.3)
+  │    (+ Vector Search if VECTOR_SEARCH_URL is set — see [[Vector-Search]])
   └─ 3. Format the result:
        "[Документация по теме:]\n\n## Title (source_file)\nbody..."
 ```
@@ -84,7 +86,7 @@ _check_faq(user_message):
 
 ## 3. Admin Chat: the full pipeline
 
-Endpoint: `POST /admin/chat/sessions/{id}/stream` (`app/routers/chat.py`)
+Endpoint: `POST /admin/chat/sessions/{id}/stream` (`modules/chat/router.py` → `modules/chat/facade.py`)
 
 ```
 User message
@@ -96,10 +98,11 @@ User message
   │     ChatService.add_message(session_id, "user", content)
   │
   ├─ 3. System prompt
-  │     Custom (widget / override) > llm.get_system_prompt() > _DEFAULT_RAG_PROMPT
+  │     Override > session/instance prompt > persona > platform-agent.md (not for client channels) > llm.get_system_prompt()
   │
   ├─ 4. RAG injection
-  │     wiki_rag.retrieve(query, top_k=3) → appended to the system prompt
+  │     wiki_rag.retrieve(query, top_k=7, max_chars=4000) → appended to the system prompt
+  │     (if the provider supports tools, the model calls knowledge_search itself, see [[Agentic-RAG]])
   │
   ├─ 5. Build the messages for the LLM
   │     get_messages_for_llm(session_id, system_prompt) →
@@ -128,13 +131,15 @@ The final system prompt the LLM sees is built in layers:
 ```
 ┌─────────────────────────────────────────────────┐
 │ Base prompt                                     │
-│   widget.system_prompt                          │
-│   OR llm_override.system_prompt                 │
-│   OR provider_config.system_prompt (cloud)      │
-│   OR persona prompt (vLLM: Anna/Marina)         │
-│   OR _DEFAULT_RAG_PROMPT (fallback)             │
+│   llm_override.system_prompt / widget           │
+│   OR session/instance system_prompt             │
+│   OR persona prompt (bound persona)             │
+│   OR prompts/platform-agent.md                  │
+│       (except widget, Telegram, WhatsApp)       │
+│   OR llm.get_system_prompt()                    │
 ├─────────────────────────────────────────────────┤
 │ + RAG context (if found)                        │
+│   --- КОНТЕКСТ ИЗ БАЗЫ ЗНАНИЙ ... ---           │
 │   [Документация по теме:]                       │
 │   ## Section heading (source.md)                │
 │   Content of the relevant section...            │
@@ -207,7 +212,7 @@ Message in the widget
   ├─ LLM from the widget instance config (widget.llm_backend)
   ├─ Per-instance rate limit (rate_limit_count / rate_limit_hours)
   ├─ System prompt from the widget config
-  ├─ ⚠️ NO RAG — retrieve() is not called
+  ├─ RAG over the widget's collections (+ web_search) — through the shared chat facade, as in Admin Chat
   ├─ FAQ → LLM → SSE stream
   └─ Save to the DB
 ```
@@ -249,7 +254,7 @@ CloudLLMService
   │   └─ Converts: system→system_instruction, assistant→"model" role
   │
   └─ OpenAICompatibleProvider — httpx → /chat/completions
-      └─ Covers: OpenAI, Claude, DeepSeek, Kimi, OpenRouter, claude_bridge, Custom
+      └─ Covers: OpenAI, Claude, DeepSeek, Kimi, OpenRouter, claude_bridge, llama.cpp, Strata, Custom
       └─ claude_bridge: read timeout 300s, max_tokens 4096 (vs 60s/512 default)
 ```
 
@@ -274,7 +279,7 @@ Local vLLM with the persona system (Anna, Marina). If the messages have no syste
               │                                                           │
               │  /admin/chat/sessions/{id}/stream    /widget/.../stream   │
               │         │                                  │              │
-              │         ├─ RAG: wiki_rag.retrieve()       no RAG         │
+              │         ├─ RAG: wiki_rag.retrieve()       ├─ RAG        │
               │         ├─ FAQ check                       ├─ FAQ check  │
               │         ├─ LLM call                        ├─ LLM call   │
               │         └─ SSE stream                      └─ SSE stream │

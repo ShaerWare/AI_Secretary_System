@@ -26,7 +26,7 @@
 <meta property="og:locale:alternate" content="ru_RU">
 <meta property="og:locale:alternate" content="kk_KZ">
 <meta property="article:published_time" content="2026-03-20">
-<meta property="article:modified_time" content="2026-03-23">
+<meta property="article:modified_time" content="2026-12-19">
 <meta property="article:section" content="Integrations">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Vector Search — Sekretar24 docs">
@@ -46,7 +46,7 @@
    "url": "https://ai-sekretar24.ru/en/docs/vector-search/",
    "mainEntityOfPage": "https://ai-sekretar24.ru/en/docs/vector-search/",
    "datePublished": "2026-03-20",
-   "dateModified": "2026-03-23",
+   "dateModified": "2026-12-19",
    "image": "https://ai-sekretar24.ru/og-image-en.png",
    "author": {
     "@id": "https://ai-sekretar24.ru/#org"
@@ -443,7 +443,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
   <a href="/en/docs/" aria-current="page">Docs</a>
   <div class="cta"><a class="btn" href="/admin/#/login">Log in</a><a class="btn p" href="/admin/#/demo">Admin demo</a></div>
 </div></nav>
-<main class="docs" lang="en"><nav class="side" aria-label="Docs sections"><details><summary>Docs sections</summary><div><b>Getting started</b><a href="/en/docs/">Overview</a><a href="/en/docs/architecture/">System architecture</a><a href="/en/docs/landing-site/">Landing site: structure and build</a><b>Monitoring</b><a href="/en/docs/dashboard/">Dashboard</a><a href="/en/docs/monitoring/">Server monitoring</a><a href="/en/docs/services/">System Services</a><a href="/en/docs/audit/">Audit Log</a><a href="/en/docs/usage/">Usage and limits</a><b>AI and models</b><a href="/en/docs/llm/">Language Models</a><a href="/en/docs/tts/">Speech Synthesis and Voices</a><a href="/en/docs/models/">Local models</a><a href="/en/docs/finetune/">Model fine-tuning (LoRA)</a><a href="/en/docs/personas/">Assistant Personas</a><a href="/en/docs/prompts/">System Prompts</a><b>Channels</b><a href="/en/docs/chat/">Chats with Assistants</a><a href="/en/docs/chat-sharing/">Chat sharing</a><a href="/en/docs/telegram/">Telegram Bots</a><a href="/en/docs/workroom/">Telegram workspace</a><a href="/en/docs/whatsapp/">WhatsApp Bots</a><a href="/en/docs/widget/">Website Chat Widget</a><a href="/en/docs/mobile-app/">Mobile app</a><a href="/en/docs/gsm/">GSM Telephony</a><b>Business</b><a href="/en/docs/kp/">Quotes from client chats</a><a href="/en/docs/faq/">Quick Answers (FAQ)</a><a href="/en/docs/sales/">Telegram Sales Funnel</a><a href="/en/docs/crm/">CRM and amoCRM</a><a href="/en/docs/woocommerce/">WooCommerce Integration</a><a href="/en/docs/product-search/">Unified Product Search</a><a href="/en/docs/payments/">Accepting payments in bots</a><a href="/en/docs/kanban/">Kanban Task Board</a><b>System</b><a href="/en/docs/users/">Users and invitations</a><a href="/en/docs/settings/">Settings</a><a href="/en/docs/backup/">Backup and Settings Transfer</a><a href="/en/docs/wiki-rag/">Knowledge Base (RAG)</a><a href="/en/docs/deployment-profiles/">Deployment profiles</a><a href="/en/docs/internet-access/">Internet access</a><b>Integrations</b><a href="/en/docs/cloud-llm-providers/">Cloud language models</a><a href="/en/docs/claude-code/">Claude Code in the admin panel</a><a href="/en/docs/vector-search/" aria-current="page">Vector Search</a><a href="/en/docs/vless-proxy/">VLESS Proxy for Gemini</a><b>Security</b><a href="/en/docs/registration/">Registration and Access Recovery</a><a href="/en/docs/data-privacy/">Data privacy</a><a href="/en/docs/rbac/">Roles and Access Rights</a><b>Reference</b><a href="/en/docs/installation/">Installing Sekretar24</a><a href="/en/docs/cloud-ai-training/">Cloud AI: dataset and training</a><a href="/en/docs/response-pipeline/">How the assistant builds an answer</a><a href="/en/docs/api-reference/">API reference</a><a href="/en/docs/troubleshooting/">Troubleshooting</a><b>More</b><a href="/en/docs/agentic-rag/">Agentic Knowledge Base Search</a><a href="/en/docs/database/">Database</a><a href="/en/docs/tasks/">Tasks: Kanban and Gantt Chart</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/en/">Sekretar24</a> › <a href="/en/docs/">Docs</a> › <span>Vector Search</span></div><h1>Vector Search</h1><p class="upd">Updated 23.03.2026</p><div class="prose"><p>A microservice for semantic search over text documents. It runs fully locally — no external APIs.</p>
+<main class="docs" lang="en"><nav class="side" aria-label="Docs sections"><details><summary>Docs sections</summary><div><b>Getting started</b><a href="/en/docs/">Overview</a><a href="/en/docs/architecture/">System architecture</a><a href="/en/docs/landing-site/">Landing site: structure and build</a><b>Monitoring</b><a href="/en/docs/dashboard/">Dashboard</a><a href="/en/docs/monitoring/">Server monitoring</a><a href="/en/docs/services/">System Services</a><a href="/en/docs/audit/">Audit Log</a><a href="/en/docs/usage/">Usage and limits</a><b>AI and models</b><a href="/en/docs/llm/">Language Models</a><a href="/en/docs/tts/">Speech Synthesis and Voices</a><a href="/en/docs/models/">Local models</a><a href="/en/docs/finetune/">Model fine-tuning (LoRA)</a><a href="/en/docs/personas/">Assistant Personas</a><a href="/en/docs/prompts/">System Prompts</a><b>Channels</b><a href="/en/docs/chat/">Chats with Assistants</a><a href="/en/docs/chat-sharing/">Chat sharing</a><a href="/en/docs/telegram/">Telegram Bots</a><a href="/en/docs/workroom/">Telegram workspace</a><a href="/en/docs/whatsapp/">WhatsApp Bots</a><a href="/en/docs/widget/">Website Chat Widget</a><a href="/en/docs/mobile-app/">Mobile app</a><a href="/en/docs/gsm/">GSM Telephony</a><b>Business</b><a href="/en/docs/kp/">Quotes from client chats</a><a href="/en/docs/faq/">Quick Answers (FAQ)</a><a href="/en/docs/sales/">Telegram Sales Funnel</a><a href="/en/docs/crm/">CRM and amoCRM</a><a href="/en/docs/woocommerce/">WooCommerce Integration</a><a href="/en/docs/product-search/">Unified Product Search</a><a href="/en/docs/payments/">Accepting payments in bots</a><a href="/en/docs/kanban/">Kanban Task Board</a><a href="/en/docs/tasks/">Tasks: Kanban and Gantt Chart</a><b>System</b><a href="/en/docs/users/">Users and invitations</a><a href="/en/docs/settings/">Settings</a><a href="/en/docs/backup/">Backup and Settings Transfer</a><a href="/en/docs/wiki-rag/">Knowledge Base (RAG)</a><a href="/en/docs/agentic-rag/">Agentic Knowledge Base Search</a><a href="/en/docs/deployment-profiles/">Deployment profiles</a><a href="/en/docs/internet-access/">Internet access</a><b>Integrations</b><a href="/en/docs/cloud-llm-providers/">Cloud language models</a><a href="/en/docs/claude-code/">Claude Code in the admin panel</a><a href="/en/docs/vector-search/" aria-current="page">Vector Search</a><a href="/en/docs/vless-proxy/">VLESS Proxy for Gemini</a><b>Security</b><a href="/en/docs/registration/">Registration and Access Recovery</a><a href="/en/docs/data-privacy/">Data privacy</a><a href="/en/docs/rbac/">Roles and Access Rights</a><b>Reference</b><a href="/en/docs/installation/">Installing Sekretar24</a><a href="/en/docs/cloud-ai-training/">Cloud AI: dataset and training</a><a href="/en/docs/response-pipeline/">How the assistant builds an answer</a><a href="/en/docs/api-reference/">API reference</a><a href="/en/docs/database/">Database</a><a href="/en/docs/troubleshooting/">Troubleshooting</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/en/">Sekretar24</a> › <a href="/en/docs/">Docs</a> › <span>Vector Search</span></div><h1>Vector Search</h1><p class="upd">Updated 19.12.2026</p><div class="prose"><p>A microservice for semantic search over text documents. It runs fully locally — no external APIs.</p>
 <h2 id="concept">Concept</h2>
 <p><strong>Vector Search</strong> is a separate HTTP microservice that:</p>
 <ul>
@@ -492,10 +492,10 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 └──────────┘     └──────────┘     └──────────┘
 </code></pre>
 <ol>
-<li>The text is normalized and split into chunks (~2000 characters)</li>
+<li>The text is split into chunks (500 characters with an overlap of 50 by default)</li>
 <li>Each chunk is turned into a vector of 768 numbers</li>
-<li>The vector + metadata are saved in ChromaDB</li>
-<li>On a repeated upsert with the same <code>doc_id</code>, the old chunks are replaced</li>
+<li>The vector + metadata are saved in ChromaDB (one ChromaDB collection per <code>group</code>)</li>
+<li>The record ID is computed from the <code>doc_id</code>, the chunk number and the text — a repeated upsert of the same text overwrites the record</li>
 </ol>
 <h3 id="search-process-search">Search process (Search)</h3>
 <pre><code>&quot;search query&quot;
@@ -511,7 +511,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <li>The query is turned into a vector</li>
 <li>ChromaDB finds the nearest vectors (cosine similarity)</li>
 <li>Filtering by <code>min_similarity</code>, <code>doc_id</code>, <code>group</code></li>
-<li>Pagination and returning the results</li>
+<li>Returning up to <code>limit</code> results</li>
 </ol>
 <h3 id="chunking-splitting-text">Chunking (splitting text)</h3>
 <div class="tw"><table>
@@ -523,31 +523,23 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </thead>
 <tbody>
 <tr>
-<td><strong>Normalization</strong></td>
-<td>Removes extra spaces and line breaks</td>
-</tr>
-<tr>
-<td><strong>Structural split</strong></td>
-<td>By headings (<code>#</code>), paragraphs (<code>\n\n</code>), sentences (<code>.!?</code>)</td>
-</tr>
-<tr>
 <td><strong>Chunk assembly</strong></td>
-<td>Accumulates blocks up to <code>chunk_size</code> characters (2000 by default)</td>
+<td>The text is cut into pieces of <code>chunk_size</code> characters (500 by default)</td>
 </tr>
 <tr>
-<td><strong>15% overlap</strong></td>
-<td>The end of the previous chunk is repeated at the start of the next one</td>
+<td><strong>Overlap</strong></td>
+<td>The last <code>chunk_overlap</code> characters (50 by default) are repeated at the start of the next chunk</td>
 </tr>
 <tr>
-<td><strong>Word-safe</strong></td>
-<td>Never cuts a word in half</td>
+<td><strong>No splitting</strong></td>
+<td>If the text is shorter than <code>chunk_size</code>, it is saved as a single record</td>
 </tr>
 </tbody>
 </table></div>
 <h2 id="api">API</h2>
-<p><strong>Base URL:</strong> <code>https://ai-sekretar24.ru/vector-search</code>
-<strong>Swagger UI:</strong> <a href="https://ai-sekretar24.ru/vector-search/docs">/vector-search/docs</a>
-<strong>Auth:</strong> header <code>Authorization: Bearer &lt;AUTH_KEY&gt;</code> (except <code>/health</code>)</p>
+<p><strong>Base URL:</strong> <code>http://localhost:8003</code> (Docker profile <code>vector-search</code>)
+<strong>Swagger UI:</strong> <code>/docs</code>
+<strong>Auth:</strong> header <code>Authorization: Bearer &lt;VECTOR_SEARCH_TOKEN&gt;</code> (except <code>/health</code>; if <code>VECTOR_SEARCH_TOKEN</code> is empty, authorization is off)</p>
 <h3 id="uploading-data">Uploading data</h3>
 <div class="tw"><table>
 <thead>
@@ -563,6 +555,11 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <td><code>/upsert</code></td>
 <td>Upload text (auto-chunking + embedding)</td>
 </tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/upsert-batch</code></td>
+<td>Upload many short texts in one call (no chunking, one record per text)</td>
+</tr>
 </tbody>
 </table></div>
 <p><strong>Request body:</strong></p>
@@ -570,15 +567,19 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
   &quot;text&quot;: &quot;Текст документа...&quot;,
   &quot;doc_id&quot;: &quot;catalog-v2&quot;,
   &quot;group&quot;: &quot;products&quot;,
-  &quot;chunk_size&quot;: 2000
+  &quot;chunk_size&quot;: 500,
+  &quot;chunk_overlap&quot;: 50,
+  &quot;metadata&quot;: {}
 }
 </code></pre>
 <ul>
-<li><code>doc_id</code> (optional) — on a repeated upsert with the same ID, the old chunks are replaced</li>
-<li><code>group</code> (optional) — grouping for filtering during search</li>
-<li><code>chunk_size</code> (optional) — chunk size in characters (2000 by default)</li>
+<li><code>doc_id</code> (optional) — document identifier; you can filter and delete by it</li>
+<li><code>group</code> (optional, <code>default</code> by default) — the group; search runs within one group</li>
+<li><code>chunk_size</code> (optional) — chunk size in characters (500 by default)</li>
+<li><code>chunk_overlap</code> (optional) — chunk overlap (50 by default)</li>
 </ul>
-<p><strong>Response:</strong> <code>{"ids": ["uuid1", "uuid2", ...]}</code></p>
+<p><strong>Response:</strong> <code>{"status": "ok", "record_ids": ["...", "..."], "chunks": 2}</code></p>
+<p><strong><code>/upsert-batch</code> body:</strong> <code>{"group": "products", "items": [{"text": "...", "doc_id": "...", "metadata": {}}]}</code></p>
 <h3 id="search">Search</h3>
 <div class="tw"><table>
 <thead>
@@ -605,27 +606,22 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <pre><code class="language-json">{
   &quot;text&quot;: &quot;поисковый запрос&quot;,
   &quot;doc_id&quot;: &quot;optional&quot;,
-  &quot;group&quot;: &quot;optional&quot;,
-  &quot;min_similarity&quot;: 0.5,
-  &quot;limit&quot;: 10,
-  &quot;page&quot;: 1
+  &quot;group&quot;: &quot;default&quot;,
+  &quot;min_similarity&quot;: 0.3,
+  &quot;limit&quot;: 5
 }
 </code></pre>
 <p><strong>Response:</strong></p>
 <pre><code class="language-json">{
-  &quot;items&quot;: [
+  &quot;results&quot;: [
     {
-      &quot;id&quot;: &quot;uuid&quot;,
+      &quot;record_id&quot;: &quot;...&quot;,
       &quot;text&quot;: &quot;найденный чанк...&quot;,
-      &quot;doc_id&quot;: &quot;catalog-v2&quot;,
-      &quot;group&quot;: &quot;products&quot;,
-      &quot;chunk_index&quot;: 0,
-      &quot;similarity&quot;: 0.87
+      &quot;similarity&quot;: 0.87,
+      &quot;metadata&quot;: {&quot;doc_id&quot;: &quot;catalog-v2&quot;, &quot;chunk_index&quot;: 0, &quot;chunk_count&quot;: 1}
     }
   ],
-  &quot;total&quot;: 5,
-  &quot;page&quot;: 1,
-  &quot;limit&quot;: 10
+  &quot;total&quot;: 1
 }
 </code></pre>
 <p><strong><code>/compare</code> body:</strong></p>
@@ -634,7 +630,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
   &quot;record_id&quot;: &quot;uuid конкретной записи&quot;
 }
 </code></pre>
-<p><strong>Response:</strong> <code>{"similarity": 0.87}</code></p>
+<p><strong>Response:</strong> <code>{"similarity": 0.87, "record_id": "..."}</code></p>
 <h3 id="reading-data">Reading data</h3>
 <div class="tw"><table>
 <thead>
@@ -648,7 +644,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <tr>
 <td><code>GET</code></td>
 <td><code>/count</code></td>
-<td>Number of records (query params: <code>text?</code>, <code>doc_id?</code>, <code>group?</code>, <code>min_similarity?</code>)</td>
+<td>Number of records in a group (query params: <code>group?</code>)</td>
 </tr>
 <tr>
 <td><code>GET</code></td>
@@ -658,7 +654,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <tr>
 <td><code>GET</code></td>
 <td><code>/records</code></td>
-<td>Paginated list (query params: <code>doc_id?</code>, <code>group?</code>, <code>limit?</code>, <code>page?</code>)</td>
+<td>Records with text and metadata (query params: <code>doc_id?</code>, <code>group?</code>, <code>limit?</code>)</td>
 </tr>
 </tbody>
 </table></div>
@@ -673,22 +669,22 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </thead>
 <tbody>
 <tr>
-<td><code>DELETE</code></td>
-<td><code>/record/{id}</code></td>
-<td>Delete one record</td>
+<td><code>POST</code></td>
+<td><code>/delete/record</code></td>
+<td>Delete one record (<code>{"record_id": "..."}</code>)</td>
 </tr>
 <tr>
-<td><code>DELETE</code></td>
-<td><code>/document/{doc_id}</code></td>
-<td>Delete all chunks of a document</td>
+<td><code>POST</code></td>
+<td><code>/delete/document</code></td>
+<td>Delete all chunks of a document (<code>{"doc_id": "...", "group": "..."}</code>)</td>
 </tr>
 <tr>
-<td><code>DELETE</code></td>
-<td><code>/group/{group}</code></td>
-<td>Delete all records of a group</td>
+<td><code>POST</code></td>
+<td><code>/delete/group</code></td>
+<td>Delete the whole group (<code>{"group": "..."}</code>)</td>
 </tr>
 <tr>
-<td><code>DELETE</code></td>
+<td><code>POST</code></td>
 <td><code>/clear</code></td>
 <td>Clear everything</td>
 </tr>
@@ -709,36 +705,39 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <td><code>GET</code></td>
 <td><code>/health</code></td>
 <td>No</td>
-<td><code>{"status": "ok", "model": "paraphrase-multilingual-mpnet-base-v2"}</code></td>
+<td><code>{"status": "ok", "model": "paraphrase-multilingual-mpnet-base-v2", "dims": 768, "collections": 3}</code></td>
 </tr>
 </tbody>
 </table></div>
 <h2 id="deployment">Deployment</h2>
-<p><strong>Server:</strong> <code>your-server</code> (the same VPS as Sekretar24)
-<strong>Port:</strong> 8003 (proxied by nginx as <code>/vector-search/</code>)
-<strong>Systemd:</strong> <code>vector-search.service</code>
-<strong>Data:</strong> <code>/opt/vector-search/data/chroma/</code>
-<strong>Model:</strong> <code>/opt/vector-search/.cache/huggingface/</code> (~420MB)</p>
-<h3 id="managing-the-service">Managing the service</h3>
-<pre><code class="language-bash">systemctl status vector-search     # Status
-systemctl restart vector-search    # Restart
-journalctl -u vector-search -f     # Logs
-</code></pre>
-<h3 id="layout-on-the-server">Layout on the server</h3>
-<pre><code>/opt/vector-search/
-├── app/                    # Source code
-│   ├── main.py             # FastAPI + routes
-│   ├── auth.py             # Bearer token
-│   ├── chunker.py          # Text splitting
-│   ├── embedder.py         # sentence-transformers
-│   ├── storage.py          # ChromaDB wrapper
-│   └── config.py           # Settings (.env)
-├── tests/                  # Tests (pytest)
-├── data/chroma/            # ChromaDB data
-├── .cache/huggingface/     # Model cache
-├── venv/                   # Python virtual environment
-└── .env                    # Configuration (AUTH_KEY)
-</code></pre>
+<p>The microservice is part of the repository (<code>services/vector-search/</code>, a single file <code>main.py</code>) and runs as a Docker profile — see the <a href="#docker-compose">Docker Compose</a> section below.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>VECTOR_SEARCH_TOKEN</code></td>
+<td>empty</td>
+<td>Bearer token; empty — no authorization</td>
+</tr>
+<tr>
+<td><code>VECTOR_SEARCH_MODEL</code></td>
+<td><code>paraphrase-multilingual-mpnet-base-v2</code></td>
+<td>sentence-transformers model</td>
+</tr>
+<tr>
+<td><code>VECTOR_SEARCH_DATA_DIR</code></td>
+<td><code>./data</code></td>
+<td>ChromaDB data directory</td>
+</tr>
+</tbody>
+</table></div>
+<p>The model is downloaded when the image is built, so changes to <code>main.py</code> require a rebuild: <code>docker compose --profile vector-search build vector-search</code>.</p>
 <h2 id="stack">Stack</h2>
 <div class="tw"><table>
 <thead>
@@ -750,7 +749,7 @@ journalctl -u vector-search -f     # Logs
 <tbody>
 <tr>
 <td><strong>Language</strong></td>
-<td>Python 3.12</td>
+<td>Python 3.11</td>
 </tr>
 <tr>
 <td><strong>Framework</strong></td>
@@ -762,11 +761,11 @@ journalctl -u vector-search -f     # Logs
 </tr>
 <tr>
 <td><strong>Vector DB</strong></td>
-<td>ChromaDB 0.6.x (persistent, cosine similarity)</td>
+<td>ChromaDB (persistent, cosine similarity)</td>
 </tr>
 <tr>
 <td><strong>Configuration</strong></td>
-<td>pydantic-settings + .env</td>
+<td>environment variables</td>
 </tr>
 <tr>
 <td><strong>RAM usage</strong></td>
@@ -777,7 +776,7 @@ journalctl -u vector-search -f     # Logs
 <h2 id="usage-examples">Usage examples</h2>
 <h3 id="from-curl">From curl</h3>
 <pre><code class="language-bash">AUTH=&quot;Authorization: Bearer YOUR_KEY&quot;
-URL=&quot;https://ai-sekretar24.ru/vector-search&quot;
+URL=&quot;http://localhost:8003&quot;
 
 # Upload a document
 curl -X POST $URL/upsert \
@@ -787,13 +786,15 @@ curl -X POST $URL/upsert \
 # Search by meaning
 curl -X POST $URL/search \
   -H &quot;$AUTH&quot; -H &quot;Content-Type: application/json&quot; \
-  -d '{&quot;text&quot;: &quot;запрос&quot;, &quot;min_similarity&quot;: 0.4}'
+  -d '{&quot;text&quot;: &quot;запрос&quot;, &quot;group&quot;: &quot;knowledge&quot;, &quot;min_similarity&quot;: 0.4}'
 
-# Number of records
-curl &quot;$URL/count&quot; -H &quot;$AUTH&quot;
+# Number of records in a group
+curl &quot;$URL/count?group=knowledge&quot; -H &quot;$AUTH&quot;
 
 # Delete a document
-curl -X DELETE &quot;$URL/document/doc-1&quot; -H &quot;$AUTH&quot;
+curl -X POST $URL/delete/document \
+  -H &quot;$AUTH&quot; -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;doc_id&quot;: &quot;doc-1&quot;, &quot;group&quot;: &quot;knowledge&quot;}'
 </code></pre>
 <h3 id="integration-with-sekretar24-rag">Integration with Sekretar24 (RAG)</h3>
 <p>Starting with PR #637, Vector Search is <strong>automatically integrated</strong> into WikiRAGService as a parallel search engine.</p>
@@ -801,7 +802,7 @@ curl -X DELETE &quot;$URL/document/doc-1&quot; -H &quot;$AUTH&quot;
 <pre><code>WikiRAGService.search_async() / retrieve_async()
       │
       ├── BM25 (always, sync → asyncio.to_thread)
-      ├── Embeddings (Local/Gemini/OpenAI, sync → asyncio.to_thread)
+      ├── Embeddings (Local/Gemini/OpenAI, sync → asyncio.to_thread; not built if VECTOR_SEARCH_URL is set)
       └── Vector Search (async HTTP → microservice)
       │
       └── asyncio.gather → Merge + Deduplicate → Top-K results

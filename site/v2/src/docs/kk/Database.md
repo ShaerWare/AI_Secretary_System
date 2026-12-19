@@ -1,5 +1,5 @@
 <!--
-source: 570a6f61ecb6
+source: e0bc44b8ac60
 name: Дерекқор
 description: Секретарь24 дерекқоры: async SQLAlchemy арқылы SQLite, WAL режимі, SQLITE_BUSY қайталаулары, Unit of Work, миграциялар, диагностика және тесттер.
 -->
@@ -79,15 +79,16 @@ await self._db.execute("PRAGMA synchronous=NORMAL")
 | Журналдау | Әр retry-да WARNING, таусылғанда ERROR |
 | Метрика | `/health` ішіндегі `busy_retry_count` |
 
-Декоратор `db/integration.py` ішіндегі **барлық 16 write-әдісіне** қолданылған:
+Декоратор домендік сервистердің (`modules/*/service.py`) write-әдістеріне қолданылған, соның ішінде:
 
-- `AsyncChatManager` — 10 әдіс (create/update/delete session, add/edit/delete message, branch, switch)
-- `AsyncTelegramSessionManager.set_session`
-- `AsyncAuditLogger.log`
-- `AsyncPaymentManager.log_payment`
-- `AsyncUserSessionManager` — 3 әдіс (create, revoke, cleanup)
+- `ChatService` — 11 әдіс (create/update/delete session, bulk delete, add/edit/delete message, branch, switch, rename branch)
+- `TelegramSessionService.set_session`
+- `AuditService.log`
+- `PaymentService.log_payment`
+- `UserSessionService` — 4 әдіс (create, revoke by jti, revoke by user-agent, cleanup)
+- сондай-ақ шығыс хабарламалар кезегінің, КҰ-ның, жұмыс бөлмесінің, клиент карточкаларының және сатып алулардың сервистері
 
-Әр менеджер-әдіс = толық транзакция (`async with AsyncSessionLocal(): ... commit()`), сондықтан retry автоматты түрде жаңа сессия алады.
+Әр сервис әдісі = толық транзакция (`async with AsyncSessionLocal(): ... commit()`), сондықтан retry автоматты түрде жаңа сессия алады.
 
 ## Health Check
 
@@ -137,7 +138,7 @@ SQLite жойғаннан кейін дискіге орынды қайтарм�
 
 ## Unit of Work (транзакциялар)
 
-Негізгі дерекқор **Unit of Work** паттернін пайдаланады: репозиторийлер **тек** `flush()` жасайды (SQL-ды коммитсіз дерекқорға жібереді), ал **коммитті** шақырушы код — менеджер (`db/integration.py`), роутер немесе сервис орындайды.
+Негізгі дерекқор **Unit of Work** паттернін пайдаланады: репозиторийлер **тек** `flush()` жасайды (SQL-ды коммитсіз дерекқорға жібереді), ал **коммитті** шақырушы код — домендік сервис (`modules/*/service.py`) немесе роутер орындайды.
 
 ```
 ┌──────────────────────────────────────────┐
@@ -162,8 +163,8 @@ SQLite жойғаннан кейін дискіге орынды қайтарм�
 |------|-----------|------------|---------------|
 | **Репозиторийлер** (`db/repositories/`) | Иә | Жоқ | Жоқ |
 | **BaseRepository** (`create`, `update`, `delete`) | Иә (автоматты түрде) | Жоқ | Жоқ |
-| **Менеджерлер** (`db/integration.py`) | Жоқ | Иә (барлық операциялардан кейін) | Жоқ (session context өңдейді) |
-| **Роутерлер** (`app/routers/`) | Жоқ | Иә (`AsyncSessionLocal` бар write-блоктар) | Жоқ |
+| **Домендік сервистер** (`modules/*/service.py`) | Жоқ | Иә (барлық операциялардан кейін) | Жоқ (session context өңдейді) |
+| **Роутерлер** (`modules/*/router*.py`) | Жоқ | Иә (`AsyncSessionLocal` бар write-блоктар) | Жоқ |
 | **`get_async_session()`** (FastAPI DI) | Жоқ | Иә (сәтті болғанда автоматты түрде) | Иә (ерекше жағдайда) |
 | **`get_session_context()`** | Жоқ | Иә (сәтті болғанда автоматты түрде) | Иә (ерекше жағдайда) |
 
@@ -176,7 +177,7 @@ async def create(self, entity):
     await self.session.flush()  # SQL INSERT, бірақ бекітілмеген
     return entity
 
-# db/integration.py — менеджердегі коммит
+# modules/core/service.py — домендік сервистегі коммит
 async def create_user(self, ...):
     async with AsyncSessionLocal() as session:
         repo = UserRepository(session)
@@ -202,17 +203,18 @@ async with AsyncSessionLocal() as session:
 
 ## Модельдер
 
-53 SQLAlchemy моделі 16 домендік `modules/{domain}/models.py` файлына бөлінген. `Base` `db/database.py` ішінде анықталған. `db/models.py` — backward compatibility үшін реэкспорт-фасад.
+70 SQLAlchemy моделі 23 домендік `modules/{domain}/models.py` файлына бөлінген. `Base` `db/database.py` ішінде анықталған. `db/models.py` — backward compatibility үшін реэкспорт-фасад.
 
 | Домен | Файл | Модельдер |
 |-------|------|--------|
 | core | `modules/core/models.py` | User, UserIdentity, UserSession, Role, RolePermission, Workspace, WorkspaceMember, WorkspaceInvite, SystemConfig |
-| chat | `modules/chat/models.py` | ChatSession, ChatMessage, ChatSessionShare, ResourceShare |
+| chat | `modules/chat/models.py` | ChatSession, ChatSessionPrompt, ChatMessage, ChatSessionShare, ResourceShare |
 | telegram | `modules/channels/telegram/models.py` | BotInstance, TelegramSession + 13 Bot* моделі |
 | whatsapp | `modules/channels/whatsapp/models.py` | WhatsAppInstance |
 | widget | `modules/channels/widget/models.py` | WidgetInstance |
+| mobile | `modules/channels/mobile/models.py` | MobileAppInstance, MobilePushToken |
 | llm | `modules/llm/models.py` | CloudLLMProvider, LLMPreset |
-| knowledge | `modules/knowledge/models.py` | KnowledgeCollection, KnowledgeDocument, FAQEntry, GitHubRepoProject |
+| knowledge | `modules/knowledge/models.py` | KnowledgeCollection, KnowledgeDocument, FAQEntry, GitHubRepoProject, RSSFeed, RSSFeedItem, GoogleDriveProject |
 | speech | `modules/speech/models.py` | TTSPreset |
 | monitoring | `modules/monitoring/models.py` | AuditLog, UsageLog, UsageLimits |
 | crm | `modules/crm/models.py` | AmoCRMConfig, AmoCRMSyncLog |
@@ -222,6 +224,12 @@ async with AsyncSessionLocal() as session:
 | sales | `modules/sales/models.py` | PaymentLog |
 | admin | `modules/admin/models.py` | UserConsent |
 | telephony | `modules/telephony/models.py` | GSMCallLog, GSMSMSLog |
+| google | `modules/google/models.py` | GoogleOAuthToken |
+| outbound | `modules/outbound/models.py` | OutboundMessage |
+| kp | `modules/kp/models.py` | KpQuote, KpTimerRule, KpEvent |
+| clients | `modules/clients/models.py` | ClientProfile |
+| procurement | `modules/procurement/models.py` | ProductOffer |
+| workroom | `modules/workroom/models.py` | WorkProject, WorkProjectChat, WorkUserState, WorkMessageLink |
 
 ### Жаңа модель қосу
 
@@ -301,7 +309,7 @@ sqlite3 data/secretary.db "PRAGMA foreign_key_check;"
 
 ## Тесттер
 
-`tests/unit/` ішінде 65 тест:
+`tests/unit/` ішінде 580-ге жуық тест:
 
 ```bash
 pytest tests/unit/ -v -o asyncio_mode=auto

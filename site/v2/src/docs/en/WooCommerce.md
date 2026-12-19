@@ -1,5 +1,5 @@
 <!--
-source: c3dd7092df38
+source: 67a1e3f56bea
 name: WooCommerce Integration
 description: WooCommerce integration: sync products, categories and orders into the Sekretar24 knowledge base so the AI assistant answers questions about products and prices.
 -->
@@ -24,7 +24,7 @@ Integration with the **WooCommerce REST API v3** to automatically import an onli
 
 ## WooCommerce page
 
-The integration is managed via `WooCommerceView.vue`. Two sections: **connection** and **dataset sync**.
+The integration is managed via `WooCommerceView.vue`. Two sections: **connection** and **knowledge base sync**.
 
 ---
 
@@ -51,7 +51,7 @@ On a successful check, a green "Connected" indicator and store information are s
 
 ---
 
-### Section: Dataset sync
+### Section: Knowledge Base Sync
 
 > Appears only after a successful connection (`is_connected=true`).
 

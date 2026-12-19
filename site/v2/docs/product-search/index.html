@@ -26,7 +26,7 @@
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:locale:alternate" content="kk_KZ">
 <meta property="article:published_time" content="2026-09-27">
-<meta property="article:modified_time" content="2026-10-26">
+<meta property="article:modified_time" content="2026-12-19">
 <meta property="article:section" content="Бизнес">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Единый поиск товара — документация Секретарь24">
@@ -46,7 +46,7 @@
    "url": "https://ai-sekretar24.ru/docs/product-search/",
    "mainEntityOfPage": "https://ai-sekretar24.ru/docs/product-search/",
    "datePublished": "2026-09-27",
-   "dateModified": "2026-10-26",
+   "dateModified": "2026-12-19",
    "image": "https://ai-sekretar24.ru/og-image.png",
    "author": {
     "@id": "https://ai-sekretar24.ru/#org"
@@ -443,7 +443,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
   <a href="/docs/" aria-current="page">Документация</a>
   <div class="cta"><a class="btn" href="/admin/#/login">Войти</a><a class="btn p" href="/admin/#/demo">Демо админки</a></div>
 </div></nav>
-<main class="docs" lang="ru"><nav class="side" aria-label="Разделы документации"><details><summary>Разделы документации</summary><div><b>Главная</b><a href="/docs/">Обзор</a><a href="/docs/architecture/">Архитектура системы</a><a href="/docs/landing-site/">Лендинг: устройство и сборка</a><b>Мониторинг</b><a href="/docs/dashboard/">Главная панель</a><a href="/docs/monitoring/">Мониторинг сервера</a><a href="/docs/services/">Сервисы системы</a><a href="/docs/audit/">Журнал аудита</a><a href="/docs/usage/">Статистика и лимиты</a><b>ИИ и модели</b><a href="/docs/llm/">Языковые модели</a><a href="/docs/tts/">Синтез речи и голоса</a><a href="/docs/models/">Локальные модели</a><a href="/docs/finetune/">Дообучение моделей (LoRA)</a><a href="/docs/personas/">Персоны ассистента</a><a href="/docs/prompts/">Системные промпты</a><b>Каналы</b><a href="/docs/chat/">Чаты с ассистентами</a><a href="/docs/chat-sharing/">Совместный доступ к чатам</a><a href="/docs/telegram/">Telegram-боты</a><a href="/docs/workroom/">Рабочее пространство в Telegram</a><a href="/docs/whatsapp/">WhatsApp-боты</a><a href="/docs/widget/">Чат-виджет для сайта</a><a href="/docs/mobile-app/">Мобильное приложение</a><a href="/docs/gsm/">GSM-телефония</a><b>Бизнес</b><a href="/docs/kp/">КП — коммерческие предложения из переписки</a><a href="/docs/faq/">Быстрые ответы (FAQ)</a><a href="/docs/sales/">Воронка продаж в Telegram</a><a href="/docs/crm/">CRM и amoCRM</a><a href="/docs/woocommerce/">Интеграция с WooCommerce</a><a href="/docs/product-search/" aria-current="page">Единый поиск товара</a><a href="/docs/payments/">Приём платежей в ботах</a><a href="/docs/kanban/">Канбан-доска задач</a><b>Система</b><a href="/docs/users/">Пользователи и приглашения</a><a href="/docs/settings/">Настройки</a><a href="/docs/backup/">Резервное копирование и перенос настроек</a><a href="/docs/wiki-rag/">База знаний (RAG)</a><a href="/docs/deployment-profiles/">Профили развёртывания</a><a href="/docs/internet-access/">Доступ из интернета (секретарь на своём компьютере)</a><b>Интеграции</b><a href="/docs/cloud-llm-providers/">Облачные языковые модели</a><a href="/docs/claude-code/">Claude Code в админке</a><a href="/docs/vector-search/">Векторный поиск</a><a href="/docs/vless-proxy/">Прокси VLESS для Gemini</a><b>Безопасность</b><a href="/docs/registration/">Регистрация и восстановление доступа</a><a href="/docs/data-privacy/">Конфиденциальность данных</a><a href="/docs/rbac/">Роли и права доступа</a><b>Справка</b><a href="/docs/installation/">Установка Секретарь24</a><a href="/docs/cloud-ai-training/">Облачный ИИ: датасет и обучение</a><a href="/docs/response-pipeline/">Как ассистент формирует ответ</a><a href="/docs/api-reference/">Справочник API</a><a href="/docs/troubleshooting/">Решение проблем</a><b>Ещё</b><a href="/docs/agentic-rag/">Агентный поиск по базе знаний</a><a href="/docs/database/">База данных</a><a href="/docs/tasks/">Задачи: канбан и диаграмма Ганта</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/">Секретарь24</a> › <a href="/docs/">Документация</a> › <span>Единый поиск товара</span></div><h1>Единый поиск товара</h1><p class="upd">Обновлено 26.10.2026</p><div class="prose"><p>Подсистема, из которой торговый ассистент берёт цены, артикулы, наличие и сроки. Главный принцип: <strong>ассистент не выдумывает позиции</strong>. Если поиск ничего не нашёл — он так и говорит и предлагает передать запрос менеджеру. Это сделано кодом, а не просьбой в промпте, поэтому обойти нельзя.</p>
+<main class="docs" lang="ru"><nav class="side" aria-label="Разделы документации"><details><summary>Разделы документации</summary><div><b>Главная</b><a href="/docs/">Обзор</a><a href="/docs/architecture/">Архитектура системы</a><a href="/docs/landing-site/">Лендинг: устройство и сборка</a><b>Мониторинг</b><a href="/docs/dashboard/">Главная панель</a><a href="/docs/monitoring/">Мониторинг сервера</a><a href="/docs/services/">Сервисы системы</a><a href="/docs/audit/">Журнал аудита</a><a href="/docs/usage/">Статистика и лимиты</a><b>ИИ и модели</b><a href="/docs/llm/">Языковые модели</a><a href="/docs/tts/">Синтез речи и голоса</a><a href="/docs/models/">Локальные модели</a><a href="/docs/finetune/">Дообучение моделей (LoRA)</a><a href="/docs/personas/">Персоны ассистента</a><a href="/docs/prompts/">Системные промпты</a><b>Каналы</b><a href="/docs/chat/">Чаты с ассистентами</a><a href="/docs/chat-sharing/">Совместный доступ к чатам</a><a href="/docs/telegram/">Telegram-боты</a><a href="/docs/workroom/">Рабочее пространство в Telegram</a><a href="/docs/whatsapp/">WhatsApp-боты</a><a href="/docs/widget/">Чат-виджет для сайта</a><a href="/docs/mobile-app/">Мобильное приложение</a><a href="/docs/gsm/">GSM-телефония</a><b>Бизнес</b><a href="/docs/kp/">КП — коммерческие предложения из переписки</a><a href="/docs/faq/">Быстрые ответы (FAQ)</a><a href="/docs/sales/">Воронка продаж в Telegram</a><a href="/docs/crm/">CRM и amoCRM</a><a href="/docs/woocommerce/">Интеграция с WooCommerce</a><a href="/docs/product-search/" aria-current="page">Единый поиск товара</a><a href="/docs/payments/">Приём платежей в ботах</a><a href="/docs/kanban/">Канбан-доска задач</a><a href="/docs/tasks/">Задачи: канбан и диаграмма Ганта</a><b>Система</b><a href="/docs/users/">Пользователи и приглашения</a><a href="/docs/settings/">Настройки</a><a href="/docs/backup/">Резервное копирование и перенос настроек</a><a href="/docs/wiki-rag/">База знаний (RAG)</a><a href="/docs/agentic-rag/">Агентный поиск по базе знаний</a><a href="/docs/deployment-profiles/">Профили развёртывания</a><a href="/docs/internet-access/">Доступ из интернета (секретарь на своём компьютере)</a><b>Интеграции</b><a href="/docs/cloud-llm-providers/">Облачные языковые модели</a><a href="/docs/claude-code/">Claude Code в админке</a><a href="/docs/vector-search/">Векторный поиск</a><a href="/docs/vless-proxy/">Прокси VLESS для Gemini</a><b>Безопасность</b><a href="/docs/registration/">Регистрация и восстановление доступа</a><a href="/docs/data-privacy/">Конфиденциальность данных</a><a href="/docs/rbac/">Роли и права доступа</a><b>Справка</b><a href="/docs/installation/">Установка Секретарь24</a><a href="/docs/cloud-ai-training/">Облачный ИИ: датасет и обучение</a><a href="/docs/response-pipeline/">Как ассистент формирует ответ</a><a href="/docs/api-reference/">Справочник API</a><a href="/docs/database/">База данных</a><a href="/docs/troubleshooting/">Решение проблем</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/">Секретарь24</a> › <a href="/docs/">Документация</a> › <span>Единый поиск товара</span></div><h1>Единый поиск товара</h1><p class="upd">Обновлено 19.12.2026</p><div class="prose"><p>Подсистема, из которой торговый ассистент берёт цены, артикулы, наличие и сроки. Главный принцип: <strong>ассистент не выдумывает позиции</strong>. Если поиск ничего не нашёл — он так и говорит и предлагает передать запрос менеджеру. Это сделано кодом, а не просьбой в промпте, поэтому обойти нельзя.</p>
 <h2 id="источники-данных">Источники данных</h2>
 <div class="tw"><table>
 <thead>
@@ -468,6 +468,12 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <td>автоматически, каждую ночь — из папки на Google Диске или из папки на сервере</td>
 </tr>
 <tr>
+<td><strong>Фид наличия магазина</strong> (YML, <code>PROCUREMENT_FEED_URL</code>)</td>
+<td>остаток и срок поставки поверх позиций каталога</td>
+<td>~2 300 позиций</td>
+<td>автоматически, каждую ночь — после каталога, до прайсов</td>
+</tr>
+<tr>
 <td>EKF IMS (API)</td>
 <td>—</td>
 <td>не подключено</td>
@@ -478,7 +484,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <p>Закупочные цены — конфиденциальны. Их видит <strong>только менеджер</strong> в админском чате; виджет сайта, WhatsApp и Telegram получают исключительно розничные цены каталога, без упоминания поставщиков.</p>
 <h2 id="наличие-что-означает-каждая-формулировка">Наличие: что означает каждая формулировка</h2>
 <p>Это самая тонкая часть. Магазин <strong>не ведёт собственный складской учёт</strong> — у всех 30 163 товаров учёт остатков в WooCommerce выключен, а статус «в наличии» стоит по умолчанию у всех подряд. Принимать его за наличие нельзя: ассистент бы отвечал «✅ В наличии» про любую позицию каталога.</p>
-<p>Настоящие данные о наличии приходят из двух мест — остатков поставщиков в карточке товара и прайсов поставщиков:</p>
+<p>Настоящие данные о наличии приходят из трёх мест — фида наличия магазина, остатков поставщиков в карточке товара и прайсов поставщиков:</p>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -536,14 +542,14 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </ul>
 <p>Для смысловых вопросов («чем запитать насос 5,5 кВт») подключается описательная часть каталога — она помогает понять задачу, но цены, артикулы и наличие берутся только из точного поиска.</p>
 <h2 id="коммерческое-предложение">Коммерческое предложение</h2>
-<p>Ассистент собирает черновик КП: таблица позиций, итог без НДС / НДС 16 % / с НДС, курс доллара с датой (если в позиции валютный прайс), строка про доставку по факту веса и габаритов, срок действия цен. Поставщики клиенту не раскрываются. Позиции с нулевой маржой в итог автоматически не идут — помечаются для директора. <strong>Любое КП — черновик на подтверждение</strong>, не финальный документ.</p>
+<p>Ассистент собирает черновик КП: таблица позиций, итог без НДС / НДС 16 % / с НДС, курс доллара с датой (если в позиции валютный прайс), строка про доставку по факту веса и габаритов, срок действия цен. Поставщики клиенту не раскрываются. Позиции с нулевой маржой в итог автоматически не идут — помечаются для директора. Если точной модели, которую просит клиент, в каталоге нет, похожий товар другого бренда или номинала в КП не подставляется: он помечается как аналог и в сумму не входит, решение о замене — за менеджером. <strong>Любое КП — черновик на подтверждение</strong>, не финальный документ.</p>
 <h2 id="как-обновить-прайс-поставщика">Как обновить прайс поставщика</h2>
 <h3 id="через-google-диск-рекомендуется">Через Google Диск (рекомендуется)</h3>
 <ol>
 <li>В админке: <strong>Настройки → Google</strong> — подключите аккаунт, которому расшарена папка с прайсами.</li>
 <li><strong>База знаний → вкладка Google Drive → «Подключить папку или файлы»</strong>.</li>
 <li>Выберите папку (раздел <strong>«Доступные мне»</strong> — там лежат папки, расшаренные вам другими) или вставьте ссылку на неё. Можно отметить отдельные файлы.</li>
-<li>Назначение — <strong>«Прайсы поставщиков»</strong> (или «Прайсы + база знаний»). Оставьте галочку «Проверять изменения раз в сутки».</li>
+<li>Назначение — <strong>«Прайсы поставщиков»</strong> (или «И то, и другое»). Оставьте галочку «Проверять изменения раз в сутки».</li>
 </ol>
 <p>Дальше поставщики могут просто заменять файлы в папке на Диске. Каждую ночь, прямо перед пересчётом цен, секретарь сверяет даты файлов: если что-то поменялось — скачивает и пересчитывает, если нет — ничего не трогает. Кнопка ↻ обновляет сразу.</p>
 <p>Замена идёт <strong>по поставщику</strong>: старый файл убирается в архив (<code>_archive/&lt;дата&gt;/</code>), только когда пришёл новый для того же поставщика. Прайсы поставщиков, которых в папке на Диске нет, остаются как были. Если папка вдруг опустела или доступ закрыли — текущие прайсы не трогаются.</p>

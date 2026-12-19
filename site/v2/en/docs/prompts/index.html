@@ -26,7 +26,7 @@
 <meta property="og:locale:alternate" content="ru_RU">
 <meta property="og:locale:alternate" content="kk_KZ">
 <meta property="article:published_time" content="2026-02-12">
-<meta property="article:modified_time" content="2026-03-03">
+<meta property="article:modified_time" content="2026-12-19">
 <meta property="article:section" content="AI and models">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="System Prompts — Sekretar24 docs">
@@ -46,7 +46,7 @@
    "url": "https://ai-sekretar24.ru/en/docs/prompts/",
    "mainEntityOfPage": "https://ai-sekretar24.ru/en/docs/prompts/",
    "datePublished": "2026-02-12",
-   "dateModified": "2026-03-03",
+   "dateModified": "2026-12-19",
    "image": "https://ai-sekretar24.ru/img/docs/personas.webp",
    "author": {
     "@id": "https://ai-sekretar24.ru/#org"
@@ -443,28 +443,33 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
   <a href="/en/docs/" aria-current="page">Docs</a>
   <div class="cta"><a class="btn" href="/admin/#/login">Log in</a><a class="btn p" href="/admin/#/demo">Admin demo</a></div>
 </div></nav>
-<main class="docs" lang="en"><nav class="side" aria-label="Docs sections"><details><summary>Docs sections</summary><div><b>Getting started</b><a href="/en/docs/">Overview</a><a href="/en/docs/architecture/">System architecture</a><a href="/en/docs/landing-site/">Landing site: structure and build</a><b>Monitoring</b><a href="/en/docs/dashboard/">Dashboard</a><a href="/en/docs/monitoring/">Server monitoring</a><a href="/en/docs/services/">System Services</a><a href="/en/docs/audit/">Audit Log</a><a href="/en/docs/usage/">Usage and limits</a><b>AI and models</b><a href="/en/docs/llm/">Language Models</a><a href="/en/docs/tts/">Speech Synthesis and Voices</a><a href="/en/docs/models/">Local models</a><a href="/en/docs/finetune/">Model fine-tuning (LoRA)</a><a href="/en/docs/personas/">Assistant Personas</a><a href="/en/docs/prompts/" aria-current="page">System Prompts</a><b>Channels</b><a href="/en/docs/chat/">Chats with Assistants</a><a href="/en/docs/chat-sharing/">Chat sharing</a><a href="/en/docs/telegram/">Telegram Bots</a><a href="/en/docs/workroom/">Telegram workspace</a><a href="/en/docs/whatsapp/">WhatsApp Bots</a><a href="/en/docs/widget/">Website Chat Widget</a><a href="/en/docs/mobile-app/">Mobile app</a><a href="/en/docs/gsm/">GSM Telephony</a><b>Business</b><a href="/en/docs/kp/">Quotes from client chats</a><a href="/en/docs/faq/">Quick Answers (FAQ)</a><a href="/en/docs/sales/">Telegram Sales Funnel</a><a href="/en/docs/crm/">CRM and amoCRM</a><a href="/en/docs/woocommerce/">WooCommerce Integration</a><a href="/en/docs/product-search/">Unified Product Search</a><a href="/en/docs/payments/">Accepting payments in bots</a><a href="/en/docs/kanban/">Kanban Task Board</a><b>System</b><a href="/en/docs/users/">Users and invitations</a><a href="/en/docs/settings/">Settings</a><a href="/en/docs/backup/">Backup and Settings Transfer</a><a href="/en/docs/wiki-rag/">Knowledge Base (RAG)</a><a href="/en/docs/deployment-profiles/">Deployment profiles</a><a href="/en/docs/internet-access/">Internet access</a><b>Integrations</b><a href="/en/docs/cloud-llm-providers/">Cloud language models</a><a href="/en/docs/claude-code/">Claude Code in the admin panel</a><a href="/en/docs/vector-search/">Vector Search</a><a href="/en/docs/vless-proxy/">VLESS Proxy for Gemini</a><b>Security</b><a href="/en/docs/registration/">Registration and Access Recovery</a><a href="/en/docs/data-privacy/">Data privacy</a><a href="/en/docs/rbac/">Roles and Access Rights</a><b>Reference</b><a href="/en/docs/installation/">Installing Sekretar24</a><a href="/en/docs/cloud-ai-training/">Cloud AI: dataset and training</a><a href="/en/docs/response-pipeline/">How the assistant builds an answer</a><a href="/en/docs/api-reference/">API reference</a><a href="/en/docs/troubleshooting/">Troubleshooting</a><b>More</b><a href="/en/docs/agentic-rag/">Agentic Knowledge Base Search</a><a href="/en/docs/database/">Database</a><a href="/en/docs/tasks/">Tasks: Kanban and Gantt Chart</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/en/">Sekretar24</a> › <a href="/en/docs/">Docs</a> › <span>System Prompts</span></div><h1>System Prompts</h1><p class="upd">Updated 03.03.2026</p><div class="prose"><p>A full map of system prompts: where they are stored, how they are prioritized, where to edit them.</p>
+<main class="docs" lang="en"><nav class="side" aria-label="Docs sections"><details><summary>Docs sections</summary><div><b>Getting started</b><a href="/en/docs/">Overview</a><a href="/en/docs/architecture/">System architecture</a><a href="/en/docs/landing-site/">Landing site: structure and build</a><b>Monitoring</b><a href="/en/docs/dashboard/">Dashboard</a><a href="/en/docs/monitoring/">Server monitoring</a><a href="/en/docs/services/">System Services</a><a href="/en/docs/audit/">Audit Log</a><a href="/en/docs/usage/">Usage and limits</a><b>AI and models</b><a href="/en/docs/llm/">Language Models</a><a href="/en/docs/tts/">Speech Synthesis and Voices</a><a href="/en/docs/models/">Local models</a><a href="/en/docs/finetune/">Model fine-tuning (LoRA)</a><a href="/en/docs/personas/">Assistant Personas</a><a href="/en/docs/prompts/" aria-current="page">System Prompts</a><b>Channels</b><a href="/en/docs/chat/">Chats with Assistants</a><a href="/en/docs/chat-sharing/">Chat sharing</a><a href="/en/docs/telegram/">Telegram Bots</a><a href="/en/docs/workroom/">Telegram workspace</a><a href="/en/docs/whatsapp/">WhatsApp Bots</a><a href="/en/docs/widget/">Website Chat Widget</a><a href="/en/docs/mobile-app/">Mobile app</a><a href="/en/docs/gsm/">GSM Telephony</a><b>Business</b><a href="/en/docs/kp/">Quotes from client chats</a><a href="/en/docs/faq/">Quick Answers (FAQ)</a><a href="/en/docs/sales/">Telegram Sales Funnel</a><a href="/en/docs/crm/">CRM and amoCRM</a><a href="/en/docs/woocommerce/">WooCommerce Integration</a><a href="/en/docs/product-search/">Unified Product Search</a><a href="/en/docs/payments/">Accepting payments in bots</a><a href="/en/docs/kanban/">Kanban Task Board</a><a href="/en/docs/tasks/">Tasks: Kanban and Gantt Chart</a><b>System</b><a href="/en/docs/users/">Users and invitations</a><a href="/en/docs/settings/">Settings</a><a href="/en/docs/backup/">Backup and Settings Transfer</a><a href="/en/docs/wiki-rag/">Knowledge Base (RAG)</a><a href="/en/docs/agentic-rag/">Agentic Knowledge Base Search</a><a href="/en/docs/deployment-profiles/">Deployment profiles</a><a href="/en/docs/internet-access/">Internet access</a><b>Integrations</b><a href="/en/docs/cloud-llm-providers/">Cloud language models</a><a href="/en/docs/claude-code/">Claude Code in the admin panel</a><a href="/en/docs/vector-search/">Vector Search</a><a href="/en/docs/vless-proxy/">VLESS Proxy for Gemini</a><b>Security</b><a href="/en/docs/registration/">Registration and Access Recovery</a><a href="/en/docs/data-privacy/">Data privacy</a><a href="/en/docs/rbac/">Roles and Access Rights</a><b>Reference</b><a href="/en/docs/installation/">Installing Sekretar24</a><a href="/en/docs/cloud-ai-training/">Cloud AI: dataset and training</a><a href="/en/docs/response-pipeline/">How the assistant builds an answer</a><a href="/en/docs/api-reference/">API reference</a><a href="/en/docs/database/">Database</a><a href="/en/docs/troubleshooting/">Troubleshooting</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/en/">Sekretar24</a> › <a href="/en/docs/">Docs</a> › <span>System Prompts</span></div><h1>System Prompts</h1><p class="upd">Updated 19.12.2026</p><div class="prose"><p>A full map of system prompts: where they are stored, how they are prioritized, where to edit them.</p>
 <figure class="shot"><a href="/img/docs/personas.webp" target="_blank" rel="noopener"><img src="/img/docs/personas.webp" alt="Personas: system prompts and generation parameters" width="1440" height="900" loading="lazy" decoding="async"></a><figcaption>Personas: system prompts and generation parameters</figcaption></figure>
 
 <h2 id="overall-scheme">Overall scheme</h2>
 <p>For every LLM request, the final system prompt is assembled from several levels:</p>
-<pre><code>1. Custom widget/bot/session prompt           ← if set, it is used
+<pre><code>1. Explicit override from the request / custom widget/bot/session prompt  ← if set, it is used
         ↓ (if empty)
-2. Persona prompt (Anna/Marina)               ← from the DB (llm_presets table)
+2. Prompt of the linked persona                ← from the DB (llm_presets table), see [Assistant Personas](/en/docs/personas/)
         ↓ (if empty)
-3. Prompt from SECRETARY_PERSONAS             ← hardcoded in Python
+3. prompts/platform-agent.md                   ← not for client channels (widget/Telegram/WhatsApp)
+                                                 and not for the user's &quot;blank&quot; assistants
         ↓ (if empty)
-4. _DEFAULT_RAG_PROMPT                        ← code fallback
+4. LLM service prompt                          ← the service's active persona (SECRETARY_PERSONAS)
+        ↓ (if empty)
+5. _DEFAULT_RAG_PROMPT                         ← code fallback
         ↓
-5. + Wiki RAG context                         ← added if found
+6. + Wiki RAG context                          ← one-shot; in agentic mode — via the knowledge_search tool
         ↓
-6. + _NO_TOOLS_SUFFIX                         ← ALWAYS via _finalize_prompt()
+7. + session context files, web search results
+        ↓
+8. + suffix via _finalize_prompt()             ← _NO_TOOLS_SUFFIX if there are no tools
         ↓
 Final system prompt → LLM
 </code></pre>
-<p>Assembly code: <code>app/routers/chat.py</code> — the <code>_finalize_prompt()</code> function is applied to all 4 chat endpoints.</p>
+<p>Assembly code: <code>modules/chat/facade.py</code> — the <code>_build_prompt()</code> and <code>_finalize_prompt()</code> functions, shared by all chat endpoints.</p>
 <h3 id="protection-against-tool-call-hallucinations">Protection against tool-call hallucinations</h3>
-<p><code>_finalize_prompt()</code> automatically appends <code>_NO_TOOLS_SUFFIX</code> to every prompt:</p>
+<p><code>_finalize_prompt()</code> appends <code>_NO_TOOLS_SUFFIX</code> to the prompt if the model is given no tools (with agentic RAG or web search, a description of the tools is appended instead, see <a href="/en/docs/agentic-rag/">Agentic Knowledge Base Search</a>):</p>
 <pre><code>IMPORTANT: You are a chatbot with no access to tools, files or commands.
 NEVER generate function calls, tool_use, function_calls,
 filesystem, code execution or any blocks like `command { ... }`.
@@ -486,17 +491,17 @@ Reply only in plain text. Use markdown for formatting.
 <tbody>
 <tr>
 <td><strong>DB</strong> (<code>llm_presets</code> table)</td>
-<td><code>db/models.py</code> → <code>LLMPreset</code></td>
+<td><code>modules/llm/models.py</code> → <code>LLMPreset</code></td>
 <td>First (primary)</td>
 </tr>
 <tr>
 <td><strong>Python code</strong> (fallback)</td>
-<td><code>vllm_llm_service.py:160-210</code> → <code>SECRETARY_PERSONAS</code></td>
+<td><code>vllm_llm_service.py</code> → <code>SECRETARY_PERSONAS</code></td>
 <td>Second (if the DB is empty)</td>
 </tr>
 <tr>
 <td><strong>Python code</strong> (seed)</td>
-<td><code>db/models.py:1110-1169</code> → <code>DEFAULT_LLM_PRESETS</code></td>
+<td><code>modules/llm/models.py</code> → <code>DEFAULT_LLM_PRESETS</code></td>
 <td>Initial data during migration</td>
 </tr>
 </tbody>
@@ -528,7 +533,7 @@ Reply only in plain text. Use markdown for formatting.
 </tbody>
 </table></div>
 <h3 id="where-to-edit-in-the-admin-panel">Where to edit in the admin panel</h3>
-<p><strong>Admin panel → LLM → Personas</strong></p>
+<p><strong>Admin panel → LLM → Secretary Personas</strong></p>
 <ol>
 <li>Select a persona (Anna or Marina)</li>
 <li>Edit the <strong>System Prompt</strong></li>
@@ -564,7 +569,7 @@ EXAMPLES:
 </code></pre>
 <hr />
 <h2 id="2-channel-prompts-per-instance">2. Channel prompts (per-instance)</h2>
-<p>Each widget, Telegram bot and WhatsApp bot can have <strong>its own system prompt</strong> that overrides the persona prompt.</p>
+<p>Each widget, Telegram bot, WhatsApp bot and mobile app assistant can have <strong>its own system prompt</strong> that overrides the persona prompt.</p>
 <h3 id="where-they-are-stored_1">Where they are stored</h3>
 <div class="tw"><table>
 <thead>
@@ -588,6 +593,11 @@ EXAMPLES:
 <tr>
 <td>WhatsApp bot</td>
 <td><code>whatsapp_instances</code></td>
+<td><code>system_prompt</code></td>
+</tr>
+<tr>
+<td>Mobile assistant</td>
+<td><code>mobile_app_instances</code></td>
 <td><code>system_prompt</code></td>
 </tr>
 <tr>
@@ -620,17 +630,21 @@ EXAMPLES:
 </tr>
 <tr>
 <td><strong>Chat session</strong></td>
-<td>Chat → open a session → Settings2 button (⚙) → slide-out panel → Session Prompt. You can attach .txt/.md files</td>
+<td>Assistants → open a session → Settings2 button (⚙) → slide-out panel → «Session Prompt» tab. .txt/.md files are attached in the «Context Files» tab</td>
 </tr>
 </tbody>
 </table></div>
 <h3 id="priority-logic-in-code">Priority logic in code</h3>
-<pre><code class="language-python"># app/routers/chat.py:309-311
-custom_prompt = widget.get(&quot;system_prompt&quot;)    # ← widget/bot prompt
-
-default_prompt = custom_prompt                  # ← use it if present
-if not default_prompt:
-    default_prompt = active_llm.get_system_prompt()  # ← otherwise the persona prompt
+<pre><code class="language-python"># modules/chat/facade.py: _build_prompt()
+prompt = explicit or session.get(&quot;system_prompt&quot;)   # ← widget/bot/session prompt
+if not prompt and persona:
+    prompt = persona.system_prompt                  # ← otherwise the persona prompt
+if not prompt and _is_blank_assistant(session):
+    return None                                     # ← &quot;blank&quot; assistant: no prompt
+if not prompt and session.get(&quot;source&quot;) not in _CLIENT_CHANNELS:
+    prompt = _load_platform_agent_prompt()          # ← platform-agent.md
+if not prompt and hasattr(llm, &quot;get_system_prompt&quot;):
+    prompt = llm.get_system_prompt()                # ← LLM service prompt
 </code></pre>
 <p>If the widget/bot <code>system_prompt</code> field is <strong>empty</strong>, the persona prompt is used. If it is <strong>filled in</strong>, the persona is ignored.</p>
 <h3 id="example-custom-prompt-for-a-widget">Example custom prompt for a widget</h3>
@@ -640,14 +654,14 @@ Be polite and suggest related products (cards, vases).
 </code></pre>
 <hr />
 <h2 id="3-wiki-rag-context-automatic">3. Wiki RAG context (automatic)</h2>
-<p>Appended <strong>to the end</strong> of any system prompt automatically. No setup required.</p>
+<p>Appended <strong>to the end</strong> of the system prompt automatically if collections are selected for the chat/channel (<code>rag_mode</code> is not <code>none</code>). If the model supports tools, it searches by itself through <code>knowledge_search</code> instead — see <a href="/en/docs/agentic-rag/">Agentic Knowledge Base Search</a>.</p>
 <h3 id="how-it-works">How it works</h3>
-<pre><code class="language-python"># app/routers/chat.py:314-318
-wiki_rag = container.wiki_rag_service
-if wiki_rag and default_prompt and msg_request.content:
-    wiki_context = wiki_rag.retrieve(msg_request.content, top_k=3)
-    if wiki_context:
-        default_prompt = f&quot;{default_prompt}\n\n{wiki_context}&quot;
+<pre><code class="language-python"># modules/chat/facade.py: _inject_rag_context()
+wiki_context = wiki_rag.retrieve_multi(user_content, collection_ids, top_k=7, max_chars=4000)
+base = base_prompt or _DEFAULT_RAG_PROMPT
+if wiki_context:
+    return f&quot;{base}{rag_instruction}\n{wiki_context}&quot;   # &quot;КОНТЕКСТ ИЗ БАЗЫ ЗНАНИЙ…&quot; (knowledge base context)
+return f&quot;{base}{no_context_instruction}&quot;               # &quot;не найдено… НЕ выдумывай&quot; (nothing found, do not make things up)
 </code></pre>
 <h3 id="format-of-the-injected-context">Format of the injected context</h3>
 <pre><code>[Документация по теме:]
@@ -675,11 +689,11 @@ More relevant text ...
 <tbody>
 <tr>
 <td><strong>DB</strong> (<code>bot_agent_prompts</code> table)</td>
-<td><code>db/models.py</code> → <code>BotAgentPrompt</code></td>
+<td><code>modules/channels/telegram/models.py</code> → <code>BotAgentPrompt</code></td>
 </tr>
 <tr>
 <td><strong>Python code</strong> (seed)</td>
-<td><code>db/models.py:2139-2341</code> → <code>DEFAULT_AGENT_PROMPTS</code></td>
+<td><code>modules/channels/telegram/models.py</code> → <code>DEFAULT_AGENT_PROMPTS</code></td>
 </tr>
 </tbody>
 </table></div>
@@ -768,7 +782,7 @@ More relevant text ...
 <h3 id="binding-to-segments">Binding to segments</h3>
 <p>The <code>bot_segments</code> table contains routing rules: the quiz answers determine the segment (<code>diy</code>, <code>basic</code>, <code>custom</code>), and each segment is assigned an <code>agent_prompt_key</code> — a reference to a prompt in the <code>bot_agent_prompts</code> table.</p>
 <h3 id="where-to-edit-in-the-admin-panel_2">Where to edit in the admin panel</h3>
-<p><strong>Admin panel → Telegram → select a bot → Sales tab → Agent Prompts</strong></p>
+<p><strong>Admin panel → Telegram → select a bot → «Funnel» tab → «Agent Prompts»</strong></p>
 <p>For each prompt you can change:</p>
 <ul>
 <li>System prompt text</li>
@@ -776,16 +790,16 @@ More relevant text ...
 <li>Max tokens</li>
 </ul>
 <h3 id="api_1">API</h3>
-<pre><code>GET    /admin/bots/{bot_id}/sales/prompts              # List the bot's prompts
-POST   /admin/bots/{bot_id}/sales/prompts              # Create a prompt
-PUT    /admin/bots/{bot_id}/sales/prompts/{prompt_id}  # Update
-DELETE /admin/bots/{bot_id}/sales/prompts/{prompt_id}  # Delete
+<pre><code>GET    /admin/telegram/instances/{instance_id}/prompts              # List the bot's prompts
+POST   /admin/telegram/instances/{instance_id}/prompts              # Create a prompt
+PUT    /admin/telegram/instances/{instance_id}/prompts/{prompt_id}  # Update
+DELETE /admin/telegram/instances/{instance_id}/prompts/{prompt_id}  # Delete
 </code></pre>
 <hr />
 <h2 id="5-action-button-prompts-telegram">5. Action Button prompts (Telegram)</h2>
 <p>Each button of a Telegram bot's reply keyboard can have its own system prompt.</p>
 <h3 id="where-they-are-stored_3">Where they are stored</h3>
-<p>The <code>action_buttons</code> configuration is stored in the JSON settings field of the bot (<code>BotInstance.config</code>). Default buttons: <code>db/models.py:916-1045</code> → <code>DEFAULT_ACTION_BUTTONS</code>.</p>
+<p>The <code>action_buttons</code> configuration is stored in the JSON settings field of the bot (<code>BotInstance.config</code>). Default buttons: <code>modules/channels/telegram/models.py</code> → <code>DEFAULT_ACTION_BUTTONS</code>.</p>
 <h3 id="buttons-with-their-own-prompts">Buttons with their own prompts</h3>
 <div class="tw"><table>
 <thead>
@@ -800,14 +814,14 @@ DELETE /admin/bots/{bot_id}/sales/prompts/{prompt_id}  # Delete
 <td>The project's AI assistant, answers questions about installation, configuration, features</td>
 </tr>
 <tr>
-<td><strong>📋 Write a spec</strong></td>
+<td><strong>📋 Calculate an order</strong></td>
 <td>A specialist in writing technical specifications</td>
 </tr>
 </tbody>
 </table></div>
-<p>The other buttons (📦 Install, 💳 Payment, 🛠 Support, 📚 Wiki, 🤝 Partnership) have <code>system_prompt: null</code> — they use the default prompt or perform an action without the LLM.</p>
+<p>The other buttons (📦 Install it yourself, 💳 Payment, 🛠 Support, 📚 Wiki, 📰 News, 🚀 Start) have <code>system_prompt: null</code> — they use the default prompt or perform an action without the LLM.</p>
 <h3 id="where-to-edit-in-the-admin-panel_3">Where to edit in the admin panel</h3>
-<p><strong>Admin panel → Telegram → select a bot → Action Buttons tab</strong></p>
+<p><strong>Admin panel → Telegram → select a bot → «Buttons» tab</strong></p>
 <p>For each button you can set:</p>
 <ul>
 <li>LLM Backend (separate from the main one)</li>
@@ -819,7 +833,7 @@ DELETE /admin/bots/{bot_id}/sales/prompts/{prompt_id}  # Delete
 <p>Cloud providers can have their own system prompt in the extended configuration.</p>
 <h3 id="where-it-is-stored">Where it is stored</h3>
 <p>The <code>config</code> (JSON) field of the <code>cloud_llm_providers</code> table → the <code>system_prompt</code> key.</p>
-<pre><code class="language-python"># cloud_llm_service.py:598
+<pre><code class="language-python"># cloud_llm_service.py (CloudLLMService.__init__)
 self.system_prompt = provider_config.get(&quot;system_prompt&quot;, &quot;&quot;)
 </code></pre>
 <h3 id="where-to-edit">Where to edit</h3>
@@ -841,15 +855,17 @@ self.system_prompt = provider_config.get(&quot;system_prompt&quot;, &quot;&quot;
 │    → widget_instances.system_prompt              │
 │    → bot_instances.system_prompt                 │
 │    → whatsapp_instances.system_prompt            │
+│    → mobile_app_instances.system_prompt          │
 │    → chat_sessions.system_prompt                 │
 │                                                  │
-│ 2. If empty → persona prompt                     │
+│ 2. If empty → linked persona prompt              │
 │    → llm_presets.system_prompt (from the DB)     │
-│    → SECRETARY_PERSONAS (fallback from code)     │
+│ 3. If empty → platform-agent.md (not for         │
+│    client channels), then the LLM service prompt │
 │                                                  │
-│ 3. Wiki RAG → ALWAYS at the end                  │
-│    → wiki_rag.retrieve(message, top_k=3)         │
-│    → &quot;\n\n[Документация по теме:]\n...&quot;          │
+│ 4. Wiki RAG → at the end (one-shot mode)         │
+│    → retrieve(message, top_k=7, max_chars=4000)  │
+│    → &quot;[Документация по теме:]\n...&quot;              │
 └──────────────────────────────────────────────────┘
 </code></pre>
 <h3 id="example-of-a-final-prompt">Example of a final prompt</h3>
@@ -870,7 +886,7 @@ Login: admin / Password: admin
 <hr />
 <h2 id="recommendations">Recommendations</h2>
 <ol>
-<li><strong>Start with a persona</strong> — adapt Anna's/Marina's prompt to your business (LLM → Personas)</li>
+<li><strong>Start with a persona</strong> — adapt Anna's/Marina's prompt to your business (LLM → Secretary Personas)</li>
 <li><strong>For different channels</strong> — set a custom prompt in the widget/bot settings if you need a different style</li>
 <li><strong>Upload documentation</strong> — Wiki RAG will automatically enrich any prompt with context from your <code>.md</code> files</li>
 <li><strong>Test</strong> — use the chat in the admin panel or a test widget to check the behavior</li>

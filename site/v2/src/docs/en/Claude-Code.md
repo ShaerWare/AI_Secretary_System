@@ -1,5 +1,5 @@
 <!--
-source: ba9b26c302a2
+source: 81f1b1c1748c
 name: Claude Code in the admin panel
 description: A WebSocket terminal for the Claude Code CLI built into the admin panel: send prompts and watch streaming text, model thinking and tool calls in the browser.
 -->
@@ -22,12 +22,14 @@ Browser (Vue 3)  ←→  WebSocket  ←→  Orchestrator  ←→  Claude CLI (su
 
 Process:
 1. The user enters a prompt in the interface
-2. The Orchestrator launches the Claude CLI as a subprocess with the flags `--output-format stream-json --verbose`
+2. The Orchestrator launches the Claude CLI as a subprocess with the flags `--output-format stream-json --verbose --permission-mode acceptEdits`
 3. The CLI writes an NDJSON stream of events to stdout
 4. The Orchestrator parses each line and relays the events over the WebSocket
 5. The frontend displays text, thinking, and tools in real time
 
-The CLI's working directory is limited to a list of allowed paths (`_ALLOWED_CWDS`). Default: `/root`.
+The CLI's working directory is limited to a list of allowed paths (`_ALLOWED_CWDS`). Default: the project directory `/opt/ai-secretary` (`/app` in Docker).
+
+**Projects.** Besides the built-in directories you can save your own projects: local (a path on this server) or SSH (host, user, port, key) — in that case the `claude` command runs on the remote machine over SSH. The project is chosen when the session starts (`project_id`).
 
 ## Connecting
 
@@ -48,9 +50,10 @@ If the same user connects again, the previous connection is closed with code `40
 
 | Action | Fields | Description |
 |----------|------|----------|
-| `start` | `prompt`, `cwd?`, `context_files?` | New session. Creates a DB record and launches the CLI |
+| `start` | `prompt`, `cwd?`, `context_files?`, `project_id?`, `chat_session_id?`, `kanban_task_id?` | New session. Creates a DB record and launches the CLI; can be linked to a chat and a kanban task |
 | `message` | `prompt`, `session_id?`, `cli_session_id?` | Continue a session (resume). Requires `session_id` or `cli_session_id` |
 | `abort` | — | Forcefully terminate the process (`kill`) |
+| `save_transcript` | `session_id`, `transcript` | Save the session transcript to the DB |
 
 **Context files** (`context_files`) — an array of `{name, content}` objects. They are written to a temporary directory whose path is passed to the CLI via `--add-dir`. The file contents are prepended to the prompt.
 
@@ -144,6 +147,9 @@ A global singleton (state is preserved across route changes). It exports reactiv
 | `currentModel` | `string?` | Claude model (e.g. `claude-opus-4-6`) |
 | `error` | `string?` | Error text |
 | `workingDir` | `string` | CLI working directory |
+| `projectId` | `number?` | Selected project |
+| `chatSessionId` | `string?` | Linked chat |
+| `kanbanTaskId` | `number?` | Linked kanban task |
 | `pendingContextFiles` | `CcContextFile[]` | Files for the first request |
 
 **Functions:**
@@ -166,9 +172,9 @@ In demo mode (`VITE_DEMO_MODE=true`) the WebSocket is not used. Instead, `_demoS
 | Limitation | Description |
 |-------------|----------|
 | **One WebSocket per user** | On reconnect, the old WebSocket is closed (code `4001`) |
-| **Admin only** | REST endpoints are protected by `require_admin`. The WebSocket checks `_ALLOWED_USERS` |
+| **Admin only** | REST endpoints require the `claude_code:manage` permission. The WebSocket checks `_ALLOWED_USERS` |
 | **User whitelist** | `_ALLOWED_USERS` — a hard-coded set of usernames with WebSocket access |
-| **Restricted directories** | The CLI works only in `_ALLOWED_CWDS`: `/root`, `/opt/ai-secretary`, `/tmp` |
+| **Restricted directories** | The CLI works only in `_ALLOWED_CWDS`: `/opt/ai-secretary`, `/app`, `/root`, `/tmp` (and in the paths of saved projects) |
 | **Silence timeout** | 5 minutes without CLI output → timeout error |
 | **Maximum turns** | `--max-turns 50` — a limit on the number of CLI iterations |
 | **One process per user** | A repeated `start`/`message` while a process is active returns an error |
@@ -186,9 +192,15 @@ In demo mode (`VITE_DEMO_MODE=true`) the WebSocket is not used. Instead, `_demoS
 | Endpoint | Method | Description |
 |----------|-------|----------|
 | `/admin/claude-code/sessions` | `GET` | List the current user's sessions |
+| `/admin/claude-code/sessions/by-chat/{chat_session_id}` | `GET` | Sessions linked to a chat |
 | `/admin/claude-code/sessions/{id}` | `GET` | Details of a specific session |
+| `/admin/claude-code/sessions/{id}/transcript` | `GET` | Session with its full transcript |
+| `/admin/claude-code/sessions/{id}` | `PATCH` | Change `title`, `kanban_task_id`, `chat_session_id` |
 | `/admin/claude-code/sessions/{id}` | `DELETE` | Delete a session |
 | `/admin/claude-code/directories` | `GET` | List of allowed working directories and the default directory |
+| `/admin/claude-code/projects` | `GET` | Projects: built-in directories + saved ones |
+| `/admin/claude-code/projects` | `POST` | Create a project (`name`, `path`, `type`: `local` or `ssh`; for SSH — `ssh_host`, `ssh_user`, `ssh_port`, `ssh_key_path`) |
+| `/admin/claude-code/projects/{id}` | `DELETE` | Delete a project |
 
 ### Response format
 
@@ -204,8 +216,8 @@ In demo mode (`VITE_DEMO_MODE=true`) the WebSocket is not used. Instead, `_demoS
 **GET /directories:**
 ```json
 {
-  "directories": ["/root", "/opt/ai-secretary", "/tmp"],
-  "default": "/root"
+  "directories": ["/opt/ai-secretary", "/app", "/root", "/tmp"],
+  "default": "/opt/ai-secretary"
 }
 ```
 
@@ -218,6 +230,7 @@ In demo mode (`VITE_DEMO_MODE=true`) the WebSocket is not used. Instead, `_demoS
 | Session details | admin |
 | Delete a session | admin |
 | List directories | admin |
+| Projects (list, create, delete) | admin |
 
 Guests and users with the `user`, `web`, and `guest` roles have no access to Claude Code.
 

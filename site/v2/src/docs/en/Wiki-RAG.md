@@ -1,5 +1,5 @@
 <!--
-source: 655fad804ec1
+source: dd6f018b25de
 name: Knowledge Base (RAG)
 title: Knowledge Base for an AI Assistant from Your Documents — Sekretar24
 description: Wiki RAG in Sekretar24: search over your documents with BM25 and embeddings, knowledge collections, RSS feeds, and automatic injection into the LLM prompt.
@@ -59,7 +59,7 @@ Wiki RAG is a two-tier search system over markdown documents built into the AI s
    a. Tokenize + stem the query
    b. BM25 Okapi ranking → top-k (score ≥ 0.3)
 4. Format into markdown context (up to max_chars characters)
-5. Inject at the start of the system prompt
+5. Inject into the system prompt (after the main prompt)
 6. If the context is empty — an anti-hallucination instruction is added
 7. The LLM answers taking the found documentation into account
 ```
@@ -78,10 +78,12 @@ Semantic search based on embedding vectors runs on top of BM25:
 | Provider | Model | Dimensions | When it is used |
 |-----------|--------|-------------|-------------------|
 | **Local** (sentence-transformers) | paraphrase-multilingual-MiniLM-L12-v2 | 384 | `DEPLOYMENT_MODE=full` + package installed |
-| **Gemini** | text-embedding-004 | 768 | Cloud LLM = Gemini |
-| **OpenAI-compatible** | text-embedding-3-small | varies | Cloud LLM = OpenAI/DeepSeek/etc |
+| **Gemini** | gemini-embedding-001 | 768 | Cloud LLM = Gemini, or a Gemini provider exists in the system |
+| **OpenAI-compatible** | text-embedding-3-small | varies | A cloud LLM with an OpenAI-compatible API, or an OpenAI/OpenRouter provider exists |
 
 **Priority:** Local → Cloud → BM25 fallback
+
+If [[Vector-Search]] is connected (`VECTOR_SEARCH_URL`), this embeddings layer is not used — vector search is performed by the microservice.
 
 Embeddings are cached in `data/wiki_embeddings.json` (~1.7MB for 573 sections). On restart they are loaded from the cache without recomputation.
 
@@ -96,6 +98,13 @@ Documents are grouped into **collections** — containers for logically separati
 - On first launch, a **"Default"** collection is created automatically — all existing documents go into it
 - Each collection is indexed separately (`CollectionIndex` with its own BM25 index)
 - The "Default" collection cannot be deleted
+
+### Shared and private collections
+
+- A **shared** collection (no owner) is visible to all knowledge base users; only managers (`wiki: manage`, administrators) can change it
+- A **private** collection (has an owner) is visible only to the owner and managers; the owner and managers can change it
+- Collections created by a user without manager rights are always private; only a manager can assign an owner — the **"Access"** selector above the document list ("Shared — visible to all users" / "Private — …"). Private collections are marked with a lock icon
+- In chat, the "all collections" mode searches only the shared collections and the user's own
 
 ### Ready-made collections (DigiTax + Legal/Accountancy)
 
@@ -120,9 +129,10 @@ The `scripts/scrape_digitax/` script collects fixed corpora for ready-made assis
 
 **Dev-architecture** — `dev-architecture` (slug, `base_dir=wiki-pages/dev-architecture`), an internal collection for dev chat sessions: it helps the assistant answer questions about the project's architecture based on the real code. It contains:
 - `CLAUDE.md` (a copy of the root `/CLAUDE.md` — the project's main context file)
+- `arch-*.md` — copies of the `docs/arch/*.md` files (details by project area)
 - `Code-Patterns.md` — a digest of patterns with "do / don't" (modular structure, RBAC via `require_permission`, EventBus, `createSSE()` instead of raw EventSource, etc.)
 
-Bootstrap: `scripts/setup_dev_architecture_rag.sh` copies the files and creates `KnowledgeCollection` + `KnowledgeDocument` records. **After changes to `CLAUDE.md` or `Code-Patterns.md`, rerun the script + `systemctl restart ai-secretary`**, otherwise the collection will drift away from the real code.
+Bootstrap: `scripts/setup_dev_architecture_rag.sh` copies the files and creates `KnowledgeCollection` + `KnowledgeDocument` records. **After changes to `CLAUDE.md`, `docs/arch/` or `Code-Patterns.md`, rerun the script + `systemctl restart ai-secretary`**, otherwise the collection will drift away from the real code.
 
 Ready-made system prompts for widget instances are in [`prompts/`](https://github.com/ShaerWare/AI_Secretary_System/tree/main/prompts):
 `lawyer-ru.md`, `lawyer-kz.md`, `accountant-kz.md` + `README-roles.md` with a `slug → role` map.
@@ -137,7 +147,7 @@ The Finetune → Cloud AI tab has a collection selector (pill-shaped buttons):
 |----------|----------|
 | **Select a collection** | Click the name — filters the document table |
 | **Create** | Inline form: name + description → `POST /admin/wiki-rag/collections` |
-| **Reload** | Reload button on a collection → `POST /admin/wiki-rag/collections/{id}/reload` |
+| **Reload** | Via the API `POST /admin/wiki-rag/collections/{id}/reload` (`wiki: manage` rights) |
 | **Delete** | Delete button (not for Default) → `DELETE /admin/wiki-rag/collections/{id}` |
 
 ### Multi-collection search
@@ -151,7 +161,7 @@ The standard `retrieve()` and `search()` accept an optional `collection_id` to s
 
 ### Per-instance RAG configuration
 
-Each bot, widget and WhatsApp instance can have its own RAG setting:
+Each bot, widget, WhatsApp instance and mobile app assistant can have its own RAG setting:
 
 | Field | Type | Description |
 |------|-----|----------|
@@ -161,12 +171,13 @@ Each bot, widget and WhatsApp instance can have its own RAG setting:
 **RAG configuration resolution priority** (in `_resolve_rag_config()`):
 1. Override in the request (`LLMOverrideConfig`)
 2. Widget settings (`WidgetInstance`)
-3. Telegram bot settings (`BotInstance`)
-4. WhatsApp bot settings (`WhatsAppInstance`)
-5. Session settings (`ChatSession`)
-6. Default: `"all"` + all enabled collections
+3. Mobile app assistant settings
+4. Telegram bot settings (`BotInstance`)
+5. WhatsApp bot settings (`WhatsAppInstance`)
+6. Session settings (`ChatSession`)
+7. Default: `"all"` + all enabled collections visible to the user (shared + own)
 
-In the frontend: a RAG mode dropdown + multi-select collection checkboxes in the Widget, Telegram and WhatsApp instance edit forms. In ChatView — a RAG mode selector (saved in localStorage).
+In the frontend: a RAG mode dropdown + multi-select collection checkboxes in the Widget, Telegram and WhatsApp instance edit forms. In ChatView — a collection selection, saved in the session (`rag_mode`, `knowledge_collection_ids`).
 
 ### Collections API
 
@@ -203,7 +214,7 @@ Sync limits: `MAX_ITEMS_PER_FEED=50`, `MAX_FULL_TEXT_BYTES=1.5MB`. The `rss-sync
 
 ### Managing feeds
 
-The UI is in the **Fine-tune → Wiki** tab, "RSS subscriptions" section (below the collections). Fields when creating a feed:
+The UI is in the **Fine-tune → Cloud AI** tab, "RSS subscriptions" section (below the collections). Fields when creating a feed:
 
 | Field | Description |
 |------|----------|
@@ -245,7 +256,7 @@ ssh root@... "cd /opt/ai-secretary && venv/bin/python scripts/seed_rss_feeds.py"
 
 ## Google Drive (documents with a daily check)
 
-**Knowledge base → Google Drive tab → "Connect a folder or files"**: a folder (including one from the "Shared with me" section or via a pasted link) or individual files become a knowledge base collection. PDF, Excel (xlsx/xls), Word (docx), Google Docs, Sheets and Slides, as well as text files are read. Large spreadsheets are split into sections of 200 rows with the header repeated — so the search finds the right chunk rather than the whole table.
+**Wiki → Google Drive tab → "Connect a folder or files"**: a folder (including one from the "Shared with me" section or via a pasted link) or individual files become a knowledge base collection. PDF, Excel (xlsx/xls), Word (docx), Google Docs, Sheets and Slides, as well as text files are read. Large spreadsheets are split into sections of 200 rows with the header repeated — so the search finds the right chunk rather than the whole table.
 
 With the "Check for changes once a day" box ticked, the secretary checks the file dates on Drive every night and updates the collection only if something changed. If no file could be read, the collection stays as it was.
 
@@ -253,34 +264,33 @@ The same source can also feed supplier price lists — see [Unified product sear
 
 ## Managing documents
 
-The left panel shows all documents in the base:
+The **"Knowledge base documents"** section (Fine-tune → Cloud AI) shows the documents of the selected collection:
 
 | Element | Description |
 |---------|----------|
+| **File** | File name |
 | **Name** | File name or title from metadata |
+| **Type** | Document source (`source_type`) |
 | **Sections** | Number of indexed sections |
-| **Tokens** | Unique tokens |
-| **Source** | `source_file` (relative path) |
-| **Actions** | View / Edit / Delete |
+| **Size** | File size |
+| **Actions** | Delete |
+
+To read documents, use the **Wiki** section ("Documents" tab).
 
 ### Uploading a document
 
-1. Click **"Upload document"**
-2. Select a `.md` or `.txt` file
+1. Click **"Choose file"** and select a `.md` or `.txt` file
+2. Click **"Upload"**
 3. The document is saved to `wiki-pages/` and indexed automatically
 
 ### Sync with disk
 
-On the first API call, the system automatically scans `wiki-pages/`:
-- New files on disk → added to the DB
-- Files in the DB but missing on disk → marked as unavailable
-- Changed files (by timestamp) → reindexed
+When the document list is requested, the system automatically scans `wiki-pages/`:
+- New files on disk → added to the DB (to the "Default" collection)
 
 ### Editing
 
-1. Select a document from the list
-2. Open the editor (markdown)
-3. Save — the index updates automatically
+Via the API `PUT /admin/wiki-rag/documents/{id}` — the index updates automatically.
 
 ### Deleting
 
@@ -319,17 +329,7 @@ Result:
 
 ### Context (Retrieve)
 
-API: `POST /admin/wiki-rag/retrieve`
-
-```json
-{
-  "query": "telegram webhook",
-  "top_k": 7,
-  "max_chars": 4000
-}
-```
-
-Returns formatted markdown context for injection into the system prompt:
+The internal `retrieve()` method (there is no separate API endpoint) is called by the chat with `top_k=7`, `max_chars=4000` and returns formatted markdown context for injection into the system prompt:
 
 ```markdown
 [Документация по теме:]
@@ -383,8 +383,9 @@ Rescans all files in `wiki-pages/` and rebuilds the index.
 | GET | `/admin/wiki-rag/stats` | Index statistics |
 | POST | `/admin/wiki-rag/reload` | Rebuild the BM25 index + embeddings |
 | POST | `/admin/wiki-rag/search` | Search by query (embeddings → BM25) |
-| POST | `/admin/wiki-rag/retrieve` | Get context for the prompt |
 | POST | `/admin/wiki-rag/reindex-embeddings` | Recreate all embeddings from scratch |
+| GET | `/admin/wiki-rag/vector-search/status` | Vector Search status |
+| POST | `/admin/wiki-rag/vector-search/sync` | Sync sections to Vector Search |
 
 ### Document management
 
@@ -392,15 +393,20 @@ Rescans all files in `wiki-pages/` and rebuilds the index.
 |-------|----------|----------|
 | GET | `/admin/wiki-rag/documents` | List all documents |
 | POST | `/admin/wiki-rag/documents/upload` | Upload a `.md` or `.txt` |
+| POST | `/admin/wiki-rag/documents/bulk-upload` | Upload several `.md`/`.txt` at once |
 | GET | `/admin/wiki-rag/documents/{id}` | View a document |
 | PUT | `/admin/wiki-rag/documents/{id}` | Edit a document |
 | DELETE | `/admin/wiki-rag/documents/{id}` | Delete a document |
 
 ## RBAC
 
-- **Admin** — full access (upload, edit, delete)
-- **User/Web** — upload, edit and delete their own documents
-- **Guest** — read and search only
+Access is determined by the `wiki` module permissions:
+
+- **`view`** — view collections and documents, search
+- **`edit`** — create collections, upload, edit and delete documents (in one's own private collections)
+- **`manage`** (administrators) — everything, including shared collections, assigning an owner, reloading indexes and Vector Search sync
+
+Another user's private collection is invisible to a user without `manage` (404). More — [[RBAC]].
 
 ## Technical details
 
@@ -447,11 +453,12 @@ When the Wiki RAG feature is enabled:
 2. Wiki RAG → retrieve("telegram webhook", top_k=7, max_chars=4000)
 3. LLM system prompt:
    ---
-   Do NOT make up information that is not in the context below.
+   <standard system_prompt>
+   --- KNOWLEDGE BASE CONTEXT (must be used) ---
+   ... Do NOT make up information that is not in the context below.
    [Документация по теме:]
    <found sections>
    ---
-   <standard system_prompt>
 4. The LLM answers taking the documentation into account
 ```
 

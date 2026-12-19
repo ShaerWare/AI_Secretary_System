@@ -1,17 +1,17 @@
 <!--
-source: e2e77557ecae
+source: 30d1cf6ae773
 name: Server monitoring
-description: Full system monitoring in the admin panel: GPU, CPU, RAM, disks, Docker containers, network, processes and logs, with real-time SSE updates.
+description: Full system monitoring in the admin panel: GPU, CPU, RAM, disks, Docker containers, network, processes and logs, updated every 5 seconds.
 -->
 # Monitoring
 
 Full system monitoring: GPU, CPU, RAM, disks, Docker containers, network, processes, and logs.
 
-> **Visibility:** Hidden in `cloud` mode and for the `web` role.
+> **Visibility:** Hidden in `cloud` mode and for everyone except administrators (without the `users: manage` permission only the chat opens).
 
 ## Overview
 
-The monitoring page uses `SystemMonitor` (`system_monitor.py`) to collect data via nvidia-smi, psutil, and the Docker CLI. Data is updated in real time via SSE with a fallback to polling.
+The monitoring page uses `SystemMonitor` (`system_monitor.py`) to collect data via nvidia-smi, psutil, and the Docker CLI. Data is updated by polling every 5 seconds, the GPU memory history via SSE.
 
 ## GPU metrics
 
@@ -25,7 +25,7 @@ The monitoring page uses `SystemMonitor` (`system_monitor.py`) to collect data v
 | **Power Draw** | Power consumption (W) | nvidia-smi |
 | **Fan Speed** | Fan speed (%) | nvidia-smi |
 
-Charts are built with Chart.js, with a 5-minute history (60 points at a 5-second interval).
+Values are updated every 5 seconds. The history chart is «GPU #0 Memory History» (GPU memory, SSE data at a 5-second interval).
 
 ### Detailed GPU information
 
@@ -139,10 +139,10 @@ Top 10 processes by CPU + RAM:
 
 | Mode | Behavior |
 |-------|-----------|
-| **SSE** (preferred) | Instant updates via `/admin/monitor/gpu/stream` |
-| **Polling** (fallback) | A request to `/admin/monitor/gpu` every 5 seconds |
+| **SSE** | GPU memory history via `/admin/monitor/gpu/stream` |
+| **Polling** | A request to `/admin/monitor/system` and `/admin/monitor/metrics` every 5 seconds, to `/admin/monitor/health` every 10 seconds |
 
-Switching is automatic: SSE → on error → polling.
+On the [[Dashboard]] the GPU sparklines switch automatically: SSE → on error → polling `/admin/monitor/gpu`.
 
 ## API
 
@@ -155,6 +155,8 @@ Switching is automatic: SSE → on error → polling.
 | `GET /admin/monitor/errors` | Recent errors |
 | `POST /admin/monitor/metrics/reset` | Reset counters |
 | `GET /admin/monitor/system` | Full status (GPU + CPU + RAM + Disk + Docker + Network + Processes) |
+| `GET /admin/monitor/rate-limits` | Current rate limiting settings |
+| `GET /admin/monitor/security` | Security configuration (rate limits, CORS, security headers) |
 
 ---
 

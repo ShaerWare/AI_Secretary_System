@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Audit Log — Sekretar24 docs</title>
-<meta name="description" content="The audit log records who did what in Sekretar24, when and with what result: event types, filters, export to JSON/CSV, cleanup and access levels.">
+<meta name="description" content="The audit log records who did what in Sekretar24, when and from which IP: event types, filters, export to JSON/CSV, cleanup and access levels.">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <link rel="canonical" href="https://ai-sekretar24.ru/en/docs/audit/">
 <link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/audit/">
@@ -15,7 +15,7 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Sekretar24">
 <meta property="og:title" content="Audit Log — Sekretar24 docs">
-<meta property="og:description" content="The audit log records who did what in Sekretar24, when and with what result: event types, filters, export to JSON/CSV, cleanup and access levels.">
+<meta property="og:description" content="The audit log records who did what in Sekretar24, when and from which IP: event types, filters, export to JSON/CSV, cleanup and access levels.">
 <meta property="og:url" content="https://ai-sekretar24.ru/en/docs/audit/">
 <meta property="og:image" content="https://ai-sekretar24.ru/og-image-en.png">
 <meta property="og:image:type" content="image/png">
@@ -26,11 +26,11 @@
 <meta property="og:locale:alternate" content="ru_RU">
 <meta property="og:locale:alternate" content="kk_KZ">
 <meta property="article:published_time" content="2026-01-30">
-<meta property="article:modified_time" content="2026-03-21">
+<meta property="article:modified_time" content="2026-12-19">
 <meta property="article:section" content="Monitoring">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Audit Log — Sekretar24 docs">
-<meta name="twitter:description" content="The audit log records who did what in Sekretar24, when and with what result: event types, filters, export to JSON/CSV, cleanup and access levels.">
+<meta name="twitter:description" content="The audit log records who did what in Sekretar24, when and from which IP: event types, filters, export to JSON/CSV, cleanup and access levels.">
 <meta name="twitter:image" content="https://ai-sekretar24.ru/og-image-en.png">
 <script type="application/ld+json">
 {
@@ -41,12 +41,12 @@
    "@id": "https://ai-sekretar24.ru/en/docs/audit/#article",
    "headline": "Audit Log",
    "name": "Audit Log — Sekretar24 docs",
-   "description": "The audit log records who did what in Sekretar24, when and with what result: event types, filters, export to JSON/CSV, cleanup and access levels.",
+   "description": "The audit log records who did what in Sekretar24, when and from which IP: event types, filters, export to JSON/CSV, cleanup and access levels.",
    "inLanguage": "en",
    "url": "https://ai-sekretar24.ru/en/docs/audit/",
    "mainEntityOfPage": "https://ai-sekretar24.ru/en/docs/audit/",
    "datePublished": "2026-01-30",
-   "dateModified": "2026-03-21",
+   "dateModified": "2026-12-19",
    "image": "https://ai-sekretar24.ru/img/docs/audit.webp",
    "author": {
     "@id": "https://ai-sekretar24.ru/#org"
@@ -443,7 +443,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
   <a href="/en/docs/" aria-current="page">Docs</a>
   <div class="cta"><a class="btn" href="/admin/#/login">Log in</a><a class="btn p" href="/admin/#/demo">Admin demo</a></div>
 </div></nav>
-<main class="docs" lang="en"><nav class="side" aria-label="Docs sections"><details><summary>Docs sections</summary><div><b>Getting started</b><a href="/en/docs/">Overview</a><a href="/en/docs/architecture/">System architecture</a><a href="/en/docs/landing-site/">Landing site: structure and build</a><b>Monitoring</b><a href="/en/docs/dashboard/">Dashboard</a><a href="/en/docs/monitoring/">Server monitoring</a><a href="/en/docs/services/">System Services</a><a href="/en/docs/audit/" aria-current="page">Audit Log</a><a href="/en/docs/usage/">Usage and limits</a><b>AI and models</b><a href="/en/docs/llm/">Language Models</a><a href="/en/docs/tts/">Speech Synthesis and Voices</a><a href="/en/docs/models/">Local models</a><a href="/en/docs/finetune/">Model fine-tuning (LoRA)</a><a href="/en/docs/personas/">Assistant Personas</a><a href="/en/docs/prompts/">System Prompts</a><b>Channels</b><a href="/en/docs/chat/">Chats with Assistants</a><a href="/en/docs/chat-sharing/">Chat sharing</a><a href="/en/docs/telegram/">Telegram Bots</a><a href="/en/docs/workroom/">Telegram workspace</a><a href="/en/docs/whatsapp/">WhatsApp Bots</a><a href="/en/docs/widget/">Website Chat Widget</a><a href="/en/docs/mobile-app/">Mobile app</a><a href="/en/docs/gsm/">GSM Telephony</a><b>Business</b><a href="/en/docs/kp/">Quotes from client chats</a><a href="/en/docs/faq/">Quick Answers (FAQ)</a><a href="/en/docs/sales/">Telegram Sales Funnel</a><a href="/en/docs/crm/">CRM and amoCRM</a><a href="/en/docs/woocommerce/">WooCommerce Integration</a><a href="/en/docs/product-search/">Unified Product Search</a><a href="/en/docs/payments/">Accepting payments in bots</a><a href="/en/docs/kanban/">Kanban Task Board</a><b>System</b><a href="/en/docs/users/">Users and invitations</a><a href="/en/docs/settings/">Settings</a><a href="/en/docs/backup/">Backup and Settings Transfer</a><a href="/en/docs/wiki-rag/">Knowledge Base (RAG)</a><a href="/en/docs/deployment-profiles/">Deployment profiles</a><a href="/en/docs/internet-access/">Internet access</a><b>Integrations</b><a href="/en/docs/cloud-llm-providers/">Cloud language models</a><a href="/en/docs/claude-code/">Claude Code in the admin panel</a><a href="/en/docs/vector-search/">Vector Search</a><a href="/en/docs/vless-proxy/">VLESS Proxy for Gemini</a><b>Security</b><a href="/en/docs/registration/">Registration and Access Recovery</a><a href="/en/docs/data-privacy/">Data privacy</a><a href="/en/docs/rbac/">Roles and Access Rights</a><b>Reference</b><a href="/en/docs/installation/">Installing Sekretar24</a><a href="/en/docs/cloud-ai-training/">Cloud AI: dataset and training</a><a href="/en/docs/response-pipeline/">How the assistant builds an answer</a><a href="/en/docs/api-reference/">API reference</a><a href="/en/docs/troubleshooting/">Troubleshooting</a><b>More</b><a href="/en/docs/agentic-rag/">Agentic Knowledge Base Search</a><a href="/en/docs/database/">Database</a><a href="/en/docs/tasks/">Tasks: Kanban and Gantt Chart</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/en/">Sekretar24</a> › <a href="/en/docs/">Docs</a> › <span>Audit Log</span></div><h1>Audit Log</h1><p class="upd">Updated 21.03.2026</p><div class="prose"><p>View the log of user actions in the system.</p>
+<main class="docs" lang="en"><nav class="side" aria-label="Docs sections"><details><summary>Docs sections</summary><div><b>Getting started</b><a href="/en/docs/">Overview</a><a href="/en/docs/architecture/">System architecture</a><a href="/en/docs/landing-site/">Landing site: structure and build</a><b>Monitoring</b><a href="/en/docs/dashboard/">Dashboard</a><a href="/en/docs/monitoring/">Server monitoring</a><a href="/en/docs/services/">System Services</a><a href="/en/docs/audit/" aria-current="page">Audit Log</a><a href="/en/docs/usage/">Usage and limits</a><b>AI and models</b><a href="/en/docs/llm/">Language Models</a><a href="/en/docs/tts/">Speech Synthesis and Voices</a><a href="/en/docs/models/">Local models</a><a href="/en/docs/finetune/">Model fine-tuning (LoRA)</a><a href="/en/docs/personas/">Assistant Personas</a><a href="/en/docs/prompts/">System Prompts</a><b>Channels</b><a href="/en/docs/chat/">Chats with Assistants</a><a href="/en/docs/chat-sharing/">Chat sharing</a><a href="/en/docs/telegram/">Telegram Bots</a><a href="/en/docs/workroom/">Telegram workspace</a><a href="/en/docs/whatsapp/">WhatsApp Bots</a><a href="/en/docs/widget/">Website Chat Widget</a><a href="/en/docs/mobile-app/">Mobile app</a><a href="/en/docs/gsm/">GSM Telephony</a><b>Business</b><a href="/en/docs/kp/">Quotes from client chats</a><a href="/en/docs/faq/">Quick Answers (FAQ)</a><a href="/en/docs/sales/">Telegram Sales Funnel</a><a href="/en/docs/crm/">CRM and amoCRM</a><a href="/en/docs/woocommerce/">WooCommerce Integration</a><a href="/en/docs/product-search/">Unified Product Search</a><a href="/en/docs/payments/">Accepting payments in bots</a><a href="/en/docs/kanban/">Kanban Task Board</a><a href="/en/docs/tasks/">Tasks: Kanban and Gantt Chart</a><b>System</b><a href="/en/docs/users/">Users and invitations</a><a href="/en/docs/settings/">Settings</a><a href="/en/docs/backup/">Backup and Settings Transfer</a><a href="/en/docs/wiki-rag/">Knowledge Base (RAG)</a><a href="/en/docs/agentic-rag/">Agentic Knowledge Base Search</a><a href="/en/docs/deployment-profiles/">Deployment profiles</a><a href="/en/docs/internet-access/">Internet access</a><b>Integrations</b><a href="/en/docs/cloud-llm-providers/">Cloud language models</a><a href="/en/docs/claude-code/">Claude Code in the admin panel</a><a href="/en/docs/vector-search/">Vector Search</a><a href="/en/docs/vless-proxy/">VLESS Proxy for Gemini</a><b>Security</b><a href="/en/docs/registration/">Registration and Access Recovery</a><a href="/en/docs/data-privacy/">Data privacy</a><a href="/en/docs/rbac/">Roles and Access Rights</a><b>Reference</b><a href="/en/docs/installation/">Installing Sekretar24</a><a href="/en/docs/cloud-ai-training/">Cloud AI: dataset and training</a><a href="/en/docs/response-pipeline/">How the assistant builds an answer</a><a href="/en/docs/api-reference/">API reference</a><a href="/en/docs/database/">Database</a><a href="/en/docs/troubleshooting/">Troubleshooting</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/en/">Sekretar24</a> › <a href="/en/docs/">Docs</a> › <span>Audit Log</span></div><h1>Audit Log</h1><p class="upd">Updated 19.12.2026</p><div class="prose"><p>View the log of user actions in the system.</p>
 <figure class="shot"><a href="/img/docs/audit.webp" target="_blank" rel="noopener"><img src="/img/docs/audit.webp" alt="Audit log with filters and export" width="1440" height="900" loading="lazy" decoding="async"></a><figcaption>Audit log with filters and export</figcaption></figure>
 
 <h2 id="concept">Concept</h2>
@@ -452,7 +452,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <li>Who did it</li>
 <li>What was done</li>
 <li>When it was done</li>
-<li>With what result</li>
+<li>From which IP</li>
 </ul>
 <p>This matters for security and for troubleshooting.</p>
 <h2 id="event-log">Event log</h2>
@@ -470,24 +470,24 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <td>Date and time of the event</td>
 </tr>
 <tr>
-<td><strong>User</strong></td>
-<td>Who performed the action</td>
-</tr>
-<tr>
 <td><strong>Action</strong></td>
 <td>Action type</td>
 </tr>
 <tr>
-<td><strong>Object</strong></td>
-<td>What it was performed on</td>
+<td><strong>Resource</strong></td>
+<td>What it was performed on (and the object ID)</td>
 </tr>
 <tr>
-<td><strong>Result</strong></td>
-<td>Success / Error</td>
+<td><strong>User</strong></td>
+<td>Who performed the action</td>
+</tr>
+<tr>
+<td><strong>IP Address</strong></td>
+<td>The address the request came from</td>
 </tr>
 <tr>
 <td><strong>Details</strong></td>
-<td>Details</td>
+<td>Details (clicking a row opens «Log Details»)</td>
 </tr>
 </tbody>
 </table></div>
@@ -501,151 +501,62 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </thead>
 <tbody>
 <tr>
-<td><strong>Period</strong></td>
+<td><strong>From Date / To Date</strong></td>
 <td>Time range</td>
-</tr>
-<tr>
-<td><strong>User</strong></td>
-<td>A specific user</td>
 </tr>
 <tr>
 <td><strong>Action</strong></td>
 <td>Action type</td>
 </tr>
 <tr>
-<td><strong>Result</strong></td>
-<td>Success / Error / All</td>
+<td><strong>Resource</strong></td>
+<td>Object type</td>
 </tr>
 </tbody>
 </table></div>
 <h2 id="event-types">Event types</h2>
-<h3 id="authentication">Authentication</h3>
+<p>Each record is a pair of an <strong>action</strong> (<code>action</code>) + a <strong>resource</strong> (<code>resource</code>).</p>
+<h3 id="actions">Actions</h3>
 <div class="tw"><table>
 <thead>
 <tr>
-<th>Event</th>
+<th>Action</th>
 <th>Description</th>
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><code>create</code> / <code>update</code> / <code>delete</code></td>
+<td>Object created, changed, deleted</td>
+</tr>
 <tr>
 <td><code>login</code></td>
 <td>Successful login</td>
 </tr>
 <tr>
-<td><code>login_failed</code></td>
-<td>Failed login attempt</td>
+<td><code>revoke</code></td>
+<td>Session revoked</td>
 </tr>
 <tr>
-<td><code>logout</code></td>
-<td>Logout</td>
+<td><code>share</code> / <code>unshare</code></td>
+<td>Access to a bot, widget or assistant opened / closed</td>
 </tr>
 <tr>
-<td><code>token_refresh</code></td>
-<td>Token refresh</td>
+<td><code>sync</code></td>
+<td>Synchronization (amoCRM, knowledge base, catalog, etc.)</td>
+</tr>
+<tr>
+<td><code>approve</code> / <code>reject</code></td>
+<td>Outbound message or quote approved / rejected</td>
+</tr>
+<tr>
+<td><code>gdpr_delete</code></td>
+<td>User data deleted (see <a href="/en/docs/data-privacy/">Data privacy</a>)</td>
 </tr>
 </tbody>
 </table></div>
-<h3 id="service-management">Service management</h3>
-<div class="tw"><table>
-<thead>
-<tr>
-<th>Event</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>service_start</code></td>
-<td>Service started</td>
-</tr>
-<tr>
-<td><code>service_stop</code></td>
-<td>Service stopped</td>
-</tr>
-<tr>
-<td><code>service_restart</code></td>
-<td>Service restarted</td>
-</tr>
-</tbody>
-</table></div>
-<h3 id="llm-settings">LLM settings</h3>
-<div class="tw"><table>
-<thead>
-<tr>
-<th>Event</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>llm_backend_change</code></td>
-<td>Backend changed</td>
-</tr>
-<tr>
-<td><code>persona_change</code></td>
-<td>Persona changed</td>
-</tr>
-<tr>
-<td><code>provider_create</code></td>
-<td>Provider created</td>
-</tr>
-<tr>
-<td><code>provider_update</code></td>
-<td>Provider updated</td>
-</tr>
-<tr>
-<td><code>provider_delete</code></td>
-<td>Provider deleted</td>
-</tr>
-</tbody>
-</table></div>
-<h3 id="tts-settings">TTS settings</h3>
-<div class="tw"><table>
-<thead>
-<tr>
-<th>Event</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>voice_change</code></td>
-<td>Voice changed</td>
-</tr>
-<tr>
-<td><code>preset_create</code></td>
-<td>Preset created</td>
-</tr>
-<tr>
-<td><code>preset_delete</code></td>
-<td>Preset deleted</td>
-</tr>
-</tbody>
-</table></div>
-<h3 id="chat">Chat</h3>
-<div class="tw"><table>
-<thead>
-<tr>
-<th>Event</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>session_create</code></td>
-<td>Session created</td>
-</tr>
-<tr>
-<td><code>session_delete</code></td>
-<td>Session deleted</td>
-</tr>
-<tr>
-<td><code>bulk_delete</code></td>
-<td>Bulk delete</td>
-</tr>
-</tbody>
-</table></div>
+<h3 id="resources">Resources</h3>
+<p>Examples: <code>auth</code>, <code>profile</code>, <code>password</code>, <code>session</code>, <code>user</code>, <code>role</code>, <code>workspace_member</code>, <code>workspace_invite</code>, <code>user_self_signup</code>, <code>config</code>, <code>cloud_provider</code>, <code>llm_preset</code>, <code>faq</code>, <code>knowledge_collection</code>, <code>bot_instance</code>, <code>whatsapp_instance</code>, <code>widget_instance</code>, <code>mobile_app_instance</code>, <code>kanban_project</code>, <code>outbound</code>, <code>kp</code>.</p>
 <h3 id="bots-and-widgets">Bots and widgets</h3>
 <div class="tw"><table>
 <thead>
@@ -656,24 +567,8 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </thead>
 <tbody>
 <tr>
-<td><code>bot_create</code></td>
-<td>Bot created</td>
-</tr>
-<tr>
-<td><code>bot_start</code></td>
-<td>Bot started</td>
-</tr>
-<tr>
-<td><code>bot_stop</code></td>
-<td>Bot stopped</td>
-</tr>
-<tr>
 <td><code>process_died</code></td>
 <td>Bot process exited (crash or graceful stop)</td>
-</tr>
-<tr>
-<td><code>widget_create</code></td>
-<td>Widget created</td>
 </tr>
 </tbody>
 </table></div>
@@ -750,19 +645,18 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </ul>
 <h3 id="exporting">Exporting</h3>
 <ol>
-<li>Set up the filters</li>
-<li>Click "Export"</li>
-<li>Choose a format</li>
-<li>Download the file</li>
+<li>Set the period in the filters («From Date» / «To Date»)</li>
+<li>Click the <strong>JSON</strong> or <strong>CSV</strong> export button</li>
+<li>The file downloads automatically</li>
 </ol>
 <h2 id="data-cleanup">Data cleanup</h2>
 <h3 id="automatic">Automatic</h3>
 <p>Audit logs are stored in SQLite. Rotation is configured via the API:</p>
-<pre><code>DELETE /admin/audit/cleanup?days=90
+<pre><code>POST /admin/audit/cleanup?days=90
 </code></pre>
-<p>Deletes records older than the given number of days (90 by default).</p>
+<p>Deletes records older than the given number of days (90 by default, minimum 7).</p>
 <h3 id="manual">Manual</h3>
-<p>The "Clear" button in the UI deletes old records after confirmation.</p>
+<p>The «Cleanup» button in the UI deletes records older than 90 days.</p>
 <h2 id="statistics">Statistics</h2>
 <div class="tw"><table>
 <thead>
@@ -773,21 +667,26 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </thead>
 <tbody>
 <tr>
-<td><strong>Total records</strong></td>
+<td><strong>Total Records</strong></td>
 <td>Total number of audit logs</td>
 </tr>
 <tr>
-<td><strong>For the period</strong></td>
-<td>Count after filtering</td>
+<td><strong>Last 24h</strong></td>
+<td>Records in the last 24 hours</td>
 </tr>
 <tr>
-<td><strong>By type</strong></td>
-<td>Grouped by action</td>
+<td><strong>Resources</strong></td>
+<td>How many distinct resource types are in the log</td>
+</tr>
+<tr>
+<td><strong>Actions</strong></td>
+<td>How many distinct action types are in the log</td>
 </tr>
 </tbody>
 </table></div>
 <p>For advanced usage analytics: <a href="/en/docs/usage/">Usage and limits</a></p>
 <h2 id="access-levels">Access levels</h2>
+<p>In the admin panel the Audit page opens only for administrators (other users work in chat-only mode). API permissions:</p>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -798,18 +697,22 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <tbody>
 <tr>
 <td><strong>admin</strong></td>
-<td>All logs, cleanup, export</td>
+<td>All logs, cleanup, export (<code>audit: manage</code>)</td>
 </tr>
 <tr>
 <td><strong>user</strong></td>
-<td>Only their own actions, export</td>
+<td>All logs, export (<code>audit: view</code>)</td>
 </tr>
 <tr>
 <td><strong>web</strong></td>
-<td>Only their own actions</td>
+<td>All logs, export (<code>audit: view</code>)</td>
 </tr>
 <tr>
 <td><strong>guest</strong></td>
+<td>All logs, export (<code>audit: view</code>)</td>
+</tr>
+<tr>
+<td><strong>member</strong></td>
 <td>No access</td>
 </tr>
 </tbody>
@@ -827,7 +730,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <tr>
 <td><code>GET</code></td>
 <td><code>/admin/audit/logs</code></td>
-<td>Get logs (filters: user, action, date_from, date_to)</td>
+<td>Get logs (filters: action, resource, user_id, from_date, to_date, limit, offset)</td>
 </tr>
 <tr>
 <td><code>GET</code></td>
@@ -835,9 +738,14 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <td>Audit statistics</td>
 </tr>
 <tr>
-<td><code>DELETE</code></td>
+<td><code>GET</code></td>
+<td><code>/admin/audit/export</code></td>
+<td>Export (format: json / csv, from_date, to_date)</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
 <td><code>/admin/audit/cleanup</code></td>
-<td>Delete old records</td>
+<td>Delete old records (<code>days</code>, minimum 7)</td>
 </tr>
 </tbody>
 </table></div>

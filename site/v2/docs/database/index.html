@@ -26,8 +26,8 @@
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:locale:alternate" content="kk_KZ">
 <meta property="article:published_time" content="2026-03-02">
-<meta property="article:modified_time" content="2026-03-16">
-<meta property="article:section" content="Ещё">
+<meta property="article:modified_time" content="2026-12-19">
+<meta property="article:section" content="Справка">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="База данных — документация Секретарь24">
 <meta name="twitter:description" content="Система использует SQLite в качестве основной СУБД через async SQLAlchemy + aiosqlite. Три независимых файла БД:">
@@ -46,7 +46,7 @@
    "url": "https://ai-sekretar24.ru/docs/database/",
    "mainEntityOfPage": "https://ai-sekretar24.ru/docs/database/",
    "datePublished": "2026-03-02",
-   "dateModified": "2026-03-16",
+   "dateModified": "2026-12-19",
    "image": "https://ai-sekretar24.ru/og-image.png",
    "author": {
     "@id": "https://ai-sekretar24.ru/#org"
@@ -443,7 +443,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
   <a href="/docs/" aria-current="page">Документация</a>
   <div class="cta"><a class="btn" href="/admin/#/login">Войти</a><a class="btn p" href="/admin/#/demo">Демо админки</a></div>
 </div></nav>
-<main class="docs" lang="ru"><nav class="side" aria-label="Разделы документации"><details><summary>Разделы документации</summary><div><b>Главная</b><a href="/docs/">Обзор</a><a href="/docs/architecture/">Архитектура системы</a><a href="/docs/landing-site/">Лендинг: устройство и сборка</a><b>Мониторинг</b><a href="/docs/dashboard/">Главная панель</a><a href="/docs/monitoring/">Мониторинг сервера</a><a href="/docs/services/">Сервисы системы</a><a href="/docs/audit/">Журнал аудита</a><a href="/docs/usage/">Статистика и лимиты</a><b>ИИ и модели</b><a href="/docs/llm/">Языковые модели</a><a href="/docs/tts/">Синтез речи и голоса</a><a href="/docs/models/">Локальные модели</a><a href="/docs/finetune/">Дообучение моделей (LoRA)</a><a href="/docs/personas/">Персоны ассистента</a><a href="/docs/prompts/">Системные промпты</a><b>Каналы</b><a href="/docs/chat/">Чаты с ассистентами</a><a href="/docs/chat-sharing/">Совместный доступ к чатам</a><a href="/docs/telegram/">Telegram-боты</a><a href="/docs/workroom/">Рабочее пространство в Telegram</a><a href="/docs/whatsapp/">WhatsApp-боты</a><a href="/docs/widget/">Чат-виджет для сайта</a><a href="/docs/mobile-app/">Мобильное приложение</a><a href="/docs/gsm/">GSM-телефония</a><b>Бизнес</b><a href="/docs/kp/">КП — коммерческие предложения из переписки</a><a href="/docs/faq/">Быстрые ответы (FAQ)</a><a href="/docs/sales/">Воронка продаж в Telegram</a><a href="/docs/crm/">CRM и amoCRM</a><a href="/docs/woocommerce/">Интеграция с WooCommerce</a><a href="/docs/product-search/">Единый поиск товара</a><a href="/docs/payments/">Приём платежей в ботах</a><a href="/docs/kanban/">Канбан-доска задач</a><b>Система</b><a href="/docs/users/">Пользователи и приглашения</a><a href="/docs/settings/">Настройки</a><a href="/docs/backup/">Резервное копирование и перенос настроек</a><a href="/docs/wiki-rag/">База знаний (RAG)</a><a href="/docs/deployment-profiles/">Профили развёртывания</a><a href="/docs/internet-access/">Доступ из интернета (секретарь на своём компьютере)</a><b>Интеграции</b><a href="/docs/cloud-llm-providers/">Облачные языковые модели</a><a href="/docs/claude-code/">Claude Code в админке</a><a href="/docs/vector-search/">Векторный поиск</a><a href="/docs/vless-proxy/">Прокси VLESS для Gemini</a><b>Безопасность</b><a href="/docs/registration/">Регистрация и восстановление доступа</a><a href="/docs/data-privacy/">Конфиденциальность данных</a><a href="/docs/rbac/">Роли и права доступа</a><b>Справка</b><a href="/docs/installation/">Установка Секретарь24</a><a href="/docs/cloud-ai-training/">Облачный ИИ: датасет и обучение</a><a href="/docs/response-pipeline/">Как ассистент формирует ответ</a><a href="/docs/api-reference/">Справочник API</a><a href="/docs/troubleshooting/">Решение проблем</a><b>Ещё</b><a href="/docs/agentic-rag/">Агентный поиск по базе знаний</a><a href="/docs/database/" aria-current="page">База данных</a><a href="/docs/tasks/">Задачи: канбан и диаграмма Ганта</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/">Секретарь24</a> › <a href="/docs/">Документация</a> › <span>База данных</span></div><h1>База данных</h1><p class="upd">Обновлено 16.03.2026</p><div class="prose"><p>Система использует SQLite в качестве основной СУБД через async SQLAlchemy + aiosqlite. Три независимых файла БД:</p>
+<main class="docs" lang="ru"><nav class="side" aria-label="Разделы документации"><details><summary>Разделы документации</summary><div><b>Главная</b><a href="/docs/">Обзор</a><a href="/docs/architecture/">Архитектура системы</a><a href="/docs/landing-site/">Лендинг: устройство и сборка</a><b>Мониторинг</b><a href="/docs/dashboard/">Главная панель</a><a href="/docs/monitoring/">Мониторинг сервера</a><a href="/docs/services/">Сервисы системы</a><a href="/docs/audit/">Журнал аудита</a><a href="/docs/usage/">Статистика и лимиты</a><b>ИИ и модели</b><a href="/docs/llm/">Языковые модели</a><a href="/docs/tts/">Синтез речи и голоса</a><a href="/docs/models/">Локальные модели</a><a href="/docs/finetune/">Дообучение моделей (LoRA)</a><a href="/docs/personas/">Персоны ассистента</a><a href="/docs/prompts/">Системные промпты</a><b>Каналы</b><a href="/docs/chat/">Чаты с ассистентами</a><a href="/docs/chat-sharing/">Совместный доступ к чатам</a><a href="/docs/telegram/">Telegram-боты</a><a href="/docs/workroom/">Рабочее пространство в Telegram</a><a href="/docs/whatsapp/">WhatsApp-боты</a><a href="/docs/widget/">Чат-виджет для сайта</a><a href="/docs/mobile-app/">Мобильное приложение</a><a href="/docs/gsm/">GSM-телефония</a><b>Бизнес</b><a href="/docs/kp/">КП — коммерческие предложения из переписки</a><a href="/docs/faq/">Быстрые ответы (FAQ)</a><a href="/docs/sales/">Воронка продаж в Telegram</a><a href="/docs/crm/">CRM и amoCRM</a><a href="/docs/woocommerce/">Интеграция с WooCommerce</a><a href="/docs/product-search/">Единый поиск товара</a><a href="/docs/payments/">Приём платежей в ботах</a><a href="/docs/kanban/">Канбан-доска задач</a><a href="/docs/tasks/">Задачи: канбан и диаграмма Ганта</a><b>Система</b><a href="/docs/users/">Пользователи и приглашения</a><a href="/docs/settings/">Настройки</a><a href="/docs/backup/">Резервное копирование и перенос настроек</a><a href="/docs/wiki-rag/">База знаний (RAG)</a><a href="/docs/agentic-rag/">Агентный поиск по базе знаний</a><a href="/docs/deployment-profiles/">Профили развёртывания</a><a href="/docs/internet-access/">Доступ из интернета (секретарь на своём компьютере)</a><b>Интеграции</b><a href="/docs/cloud-llm-providers/">Облачные языковые модели</a><a href="/docs/claude-code/">Claude Code в админке</a><a href="/docs/vector-search/">Векторный поиск</a><a href="/docs/vless-proxy/">Прокси VLESS для Gemini</a><b>Безопасность</b><a href="/docs/registration/">Регистрация и восстановление доступа</a><a href="/docs/data-privacy/">Конфиденциальность данных</a><a href="/docs/rbac/">Роли и права доступа</a><b>Справка</b><a href="/docs/installation/">Установка Секретарь24</a><a href="/docs/cloud-ai-training/">Облачный ИИ: датасет и обучение</a><a href="/docs/response-pipeline/">Как ассистент формирует ответ</a><a href="/docs/api-reference/">Справочник API</a><a href="/docs/database/" aria-current="page">База данных</a><a href="/docs/troubleshooting/">Решение проблем</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/">Секретарь24</a> › <a href="/docs/">Документация</a> › <span>База данных</span></div><h1>База данных</h1><p class="upd">Обновлено 19.12.2026</p><div class="prose"><p>Система использует SQLite в качестве основной СУБД через async SQLAlchemy + aiosqlite. Три независимых файла БД:</p>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -568,15 +568,16 @@ await self._db.execute(&quot;PRAGMA synchronous=NORMAL&quot;)
 </tr>
 </tbody>
 </table></div>
-<p>Декоратор применён ко <strong>всем 16 write-методам</strong> в <code>db/integration.py</code>:</p>
+<p>Декоратор применён к write-методам доменных сервисов (<code>modules/*/service.py</code>), в том числе:</p>
 <ul>
-<li><code>AsyncChatManager</code> — 10 методов (create/update/delete session, add/edit/delete message, branch, switch)</li>
-<li><code>AsyncTelegramSessionManager.set_session</code></li>
-<li><code>AsyncAuditLogger.log</code></li>
-<li><code>AsyncPaymentManager.log_payment</code></li>
-<li><code>AsyncUserSessionManager</code> — 3 метода (create, revoke, cleanup)</li>
+<li><code>ChatService</code> — 11 методов (create/update/delete session, bulk delete, add/edit/delete message, branch, switch, rename branch)</li>
+<li><code>TelegramSessionService.set_session</code></li>
+<li><code>AuditService.log</code></li>
+<li><code>PaymentService.log_payment</code></li>
+<li><code>UserSessionService</code> — 4 метода (create, revoke by jti, revoke by user-agent, cleanup)</li>
+<li>а также сервисы очереди исходящих сообщений, КП, рабочей комнаты, карточек клиентов и закупок</li>
 </ul>
-<p>Каждый менеджер-метод = полная транзакция (<code>async with AsyncSessionLocal(): ... commit()</code>), поэтому retry автоматически получает свежую сессию.</p>
+<p>Каждый метод сервиса = полная транзакция (<code>async with AsyncSessionLocal(): ... commit()</code>), поэтому retry автоматически получает свежую сессию.</p>
 <h2 id="health-check">Health Check</h2>
 <p>Эндпоинт <code>GET /health</code> возвращает расширенную информацию о БД. Запрос обёрнут в <code>asyncio.wait_for(timeout=5s)</code> — при залоченной БД вернёт <code>{"status": "timeout"}</code> вместо зависания.</p>
 <pre><code class="language-json">{
@@ -635,7 +636,7 @@ await self._db.execute(&quot;PRAGMA synchronous=NORMAL&quot;)
 <h3 id="graceful-shutdown">Graceful Shutdown</h3>
 <p><code>close_db()</code> выполняет <code>PRAGMA wal_checkpoint(TRUNCATE)</code> перед <code>engine.dispose()</code> — все данные из WAL переносятся в основной файл, WAL обнуляется.</p>
 <h2 id="unit-of-work-транзакции">Unit of Work (транзакции)</h2>
-<p>Основная БД использует паттерн <strong>Unit of Work</strong>: репозитории <strong>только</strong> делают <code>flush()</code> (отправляют SQL в БД без коммита), а <strong>коммит</strong> выполняет вызывающий код — менеджер (<code>db/integration.py</code>), роутер или сервис.</p>
+<p>Основная БД использует паттерн <strong>Unit of Work</strong>: репозитории <strong>только</strong> делают <code>flush()</code> (отправляют SQL в БД без коммита), а <strong>коммит</strong> выполняет вызывающий код — доменный сервис (<code>modules/*/service.py</code>) или роутер.</p>
 <pre><code>┌──────────────────────────────────────────┐
 │ Caller (manager / router / service)      │
 │  async with AsyncSessionLocal() as s:    │
@@ -675,13 +676,13 @@ await self._db.execute(&quot;PRAGMA synchronous=NORMAL&quot;)
 <td>Нет</td>
 </tr>
 <tr>
-<td><strong>Менеджеры</strong> (<code>db/integration.py</code>)</td>
+<td><strong>Доменные сервисы</strong> (<code>modules/*/service.py</code>)</td>
 <td>Нет</td>
 <td>Да (после всех операций)</td>
 <td>Нет (обрабатывается session context)</td>
 </tr>
 <tr>
-<td><strong>Роутеры</strong> (<code>app/routers/</code>)</td>
+<td><strong>Роутеры</strong> (<code>modules/*/router*.py</code>)</td>
 <td>Нет</td>
 <td>Да (write-блоки с <code>AsyncSessionLocal</code>)</td>
 <td>Нет</td>
@@ -707,7 +708,7 @@ async def create(self, entity):
     await self.session.flush()  # SQL INSERT, но не зафиксирован
     return entity
 
-# db/integration.py — коммит в менеджере
+# modules/core/service.py — коммит в доменном сервисе
 async def create_user(self, ...):
     async with AsyncSessionLocal() as session:
         repo = UserRepository(session)
@@ -728,7 +729,7 @@ async with AsyncSessionLocal() as session:
     # нет commit → данные потеряются!
 </code></pre>
 <h2 id="модели">Модели</h2>
-<p>53 SQLAlchemy модели разделены по 16 доменным файлам <code>modules/{domain}/models.py</code>. <code>Base</code> определён в <code>db/database.py</code>. <code>db/models.py</code> — фасад-реэкспорт для backward compatibility.</p>
+<p>70 SQLAlchemy моделей разделены по 23 доменным файлам <code>modules/{domain}/models.py</code>. <code>Base</code> определён в <code>db/database.py</code>. <code>db/models.py</code> — фасад-реэкспорт для backward compatibility.</p>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -746,7 +747,7 @@ async with AsyncSessionLocal() as session:
 <tr>
 <td>chat</td>
 <td><code>modules/chat/models.py</code></td>
-<td>ChatSession, ChatMessage, ChatSessionShare, ResourceShare</td>
+<td>ChatSession, ChatSessionPrompt, ChatMessage, ChatSessionShare, ResourceShare</td>
 </tr>
 <tr>
 <td>telegram</td>
@@ -764,6 +765,11 @@ async with AsyncSessionLocal() as session:
 <td>WidgetInstance</td>
 </tr>
 <tr>
+<td>mobile</td>
+<td><code>modules/channels/mobile/models.py</code></td>
+<td>MobileAppInstance, MobilePushToken</td>
+</tr>
+<tr>
 <td>llm</td>
 <td><code>modules/llm/models.py</code></td>
 <td>CloudLLMProvider, LLMPreset</td>
@@ -771,7 +777,7 @@ async with AsyncSessionLocal() as session:
 <tr>
 <td>knowledge</td>
 <td><code>modules/knowledge/models.py</code></td>
-<td>KnowledgeCollection, KnowledgeDocument, FAQEntry, GitHubRepoProject</td>
+<td>KnowledgeCollection, KnowledgeDocument, FAQEntry, GitHubRepoProject, RSSFeed, RSSFeedItem, GoogleDriveProject</td>
 </tr>
 <tr>
 <td>speech</td>
@@ -817,6 +823,36 @@ async with AsyncSessionLocal() as session:
 <td>telephony</td>
 <td><code>modules/telephony/models.py</code></td>
 <td>GSMCallLog, GSMSMSLog</td>
+</tr>
+<tr>
+<td>google</td>
+<td><code>modules/google/models.py</code></td>
+<td>GoogleOAuthToken</td>
+</tr>
+<tr>
+<td>outbound</td>
+<td><code>modules/outbound/models.py</code></td>
+<td>OutboundMessage</td>
+</tr>
+<tr>
+<td>kp</td>
+<td><code>modules/kp/models.py</code></td>
+<td>KpQuote, KpTimerRule, KpEvent</td>
+</tr>
+<tr>
+<td>clients</td>
+<td><code>modules/clients/models.py</code></td>
+<td>ClientProfile</td>
+</tr>
+<tr>
+<td>procurement</td>
+<td><code>modules/procurement/models.py</code></td>
+<td>ProductOffer</td>
+</tr>
+<tr>
+<td>workroom</td>
+<td><code>modules/workroom/models.py</code></td>
+<td>WorkProject, WorkProjectChat, WorkUserState, WorkMessageLink</td>
 </tr>
 </tbody>
 </table></div>
@@ -899,7 +935,7 @@ synchronous = 1
 # Пустой вывод = нет нарушений FK
 </code></pre>
 <h2 id="тесты">Тесты</h2>
-<p>65 тестов в <code>tests/unit/</code>:</p>
+<p>Около 580 тестов в <code>tests/unit/</code>:</p>
 <pre><code class="language-bash">pytest tests/unit/ -v -o asyncio_mode=auto
 </code></pre>
 <h3 id="sqlite_busy-retry-тесты-test_retry_on_busypy">SQLITE_BUSY retry тесты (<code>test_retry_on_busy.py</code>)</h3>
@@ -1122,7 +1158,7 @@ synchronous = 1
 </tbody>
 </table></div>
 <hr />
-<p>← <a href="/docs/backup/">Резервное копирование и перенос настроек</a> | <a href="/docs/wiki-rag/">База знаний (RAG)</a> →</p></div><nav class="pn" aria-label="Соседние страницы"><a href="/docs/agentic-rag/"><small>← Назад</small>Агентный поиск по базе знаний</a><a class="nx" href="/docs/tasks/"><small>Дальше →</small>Задачи: канбан и диаграмма Ганта</a></nav><aside class="dcta">
+<p>← <a href="/docs/backup/">Резервное копирование и перенос настроек</a> | <a href="/docs/wiki-rag/">База знаний (RAG)</a> →</p></div><nav class="pn" aria-label="Соседние страницы"><a href="/docs/api-reference/"><small>← Назад</small>Справочник API</a><a class="nx" href="/docs/troubleshooting/"><small>Дальше →</small>Решение проблем</a></nav><aside class="dcta">
   <h2>Попробуйте Секретарь24</h2>
   <p>Откройте рабочую админку на тестовых данных без регистрации или закажите установку на ваш сервер за один рабочий день.</p>
   <div class="cta"><a class="btn p" href="/admin/#/demo">Демо админки</a><a class="btn" href="/#lead">Установим за 5 000 ₽</a></div>

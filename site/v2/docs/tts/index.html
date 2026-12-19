@@ -26,7 +26,7 @@
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:locale:alternate" content="kk_KZ">
 <meta property="article:published_time" content="2026-01-30">
-<meta property="article:modified_time" content="2026-02-24">
+<meta property="article:modified_time" content="2026-12-19">
 <meta property="article:section" content="ИИ и модели">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Синтез речи и клонирование голоса (XTTS, Piper) — Секретарь24">
@@ -46,7 +46,7 @@
    "url": "https://ai-sekretar24.ru/docs/tts/",
    "mainEntityOfPage": "https://ai-sekretar24.ru/docs/tts/",
    "datePublished": "2026-01-30",
-   "dateModified": "2026-02-24",
+   "dateModified": "2026-12-19",
    "image": "https://ai-sekretar24.ru/img/docs/tts.webp",
    "author": {
     "@id": "https://ai-sekretar24.ru/#org"
@@ -443,7 +443,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
   <a href="/docs/" aria-current="page">Документация</a>
   <div class="cta"><a class="btn" href="/admin/#/login">Войти</a><a class="btn p" href="/admin/#/demo">Демо админки</a></div>
 </div></nav>
-<main class="docs" lang="ru"><nav class="side" aria-label="Разделы документации"><details><summary>Разделы документации</summary><div><b>Главная</b><a href="/docs/">Обзор</a><a href="/docs/architecture/">Архитектура системы</a><a href="/docs/landing-site/">Лендинг: устройство и сборка</a><b>Мониторинг</b><a href="/docs/dashboard/">Главная панель</a><a href="/docs/monitoring/">Мониторинг сервера</a><a href="/docs/services/">Сервисы системы</a><a href="/docs/audit/">Журнал аудита</a><a href="/docs/usage/">Статистика и лимиты</a><b>ИИ и модели</b><a href="/docs/llm/">Языковые модели</a><a href="/docs/tts/" aria-current="page">Синтез речи и голоса</a><a href="/docs/models/">Локальные модели</a><a href="/docs/finetune/">Дообучение моделей (LoRA)</a><a href="/docs/personas/">Персоны ассистента</a><a href="/docs/prompts/">Системные промпты</a><b>Каналы</b><a href="/docs/chat/">Чаты с ассистентами</a><a href="/docs/chat-sharing/">Совместный доступ к чатам</a><a href="/docs/telegram/">Telegram-боты</a><a href="/docs/workroom/">Рабочее пространство в Telegram</a><a href="/docs/whatsapp/">WhatsApp-боты</a><a href="/docs/widget/">Чат-виджет для сайта</a><a href="/docs/mobile-app/">Мобильное приложение</a><a href="/docs/gsm/">GSM-телефония</a><b>Бизнес</b><a href="/docs/kp/">КП — коммерческие предложения из переписки</a><a href="/docs/faq/">Быстрые ответы (FAQ)</a><a href="/docs/sales/">Воронка продаж в Telegram</a><a href="/docs/crm/">CRM и amoCRM</a><a href="/docs/woocommerce/">Интеграция с WooCommerce</a><a href="/docs/product-search/">Единый поиск товара</a><a href="/docs/payments/">Приём платежей в ботах</a><a href="/docs/kanban/">Канбан-доска задач</a><b>Система</b><a href="/docs/users/">Пользователи и приглашения</a><a href="/docs/settings/">Настройки</a><a href="/docs/backup/">Резервное копирование и перенос настроек</a><a href="/docs/wiki-rag/">База знаний (RAG)</a><a href="/docs/deployment-profiles/">Профили развёртывания</a><a href="/docs/internet-access/">Доступ из интернета (секретарь на своём компьютере)</a><b>Интеграции</b><a href="/docs/cloud-llm-providers/">Облачные языковые модели</a><a href="/docs/claude-code/">Claude Code в админке</a><a href="/docs/vector-search/">Векторный поиск</a><a href="/docs/vless-proxy/">Прокси VLESS для Gemini</a><b>Безопасность</b><a href="/docs/registration/">Регистрация и восстановление доступа</a><a href="/docs/data-privacy/">Конфиденциальность данных</a><a href="/docs/rbac/">Роли и права доступа</a><b>Справка</b><a href="/docs/installation/">Установка Секретарь24</a><a href="/docs/cloud-ai-training/">Облачный ИИ: датасет и обучение</a><a href="/docs/response-pipeline/">Как ассистент формирует ответ</a><a href="/docs/api-reference/">Справочник API</a><a href="/docs/troubleshooting/">Решение проблем</a><b>Ещё</b><a href="/docs/agentic-rag/">Агентный поиск по базе знаний</a><a href="/docs/database/">База данных</a><a href="/docs/tasks/">Задачи: канбан и диаграмма Ганта</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/">Секретарь24</a> › <a href="/docs/">Документация</a> › <span>Синтез речи и голоса</span></div><h1>Синтез речи и голоса</h1><p class="upd">Обновлено 24.02.2026</p><div class="prose"><p>Настройка голосов, параметров синтеза и тестирование TTS.</p>
+<main class="docs" lang="ru"><nav class="side" aria-label="Разделы документации"><details><summary>Разделы документации</summary><div><b>Главная</b><a href="/docs/">Обзор</a><a href="/docs/architecture/">Архитектура системы</a><a href="/docs/landing-site/">Лендинг: устройство и сборка</a><b>Мониторинг</b><a href="/docs/dashboard/">Главная панель</a><a href="/docs/monitoring/">Мониторинг сервера</a><a href="/docs/services/">Сервисы системы</a><a href="/docs/audit/">Журнал аудита</a><a href="/docs/usage/">Статистика и лимиты</a><b>ИИ и модели</b><a href="/docs/llm/">Языковые модели</a><a href="/docs/tts/" aria-current="page">Синтез речи и голоса</a><a href="/docs/models/">Локальные модели</a><a href="/docs/finetune/">Дообучение моделей (LoRA)</a><a href="/docs/personas/">Персоны ассистента</a><a href="/docs/prompts/">Системные промпты</a><b>Каналы</b><a href="/docs/chat/">Чаты с ассистентами</a><a href="/docs/chat-sharing/">Совместный доступ к чатам</a><a href="/docs/telegram/">Telegram-боты</a><a href="/docs/workroom/">Рабочее пространство в Telegram</a><a href="/docs/whatsapp/">WhatsApp-боты</a><a href="/docs/widget/">Чат-виджет для сайта</a><a href="/docs/mobile-app/">Мобильное приложение</a><a href="/docs/gsm/">GSM-телефония</a><b>Бизнес</b><a href="/docs/kp/">КП — коммерческие предложения из переписки</a><a href="/docs/faq/">Быстрые ответы (FAQ)</a><a href="/docs/sales/">Воронка продаж в Telegram</a><a href="/docs/crm/">CRM и amoCRM</a><a href="/docs/woocommerce/">Интеграция с WooCommerce</a><a href="/docs/product-search/">Единый поиск товара</a><a href="/docs/payments/">Приём платежей в ботах</a><a href="/docs/kanban/">Канбан-доска задач</a><a href="/docs/tasks/">Задачи: канбан и диаграмма Ганта</a><b>Система</b><a href="/docs/users/">Пользователи и приглашения</a><a href="/docs/settings/">Настройки</a><a href="/docs/backup/">Резервное копирование и перенос настроек</a><a href="/docs/wiki-rag/">База знаний (RAG)</a><a href="/docs/agentic-rag/">Агентный поиск по базе знаний</a><a href="/docs/deployment-profiles/">Профили развёртывания</a><a href="/docs/internet-access/">Доступ из интернета (секретарь на своём компьютере)</a><b>Интеграции</b><a href="/docs/cloud-llm-providers/">Облачные языковые модели</a><a href="/docs/claude-code/">Claude Code в админке</a><a href="/docs/vector-search/">Векторный поиск</a><a href="/docs/vless-proxy/">Прокси VLESS для Gemini</a><b>Безопасность</b><a href="/docs/registration/">Регистрация и восстановление доступа</a><a href="/docs/data-privacy/">Конфиденциальность данных</a><a href="/docs/rbac/">Роли и права доступа</a><b>Справка</b><a href="/docs/installation/">Установка Секретарь24</a><a href="/docs/cloud-ai-training/">Облачный ИИ: датасет и обучение</a><a href="/docs/response-pipeline/">Как ассистент формирует ответ</a><a href="/docs/api-reference/">Справочник API</a><a href="/docs/database/">База данных</a><a href="/docs/troubleshooting/">Решение проблем</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/">Секретарь24</a> › <a href="/docs/">Документация</a> › <span>Синтез речи и голоса</span></div><h1>Синтез речи и голоса</h1><p class="upd">Обновлено 19.12.2026</p><div class="prose"><p>Настройка голосов, параметров синтеза и тестирование TTS.</p>
 <figure class="shot"><a href="/img/docs/tts.webp" target="_blank" rel="noopener"><img src="/img/docs/tts.webp" alt="Выбор голоса и параметры XTTS" width="1440" height="900" loading="lazy" decoding="async"></a><figcaption>Выбор голоса и параметры XTTS</figcaption></figure>
 
 <h2 id="доступные-голоса">Доступные голоса</h2>
@@ -467,6 +467,23 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <td><strong>Марина</strong></td>
 <td>Женский голос, профессиональный</td>
 <td>CUDA GPU</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="openvoice-v2-gpu">OpenVoice v2 (GPU)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Голос</th>
+<th>Описание</th>
+<th>Требования</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Марина (OpenVoice)</strong></td>
+<td>Клон голоса Марины для GPU, на которых не работает XTTS</td>
+<td>CUDA GPU (CC 6.1+)</td>
 </tr>
 </tbody>
 </table></div>
@@ -495,9 +512,9 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </table></div>
 <h2 id="выбор-голоса">Выбор голоса</h2>
 <ol>
-<li>Выберите движок (XTTS или Piper)</li>
-<li>Выберите голос из списка</li>
-<li>Нажмите "Применить"</li>
+<li>Голоса сгруппированы по движкам (XTTS, OpenVoice, Piper)</li>
+<li>Нажмите на карточку голоса — он сразу станет активным</li>
+<li>Кнопка воспроизведения на карточке проигрывает пример голоса</li>
 </ol>
 <p>Текущий голос отображается в заголовке секции.</p>
 <h2 id="параметры-xtts">Параметры XTTS</h2>
@@ -515,37 +532,37 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <td><strong>Speed</strong></td>
 <td>Скорость речи</td>
 <td>0.5 - 2.0</td>
-<td>1.0</td>
+<td>0.98</td>
 </tr>
 <tr>
 <td><strong>Temperature</strong></td>
 <td>Вариативность</td>
 <td>0.1 - 1.0</td>
-<td>0.7</td>
+<td>0.75</td>
 </tr>
 <tr>
 <td><strong>Top K</strong></td>
 <td>Sampling</td>
 <td>1 - 100</td>
-<td>50</td>
+<td>55</td>
 </tr>
 <tr>
 <td><strong>Top P</strong></td>
 <td>Nucleus sampling</td>
-<td>0.0 - 1.0</td>
-<td>0.85</td>
+<td>0.1 - 1.0</td>
+<td>0.88</td>
 </tr>
 <tr>
 <td><strong>Repetition Penalty</strong></td>
 <td>Штраф за повторы</td>
-<td>1.0 - 2.0</td>
-<td>1.0</td>
+<td>1.0 - 10.0</td>
+<td>4.0</td>
 </tr>
 <tr>
-<td><strong>Length Penalty</strong></td>
-<td>Штраф за длину</td>
-<td>0.5 - 2.0</td>
-<td>1.0</td>
+<td><strong>GPT Cond Length</strong></td>
+<td>Длина образца голоса для кондиционирования, сек</td>
+<td>6 - 30</td>
+<td>20</td>
 </tr>
 </tbody>
 </table></div>
@@ -556,15 +573,14 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <h3 id="создание-пресета">Создание пресета</h3>
 <ol>
 <li>Настройте параметры</li>
-<li>Нажмите "Сохранить как пресет"</li>
-<li>Введите название</li>
+<li>В секции Custom Presets нажмите "Create"</li>
+<li>Введите название и нажмите "Create"</li>
 <li>Пресет появится в списке</li>
 </ol>
 <h3 id="управление-пресетами">Управление пресетами</h3>
 <ul>
-<li><strong>Загрузить</strong> — применить параметры пресета</li>
-<li><strong>Обновить</strong> — сохранить текущие параметры в пресет</li>
-<li><strong>Удалить</strong> — удалить пресет</li>
+<li><strong>Встроенный пресет</strong> — нажмите на его кнопку над параметрами, чтобы применить</li>
+<li><strong>Удалить</strong> — удалить пользовательский пресет (значок корзины)</li>
 </ul>
 <h3 id="встроенные-пресеты">Встроенные пресеты</h3>
 <div class="tw"><table>
@@ -576,20 +592,24 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </thead>
 <tbody>
 <tr>
-<td><strong>Default</strong></td>
-<td>Сбалансированные настройки</td>
+<td><strong>Естественный</strong></td>
+<td>Максимально естественный, используется по умолчанию</td>
 </tr>
 <tr>
-<td><strong>Fast</strong></td>
-<td>Быстрый синтез, меньше качество</td>
+<td><strong>Нейтральный</strong></td>
+<td>Нейтральный деловой тон</td>
 </tr>
 <tr>
-<td><strong>Quality</strong></td>
-<td>Высокое качество, медленнее</td>
+<td><strong>Тёплый</strong></td>
+<td>Мягкая, дружелюбная речь</td>
 </tr>
 <tr>
-<td><strong>Expressive</strong></td>
-<td>Эмоциональная речь</td>
+<td><strong>Энергичный</strong></td>
+<td>Быстрее и экспрессивнее</td>
+</tr>
+<tr>
+<td><strong>Спокойный</strong></td>
+<td>Медленнее и стабильнее</td>
 </tr>
 </tbody>
 </table></div>
@@ -597,14 +617,14 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <h3 id="тест-синтеза">Тест синтеза</h3>
 <ol>
 <li>Введите текст в поле</li>
-<li>Нажмите "Синтезировать"</li>
+<li>Нажмите "Synthesize"</li>
 <li>Прослушайте результат</li>
 <li>Скачайте аудио при необходимости</li>
 </ol>
 <h3 id="кэширование">Кэширование</h3>
 <ul>
 <li><strong>Статус кэша</strong> — показывает количество закэшированных фраз</li>
-<li><strong>Очистить кэш</strong> — удалить все закэшированные аудио</li>
+<li><strong>Clear</strong> — удалить все закэшированные аудио</li>
 <li>Кэширование ускоряет повторный синтез одинаковых фраз</li>
 </ul>
 <h2 id="стриминг-tts">Стриминг TTS</h2>
