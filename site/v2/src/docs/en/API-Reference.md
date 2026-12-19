@@ -1,5 +1,5 @@
 <!--
-source: d2a21af894f1
+source: c92b3e8ddd2a
 name: API reference
 title: AI Secretary REST API: Reference with Examples — Sekretar24
 description: Full REST API reference for Sekretar24 with request and response examples: authentication, OpenAI-compatible endpoints, TTS, STT, chat and more.
@@ -57,6 +57,10 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 | GET | `/admin/auth/sessions` | List the current user's active sessions |
 | DELETE | `/admin/auth/sessions/{jti}` | Revoke a specific session |
 | GET | `/admin/auth/permissions` | Effective permissions of the current user |
+| GET | `/admin/auth/signup/config` | Public: whether self-registration is open (`SELF_SIGNUP_ENABLED`) |
+| POST | `/admin/auth/signup/challenge` | Public: proof-of-work challenge for the registration and recovery forms |
+| POST | `/admin/auth/register` | Public: registration (login + password), returns a JWT and 12 recovery words |
+| POST | `/admin/auth/recover` | Public: a new password using the 12 recovery words, returns a JWT and the login |
 
 ### Session management
 
@@ -98,7 +102,7 @@ Authorization: Bearer <token>
 
 #### Changing the password (updated behavior)
 
-Requires `settings:edit`. Rate limit: `RATE_LIMIT_AUTH` (default `10/minute`).
+Available to any signed-in user except the guest account. Rate limit: `RATE_LIMIT_AUTH` (default `10/minute`).
 
 ```bash
 POST /admin/auth/change-password
@@ -147,13 +151,13 @@ Authorization: Bearer <token>
       "id": "anna-secretary-vllm",
       "object": "model",
       "created": 1234567890,
-      "owned_by": "system"
+      "owned_by": "ai-secretary"
     },
     {
       "id": "marina-secretary-gemini",
       "object": "model",
       "created": 1234567890,
-      "owned_by": "system"
+      "owned_by": "ai-secretary"
     }
   ]
 }
@@ -489,6 +493,7 @@ Called by widgets, Telegram bots, and external clients. Paths without `/admin/` 
 |-------|----------|----------|
 | GET | `/privacy-policy?lang=ru` | Privacy policy page (HTML) |
 | GET | `/terms?lang=ru` | Terms of use page (HTML) |
+| GET | `/consent?lang=ru` | Consent to personal data processing for the landing page request form (HTML) |
 | GET | `/consent-types` | List of consent types |
 | POST | `/legal/consents/grant` | Grant consent (user_id, user_type, consent_type) |
 | POST | `/legal/consents/grant-bulk` | Grant several consents (consent_types[]) |
@@ -600,7 +605,7 @@ All SSE endpoints require JWT authorization (PR #420). The frontend uses `fetch 
 | `GET /admin/monitor/gpu/stream` | `system:view` | GPU metrics (SSE) |
 | `GET /admin/logs/stream/{logfile}` | `system:view` | Log streaming |
 | `GET /admin/finetune/train/log` | `system:view` | Training log streaming |
-| `POST /admin/chat/stream` | `chat:edit` | Chat streaming (separate flow) |
+| `POST /admin/chat/sessions/{id}/stream` | `chat:edit` | Chat streaming (separate flow) |
 
 ### Webhooks
 
@@ -612,6 +617,8 @@ All SSE endpoints require JWT authorization (PR #420). The frontend uses `fetch 
 - `/webhooks/amocrm` — amoCRM webhook
 - `/webhooks/yoomoney` — YooMoney payments
 - `/webhooks/github` — GitHub PR events + Issues (kanban sync)
+- `/webhooks/github/release` — GitHub release events (notifying the mobile app about a new version)
+- `/webhooks/pim` — quote events from the PIM (secret `ARGS_PIM_WEBHOOK_SECRET`)
 
 ## Security Headers
 
@@ -619,7 +626,7 @@ The `SecurityHeadersMiddleware` middleware (`app/security_headers.py`) adds prot
 
 | Header | Value | Purpose |
 |-----------|----------|------------|
-| `Content-Security-Policy` | `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'` | Blocks XSS script injection (PR #422) |
+| `Content-Security-Policy` | `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self'; media-src 'self' blob:; frame-ancestors 'none'; object-src 'none'; base-uri 'self'` | Blocks XSS script injection (PR #422) |
 | `X-Content-Type-Options` | `nosniff` | Blocks MIME sniffing |
 | `X-Frame-Options` | `DENY` | Prevents clickjacking |
 | `X-XSS-Protection` | `1; mode=block` | Legacy XSS protection |
@@ -655,10 +662,11 @@ Migrated routers (20): **chat.py** (21), **llm.py** (42), **telegram.py** (23), 
 | **user** | operator (edit) | Read + Write own resources | Full access to the admin panel |
 | **web** | operator (edit) | Like user, but with a simplified UI | Hidden: Dashboard, Services, vLLM, Models |
 | **guest** | viewer (view) | Read-only (demo) | View only, no changes |
+| **member** | member (`chat:edit`) | Chat only | Self-registered accounts |
 
 ### Dynamic RBAC roles
 
-Permission matrix: 16 modules × 3 levels (view/edit/manage). Legacy roles are automatically mapped to RBAC via `get_role_for_legacy()`.
+Permission matrix: 16 modules × 3 levels (view/edit/manage). Legacy roles are automatically mapped to RBAC at startup (`seed_default_workspace()` in `modules/core/startup.py`).
 
 More: [[RBAC]]
 

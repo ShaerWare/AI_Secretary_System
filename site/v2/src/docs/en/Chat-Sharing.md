@@ -1,5 +1,5 @@
 <!--
-source: cf870e127e02
+source: b72a9e404f96
 name: Chat sharing
 description: Share admin panel chat sessions with other users with read or write access, pinned to a dialogue branch, and let recipients fork their own copy.
 -->
@@ -21,8 +21,8 @@ In a multi-user system there is often a need to work together on dialogues with 
 
 ### Opening the dialog
 
-1. Open the chat you need in the **Chat** section
-2. Click the **Share** button in the chat header (or in the session's context menu)
+1. Open the chat you need in the **Assistants** section
+2. Click the **Share** button in the chat header (or on the zen mode icon bar)
 3. The `ChatShareDialog` modal window opens
 
 ### Choosing a user
@@ -65,8 +65,10 @@ Below the add form there is a list of users who have access:
 
 The candidate list (`GET /admin/chat/shareable-users`) includes:
 - All **active** users (`is_active=True`)
-- With the **admin**, **user**, or **web** roles (guests are excluded)
+- Of any role except **guest** (guests are excluded)
 - The current user is excluded from the list (you can't share with yourself)
+
+Self-registered users (see [[Registration]]) cannot share chats and do not see the user list.
 
 ### What the recipient sees
 

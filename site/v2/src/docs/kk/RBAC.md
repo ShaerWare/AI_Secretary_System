@@ -1,5 +1,5 @@
 <!--
-source: a91abf5b2348
+source: 10826578c7c9
 name: Рөлдер және қолжетімділік құқықтары
 description: Секретарь24-тегі RBAC: 16 модуль × 3 қолжетімділік деңгейі, жүйелік және пайдаланушы рөлдері, workspace-тер, рөлдер API-і, дерекқор құрылымы және эндпоинттер бойынша құқықтар матрицасы.
 -->
@@ -21,7 +21,7 @@ description: Секретарь24-тегі RBAC: 16 модуль × 3 қолже
 
 PR #366-дан бастап құқықтарды шешу `workspace_members` арқылы жүреді: JWT құрамында `workspace_id` бар, `MemberRoleCache` `(user_id, workspace_id) → role_name` кэштейді, `PermissionsCache` `role_name → permissions` кэштейді. `get_role_for_legacy()` функциясы **жойылды**.
 
-Legacy рөлдер (`users.role`) кері үйлесімділік үшін сақталады. Алғаш іске қосқанда `_seed_default_workspace()` id=1 workspace-ін жасайды және барлық бар пайдаланушыларды маппингтейді:
+Legacy рөлдер (`users.role`) кері үйлесімділік үшін сақталады. Алғаш іске қосқанда `seed_default_workspace()` id=1 workspace-ін жасайды және барлық бар пайдаланушыларды маппингтейді:
 
 | Legacy рөл | Workspace-тегі RBAC рөлі |
 |-------------|-----------|
@@ -29,6 +29,7 @@ Legacy рөлдер (`users.role`) кері үйлесімділік үшін с
 | `user` | operator |
 | `web` | operator |
 | `guest` | viewer |
+| `member` | member |
 
 ### Қолжетімділік деңгейлері
 
@@ -65,7 +66,7 @@ Legacy рөлдер (`users.role`) кері үйлесімділік үшін с
 
 ## Жүйелік рөлдер
 
-Алғаш іске қосқанда жүйе 4 жүйелік рөл жасайды (идемпотентті):
+Алғаш іске қосқанда жүйе 4 жүйелік рөл (идемпотентті) және өздігінен тіркелуге арналған `member` рөлін жасайды:
 
 ### Owner (Иесі)
 
@@ -91,6 +92,14 @@ Legacy рөлдер (`users.role`) кері үйлесімділік үшін с
 | dashboard, chat, llm, faq, wiki, kanban, audit | `view` |
 
 Негізгі модульдерді тек оқу. Демо-қолжетімділік пен мониторингке арналған.
+
+### Member (Өздігінен тіркелу)
+
+| Модульдер | Деңгей |
+|--------|---------|
+| chat | `edit` |
+
+Кіру бетінен тіркелген аккаунттардың рөлі ([[Registration]] қараңыз): тек өз чаттары. Жоқ болса, іске қосу кезінде жасалады; құқықтары әр іске қосқанда `{"chat": "edit"}` мәніне қайтарылады, сондықтан оларды рөлдер API-і арқылы кеңейту мүмкін емес.
 
 ## Пайдаланушы рөлдері
 
@@ -124,7 +133,7 @@ Authorization: Bearer <token>
 }
 ```
 
-Бұлттық режимде `speech`, `gsm`, `system` модульдері жауапқа енгізілмейді.
+Бұлттық режимде `speech` және `gsm` модульдері жауапқа енгізілмейді.
 
 ### Рөлдерді басқару (тек admin)
 
@@ -732,13 +741,14 @@ WebSocket `/ws/claude-code` whitelist-і бар өзінің `_ws_auth`-ын п�
 
 ### auth.py — инфрақұрылымдық роутер
 
-9 эндпоинт. PR #366-дан бастап:
+13 эндпоинт (өздігінен тіркелуді қоса). PR #366-дан бастап:
 - `POST /login` — `create_session()`-ға `workspace_id=1` береді
 - `GET /me` — жауапта `workspace_id` қайтарады
-- `PUT /profile` — `require_permission("settings", "edit")` Depends пайдаланады
-- `POST /change-password` — `require_permission("settings", "edit")` Depends пайдаланады, жаңа токенге `workspace_id` береді, rate-limit `RATE_LIMIT_AUTH` (PR #418)
+- `PUT /profile` — `require_own_account_edit` Depends пайдаланады: өз аккаунтын `guest`-тен басқа кез келген пайдаланушы өзгерте алады
+- `POST /change-password` — `require_own_account_edit` Depends пайдаланады, жаңа токенге `workspace_id` береді, rate-limit `RATE_LIMIT_AUTH` (PR #418)
 - `DELETE /sessions/{jti}` — inline `level_gte(user.permissions.get("users", ""), "manage")`
 - Қалғандары (`GET /sessions`, `GET /permissions`, `GET /status`, `GET /profile`) — RBAC-gate-сіз `get_current_user`
+- `GET /signup/config`, `POST /signup/challenge`, `POST /register`, `POST /recover` — жария, rate-limit-пен (өздігінен тіркелу және 12 сөз бойынша қалпына келтіру)
 
 ### roles құқықтар матрицасы (roles.py)
 
@@ -778,8 +788,10 @@ Route meta `minRole`/`excludeRoles` орнына `module` және `minLevel` п
 ```
 
 Navigation guard мыналарды тексереді:
-1. `localOnly` + `isCloudMode` → `/chat`-қа redirect
-2. `module` → `permissions[module]` ≥ `minLevel` (әдепкі бойынша `view`)
+1. «Тек чат» режимі (`isChatOnlyUser`: `users: manage` құқығы жоқ, яғни әкімші емес) → кез келген беттен `/chat`-қа redirect
+2. `localOnly` + `isCloudMode` → `/chat`-қа redirect
+3. `lite` құрастыру нұсқасы — тек ақ тізімдегі жолдарға рұқсат етіледі
+4. `module` → `permissions[module]` ≥ `minLevel` (әдепкі бойынша `view`)
 
 ### Навигация (`AccordionNav.vue`)
 

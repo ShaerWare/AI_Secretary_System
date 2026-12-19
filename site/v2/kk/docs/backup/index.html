@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Сақтық көшірме және баптауларды көшіру — Секретарь24 құжаттамасы</title>
-<meta name="description" content="Жүйе конфигурациясын JSON түрінде экспорттау және импорттау: FAQ, TTS пресеттері, толық конфигурация, құпия деректерді жасыру және ортадан ортаға көшіру.">
+<meta name="description" content="FAQ, TTS пресеттері мен LLM параметрлерін JSON түрінде жылдам экспорттау/импорттау және қалпына келтіру мен көшіруге арналған дерекқордың серверлік ZIP-бэкаптары.">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <link rel="canonical" href="https://ai-sekretar24.ru/kk/docs/backup/">
 <link rel="alternate" hreflang="ru" href="https://ai-sekretar24.ru/docs/backup/">
@@ -15,7 +15,7 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Секретарь24">
 <meta property="og:title" content="Сақтық көшірме және баптауларды көшіру — Секретарь24 құжаттамасы">
-<meta property="og:description" content="Жүйе конфигурациясын JSON түрінде экспорттау және импорттау: FAQ, TTS пресеттері, толық конфигурация, құпия деректерді жасыру және ортадан ортаға көшіру.">
+<meta property="og:description" content="FAQ, TTS пресеттері мен LLM параметрлерін JSON түрінде жылдам экспорттау/импорттау және қалпына келтіру мен көшіруге арналған дерекқордың серверлік ZIP-бэкаптары.">
 <meta property="og:url" content="https://ai-sekretar24.ru/kk/docs/backup/">
 <meta property="og:image" content="https://ai-sekretar24.ru/og-image-kk.png">
 <meta property="og:image:type" content="image/png">
@@ -26,11 +26,11 @@
 <meta property="og:locale:alternate" content="ru_RU">
 <meta property="og:locale:alternate" content="en_US">
 <meta property="article:published_time" content="2026-02-11">
-<meta property="article:modified_time" content="2026-03-03">
+<meta property="article:modified_time" content="2026-12-19">
 <meta property="article:section" content="Жүйе">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Сақтық көшірме және баптауларды көшіру — Секретарь24 құжаттамасы">
-<meta name="twitter:description" content="Жүйе конфигурациясын JSON түрінде экспорттау және импорттау: FAQ, TTS пресеттері, толық конфигурация, құпия деректерді жасыру және ортадан ортаға көшіру.">
+<meta name="twitter:description" content="FAQ, TTS пресеттері мен LLM параметрлерін JSON түрінде жылдам экспорттау/импорттау және қалпына келтіру мен көшіруге арналған дерекқордың серверлік ZIP-бэкаптары.">
 <meta name="twitter:image" content="https://ai-sekretar24.ru/og-image-kk.png">
 <script type="application/ld+json">
 {
@@ -41,12 +41,12 @@
    "@id": "https://ai-sekretar24.ru/kk/docs/backup/#article",
    "headline": "Сақтық көшірме және баптауларды көшіру",
    "name": "Сақтық көшірме және баптауларды көшіру — Секретарь24 құжаттамасы",
-   "description": "Жүйе конфигурациясын JSON түрінде экспорттау және импорттау: FAQ, TTS пресеттері, толық конфигурация, құпия деректерді жасыру және ортадан ортаға көшіру.",
+   "description": "FAQ, TTS пресеттері мен LLM параметрлерін JSON түрінде жылдам экспорттау/импорттау және қалпына келтіру мен көшіруге арналған дерекқордың серверлік ZIP-бэкаптары.",
    "inLanguage": "kk",
    "url": "https://ai-sekretar24.ru/kk/docs/backup/",
    "mainEntityOfPage": "https://ai-sekretar24.ru/kk/docs/backup/",
    "datePublished": "2026-02-11",
-   "dateModified": "2026-03-03",
+   "dateModified": "2026-12-19",
    "image": "https://ai-sekretar24.ru/img/docs/backup.webp",
    "author": {
     "@id": "https://ai-sekretar24.ru/#org"
@@ -443,129 +443,90 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
   <a href="/kk/docs/" aria-current="page">Құжаттама</a>
   <div class="cta"><a class="btn" href="/admin/#/login">Кіру</a><a class="btn p" href="/admin/#/demo">Әкімші демосы</a></div>
 </div></nav>
-<main class="docs" lang="kk"><nav class="side" aria-label="Құжаттама бөлімдері"><details><summary>Құжаттама бөлімдері</summary><div><b>Басты</b><a href="/kk/docs/">Шолу</a><a href="/kk/docs/architecture/">Жүйе архитектурасы</a><a href="/kk/docs/landing-site/">Лендинг: құрылымы және жинақталуы</a><b>Мониторинг</b><a href="/kk/docs/dashboard/">Басты панель</a><a href="/kk/docs/monitoring/">Сервер мониторингі</a><a href="/kk/docs/services/">Жүйе сервистері</a><a href="/kk/docs/audit/">Аудит журналы</a><a href="/kk/docs/usage/">Статистика және лимиттер</a><b>ЖИ және модельдер</b><a href="/kk/docs/llm/">Тілдік модельдер</a><a href="/kk/docs/tts/">Сөйлеу синтезі және дауыстар</a><a href="/kk/docs/models/">Жергілікті модельдер</a><a href="/kk/docs/finetune/">Модельдерді қосымша оқыту (LoRA)</a><a href="/kk/docs/personas/">Ассистент персоналары</a><a href="/kk/docs/prompts/">Жүйелік промпттар</a><b>Арналар</b><a href="/kk/docs/chat/">Ассистенттермен чаттар</a><a href="/kk/docs/chat-sharing/">Чаттарға ортақ қолжетімділік</a><a href="/kk/docs/telegram/">Telegram-боттар</a><a href="/kk/docs/workroom/">Telegram-дағы жұмыс кеңістігі</a><a href="/kk/docs/whatsapp/">WhatsApp боттары</a><a href="/kk/docs/widget/">Сайтқа арналған чат-виджет</a><a href="/kk/docs/mobile-app/">Мобильді қосымша</a><a href="/kk/docs/gsm/">GSM телефониясы</a><b>Бизнес</b><a href="/kk/docs/kp/">КҰ — хат алмасудан коммерциялық ұсыныстар</a><a href="/kk/docs/faq/">Жылдам жауаптар (FAQ)</a><a href="/kk/docs/sales/">Telegram-дағы сату воронкасы</a><a href="/kk/docs/crm/">CRM және amoCRM</a><a href="/kk/docs/woocommerce/">WooCommerce интеграциясы</a><a href="/kk/docs/product-search/">Бірыңғай тауар іздеу</a><a href="/kk/docs/payments/">Боттарда төлем қабылдау</a><a href="/kk/docs/kanban/">Тапсырмалардың канбан-тақтасы</a><b>Жүйе</b><a href="/kk/docs/users/">Қатысушылар және шақырулар</a><a href="/kk/docs/settings/">Баптаулар</a><a href="/kk/docs/backup/" aria-current="page">Сақтық көшірме және баптауларды көшіру</a><a href="/kk/docs/wiki-rag/">Білім базасы (RAG)</a><a href="/kk/docs/deployment-profiles/">Өрістету профильдері</a><a href="/kk/docs/internet-access/">Интернеттен қолжетімділік</a><b>Интеграциялар</b><a href="/kk/docs/cloud-llm-providers/">Бұлттық тілдік модельдер</a><a href="/kk/docs/claude-code/">Әкімші панеліндегі Claude Code</a><a href="/kk/docs/vector-search/">Векторлық іздеу</a><a href="/kk/docs/vless-proxy/">Gemini-ге арналған VLESS прокси</a><b>Қауіпсіздік</b><a href="/kk/docs/registration/">Тіркелу және қолжетімділікті қалпына келтіру</a><a href="/kk/docs/data-privacy/">Деректердің құпиялылығы</a><a href="/kk/docs/rbac/">Рөлдер және қолжетімділік құқықтары</a><b>Анықтама</b><a href="/kk/docs/installation/">Секретарь24 орнату</a><a href="/kk/docs/cloud-ai-training/">Бұлттық ЖИ: датасет және оқыту</a><a href="/kk/docs/response-pipeline/">Ассистент жауапты қалай құрады</a><a href="/kk/docs/api-reference/">API анықтамалығы</a><a href="/kk/docs/troubleshooting/">Мәселелерді шешу</a><b>Тағы</b><a href="/kk/docs/agentic-rag/">Білім базасы бойынша агенттік іздеу</a><a href="/kk/docs/database/">Дерекқор</a><a href="/kk/docs/tasks/">Тапсырмалар: канбан және Гант диаграммасы</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/kk/">Секретарь24</a> › <a href="/kk/docs/">Құжаттама</a> › <span>Сақтық көшірме және баптауларды көшіру</span></div><h1>Сақтық көшірме және баптауларды көшіру</h1><p class="upd">Жаңартылды 03.03.2026</p><div class="prose"><p>Сақтық көшірме жасау және орталар арасында көшіру үшін жүйе конфигурациясын экспорттау және импорттау.</p>
+<main class="docs" lang="kk"><nav class="side" aria-label="Құжаттама бөлімдері"><details><summary>Құжаттама бөлімдері</summary><div><b>Басты</b><a href="/kk/docs/">Шолу</a><a href="/kk/docs/architecture/">Жүйе архитектурасы</a><a href="/kk/docs/landing-site/">Лендинг: құрылымы және жинақталуы</a><b>Мониторинг</b><a href="/kk/docs/dashboard/">Басты панель</a><a href="/kk/docs/monitoring/">Сервер мониторингі</a><a href="/kk/docs/services/">Жүйе сервистері</a><a href="/kk/docs/audit/">Аудит журналы</a><a href="/kk/docs/usage/">Статистика және лимиттер</a><b>ЖИ және модельдер</b><a href="/kk/docs/llm/">Тілдік модельдер</a><a href="/kk/docs/tts/">Сөйлеу синтезі және дауыстар</a><a href="/kk/docs/models/">Жергілікті модельдер</a><a href="/kk/docs/finetune/">Модельдерді қосымша оқыту (LoRA)</a><a href="/kk/docs/personas/">Ассистент персоналары</a><a href="/kk/docs/prompts/">Жүйелік промпттар</a><b>Арналар</b><a href="/kk/docs/chat/">Ассистенттермен чаттар</a><a href="/kk/docs/chat-sharing/">Чаттарға ортақ қолжетімділік</a><a href="/kk/docs/telegram/">Telegram-боттар</a><a href="/kk/docs/workroom/">Telegram-дағы жұмыс кеңістігі</a><a href="/kk/docs/whatsapp/">WhatsApp боттары</a><a href="/kk/docs/widget/">Сайтқа арналған чат-виджет</a><a href="/kk/docs/mobile-app/">Мобильді қосымша</a><a href="/kk/docs/gsm/">GSM телефониясы</a><b>Бизнес</b><a href="/kk/docs/kp/">КҰ — хат алмасудан коммерциялық ұсыныстар</a><a href="/kk/docs/faq/">Жылдам жауаптар (FAQ)</a><a href="/kk/docs/sales/">Telegram-дағы сату воронкасы</a><a href="/kk/docs/crm/">CRM және amoCRM</a><a href="/kk/docs/woocommerce/">WooCommerce интеграциясы</a><a href="/kk/docs/product-search/">Бірыңғай тауар іздеу</a><a href="/kk/docs/payments/">Боттарда төлем қабылдау</a><a href="/kk/docs/kanban/">Тапсырмалардың канбан-тақтасы</a><a href="/kk/docs/tasks/">Тапсырмалар: канбан және Гант диаграммасы</a><b>Жүйе</b><a href="/kk/docs/users/">Қатысушылар және шақырулар</a><a href="/kk/docs/settings/">Баптаулар</a><a href="/kk/docs/backup/" aria-current="page">Сақтық көшірме және баптауларды көшіру</a><a href="/kk/docs/wiki-rag/">Білім базасы (RAG)</a><a href="/kk/docs/agentic-rag/">Білім базасы бойынша агенттік іздеу</a><a href="/kk/docs/deployment-profiles/">Өрістету профильдері</a><a href="/kk/docs/internet-access/">Интернеттен қолжетімділік</a><b>Интеграциялар</b><a href="/kk/docs/cloud-llm-providers/">Бұлттық тілдік модельдер</a><a href="/kk/docs/claude-code/">Әкімші панеліндегі Claude Code</a><a href="/kk/docs/vector-search/">Векторлық іздеу</a><a href="/kk/docs/vless-proxy/">Gemini-ге арналған VLESS прокси</a><b>Қауіпсіздік</b><a href="/kk/docs/registration/">Тіркелу және қолжетімділікті қалпына келтіру</a><a href="/kk/docs/data-privacy/">Деректердің құпиялылығы</a><a href="/kk/docs/rbac/">Рөлдер және қолжетімділік құқықтары</a><b>Анықтама</b><a href="/kk/docs/installation/">Секретарь24 орнату</a><a href="/kk/docs/cloud-ai-training/">Бұлттық ЖИ: датасет және оқыту</a><a href="/kk/docs/response-pipeline/">Ассистент жауапты қалай құрады</a><a href="/kk/docs/api-reference/">API анықтамалығы</a><a href="/kk/docs/database/">Дерекқор</a><a href="/kk/docs/troubleshooting/">Мәселелерді шешу</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/kk/">Секретарь24</a> › <a href="/kk/docs/">Құжаттама</a> › <span>Сақтық көшірме және баптауларды көшіру</span></div><h1>Сақтық көшірме және баптауларды көшіру</h1><p class="upd">Жаңартылды 19.12.2026</p><div class="prose"><p>Сақтық көшірме жасау және орталар арасында көшіру үшін жүйе конфигурациясын экспорттау және импорттау.</p>
 <figure class="shot"><a href="/img/docs/backup.webp" target="_blank" rel="noopener"><img src="/img/docs/backup.webp" alt="Конфигурацияны экспорттау және импорттау" width="1440" height="900" loading="lazy" decoding="async"></a><figcaption>Конфигурацияны экспорттау және импорттау</figcaption></figure>
 
 <h2 id="тұжырымдама">Тұжырымдама</h2>
-<p>Backup жүйесі мыналарға мүмкіндік береді:</p>
+<p>Сақтық көшірме жасау екі деңгейде құрылған:</p>
 <ul>
-<li>Конфигурация мен деректерді JSON файлдарына <strong>экспорттау</strong></li>
-<li>Конфигурацияны JSON-нан жүйеге қайта <strong>импорттау</strong></li>
-<li>Баптауларды орталар арасында <strong>көшіру</strong> (dev → prod)</li>
-<li>Конфигурацияны Git арқылы <strong>нұсқалау</strong></li>
+<li>Браузердегі <strong>жылдам экспорт/импорт</strong> — <strong>Settings → export</strong> бөлімі: FAQ, TTS пресеттері және LLM параметрлері бар JSON файлдары</li>
+<li><code>/admin/backup/*</code> API арқылы <strong>серверлік бэкаптар</strong> — SQLite дерекқоры және, қалауыңызша, дауыс сэмплдері мен LoRA-адаптерлері бар ZIP-архивтер</li>
+<li>Баптауларды орталар арасында (dev → prod) архивті жүктеп алып, оны басқа серверде қалпына келтіру арқылы <strong>көшіруге</strong> болады</li>
 </ul>
-<p>Барлық басқару <strong>Settings → Export/Import</strong> бөлімінен жүзеге асады.</p>
 <h2 id="экспорт-түрлері">Экспорт түрлері</h2>
 <h3 id="1-faq-білім-базасы">1. FAQ (білім базасы)</h3>
-<p>Барлық FAQ жазбаларын (сұрақ-жауап жұптарын) экспорттайды:</p>
-<pre><code class="language-json">{
-  &quot;faq&quot;: [
-    {
-      &quot;question&quot;: &quot;Ботты қалай баптауға болады?&quot;,
-      &quot;answer&quot;: &quot;Telegram бөліміне өтіңіз...&quot;,
-      &quot;category&quot;: &quot;Жалпы&quot;,
-      &quot;enabled&quot;: true,
-      &quot;owner_id&quot;: 1
-    }
-  ],
-  &quot;exported_at&quot;: &quot;2026-02-11T12:00:00Z&quot;,
-  &quot;version&quot;: &quot;1.0&quot;
-}
-</code></pre>
-<p><strong>Пішімі:</strong> <code>faq_backup_YYYYMMDD_HHMMSS.json</code></p>
-<p><strong>Көлемі:</strong> 100 жазбаға ~10KB</p>
-<h3 id="2-tts-presets-дауыс-пресеттері">2. TTS Presets (дауыс пресеттері)</h3>
-<p>TTS-тің барлық пресеттерін экспорттайды (XTTS v2, OpenVoice, Piper):</p>
-<pre><code class="language-json">{
-  &quot;tts_presets&quot;: [
-    {
-      &quot;name&quot;: &quot;Anna Default&quot;,
-      &quot;engine&quot;: &quot;xtts&quot;,
-      &quot;voice_id&quot;: &quot;anna&quot;,
-      &quot;speed&quot;: 1.0,
-      &quot;pitch&quot;: 1.0,
-      &quot;owner_id&quot;: 1
-    }
-  ],
-  &quot;exported_at&quot;: &quot;2026-02-11T12:00:00Z&quot;,
-  &quot;version&quot;: &quot;1.0&quot;
-}
-</code></pre>
-<p><strong>Пішімі:</strong> <code>tts_presets_backup_YYYYMMDD_HHMMSS.json</code></p>
-<p><strong>Көлемі:</strong> 50 пресетке ~5KB</p>
-<h3 id="3-full-config-толық-конфигурация">3. Full Config (толық конфигурация)</h3>
-<p><strong>Бүкіл жүйені</strong> экспорттайды:</p>
+<p>Settings → export бөліміндегі <strong>FAQ Only</strong> батырмасы. Барлық FAQ жазбаларын (триггер → жауап) экспорттайды:</p>
 <pre><code class="language-json">{
   &quot;version&quot;: &quot;1.0&quot;,
-  &quot;exported_at&quot;: &quot;2026-02-11T12:00:00Z&quot;,
-  &quot;faq&quot;: [...],
-  &quot;tts_presets&quot;: [...],
-  &quot;cloud_llm_providers&quot;: [
-    {
-      &quot;name&quot;: &quot;Gemini Pro&quot;,
-      &quot;provider_type&quot;: &quot;gemini&quot;,
-      &quot;api_key&quot;: &quot;***MASKED***&quot;,
-      &quot;model_name&quot;: &quot;gemini-2.0-flash-exp&quot;,
-      &quot;owner_id&quot;: 1
-    }
-  ],
-  &quot;bot_instances&quot;: [
-    {
-      &quot;bot_id&quot;: &quot;sales-bot&quot;,
-      &quot;bot_token&quot;: &quot;***MASKED***&quot;,
-      &quot;bot_username&quot;: &quot;SalesBot&quot;,
-      &quot;system_prompt&quot;: &quot;Сен — сату жөніндегі менеджерсің...&quot;,
-      &quot;llm_backend&quot;: &quot;cloud:1&quot;,
-      &quot;tts_engine&quot;: &quot;xtts&quot;,
-      &quot;voice_id&quot;: &quot;anna&quot;,
-      &quot;enabled&quot;: true,
-      &quot;auto_start&quot;: true,
-      &quot;owner_id&quot;: 1
-    }
-  ],
-  &quot;widget_instances&quot;: [
-    {
-      &quot;instance_id&quot;: &quot;support-widget&quot;,
-      &quot;display_name&quot;: &quot;Support Chat&quot;,
-      &quot;system_prompt&quot;: &quot;Сен — қолдау агентісің...&quot;,
-      &quot;llm_backend&quot;: &quot;vllm&quot;,
-      &quot;persona&quot;: &quot;anna&quot;,
-      &quot;appearance_config&quot;: {
-        &quot;title&quot;: &quot;Қолдау 24/7&quot;,
-        &quot;greeting&quot;: &quot;Сәлеметсіз бе! Қалай көмектесе аламын?&quot;,
-        &quot;primary_color&quot;: &quot;#c2410c&quot;
-      },
-      &quot;enabled&quot;: true,
-      &quot;owner_id&quot;: 1
-    }
-  ]
+  &quot;exportedAt&quot;: &quot;2026-02-11T12:00:00.000Z&quot;,
+  &quot;type&quot;: &quot;faq&quot;,
+  &quot;data&quot;: {
+    &quot;Как настроить бота?&quot;: &quot;Перейдите в раздел Telegram...&quot;
+  }
 }
 </code></pre>
-<p><strong>Пішімі:</strong> <code>full_config_backup_YYYYMMDD_HHMMSS.json</code></p>
-<p><strong>Көлемі:</strong> Боттар мен виджеттер санына байланысты (орташа жүйе үшін ~100KB)</p>
+<p><strong>Пішімі:</strong> <code>faq-export-&lt;timestamp&gt;.json</code></p>
+<h3 id="2-tts-presets-дауыс-пресеттері">2. TTS Presets (дауыс пресеттері)</h3>
+<p><strong>TTS Presets</strong> батырмасы пайдаланушылық дауыс пресеттерін экспорттайды (<code>GET /admin/tts/presets/custom</code>).</p>
+<p><strong>Пішімі:</strong> <code>presets-export-&lt;timestamp&gt;.json</code></p>
+<h3 id="3-full-config-толық-конфигурация">3. Full Config (толық конфигурация)</h3>
+<p><strong>Full Configuration</strong> батырмасы — бір файлда FAQ, TTS пресеттері және LLM параметрлері (<code>GET /admin/llm/params</code>):</p>
+<pre><code class="language-json">{
+  &quot;version&quot;: &quot;1.0&quot;,
+  &quot;exportedAt&quot;: &quot;2026-02-11T12:00:00.000Z&quot;,
+  &quot;type&quot;: &quot;full&quot;,
+  &quot;data&quot;: {
+    &quot;faq&quot;: {...},
+    &quot;presets&quot;: {...},
+    &quot;llmParams&quot;: {...}
+  }
+}
+</code></pre>
+<p><strong>Пішімі:</strong> <code>full-config-export-&lt;timestamp&gt;.json</code></p>
+<p>Персоналар, боттар, виджеттер, бұлттық провайдерлер және пайдаланушылар JSON-экспортқа кірмейді — олар дерекқорда сақталады және серверлік бэкап арқылы сақталады (төменде).</p>
+<h3 id="4-серверлік-бэкап-zip">4. Серверлік бэкап (ZIP)</h3>
+<p><code>POST /admin/backup/create</code> <code>backups/backup_YYYYMMDD_HHMMSS.zip</code> архивін жасайды:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Мазмұны</th>
+<th>Қашан</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>data/secretary.db</code> (+ WAL/SHM)</td>
+<td>Әрқашан (көшірмес бұрын WAL checkpoint орындалады)</td>
+</tr>
+<tr>
+<td><code>data/*sales*.db</code></td>
+<td>Әрқашан, мұндай базалар болса</td>
+</tr>
+<tr>
+<td><code>voices/...</code> — дауыс сэмплдері (<code>.wav</code>, <code>.mp3</code>, <code>.ogg</code>)</td>
+<td><code>include_voices: true</code></td>
+</tr>
+<tr>
+<td><code>adapters/...</code> — <code>finetune/adapters/</code> ішіндегі LoRA-адаптерлер</td>
+<td><code>include_adapters: true</code></td>
+</tr>
+<tr>
+<td><code>manifest.json</code></td>
+<td>Әрқашан: нұсқа, күн, сипаттама, әр файлдың көлемі мен MD5</td>
+</tr>
+</tbody>
+</table></div>
 <h3 id="sensitive-деректерді-жасыру">Sensitive деректерді жасыру</h3>
-<p>Экспорт кезінде автоматты түрде <strong>жасырылады</strong>:</p>
-<ul>
-<li><code>api_key</code> → <code>"***MASKED***"</code></li>
-<li><code>bot_token</code> → <code>"***MASKED***"</code></li>
-<li><code>client_secret</code> → <code>"***MASKED***"</code></li>
-<li><code>notification_secret</code> → <code>"***MASKED***"</code></li>
-</ul>
-<p>Импорт кезінде:</p>
-<ul>
-<li>Мәні = <code>"***MASKED***"</code> болса → <strong>жаңартылмайды</strong> (ескісі қалады)</li>
-<li>Мәні != <code>"***MASKED***"</code> болса → <strong>жаңартылады</strong></li>
-</ul>
+<p>Серверлік бэкап — бүкіл дерекқордың көшірмесі, <strong>API-кілттер мен бот токендерін қоса</strong>. Архивтерді құпия ретінде сақтаңыз және үшінші тұлғаларға бермеңіз.</p>
 <h2 id="импорт">Импорт</h2>
 <h3 id="файлды-жүктеу">Файлды жүктеу</h3>
 <ol>
-<li><strong>Settings → Import</strong> бөліміне өтіңіз</li>
-<li><strong>"Файлды таңдау"</strong> батырмасын басыңыз</li>
-<li>JSON-бэкапты таңдаңыз (кез келген түрі: FAQ, TTS Presets немесе Full Config)</li>
-<li><strong>"Импорттау"</strong> батырмасын басыңыз</li>
+<li><strong>Settings → export</strong> бөліміне өтіңіз</li>
+<li>Импорт блогындағы <strong>«Импорт»</strong> батырмасын басыңыз</li>
+<li>JSON файлын таңдаңыз (FAQ, TTS Presets немесе Full Config)</li>
 </ol>
 <h3 id="біріктіру-стратегиясы">Біріктіру стратегиясы</h3>
-<p>Импорт <strong>merge стратегиясын</strong> қолданады (толық қайта жазу емес):</p>
+<p>JSON импорты жазбаларды <strong>қосады</strong> (толық қайта жазу емес):</p>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -575,12 +536,12 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </thead>
 <tbody>
 <tr>
-<td><strong>Жазба бар</strong> (ID немесе бірегей өріс бойынша)</td>
-<td>Жаңартылады (merge)</td>
+<td><strong>Файлдағы FAQ / пресет</strong></td>
+<td>Жүйеге жіберіледі (<code>POST /admin/faq</code>, <code>POST /admin/tts/presets/custom</code>)</td>
 </tr>
 <tr>
-<td><strong>Жазба жаңа</strong></td>
-<td>Құрылады</td>
+<td>Full Config ішіндегі <strong>LLM параметрлері</strong></td>
+<td>Импортталмайды</td>
 </tr>
 <tr>
 <td><strong>Жазба жүйеде бар, бірақ импортта жоқ</strong></td>
@@ -588,49 +549,37 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </tr>
 </tbody>
 </table></div>
-<h3 id="мысал">Мысал</h3>
-<p><strong>Ағымдағы жүйе:</strong></p>
+<h3 id="серверлік-бэкапты-қалпына-келтіру">Серверлік бэкапты қалпына келтіру</h3>
+<p><code>filename</code> және <code>restore_database</code> (әдепкі бойынша <code>true</code>), <code>restore_voices</code>, <code>restore_adapters</code> жалаушаларымен <code>POST /admin/backup/restore</code>:</p>
 <ul>
-<li>FAQ: 100 жазба</li>
-<li>Боттар: 5 бот</li>
-</ul>
-<p><strong>Импорт файлы:</strong></p>
-<ul>
-<li>FAQ: 50 жазба (20 жаңа, 30 жаңарту)</li>
-<li>Боттар: 3 бот (1 жаңа, 2 жаңарту)</li>
-</ul>
-<p><strong>Нәтиже:</strong></p>
-<ul>
-<li>FAQ: <strong>120 жазба</strong> (100 + 20 жаңа)</li>
-<li>Боттар: <strong>6 бот</strong> (5 + 1 жаңа)</li>
+<li>Қалпына келтірер алдында архив тексеріледі (<code>manifest.json</code> бар-жоғы, файлдардың бар-жоғы, MD5)</li>
+<li>Ағымдағы база қасында <code>*.db.bak</code> ретінде сақталады, ескі WAL/SHM файлдары жойылады</li>
 </ul>
 <h3 id="валидация">Валидация</h3>
-<p>Импорт алдында жүйе мыналарды тексереді:</p>
+<p><code>POST /admin/backup/{filename}/validate</code> мыналарды тексереді:</p>
 <ul>
-<li>✅ JSON жарамды</li>
-<li>✅ Пішім нұсқасы үйлесімді</li>
-<li>✅ Міндетті өрістер бар</li>
-<li>✅ Деректер түрлері дұрыс</li>
+<li>✅ ZIP бүлінбеген</li>
+<li>✅ <code>manifest.json</code> бар және оқылады</li>
+<li>✅ Манифесттегі барлық файлдар архивте бар</li>
+<li>✅ Әр файлдың MD5-і манифестпен сәйкес келеді</li>
 </ul>
-<p>Қате болса → импорт кері қайтарылады (rollback), жүйе бастапқы күйінде қалады.</p>
 <h2 id="архитектура">Архитектура</h2>
 <h3 id="сервис">Сервис</h3>
-<p><code>app/services/backup_service.py</code> — экспорт/импорттың негізгі логикасы:</p>
+<p><code>app/services/backup_service.py</code> — ZIP-архивтерді жасау, тексеру және қалпына келтіру:</p>
 <pre><code class="language-python">class BackupService:
-    async def export_faq() -&gt; dict
-    async def export_tts_presets() -&gt; dict
-    async def export_full_config() -&gt; dict
-    async def import_config(data: dict) -&gt; ImportResult
+    def create_backup(include_voices, include_adapters, description) -&gt; dict
+    def list_backups() -&gt; list[dict]
+    def get_backup_info(filename) -&gt; dict
+    def validate_backup(filename) -&gt; dict
+    def restore_backup(filename, restore_database, restore_voices, restore_adapters) -&gt; dict
+    def delete_backup(filename) -&gt; dict
+    def get_system_info() -&gt; dict
 </code></pre>
+<p>Жылдам JSON экспорт/импорт — <code>admin/src/composables/useExportImport.ts</code> (браузерде FAQ және TTS-тің кәдімгі API-лары арқылы жұмыс істейді).</p>
 <h3 id="роутер">Роутер</h3>
-<p><code>app/routers/backup.py</code> — HTTP API:</p>
-<pre><code class="language-python">@router.get(&quot;/admin/backup/export/faq&quot;)
-@router.get(&quot;/admin/backup/export/presets&quot;)
-@router.get(&quot;/admin/backup/export/full&quot;)
-@router.post(&quot;/admin/backup/import&quot;)
-</code></pre>
+<p><code>modules/admin/router_backup.py</code> — HTTP API (<code>/admin/backup</code> префиксі).</p>
 <h3 id="күн-пішімі">Күн пішімі</h3>
-<p>Барлық timestamps ISO 8601 пішімінде: <code>2026-02-11T12:00:00Z</code></p>
+<p>Барлық timestamps ISO 8601 пішімінде: <code>2026-02-11T12:00:00</code></p>
 <h2 id="api-эндпоинттері">API эндпоинттері</h2>
 <h3 id="экспорт">Экспорт</h3>
 <div class="tw"><table>
@@ -644,18 +593,33 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <tbody>
 <tr>
 <td>GET</td>
-<td><code>/admin/backup/export/faq</code></td>
-<td>FAQ жүктеп алу (JSON)</td>
+<td><code>/admin/backup/system-info</code></td>
+<td>Дерекқордың, дауыстардың, адаптерлердің көлемі, бэкаптар саны</td>
 </tr>
 <tr>
 <td>GET</td>
-<td><code>/admin/backup/export/presets</code></td>
-<td>TTS пресеттерін жүктеп алу (JSON)</td>
+<td><code>/admin/backup/list</code></td>
+<td>Архивтер тізімі</td>
 </tr>
 <tr>
 <td>GET</td>
-<td><code>/admin/backup/export/full</code></td>
-<td>Толық конфигурацияны жүктеп алу (JSON)</td>
+<td><code>/admin/backup/{filename}</code></td>
+<td>Архивтің манифесті мен құрамы</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/admin/backup/{filename}/download</code></td>
+<td>Архивті жүктеп алу</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/admin/backup/create</code></td>
+<td>Архив жасау (<code>include_voices</code>, <code>include_adapters</code>, <code>description</code>)</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/admin/backup/{filename}</code></td>
+<td>Архивті жою</td>
 </tr>
 </tbody>
 </table></div>
@@ -671,101 +635,83 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <tbody>
 <tr>
 <td>POST</td>
-<td><code>/admin/backup/import</code></td>
-<td>JSON жүктеу және импорттау</td>
+<td><code>/admin/backup/{filename}/validate</code></td>
+<td>Тұтастығын тексеру</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/admin/backup/restore</code></td>
+<td>Архивтен қалпына келтіру</td>
 </tr>
 </tbody>
 </table></div>
-<p><strong>Сұраныс пішімі (multipart/form-data):</strong></p>
-<pre><code class="language-http">POST /admin/backup/import
-Content-Type: multipart/form-data
-
-------WebKitFormBoundary
-Content-Disposition: form-data; name=&quot;file&quot;; filename=&quot;backup.json&quot;
-Content-Type: application/json
-
-{...}
-------WebKitFormBoundary--
+<p><strong>Сұраныс пішімі:</strong></p>
+<pre><code class="language-json">{
+  &quot;filename&quot;: &quot;backup_20260211_120000.zip&quot;,
+  &quot;restore_database&quot;: true,
+  &quot;restore_voices&quot;: false,
+  &quot;restore_adapters&quot;: false
+}
 </code></pre>
 <p><strong>Жауап:</strong></p>
 <pre><code class="language-json">{
   &quot;success&quot;: true,
-  &quot;message&quot;: &quot;Импорт завершён&quot;,
-  &quot;imported&quot;: {
-    &quot;faq&quot;: 20,
-    &quot;tts_presets&quot;: 5,
-    &quot;bot_instances&quot;: 2,
-    &quot;widget_instances&quot;: 1
-  },
-  &quot;updated&quot;: {
-    &quot;faq&quot;: 30,
-    &quot;bot_instances&quot;: 2
-  }
+  &quot;restored_files&quot;: [&quot;data/secretary.db&quot;],
+  &quot;manifest&quot;: {...}
 }
 </code></pre>
 <h2 id="rbac">RBAC</h2>
 <div class="tw"><table>
 <thead>
 <tr>
-<th>Рөл</th>
-<th>FAQ экспорты</th>
-<th>Full экспорты</th>
-<th>Импорт</th>
+<th>Құқық (<code>system</code>)</th>
+<th>Не рұқсат етілген</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Admin</strong></td>
-<td>✅ Барлық FAQ</td>
-<td>✅ Бүкіл жүйе</td>
-<td>✅ Кез келген деректер</td>
+<td><strong>view</strong></td>
+<td>system-info, тізім, ақпарат, архивті жүктеп алу</td>
 </tr>
 <tr>
-<td><strong>User/Web</strong></td>
-<td>✅ Өз FAQ-тары</td>
-<td>❌ Тыйым салынған</td>
-<td>✅ Өз FAQ-тары</td>
+<td><strong>edit</strong></td>
+<td>+ архивті тексеру</td>
 </tr>
 <tr>
-<td><strong>Guest</strong></td>
-<td>❌ Тыйым салынған</td>
-<td>❌ Тыйым салынған</td>
-<td>❌ Тыйым салынған</td>
+<td><strong>manage</strong></td>
+<td>+ жасау, қалпына келтіру, жою</td>
 </tr>
 </tbody>
 </table></div>
+<p>Жылдам JSON экспорт/импорт FAQ және TTS модульдерінің құқықтарын пайдаланады.</p>
 <h2 id="пайдалану">Пайдалану</h2>
 <h3 id="сақтық-көшірме-жасау">Сақтық көшірме жасау</h3>
 <p><strong>Апта сайынғы бэкап:</strong></p>
-<pre><code class="language-bash"># Толық конфигурацияны жүктеп алу
-curl -H &quot;Authorization: Bearer $TOKEN&quot; \
-  https://api.example.com/admin/backup/export/full \
-  -o backup_$(date +%Y%m%d).json
+<pre><code class="language-bash"># Архив жасау
+curl -X POST -H &quot;Authorization: Bearer $TOKEN&quot; -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;description&quot;: &quot;weekly&quot;}' \
+  https://api.example.com/admin/backup/create
 
-# Git-ке сақтау
-git add backups/
-git commit -m &quot;Backup $(date +%Y-%m-%d)&quot;
-git push
+# Оны жүктеп алу
+curl -H &quot;Authorization: Bearer $TOKEN&quot; \
+  https://api.example.com/admin/backup/backup_20260211_120000.zip/download \
+  -o backup_$(date +%Y%m%d).zip
 </code></pre>
 <h3 id="dev--prod-көшіру">dev → prod көшіру</h3>
-<pre><code class="language-bash"># 1. dev-серверден экспорттау
-curl -H &quot;Authorization: Bearer $DEV_TOKEN&quot; \
-  https://dev.example.com/admin/backup/export/full \
-  -o dev_config.json
+<pre><code class="language-bash"># 1. dev-серверде архив жасап, жүктеп алу (жоғарыны қараңыз)
 
-# 2. Sensitive деректерді өңдеу (API keys, tokens)
-vim dev_config.json
+# 2. Архивті prod-тағы backups/ каталогына салу
 
-# 3. prod-қа импорттау
-curl -H &quot;Authorization: Bearer $PROD_TOKEN&quot; \
-  -F &quot;file=@dev_config.json&quot; \
-  https://prod.example.com/admin/backup/import
+# 3. prod-та қалпына келтіру
+curl -X POST -H &quot;Authorization: Bearer $PROD_TOKEN&quot; -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;filename&quot;: &quot;backup_20260211_120000.zip&quot;}' \
+  https://prod.example.com/admin/backup/restore
 </code></pre>
 <h3 id="ақаудан-кейін-қалпына-келтіру">Ақаудан кейін қалпына келтіру</h3>
-<pre><code class="language-bash"># Соңғы бэкапты импорттау
-curl -H &quot;Authorization: Bearer $TOKEN&quot; \
-  -F &quot;file=@backup_latest.json&quot; \
-  https://api.example.com/admin/backup/import
+<pre><code class="language-bash"># Соңғы архивті қалпына келтіру
+curl -X POST -H &quot;Authorization: Bearer $TOKEN&quot; -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;filename&quot;: &quot;backup_latest.zip&quot;, &quot;restore_database&quot;: true}' \
+  https://api.example.com/admin/backup/restore
 </code></pre>
 <h2 id="қауіпсіздік">Қауіпсіздік</h2>
 <div class="tw"><table>
@@ -777,50 +723,45 @@ curl -H &quot;Authorization: Bearer $TOKEN&quot; \
 </thead>
 <tbody>
 <tr>
-<td><strong>Sensitive жасыру</strong></td>
-<td>API keys мен токендер <code>***MASKED***</code> ретінде экспортталады</td>
+<td><strong>Архивтегі құпиялар</strong></td>
+<td>Архивте бүкіл дерекқор бар, API-кілттер мен токендерді қоса — оны құпия ретінде сақтаңыз</td>
 </tr>
 <tr>
 <td><strong>RBAC тексеруі</strong></td>
-<td>Full Config экспорты/импорты тек Admin үшін</td>
+<td>Жасау, қалпына келтіру және жою — тек <code>system: manage</code></td>
 </tr>
 <tr>
-<td><strong>Rollback</strong></td>
-<td>Қате болғанда импорт кері қайтарылады</td>
+<td><strong>Тұтастықты тексеру</strong></td>
+<td>Қалпына келтірер алдында әр файлдың MD5-і салыстырылады</td>
 </tr>
 <tr>
-<td><strong>Аудит логы</strong></td>
-<td>Барлық импорттар <code>user_id</code> және timestamp-пен логқа жазылады</td>
+<td><strong>Сақтандыру көшірмесі</strong></td>
+<td>Қалпына келтірер алдында ағымдағы база <code>*.db.bak</code> ретінде сақталады</td>
 </tr>
 </tbody>
 </table></div>
 <h2 id="шектеулер">Шектеулер</h2>
 <ul>
-<li><strong>Экспортталмайды:</strong></li>
-<li>Чат-сессиялар (<code>ChatSession</code>)</li>
-<li>GSM қоңыраулар логтары (<code>GSMCallLog</code>, <code>GSMSMSLog</code>)</li>
-<li>Төлемдер тарихы (<code>Payment</code>)</li>
-<li>Wiki RAG индексі (автоматты түрде қайта индекстеледі)</li>
+<li><strong>Серверлік бэкапқа кірмейді:</strong></li>
+<li>Wiki беттері және білім базасының индекстері</li>
+<li>Модельдер (LLM, TTS, STT)</li>
 <li>
-<p>Пайдаланушылар (<code>User</code>) — тек <code>scripts/manage_users.py</code> арқылы</p>
+<p><code>.env</code> файлы</p>
 </li>
 <li>
-<p><strong>Импорт файлының ең үлкен көлемі:</strong> 50MB</p>
+<p><strong>Дауыс сэмплдері</strong> — тек әдепкі дауыс каталогтары (<code>Анна/</code>, <code>Марина/</code>)</p>
 </li>
 <li>
-<p><strong>Нұсқа пішімі:</strong> Жүйе нұсқалардың үйлесімділігін тексереді; ескі пішімдерді импорттау миграцияны талап етуі мүмкін</p>
+<p><strong>Қалпына келтіру</strong> бүкіл базаны ауыстырады (біріктіру емес)</p>
 </li>
 </ul>
 <h2 id="жиі-кездесетін-мәселелер">Жиі кездесетін мәселелер</h2>
-<h3 id="импорт-bot_token-ді-жаңартпайды">Импорт bot_token-ді жаңартпайды</h3>
-<p><strong>Себебі:</strong> Токен жасырылған (<code>"***MASKED***"</code>)</p>
-<p><strong>Шешімі:</strong> Импорт алдында JSON-ды өңдеп, нақты токенді көрсетіңіз</p>
-<h3 id="invalid-json-format-қатесі">"Invalid JSON format" қатесі</h3>
-<p><strong>Себебі:</strong> Файл бүлінген немесе пішімі дұрыс емес</p>
-<p><strong>Шешімі:</strong> JSON жарамдылығын <code>jq</code> немесе JSON-валидатор арқылы тексеріңіз</p>
-<h3 id="импорт-үзілді-жүйе-үйлесімсіз-күйде">Импорт үзілді, жүйе үйлесімсіз күйде</h3>
-<p><strong>Себебі:</strong> Rollback іске аспады (баг)</p>
-<p><strong>Шешімі:</strong> Алдыңғы бэкаптан қалпына келтіріңіз немесе ДҚ-ны миграциялар арқылы қайта құрыңыз</p>
+<h3 id="қалпына-келтіру-қабылданбады-backup-validation-failed">Қалпына келтіру қабылданбады: "Backup validation failed"</h3>
+<p><strong>Себебі:</strong> Архив бүлінген немесе файл манифесттегі бақылау сомасымен сәйкес келмейді</p>
+<p><strong>Шешімі:</strong> Архивті қайта жүктеп алыңыз немесе басқа бэкапты пайдаланыңыз</p>
+<h3 id="invalid-export-file-format-қатесі">"Invalid export file format" қатесі</h3>
+<p><strong>Себебі:</strong> Жылдам импортқа арналған JSON файлы бүлінген немесе Settings → export бөлімінен алынбаған</p>
+<p><strong>Шешімі:</strong> JSON жарамдылығын <code>jq</code> арқылы және <code>version</code>, <code>type</code>, <code>data</code> өрістерінің бар-жоғын тексеріңіз</p>
 <hr />
 <p>← <a href="/kk/docs/settings/">Баптаулар</a> | <a href="/kk/docs/">Шолу</a> →</p></div><nav class="pn" aria-label="Көрші беттер"><a href="/kk/docs/settings/"><small>← Артқа</small>Баптаулар</a><a class="nx" href="/kk/docs/wiki-rag/"><small>Әрі қарай →</small>Білім базасы (RAG)</a></nav><aside class="dcta">
   <h2>Секретарь24-ті қолданып көріңіз</h2>

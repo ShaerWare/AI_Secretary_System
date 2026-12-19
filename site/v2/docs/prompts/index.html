@@ -26,7 +26,7 @@
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:locale:alternate" content="kk_KZ">
 <meta property="article:published_time" content="2026-02-12">
-<meta property="article:modified_time" content="2026-03-03">
+<meta property="article:modified_time" content="2026-12-19">
 <meta property="article:section" content="ИИ и модели">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Системные промпты — документация Секретарь24">
@@ -46,7 +46,7 @@
    "url": "https://ai-sekretar24.ru/docs/prompts/",
    "mainEntityOfPage": "https://ai-sekretar24.ru/docs/prompts/",
    "datePublished": "2026-02-12",
-   "dateModified": "2026-03-03",
+   "dateModified": "2026-12-19",
    "image": "https://ai-sekretar24.ru/img/docs/personas.webp",
    "author": {
     "@id": "https://ai-sekretar24.ru/#org"
@@ -443,28 +443,33 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
   <a href="/docs/" aria-current="page">Документация</a>
   <div class="cta"><a class="btn" href="/admin/#/login">Войти</a><a class="btn p" href="/admin/#/demo">Демо админки</a></div>
 </div></nav>
-<main class="docs" lang="ru"><nav class="side" aria-label="Разделы документации"><details><summary>Разделы документации</summary><div><b>Главная</b><a href="/docs/">Обзор</a><a href="/docs/architecture/">Архитектура системы</a><a href="/docs/landing-site/">Лендинг: устройство и сборка</a><b>Мониторинг</b><a href="/docs/dashboard/">Главная панель</a><a href="/docs/monitoring/">Мониторинг сервера</a><a href="/docs/services/">Сервисы системы</a><a href="/docs/audit/">Журнал аудита</a><a href="/docs/usage/">Статистика и лимиты</a><b>ИИ и модели</b><a href="/docs/llm/">Языковые модели</a><a href="/docs/tts/">Синтез речи и голоса</a><a href="/docs/models/">Локальные модели</a><a href="/docs/finetune/">Дообучение моделей (LoRA)</a><a href="/docs/personas/">Персоны ассистента</a><a href="/docs/prompts/" aria-current="page">Системные промпты</a><b>Каналы</b><a href="/docs/chat/">Чаты с ассистентами</a><a href="/docs/chat-sharing/">Совместный доступ к чатам</a><a href="/docs/telegram/">Telegram-боты</a><a href="/docs/workroom/">Рабочее пространство в Telegram</a><a href="/docs/whatsapp/">WhatsApp-боты</a><a href="/docs/widget/">Чат-виджет для сайта</a><a href="/docs/mobile-app/">Мобильное приложение</a><a href="/docs/gsm/">GSM-телефония</a><b>Бизнес</b><a href="/docs/kp/">КП — коммерческие предложения из переписки</a><a href="/docs/faq/">Быстрые ответы (FAQ)</a><a href="/docs/sales/">Воронка продаж в Telegram</a><a href="/docs/crm/">CRM и amoCRM</a><a href="/docs/woocommerce/">Интеграция с WooCommerce</a><a href="/docs/product-search/">Единый поиск товара</a><a href="/docs/payments/">Приём платежей в ботах</a><a href="/docs/kanban/">Канбан-доска задач</a><b>Система</b><a href="/docs/users/">Пользователи и приглашения</a><a href="/docs/settings/">Настройки</a><a href="/docs/backup/">Резервное копирование и перенос настроек</a><a href="/docs/wiki-rag/">База знаний (RAG)</a><a href="/docs/deployment-profiles/">Профили развёртывания</a><a href="/docs/internet-access/">Доступ из интернета (секретарь на своём компьютере)</a><b>Интеграции</b><a href="/docs/cloud-llm-providers/">Облачные языковые модели</a><a href="/docs/claude-code/">Claude Code в админке</a><a href="/docs/vector-search/">Векторный поиск</a><a href="/docs/vless-proxy/">Прокси VLESS для Gemini</a><b>Безопасность</b><a href="/docs/registration/">Регистрация и восстановление доступа</a><a href="/docs/data-privacy/">Конфиденциальность данных</a><a href="/docs/rbac/">Роли и права доступа</a><b>Справка</b><a href="/docs/installation/">Установка Секретарь24</a><a href="/docs/cloud-ai-training/">Облачный ИИ: датасет и обучение</a><a href="/docs/response-pipeline/">Как ассистент формирует ответ</a><a href="/docs/api-reference/">Справочник API</a><a href="/docs/troubleshooting/">Решение проблем</a><b>Ещё</b><a href="/docs/agentic-rag/">Агентный поиск по базе знаний</a><a href="/docs/database/">База данных</a><a href="/docs/tasks/">Задачи: канбан и диаграмма Ганта</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/">Секретарь24</a> › <a href="/docs/">Документация</a> › <span>Системные промпты</span></div><h1>Системные промпты</h1><p class="upd">Обновлено 03.03.2026</p><div class="prose"><p>Полная карта системных промптов: где хранятся, как приоритизируются, где редактировать.</p>
+<main class="docs" lang="ru"><nav class="side" aria-label="Разделы документации"><details><summary>Разделы документации</summary><div><b>Главная</b><a href="/docs/">Обзор</a><a href="/docs/architecture/">Архитектура системы</a><a href="/docs/landing-site/">Лендинг: устройство и сборка</a><b>Мониторинг</b><a href="/docs/dashboard/">Главная панель</a><a href="/docs/monitoring/">Мониторинг сервера</a><a href="/docs/services/">Сервисы системы</a><a href="/docs/audit/">Журнал аудита</a><a href="/docs/usage/">Статистика и лимиты</a><b>ИИ и модели</b><a href="/docs/llm/">Языковые модели</a><a href="/docs/tts/">Синтез речи и голоса</a><a href="/docs/models/">Локальные модели</a><a href="/docs/finetune/">Дообучение моделей (LoRA)</a><a href="/docs/personas/">Персоны ассистента</a><a href="/docs/prompts/" aria-current="page">Системные промпты</a><b>Каналы</b><a href="/docs/chat/">Чаты с ассистентами</a><a href="/docs/chat-sharing/">Совместный доступ к чатам</a><a href="/docs/telegram/">Telegram-боты</a><a href="/docs/workroom/">Рабочее пространство в Telegram</a><a href="/docs/whatsapp/">WhatsApp-боты</a><a href="/docs/widget/">Чат-виджет для сайта</a><a href="/docs/mobile-app/">Мобильное приложение</a><a href="/docs/gsm/">GSM-телефония</a><b>Бизнес</b><a href="/docs/kp/">КП — коммерческие предложения из переписки</a><a href="/docs/faq/">Быстрые ответы (FAQ)</a><a href="/docs/sales/">Воронка продаж в Telegram</a><a href="/docs/crm/">CRM и amoCRM</a><a href="/docs/woocommerce/">Интеграция с WooCommerce</a><a href="/docs/product-search/">Единый поиск товара</a><a href="/docs/payments/">Приём платежей в ботах</a><a href="/docs/kanban/">Канбан-доска задач</a><a href="/docs/tasks/">Задачи: канбан и диаграмма Ганта</a><b>Система</b><a href="/docs/users/">Пользователи и приглашения</a><a href="/docs/settings/">Настройки</a><a href="/docs/backup/">Резервное копирование и перенос настроек</a><a href="/docs/wiki-rag/">База знаний (RAG)</a><a href="/docs/agentic-rag/">Агентный поиск по базе знаний</a><a href="/docs/deployment-profiles/">Профили развёртывания</a><a href="/docs/internet-access/">Доступ из интернета (секретарь на своём компьютере)</a><b>Интеграции</b><a href="/docs/cloud-llm-providers/">Облачные языковые модели</a><a href="/docs/claude-code/">Claude Code в админке</a><a href="/docs/vector-search/">Векторный поиск</a><a href="/docs/vless-proxy/">Прокси VLESS для Gemini</a><b>Безопасность</b><a href="/docs/registration/">Регистрация и восстановление доступа</a><a href="/docs/data-privacy/">Конфиденциальность данных</a><a href="/docs/rbac/">Роли и права доступа</a><b>Справка</b><a href="/docs/installation/">Установка Секретарь24</a><a href="/docs/cloud-ai-training/">Облачный ИИ: датасет и обучение</a><a href="/docs/response-pipeline/">Как ассистент формирует ответ</a><a href="/docs/api-reference/">Справочник API</a><a href="/docs/database/">База данных</a><a href="/docs/troubleshooting/">Решение проблем</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/">Секретарь24</a> › <a href="/docs/">Документация</a> › <span>Системные промпты</span></div><h1>Системные промпты</h1><p class="upd">Обновлено 19.12.2026</p><div class="prose"><p>Полная карта системных промптов: где хранятся, как приоритизируются, где редактировать.</p>
 <figure class="shot"><a href="/img/docs/personas.webp" target="_blank" rel="noopener"><img src="/img/docs/personas.webp" alt="Персоны — системные промпты и параметры генерации" width="1440" height="900" loading="lazy" decoding="async"></a><figcaption>Персоны — системные промпты и параметры генерации</figcaption></figure>
 
 <h2 id="общая-схема">Общая схема</h2>
 <p>При каждом запросе к LLM финальный system prompt собирается из нескольких уровней:</p>
-<pre><code>1. Кастомный промпт виджета/бота/сессии      ← если задан, используется он
+<pre><code>1. Явный оверрайд из запроса / кастомный промпт виджета/бота/сессии  ← если задан, используется он
         ↓ (если пустой)
-2. Промпт персоны (Анна/Марина)               ← из БД (таблица llm_presets)
+2. Промпт привязанной персоны                 ← из БД (таблица llm_presets), см. [Персоны ассистента](/docs/personas/)
         ↓ (если пустой)
-3. Промпт из SECRETARY_PERSONAS                ← захардкожен в Python
+3. prompts/platform-agent.md                   ← не для клиентских каналов (виджет/Telegram/WhatsApp)
+                                                 и не для «чистых» ассистентов пользователя
         ↓ (если пустой)
-4. _DEFAULT_RAG_PROMPT                         ← код-fallback
+4. Промпт LLM-сервиса                          ← активная персона сервиса (SECRETARY_PERSONAS)
+        ↓ (если пустой)
+5. _DEFAULT_RAG_PROMPT                         ← код-fallback
         ↓
-5. + Wiki RAG контекст                         ← добавляется если найден
+6. + Wiki RAG контекст                         ← one-shot; в агентном режиме — через инструмент knowledge_search
         ↓
-6. + _NO_TOOLS_SUFFIX                          ← ВСЕГДА через _finalize_prompt()
+7. + файлы контекста сессии, результаты веб-поиска
+        ↓
+8. + суффикс через _finalize_prompt()          ← _NO_TOOLS_SUFFIX, если инструментов нет
         ↓
 Итоговый system prompt → LLM
 </code></pre>
-<p>Код сборки: <code>app/routers/chat.py</code> — функция <code>_finalize_prompt()</code> применяется ко всем 4 эндпоинтам чата.</p>
+<p>Код сборки: <code>modules/chat/facade.py</code> — функции <code>_build_prompt()</code> и <code>_finalize_prompt()</code>, общие для всех эндпоинтов чата.</p>
 <h3 id="защита-от-tool-call-галлюцинаций">Защита от tool-call галлюцинаций</h3>
-<p><code>_finalize_prompt()</code> автоматически добавляет <code>_NO_TOOLS_SUFFIX</code> к каждому промпту:</p>
+<p><code>_finalize_prompt()</code> добавляет <code>_NO_TOOLS_SUFFIX</code> к промпту, если модели не переданы инструменты (агентный RAG или веб-поиск — тогда вместо него добавляется описание инструментов, см. <a href="/docs/agentic-rag/">Агентный поиск по базе знаний</a>):</p>
 <pre><code>ВАЖНО: Ты — чат-бот без доступа к инструментам, файлам и командам.
 НИКОГДА не генерируй вызовы функций, tool_use, function_calls,
 filesystem, code execution или любые блоки вида `command { ... }`.
@@ -486,17 +491,17 @@ filesystem, code execution или любые блоки вида `command { ... 
 <tbody>
 <tr>
 <td><strong>БД</strong> (таблица <code>llm_presets</code>)</td>
-<td><code>db/models.py</code> → <code>LLMPreset</code></td>
+<td><code>modules/llm/models.py</code> → <code>LLMPreset</code></td>
 <td>Первый (основной)</td>
 </tr>
 <tr>
 <td><strong>Python-код</strong> (fallback)</td>
-<td><code>vllm_llm_service.py:160-210</code> → <code>SECRETARY_PERSONAS</code></td>
+<td><code>vllm_llm_service.py</code> → <code>SECRETARY_PERSONAS</code></td>
 <td>Второй (если в БД пусто)</td>
 </tr>
 <tr>
 <td><strong>Python-код</strong> (seed)</td>
-<td><code>db/models.py:1110-1169</code> → <code>DEFAULT_LLM_PRESETS</code></td>
+<td><code>modules/llm/models.py</code> → <code>DEFAULT_LLM_PRESETS</code></td>
 <td>Начальные данные при миграции</td>
 </tr>
 </tbody>
@@ -528,7 +533,7 @@ filesystem, code execution или любые блоки вида `command { ... 
 </tbody>
 </table></div>
 <h3 id="где-редактировать-в-админке">Где редактировать в админке</h3>
-<p><strong>Админ-панель → LLM → Персоны (Personas)</strong></p>
+<p><strong>Админ-панель → LLM → Персоны секретарей</strong></p>
 <ol>
 <li>Выберите персону (Анна или Марина)</li>
 <li>Отредактируйте <strong>System Prompt</strong></li>
@@ -564,7 +569,7 @@ POST /admin/llm/prompt/{persona}/reset  # Сбросить к дефолтном
 </code></pre>
 <hr />
 <h2 id="2-промпты-каналов-per-instance">2. Промпты каналов (per-instance)</h2>
-<p>Каждый виджет, Telegram-бот и WhatsApp-бот может иметь <strong>свой system prompt</strong>, который перекрывает промпт персоны.</p>
+<p>Каждый виджет, Telegram-бот, WhatsApp-бот и ассистент мобильного приложения может иметь <strong>свой system prompt</strong>, который перекрывает промпт персоны.</p>
 <h3 id="где-хранятся_1">Где хранятся</h3>
 <div class="tw"><table>
 <thead>
@@ -588,6 +593,11 @@ POST /admin/llm/prompt/{persona}/reset  # Сбросить к дефолтном
 <tr>
 <td>WhatsApp бот</td>
 <td><code>whatsapp_instances</code></td>
+<td><code>system_prompt</code></td>
+</tr>
+<tr>
+<td>Мобильный ассистент</td>
+<td><code>mobile_app_instances</code></td>
 <td><code>system_prompt</code></td>
 </tr>
 <tr>
@@ -620,17 +630,21 @@ POST /admin/llm/prompt/{persona}/reset  # Сбросить к дефолтном
 </tr>
 <tr>
 <td><strong>Чат-сессия</strong></td>
-<td>Chat → открыть сессию → кнопка Settings2 (⚙) → выдвижная панель → Session Prompt. Можно прикрепить .txt/.md файлы</td>
+<td>Ассистенты → открыть сессию → кнопка Settings2 (⚙) → выдвижная панель → вкладка «Промпт сессии». Файлы .txt/.md прикрепляются во вкладке «Файлы контекста»</td>
 </tr>
 </tbody>
 </table></div>
 <h3 id="логика-приоритетов-в-коде">Логика приоритетов в коде</h3>
-<pre><code class="language-python"># app/routers/chat.py:309-311
-custom_prompt = widget.get(&quot;system_prompt&quot;)    # ← промпт виджета/бота
-
-default_prompt = custom_prompt                  # ← используем если есть
-if not default_prompt:
-    default_prompt = active_llm.get_system_prompt()  # ← иначе промпт персоны
+<pre><code class="language-python"># modules/chat/facade.py: _build_prompt()
+prompt = explicit or session.get(&quot;system_prompt&quot;)   # ← промпт виджета/бота/сессии
+if not prompt and persona:
+    prompt = persona.system_prompt                  # ← иначе промпт персоны
+if not prompt and _is_blank_assistant(session):
+    return None                                     # ← «чистый» ассистент: без промпта
+if not prompt and session.get(&quot;source&quot;) not in _CLIENT_CHANNELS:
+    prompt = _load_platform_agent_prompt()          # ← platform-agent.md
+if not prompt and hasattr(llm, &quot;get_system_prompt&quot;):
+    prompt = llm.get_system_prompt()                # ← промпт LLM-сервиса
 </code></pre>
 <p>Если поле <code>system_prompt</code> у виджета/бота <strong>пустое</strong> — используется промпт персоны. Если <strong>заполнено</strong> — персона игнорируется.</p>
 <h3 id="пример-кастомного-промпта-для-виджета">Пример кастомного промпта для виджета</h3>
@@ -640,14 +654,14 @@ if not default_prompt:
 </code></pre>
 <hr />
 <h2 id="3-wiki-rag-контекст-автоматический">3. Wiki RAG контекст (автоматический)</h2>
-<p>Добавляется <strong>в конец</strong> любого system prompt автоматически. Не требует настройки.</p>
+<p>Добавляется <strong>в конец</strong> system prompt автоматически, если у чата/канала выбраны коллекции (<code>rag_mode</code> не <code>none</code>). Если модель поддерживает инструменты, вместо этого она сама ищет через <code>knowledge_search</code> — см. <a href="/docs/agentic-rag/">Агентный поиск по базе знаний</a>.</p>
 <h3 id="как-работает">Как работает</h3>
-<pre><code class="language-python"># app/routers/chat.py:314-318
-wiki_rag = container.wiki_rag_service
-if wiki_rag and default_prompt and msg_request.content:
-    wiki_context = wiki_rag.retrieve(msg_request.content, top_k=3)
-    if wiki_context:
-        default_prompt = f&quot;{default_prompt}\n\n{wiki_context}&quot;
+<pre><code class="language-python"># modules/chat/facade.py: _inject_rag_context()
+wiki_context = wiki_rag.retrieve_multi(user_content, collection_ids, top_k=7, max_chars=4000)
+base = base_prompt or _DEFAULT_RAG_PROMPT
+if wiki_context:
+    return f&quot;{base}{rag_instruction}\n{wiki_context}&quot;   # «КОНТЕКСТ ИЗ БАЗЫ ЗНАНИЙ…»
+return f&quot;{base}{no_context_instruction}&quot;               # «не найдено… НЕ выдумывай»
 </code></pre>
 <h3 id="формат-инжектируемого-контекста">Формат инжектируемого контекста</h3>
 <pre><code>[Документация по теме:]
@@ -675,11 +689,11 @@ if wiki_rag and default_prompt and msg_request.content:
 <tbody>
 <tr>
 <td><strong>БД</strong> (таблица <code>bot_agent_prompts</code>)</td>
-<td><code>db/models.py</code> → <code>BotAgentPrompt</code></td>
+<td><code>modules/channels/telegram/models.py</code> → <code>BotAgentPrompt</code></td>
 </tr>
 <tr>
 <td><strong>Python-код</strong> (seed)</td>
-<td><code>db/models.py:2139-2341</code> → <code>DEFAULT_AGENT_PROMPTS</code></td>
+<td><code>modules/channels/telegram/models.py</code> → <code>DEFAULT_AGENT_PROMPTS</code></td>
 </tr>
 </tbody>
 </table></div>
@@ -768,7 +782,7 @@ if wiki_rag and default_prompt and msg_request.content:
 <h3 id="привязка-к-сегментам">Привязка к сегментам</h3>
 <p>Таблица <code>bot_segments</code> содержит правила маршрутизации: по ответам квиза определяется сегмент (<code>diy</code>, <code>basic</code>, <code>custom</code>), и каждому сегменту назначается <code>agent_prompt_key</code> — ссылка на промпт из таблицы <code>bot_agent_prompts</code>.</p>
 <h3 id="где-редактировать-в-админке_2">Где редактировать в админке</h3>
-<p><strong>Админ-панель → Telegram → выбрать бот → вкладка Sales → Agent Prompts</strong></p>
+<p><strong>Админ-панель → Telegram → выбрать бот → вкладка «Воронка» → «Промты агента»</strong></p>
 <p>Для каждого промпта можно изменить:</p>
 <ul>
 <li>Текст system prompt</li>
@@ -776,16 +790,16 @@ if wiki_rag and default_prompt and msg_request.content:
 <li>Max tokens</li>
 </ul>
 <h3 id="api_1">API</h3>
-<pre><code>GET    /admin/bots/{bot_id}/sales/prompts              # Список промптов бота
-POST   /admin/bots/{bot_id}/sales/prompts              # Создать промпт
-PUT    /admin/bots/{bot_id}/sales/prompts/{prompt_id}  # Обновить
-DELETE /admin/bots/{bot_id}/sales/prompts/{prompt_id}  # Удалить
+<pre><code>GET    /admin/telegram/instances/{instance_id}/prompts              # Список промптов бота
+POST   /admin/telegram/instances/{instance_id}/prompts              # Создать промпт
+PUT    /admin/telegram/instances/{instance_id}/prompts/{prompt_id}  # Обновить
+DELETE /admin/telegram/instances/{instance_id}/prompts/{prompt_id}  # Удалить
 </code></pre>
 <hr />
 <h2 id="5-промпты-action-buttons-telegram">5. Промпты Action Buttons (Telegram)</h2>
 <p>Каждая кнопка reply-клавиатуры Telegram-бота может иметь свой system prompt.</p>
 <h3 id="где-хранятся_3">Где хранятся</h3>
-<p>Конфигурация <code>action_buttons</code> хранится в JSON-поле настроек бота (<code>BotInstance.config</code>). Дефолтные кнопки: <code>db/models.py:916-1045</code> → <code>DEFAULT_ACTION_BUTTONS</code>.</p>
+<p>Конфигурация <code>action_buttons</code> хранится в JSON-поле настроек бота (<code>BotInstance.config</code>). Дефолтные кнопки: <code>modules/channels/telegram/models.py</code> → <code>DEFAULT_ACTION_BUTTONS</code>.</p>
 <h3 id="кнопки-со-своими-промптами">Кнопки со своими промптами</h3>
 <div class="tw"><table>
 <thead>
@@ -800,14 +814,14 @@ DELETE /admin/bots/{bot_id}/sales/prompts/{prompt_id}  # Удалить
 <td>AI-ассистент проекта, отвечает на вопросы об установке, настройке, функционале</td>
 </tr>
 <tr>
-<td><strong>📋 Составить ТЗ</strong></td>
+<td><strong>📋 Рассчитать заказ</strong></td>
 <td>Специалист по составлению технических заданий</td>
 </tr>
 </tbody>
 </table></div>
-<p>Остальные кнопки (📦 Установить, 💳 Оплата, 🛠 Техподдержка, 📚 Wiki, 🤝 Партнёрство) имеют <code>system_prompt: null</code> — используют промпт по умолчанию или выполняют действие без LLM.</p>
+<p>Остальные кнопки (📦 Установить самостоятельно, 💳 Оплата, 🛠 Техподдержка, 📚 Wiki, 📰 Новости, 🚀 Старт) имеют <code>system_prompt: null</code> — используют промпт по умолчанию или выполняют действие без LLM.</p>
 <h3 id="где-редактировать-в-админке_3">Где редактировать в админке</h3>
-<p><strong>Админ-панель → Telegram → выбрать бот → вкладка Action Buttons</strong></p>
+<p><strong>Админ-панель → Telegram → выбрать бот → вкладка «Кнопки»</strong></p>
 <p>Для каждой кнопки можно задать:</p>
 <ul>
 <li>LLM Backend (отдельный от основного)</li>
@@ -819,7 +833,7 @@ DELETE /admin/bots/{bot_id}/sales/prompts/{prompt_id}  # Удалить
 <p>Облачные провайдеры могут иметь свой system prompt в расширенной конфигурации.</p>
 <h3 id="где-хранится">Где хранится</h3>
 <p>Поле <code>config</code> (JSON) таблицы <code>cloud_llm_providers</code> → ключ <code>system_prompt</code>.</p>
-<pre><code class="language-python"># cloud_llm_service.py:598
+<pre><code class="language-python"># cloud_llm_service.py (CloudLLMService.__init__)
 self.system_prompt = provider_config.get(&quot;system_prompt&quot;, &quot;&quot;)
 </code></pre>
 <h3 id="где-редактировать">Где редактировать</h3>
@@ -841,15 +855,17 @@ self.system_prompt = provider_config.get(&quot;system_prompt&quot;, &quot;&quot;
 │    → widget_instances.system_prompt              │
 │    → bot_instances.system_prompt                 │
 │    → whatsapp_instances.system_prompt            │
+│    → mobile_app_instances.system_prompt          │
 │    → chat_sessions.system_prompt                 │
 │                                                  │
-│ 2. Если пустой → промпт персоны                 │
+│ 2. Если пустой → промпт привязанной персоны      │
 │    → llm_presets.system_prompt (из БД)           │
-│    → SECRETARY_PERSONAS (fallback из кода)       │
+│ 3. Если пустой → platform-agent.md (не для       │
+│    клиентских каналов), затем промпт LLM-сервиса │
 │                                                  │
-│ 3. Wiki RAG → ВСЕГДА в конец                     │
-│    → wiki_rag.retrieve(сообщение, top_k=3)       │
-│    → &quot;\n\n[Документация по теме:]\n...&quot;          │
+│ 4. Wiki RAG → в конец (one-shot режим)           │
+│    → retrieve(сообщение, top_k=7, max_chars=4000)│
+│    → &quot;[Документация по теме:]\n...&quot;              │
 └──────────────────────────────────────────────────┘
 </code></pre>
 <h3 id="пример-итогового-промпта">Пример итогового промпта</h3>
@@ -870,7 +886,7 @@ URL: http://localhost:8002/admin/
 <hr />
 <h2 id="рекомендации">Рекомендации</h2>
 <ol>
-<li><strong>Начните с персоны</strong> — отредактируйте промпт Анны/Марины под свой бизнес (LLM → Персоны)</li>
+<li><strong>Начните с персоны</strong> — отредактируйте промпт Анны/Марины под свой бизнес (LLM → Персоны секретарей)</li>
 <li><strong>Для разных каналов</strong> — задайте кастомный промпт в настройках виджета/бота, если нужен другой стиль</li>
 <li><strong>Загрузите документацию</strong> — Wiki RAG автоматически дополнит любой промпт контекстом из ваших <code>.md</code> файлов</li>
 <li><strong>Тестируйте</strong> — используйте чат в админке или тест-виджет для проверки поведения</li>

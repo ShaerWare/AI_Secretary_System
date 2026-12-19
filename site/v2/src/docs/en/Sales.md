@@ -1,5 +1,5 @@
 <!--
-source: b2ab31e02f60
+source: 11b765271b52
 name: Telegram Sales Funnel
 title: Sales Funnel in a Telegram Bot: Quizzes and Segments — Sekretar24
 description: A sales funnel for Telegram bots: quizzes, user segments, a separate AI agent prompt per segment, follow-up messages and conversion analytics.
@@ -17,8 +17,8 @@ Managing the sales funnel for Telegram bots: quizzes, segmentation, agent prompt
 
 The sales funnel is built into **Telegram bots**. It is configured in two ways:
 
-1. **Main way**: the **Sales** tab in a specific bot's settings (Telegram → select a bot → Sales tab)
-2. **Overview panel**: a separate **Sales** page with overall analytics for all funnels
+1. **Main way**: the **Funnel** tab in a specific bot's settings (Telegram → select a bot → Funnel tab)
+2. **Overview panel**: a separate **Sales** page — an overview of the sections and a hint on where to configure them
 
 Each bot can have its own independent funnel with:
 - A **quiz** (questions with answer options)
@@ -29,29 +29,29 @@ Each bot can have its own independent funnel with:
 
 ## Standalone Sales page
 
-An overview panel with statistics for all funnels.
+An overview panel. Combined statistics for all funnels are not wired up on it yet (the counters show 0) — the data and settings live in the **Funnel** tab of a specific bot.
 
 ### Tabs
 
 | Tab | Description |
 |---------|----------|
-| **Funnel** | Overall funnel statistics across all bots |
-| **Segments** | View all segments |
-| **Quiz** | View all quiz questions |
-| **Testimonials** | Manage testimonials |
+| **Funnel** | Description of the funnel stages |
+| **Segments** | Description of segmentation |
+| **Quiz** | Description of quiz questions |
+| **Testimonials** | Description of testimonials |
 
 ### Funnel metrics
 
 | Metric | Description |
 |---------|----------|
-| **Total Leads** | Total number of leads |
-| **Converted Leads** | Converted leads (completed the funnel) |
-| **Conversion Rate** | Conversion percentage (converted / total * 100%) |
-| **Avg Response Time** | Average bot response time |
+| **Total leads** | Total number of leads |
+| **Converted** | Converted leads (completed the funnel) |
+| **Conversion** | Conversion percentage (converted / total * 100%) |
+| **Response time** | Average bot response time |
 
 ## Configuring the funnel in a bot
 
-The **main configuration** is done in **Telegram → [Bot] → Sales**.
+The **main configuration** is done in **Telegram → [Bot] → Funnel**. Sections of the tab: «Agent Prompts», «Quiz», «Segments», «Follow-ups», «Testimonials», «Hardware», «Funnel», «Subscribers», «GitHub». A/B tests and user profiles are available only through the API.
 
 ### Agent Prompts
 
@@ -64,7 +64,7 @@ System prompts for each funnel segment. Each prompt is a separate AI personality
 | **Description** | Prompt description |
 | **System Prompt** | System prompt text for the LLM |
 | **Temperature** | Generation temperature (0.0 - 1.0) |
-| **Max Tokens** | Maximum answer length |
+| **Max Tokens** | Maximum answer length (1024 by default) |
 | **Enabled** | Enabled/disabled |
 | **Order** | Display order |
 
@@ -92,6 +92,7 @@ Questions with answer options, shown in Telegram as inline buttons.
 | **Question Key** | Unique question key |
 | **Text** | Question text |
 | **Order** | Display order (1, 2, 3...) |
+| **Enabled** | Enabled/disabled |
 | **Options** | Array of answer options (see below) |
 
 #### Option structure
@@ -120,8 +121,10 @@ Rules for routing users into paths based on their quiz answers.
 | **Name** | Segment name |
 | **Path** | Segment path (see below) |
 | **Match Rules** | JSON rules for matching quiz answers |
-| **Agent Prompt** | Reference to a prompt_key from Agent Prompts |
+| **Priority** | Rule priority |
+| **Agent Prompt Key** | Reference to a prompt_key from Agent Prompts |
 | **Description** | Segment description |
+| **Enabled** | Enabled/disabled |
 
 #### Available paths
 
@@ -130,9 +133,6 @@ Rules for routing users into paths based on their quiz answers.
 | `diy` | DIY clients (want to build it themselves) |
 | `basic` | Basic product |
 | `custom` | Custom development |
-| `qualified` | Qualified lead |
-| `unqualified` | Unqualified lead |
-| `needs_analysis` | Needs analysis required |
 
 #### Segment example
 
@@ -145,7 +145,7 @@ Rules for routing users into paths based on their quiz answers.
     "budget_q1": "low",
     "experience_q2": "advanced"
   },
-  "agent_prompt": "diy_agent",
+  "agent_prompt_key": "diy_agent",
   "description": "Experienced users with a limited budget"
 }
 ```
@@ -156,22 +156,24 @@ Triggers that send automatic messages after a set time.
 
 | Field | Description |
 |------|----------|
-| **Rule Key** | Unique rule identifier |
 | **Name** | Rule name |
-| **Trigger** | Trigger: `segment_enter`, `payment`, `inactivity` |
+| **Trigger** | Trigger event; in the default rules: `clicked_github_no_return`, `viewed_price_no_action`, `inactive_7_days` |
 | **Delay Hours** | Delay before sending (hours) |
+| **Segment Filter** | Segment the rule applies to |
 | **Message Template** | Message template (supports variables: `{name}`, `{segment}`) |
-| **Max Sends** | Maximum number of sends |
+| **Buttons** | Buttons under the message |
+| **Max Sends** | Maximum number of sends (2 by default) |
 | **Enabled** | Enabled/disabled |
+| **Order** | Order |
 
 #### Rule example
 
 ```json
 {
-  "rule_key": "diy_followup_24h",
-  "name": "DIY Follow-up 24h",
-  "trigger": "segment_enter",
+  "name": "GitHub without return (24h)",
+  "trigger": "clicked_github_no_return",
   "delay_hours": 24,
+  "segment_filter": "diy",
   "message_template": "Hi, {name}! Need help with the setup?",
   "max_sends": 1,
   "enabled": true
@@ -187,18 +189,22 @@ Social proof to build trust.
 | **Author** | Testimonial author's name |
 | **Text** | Testimonial text |
 | **Rating** | Rating (1-5 stars) |
-| **Source** | Source (for example, "Telegram", "Email") |
 | **Enabled** | Enabled/disabled |
+| **Order** | Order |
 
 ### Hardware Specs
 
-For **TZ Generator** bots (generators of technical specifications) — hardware configuration for recommendations.
+For **TZ Generator** bots (generators of technical specifications) — a "GPU → recommendations" matrix (the «Hardware» section). Each entry is one graphics card.
 
 | Field | Description |
 |------|----------|
-| **GPU Models** | Array of supported GPUs |
-| **Min RAM GB** | Minimum RAM |
-| **Recommended CPU** | Recommended processor |
+| **GPU Name** | Graphics card model |
+| **GPU VRAM GB** | Video memory size |
+| **GPU Family** | GPU family |
+| **Recommended LLM / TTS / STT** | Recommended models (TTS defaults to `xtts`, STT to `whisper`) |
+| **Quality Stars** | Quality rating (stars) |
+| **Speed Note / Notes** | Speed note and remarks |
+| **Enabled / Order** | Enabled / order |
 
 ### A/B Tests
 
@@ -206,21 +212,17 @@ Testing variants of prompts, messages or flows.
 
 | Field | Description |
 |------|----------|
+| **Name** | Test name |
 | **Test Key** | Unique test key |
-| **Variant A** | Variant A (prompt/message) |
-| **Variant B** | Variant B (prompt/message) |
+| **Variants** | Variants (JSON) |
+| **Metric** | Target metric |
+| **Min Sample** | Minimum sample size (100 by default) |
 | **Active** | Whether the test is active |
-| **Stats** | Statistics (impressions, conversions) |
+| **Results** | Results |
 
 ### Subscribers
 
-Bot subscriber statistics.
-
-| Metric | Description |
-|---------|----------|
-| **Total Subscribers** | Total number of subscribers |
-| **Active Today** | Active today |
-| **New This Week** | New this week |
+Subscribers to the bot's project news: a list marked «Active» / «Unsubscribed», a count of active subscribers, and broadcasting — select subscribers (or «Select all»), enter the text and click «Send message».
 
 ### Funnel Analytics
 
@@ -231,13 +233,16 @@ Bot subscriber statistics.
 
 ### GitHub Config (GitHub integration)
 
-Setting up automatic submission of specifications to GitHub Issues.
+GitHub webhook settings: the bot comments on PRs and broadcasts to subscribers on repository events.
 
 | Field | Description |
 |------|----------|
-| **Repo URL** | GitHub repository URL |
-| **Token** | Personal Access Token |
-| **Auto Create Issue** | Automatically create an Issue when a specification is generated |
+| **Repo Owner / Repo Name** | GitHub repository |
+| **GitHub Token** | Personal Access Token |
+| **Webhook Secret** | Webhook secret |
+| **Comment Enabled / Comment Prompt** | PR comments and the prompt for them |
+| **Broadcast Enabled / Broadcast Prompt** | Subscriber broadcasts and the prompt for them |
+| **Events** | Events (`opened`, `merged` by default) |
 
 ### User Profiles
 
@@ -279,8 +284,8 @@ All funnel endpoints live under **`/admin/telegram/instances/{id}/...`**
 |-------|----------|----------|
 | GET | `.../prompts` | List all prompts |
 | POST | `.../prompts` | Create a prompt |
-| PUT | `.../prompts/{prompt_key}` | Update a prompt |
-| DELETE | `.../prompts/{prompt_key}` | Delete a prompt |
+| PUT | `.../prompts/{prompt_id}` | Update a prompt |
+| DELETE | `.../prompts/{prompt_id}` | Delete a prompt |
 
 ### Quiz
 
@@ -288,8 +293,8 @@ All funnel endpoints live under **`/admin/telegram/instances/{id}/...`**
 |-------|----------|----------|
 | GET | `.../quiz` | List questions |
 | POST | `.../quiz` | Create a question |
-| PUT | `.../quiz/{question_key}` | Update a question |
-| DELETE | `.../quiz/{question_key}` | Delete a question |
+| PUT | `.../quiz/{question_id}` | Update a question |
+| DELETE | `.../quiz/{question_id}` | Delete a question |
 
 ### Segments
 
@@ -297,8 +302,8 @@ All funnel endpoints live under **`/admin/telegram/instances/{id}/...`**
 |-------|----------|----------|
 | GET | `.../segments` | List segments |
 | POST | `.../segments` | Create a segment |
-| PUT | `.../segments/{segment_key}` | Update a segment |
-| DELETE | `.../segments/{segment_key}` | Delete a segment |
+| PUT | `.../segments/{segment_id}` | Update a segment |
+| DELETE | `.../segments/{segment_id}` | Delete a segment |
 
 ### Follow-ups
 
@@ -306,8 +311,9 @@ All funnel endpoints live under **`/admin/telegram/instances/{id}/...`**
 |-------|----------|----------|
 | GET | `.../followups` | List rules |
 | POST | `.../followups` | Create a rule |
-| PUT | `.../followups/{rule_key}` | Update a rule |
-| DELETE | `.../followups/{rule_key}` | Delete a rule |
+| PUT | `.../followups/{rule_id}` | Update a rule |
+| DELETE | `.../followups/{rule_id}` | Delete a rule |
+| GET | `.../followups/queue` | Follow-up send queue |
 
 ### Testimonials
 
@@ -322,8 +328,11 @@ All funnel endpoints live under **`/admin/telegram/instances/{id}/...`**
 
 | Method | Endpoint | Description |
 |-------|----------|----------|
-| GET | `.../hardware` | Get the hardware configuration |
-| PUT | `.../hardware` | Update the configuration |
+| GET | `.../hardware` | List entries |
+| POST | `.../hardware` | Add an entry |
+| PUT | `.../hardware/{spec_id}` | Update an entry |
+| DELETE | `.../hardware/{spec_id}` | Delete an entry |
+| GET | `.../hardware/audit?gpu=...` | Find recommendations by GPU name |
 
 ### A/B Tests
 
@@ -331,14 +340,16 @@ All funnel endpoints live under **`/admin/telegram/instances/{id}/...`**
 |-------|----------|----------|
 | GET | `.../abtests` | List tests |
 | POST | `.../abtests` | Create a test |
-| PUT | `.../abtests/{test_key}` | Update a test |
-| DELETE | `.../abtests/{test_key}` | Delete a test |
+| PUT | `.../abtests/{test_id}` | Update a test |
+| DELETE | `.../abtests/{test_id}` | Delete a test |
 
 ### Subscribers
 
 | Method | Endpoint | Description |
 |-------|----------|----------|
-| GET | `.../subscribers` | Subscriber statistics |
+| GET | `.../subscribers` | List subscribers |
+| GET | `.../subscribers/stats` | Number of active subscribers |
+| POST | `.../broadcast` | Broadcast to selected subscribers |
 
 ### Funnel Events
 
@@ -353,12 +364,15 @@ All funnel endpoints live under **`/admin/telegram/instances/{id}/...`**
 | Method | Endpoint | Description |
 |-------|----------|----------|
 | GET | `.../discovery` | Answers to discovery questions |
+| GET | `.../discovery/{user_id}` | A specific user's answers |
 
 ### User Profiles
 
 | Method | Endpoint | Description |
 |-------|----------|----------|
 | GET | `.../users` | User profiles in the funnel |
+| GET | `.../users/{user_id}` | User profile |
+| DELETE | `.../users/{user_id}` | Delete a profile |
 
 ### GitHub Config
 
@@ -369,8 +383,10 @@ All funnel endpoints live under **`/admin/telegram/instances/{id}/...`**
 
 ## RBAC
 
+Access is governed by the `sales` module permissions (see [[RBAC]]): reading — `sales:view`, changes — `sales:edit`.
+
 - **Admin** — full access to all funnels
-- **User/Web** — only their own bots (by `owner_id`)
+- **User/Web** — read and change
 - **Guest** — read only
 
 ---

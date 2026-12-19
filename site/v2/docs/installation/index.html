@@ -26,7 +26,7 @@
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:locale:alternate" content="kk_KZ">
 <meta property="article:published_time" content="2026-02-12">
-<meta property="article:modified_time" content="2026-12-17">
+<meta property="article:modified_time" content="2026-12-19">
 <meta property="article:section" content="Справка">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Установка ИИ-секретаря на свой сервер: Docker и вручную — Секретарь24">
@@ -46,7 +46,7 @@
    "url": "https://ai-sekretar24.ru/docs/installation/",
    "mainEntityOfPage": "https://ai-sekretar24.ru/docs/installation/",
    "datePublished": "2026-02-12",
-   "dateModified": "2026-12-17",
+   "dateModified": "2026-12-19",
    "image": "https://ai-sekretar24.ru/og-image.png",
    "author": {
     "@id": "https://ai-sekretar24.ru/#org"
@@ -443,7 +443,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
   <a href="/docs/" aria-current="page">Документация</a>
   <div class="cta"><a class="btn" href="/admin/#/login">Войти</a><a class="btn p" href="/admin/#/demo">Демо админки</a></div>
 </div></nav>
-<main class="docs" lang="ru"><nav class="side" aria-label="Разделы документации"><details><summary>Разделы документации</summary><div><b>Главная</b><a href="/docs/">Обзор</a><a href="/docs/architecture/">Архитектура системы</a><a href="/docs/landing-site/">Лендинг: устройство и сборка</a><b>Мониторинг</b><a href="/docs/dashboard/">Главная панель</a><a href="/docs/monitoring/">Мониторинг сервера</a><a href="/docs/services/">Сервисы системы</a><a href="/docs/audit/">Журнал аудита</a><a href="/docs/usage/">Статистика и лимиты</a><b>ИИ и модели</b><a href="/docs/llm/">Языковые модели</a><a href="/docs/tts/">Синтез речи и голоса</a><a href="/docs/models/">Локальные модели</a><a href="/docs/finetune/">Дообучение моделей (LoRA)</a><a href="/docs/personas/">Персоны ассистента</a><a href="/docs/prompts/">Системные промпты</a><b>Каналы</b><a href="/docs/chat/">Чаты с ассистентами</a><a href="/docs/chat-sharing/">Совместный доступ к чатам</a><a href="/docs/telegram/">Telegram-боты</a><a href="/docs/workroom/">Рабочее пространство в Telegram</a><a href="/docs/whatsapp/">WhatsApp-боты</a><a href="/docs/widget/">Чат-виджет для сайта</a><a href="/docs/mobile-app/">Мобильное приложение</a><a href="/docs/gsm/">GSM-телефония</a><b>Бизнес</b><a href="/docs/kp/">КП — коммерческие предложения из переписки</a><a href="/docs/faq/">Быстрые ответы (FAQ)</a><a href="/docs/sales/">Воронка продаж в Telegram</a><a href="/docs/crm/">CRM и amoCRM</a><a href="/docs/woocommerce/">Интеграция с WooCommerce</a><a href="/docs/product-search/">Единый поиск товара</a><a href="/docs/payments/">Приём платежей в ботах</a><a href="/docs/kanban/">Канбан-доска задач</a><b>Система</b><a href="/docs/users/">Пользователи и приглашения</a><a href="/docs/settings/">Настройки</a><a href="/docs/backup/">Резервное копирование и перенос настроек</a><a href="/docs/wiki-rag/">База знаний (RAG)</a><a href="/docs/deployment-profiles/">Профили развёртывания</a><a href="/docs/internet-access/">Доступ из интернета (секретарь на своём компьютере)</a><b>Интеграции</b><a href="/docs/cloud-llm-providers/">Облачные языковые модели</a><a href="/docs/claude-code/">Claude Code в админке</a><a href="/docs/vector-search/">Векторный поиск</a><a href="/docs/vless-proxy/">Прокси VLESS для Gemini</a><b>Безопасность</b><a href="/docs/registration/">Регистрация и восстановление доступа</a><a href="/docs/data-privacy/">Конфиденциальность данных</a><a href="/docs/rbac/">Роли и права доступа</a><b>Справка</b><a href="/docs/installation/" aria-current="page">Установка Секретарь24</a><a href="/docs/cloud-ai-training/">Облачный ИИ: датасет и обучение</a><a href="/docs/response-pipeline/">Как ассистент формирует ответ</a><a href="/docs/api-reference/">Справочник API</a><a href="/docs/troubleshooting/">Решение проблем</a><b>Ещё</b><a href="/docs/agentic-rag/">Агентный поиск по базе знаний</a><a href="/docs/database/">База данных</a><a href="/docs/tasks/">Задачи: канбан и диаграмма Ганта</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/">Секретарь24</a> › <a href="/docs/">Документация</a> › <span>Установка Секретарь24</span></div><h1>Установка Секретарь24</h1><p class="upd">Обновлено 17.12.2026</p><div class="prose"><p>Пошаговая инструкция по установке и запуску системы. Поддерживается два режима: <strong>Docker</strong> (рекомендуется) и <strong>локальная установка</strong>.</p>
+<main class="docs" lang="ru"><nav class="side" aria-label="Разделы документации"><details><summary>Разделы документации</summary><div><b>Главная</b><a href="/docs/">Обзор</a><a href="/docs/architecture/">Архитектура системы</a><a href="/docs/landing-site/">Лендинг: устройство и сборка</a><b>Мониторинг</b><a href="/docs/dashboard/">Главная панель</a><a href="/docs/monitoring/">Мониторинг сервера</a><a href="/docs/services/">Сервисы системы</a><a href="/docs/audit/">Журнал аудита</a><a href="/docs/usage/">Статистика и лимиты</a><b>ИИ и модели</b><a href="/docs/llm/">Языковые модели</a><a href="/docs/tts/">Синтез речи и голоса</a><a href="/docs/models/">Локальные модели</a><a href="/docs/finetune/">Дообучение моделей (LoRA)</a><a href="/docs/personas/">Персоны ассистента</a><a href="/docs/prompts/">Системные промпты</a><b>Каналы</b><a href="/docs/chat/">Чаты с ассистентами</a><a href="/docs/chat-sharing/">Совместный доступ к чатам</a><a href="/docs/telegram/">Telegram-боты</a><a href="/docs/workroom/">Рабочее пространство в Telegram</a><a href="/docs/whatsapp/">WhatsApp-боты</a><a href="/docs/widget/">Чат-виджет для сайта</a><a href="/docs/mobile-app/">Мобильное приложение</a><a href="/docs/gsm/">GSM-телефония</a><b>Бизнес</b><a href="/docs/kp/">КП — коммерческие предложения из переписки</a><a href="/docs/faq/">Быстрые ответы (FAQ)</a><a href="/docs/sales/">Воронка продаж в Telegram</a><a href="/docs/crm/">CRM и amoCRM</a><a href="/docs/woocommerce/">Интеграция с WooCommerce</a><a href="/docs/product-search/">Единый поиск товара</a><a href="/docs/payments/">Приём платежей в ботах</a><a href="/docs/kanban/">Канбан-доска задач</a><a href="/docs/tasks/">Задачи: канбан и диаграмма Ганта</a><b>Система</b><a href="/docs/users/">Пользователи и приглашения</a><a href="/docs/settings/">Настройки</a><a href="/docs/backup/">Резервное копирование и перенос настроек</a><a href="/docs/wiki-rag/">База знаний (RAG)</a><a href="/docs/agentic-rag/">Агентный поиск по базе знаний</a><a href="/docs/deployment-profiles/">Профили развёртывания</a><a href="/docs/internet-access/">Доступ из интернета (секретарь на своём компьютере)</a><b>Интеграции</b><a href="/docs/cloud-llm-providers/">Облачные языковые модели</a><a href="/docs/claude-code/">Claude Code в админке</a><a href="/docs/vector-search/">Векторный поиск</a><a href="/docs/vless-proxy/">Прокси VLESS для Gemini</a><b>Безопасность</b><a href="/docs/registration/">Регистрация и восстановление доступа</a><a href="/docs/data-privacy/">Конфиденциальность данных</a><a href="/docs/rbac/">Роли и права доступа</a><b>Справка</b><a href="/docs/installation/" aria-current="page">Установка Секретарь24</a><a href="/docs/cloud-ai-training/">Облачный ИИ: датасет и обучение</a><a href="/docs/response-pipeline/">Как ассистент формирует ответ</a><a href="/docs/api-reference/">Справочник API</a><a href="/docs/database/">База данных</a><a href="/docs/troubleshooting/">Решение проблем</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/">Секретарь24</a> › <a href="/docs/">Документация</a> › <span>Установка Секретарь24</span></div><h1>Установка Секретарь24</h1><p class="upd">Обновлено 19.12.2026</p><div class="prose"><p>Пошаговая инструкция по установке и запуску системы. Поддерживается два режима: <strong>Docker</strong> (рекомендуется) и <strong>локальная установка</strong>.</p>
 <h2 id="системные-требования">Системные требования</h2>
 <h3 id="минимальные-cpu-режим--облачные-llm">Минимальные (CPU режим — облачные LLM)</h3>
 <ul>
@@ -534,6 +534,9 @@ curl http://localhost:8002/health
 <li>Логин: <code>admin</code></li>
 <li>Пароль: <code>admin</code></li>
 </ul>
+<blockquote>
+<p>Пара <code>admin</code> / <code>admin</code> в админ-панели всегда открывает офлайн-демо с тестовыми данными, а не вашу систему. Перед первым входом задайте администратору другой пароль: <code>python scripts/manage_users.py set-password admin &lt;новый_пароль&gt;</code> (в Docker — <code>docker exec ai-secretary python scripts/manage_users.py set-password admin &lt;новый_пароль&gt;</code>).</p>
+</blockquote>
 <h2 id="способ-2-локальная-установка">Способ 2: Локальная установка</h2>
 <h3 id="предварительные-требования_1">Предварительные требования</h3>
 <pre><code class="language-bash"># Python 3.11+
@@ -623,25 +626,24 @@ python scripts/manage_users.py list
 <ol>
 <li>Создайте бота через <a href="https://t.me/BotFather" target="_blank" rel="noopener">@BotFather</a></li>
 <li>Скопируйте токен бота</li>
-<li>Админ-панель → Telegram → «Добавить инстанс»</li>
+<li>Админ-панель → Telegram → «Создать бота»</li>
 <li>Вставьте токен, настройте LLM backend и промпт</li>
 <li>Нажмите «Запустить»</li>
 </ol>
 <h3 id="4-настройка-веб-виджета">4. Настройка веб-виджета</h3>
 <ol>
-<li>Админ-панель → Widget → «Добавить инстанс»</li>
+<li>Админ-панель → Чат-виджет → «Создать виджет»</li>
 <li>Настройте внешний вид и LLM backend</li>
 <li>Скопируйте код встраивания:</li>
 </ol>
-<pre><code class="language-html">&lt;script src=&quot;http://your-server:8002/widget/ai-chat-widget.js&quot;
-        data-instance-id=&quot;1&quot;&gt;&lt;/script&gt;
+<pre><code class="language-html">&lt;script src=&quot;http://your-server:8002/widget.js?instance=&lt;id виджета&gt;&quot;&gt;&lt;/script&gt;
 </code></pre>
 <h3 id="5-загрузка-базы-знаний">5. Загрузка базы знаний</h3>
 <ol>
-<li>Админ-панель → Fine-tune → Cloud AI (или для web-пользователя: Fine-tune)</li>
-<li>Нажмите «Загрузить документ» — поддерживаются <code>.md</code> и <code>.txt</code> файлы</li>
+<li>Админ-панель → Обучение → Cloud AI (или для web-пользователя: Обучение)</li>
+<li>Нажмите «Выбрать файл», затем «Загрузить» — поддерживаются <code>.md</code> и <code>.txt</code> файлы</li>
 <li>После загрузки нажмите «Переиндексировать»</li>
-<li>Используйте «Тестовый поиск» для проверки</li>
+<li>Используйте «Тест поиска» для проверки</li>
 </ol>
 <p>Документы хранятся в папке <code>wiki-pages/</code> на сервере.</p>
 <h2 id="ключевые-переменные-окружения">Ключевые переменные окружения</h2>
@@ -714,7 +716,7 @@ git pull origin main
 cd admin &amp;&amp; npm install &amp;&amp; npm run build &amp;&amp; cd ..
 
 # Выполнить новые миграции (если есть)
-python scripts/migrate_knowledge_base.py  # Пример
+alembic upgrade head
 
 # Перезапустить
 # Docker:

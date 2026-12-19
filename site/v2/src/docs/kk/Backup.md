@@ -1,9 +1,8 @@
 <!--
-source: dba951a01fa0
+source: 83956d6dca0e
 name: Сақтық көшірме және баптауларды көшіру
-description: Жүйе конфигурациясын JSON түрінде экспорттау және импорттау: FAQ, TTS пресеттері, толық конфигурация, құпия деректерді жасыру және ортадан ортаға көшіру.
+description: FAQ, TTS пресеттері мен LLM параметрлерін JSON түрінде жылдам экспорттау/импорттау және қалпына келтіру мен көшіруге арналған дерекқордың серверлік ZIP-бэкаптары.
 -->
-
 # Сақтық көшірме жасау
 
 Сақтық көшірме жасау және орталар арасында көшіру үшін жүйе конфигурациясын экспорттау және импорттау.
@@ -15,204 +14,131 @@ description: Жүйе конфигурациясын JSON түрінде экс�
 
 ## Тұжырымдама
 
-Backup жүйесі мыналарға мүмкіндік береді:
-- Конфигурация мен деректерді JSON файлдарына **экспорттау**
-- Конфигурацияны JSON-нан жүйеге қайта **импорттау**
-- Баптауларды орталар арасында **көшіру** (dev → prod)
-- Конфигурацияны Git арқылы **нұсқалау**
-
-Барлық басқару **Settings → Export/Import** бөлімінен жүзеге асады.
+Сақтық көшірме жасау екі деңгейде құрылған:
+- Браузердегі **жылдам экспорт/импорт** — **Settings → export** бөлімі: FAQ, TTS пресеттері және LLM параметрлері бар JSON файлдары
+- `/admin/backup/*` API арқылы **серверлік бэкаптар** — SQLite дерекқоры және, қалауыңызша, дауыс сэмплдері мен LoRA-адаптерлері бар ZIP-архивтер
+- Баптауларды орталар арасында (dev → prod) архивті жүктеп алып, оны басқа серверде қалпына келтіру арқылы **көшіруге** болады
 
 ## Экспорт түрлері
 
 ### 1. FAQ (білім базасы)
 
-Барлық FAQ жазбаларын (сұрақ-жауап жұптарын) экспорттайды:
-
-```json
-{
-  "faq": [
-    {
-      "question": "Ботты қалай баптауға болады?",
-      "answer": "Telegram бөліміне өтіңіз...",
-      "category": "Жалпы",
-      "enabled": true,
-      "owner_id": 1
-    }
-  ],
-  "exported_at": "2026-02-11T12:00:00Z",
-  "version": "1.0"
-}
-```
-
-**Пішімі:** `faq_backup_YYYYMMDD_HHMMSS.json`
-
-**Көлемі:** 100 жазбаға ~10KB
-
-### 2. TTS Presets (дауыс пресеттері)
-
-TTS-тің барлық пресеттерін экспорттайды (XTTS v2, OpenVoice, Piper):
-
-```json
-{
-  "tts_presets": [
-    {
-      "name": "Anna Default",
-      "engine": "xtts",
-      "voice_id": "anna",
-      "speed": 1.0,
-      "pitch": 1.0,
-      "owner_id": 1
-    }
-  ],
-  "exported_at": "2026-02-11T12:00:00Z",
-  "version": "1.0"
-}
-```
-
-**Пішімі:** `tts_presets_backup_YYYYMMDD_HHMMSS.json`
-
-**Көлемі:** 50 пресетке ~5KB
-
-### 3. Full Config (толық конфигурация)
-
-**Бүкіл жүйені** экспорттайды:
+Settings → export бөліміндегі **FAQ Only** батырмасы. Барлық FAQ жазбаларын (триггер → жауап) экспорттайды:
 
 ```json
 {
   "version": "1.0",
-  "exported_at": "2026-02-11T12:00:00Z",
-  "faq": [...],
-  "tts_presets": [...],
-  "cloud_llm_providers": [
-    {
-      "name": "Gemini Pro",
-      "provider_type": "gemini",
-      "api_key": "***MASKED***",
-      "model_name": "gemini-2.0-flash-exp",
-      "owner_id": 1
-    }
-  ],
-  "bot_instances": [
-    {
-      "bot_id": "sales-bot",
-      "bot_token": "***MASKED***",
-      "bot_username": "SalesBot",
-      "system_prompt": "Сен — сату жөніндегі менеджерсің...",
-      "llm_backend": "cloud:1",
-      "tts_engine": "xtts",
-      "voice_id": "anna",
-      "enabled": true,
-      "auto_start": true,
-      "owner_id": 1
-    }
-  ],
-  "widget_instances": [
-    {
-      "instance_id": "support-widget",
-      "display_name": "Support Chat",
-      "system_prompt": "Сен — қолдау агентісің...",
-      "llm_backend": "vllm",
-      "persona": "anna",
-      "appearance_config": {
-        "title": "Қолдау 24/7",
-        "greeting": "Сәлеметсіз бе! Қалай көмектесе аламын?",
-        "primary_color": "#c2410c"
-      },
-      "enabled": true,
-      "owner_id": 1
-    }
-  ]
+  "exportedAt": "2026-02-11T12:00:00.000Z",
+  "type": "faq",
+  "data": {
+    "Как настроить бота?": "Перейдите в раздел Telegram..."
+  }
 }
 ```
 
-**Пішімі:** `full_config_backup_YYYYMMDD_HHMMSS.json`
+**Пішімі:** `faq-export-<timestamp>.json`
 
-**Көлемі:** Боттар мен виджеттер санына байланысты (орташа жүйе үшін ~100KB)
+### 2. TTS Presets (дауыс пресеттері)
+
+**TTS Presets** батырмасы пайдаланушылық дауыс пресеттерін экспорттайды (`GET /admin/tts/presets/custom`).
+
+**Пішімі:** `presets-export-<timestamp>.json`
+
+### 3. Full Config (толық конфигурация)
+
+**Full Configuration** батырмасы — бір файлда FAQ, TTS пресеттері және LLM параметрлері (`GET /admin/llm/params`):
+
+```json
+{
+  "version": "1.0",
+  "exportedAt": "2026-02-11T12:00:00.000Z",
+  "type": "full",
+  "data": {
+    "faq": {...},
+    "presets": {...},
+    "llmParams": {...}
+  }
+}
+```
+
+**Пішімі:** `full-config-export-<timestamp>.json`
+
+Персоналар, боттар, виджеттер, бұлттық провайдерлер және пайдаланушылар JSON-экспортқа кірмейді — олар дерекқорда сақталады және серверлік бэкап арқылы сақталады (төменде).
+
+### 4. Серверлік бэкап (ZIP)
+
+`POST /admin/backup/create` `backups/backup_YYYYMMDD_HHMMSS.zip` архивін жасайды:
+
+| Мазмұны | Қашан |
+|------------|-------|
+| `data/secretary.db` (+ WAL/SHM) | Әрқашан (көшірмес бұрын WAL checkpoint орындалады) |
+| `data/*sales*.db` | Әрқашан, мұндай базалар болса |
+| `voices/...` — дауыс сэмплдері (`.wav`, `.mp3`, `.ogg`) | `include_voices: true` |
+| `adapters/...` — `finetune/adapters/` ішіндегі LoRA-адаптерлер | `include_adapters: true` |
+| `manifest.json` | Әрқашан: нұсқа, күн, сипаттама, әр файлдың көлемі мен MD5 |
 
 ### Sensitive деректерді жасыру
 
-Экспорт кезінде автоматты түрде **жасырылады**:
-- `api_key` → `"***MASKED***"`
-- `bot_token` → `"***MASKED***"`
-- `client_secret` → `"***MASKED***"`
-- `notification_secret` → `"***MASKED***"`
-
-Импорт кезінде:
-- Мәні = `"***MASKED***"` болса → **жаңартылмайды** (ескісі қалады)
-- Мәні != `"***MASKED***"` болса → **жаңартылады**
+Серверлік бэкап — бүкіл дерекқордың көшірмесі, **API-кілттер мен бот токендерін қоса**. Архивтерді құпия ретінде сақтаңыз және үшінші тұлғаларға бермеңіз.
 
 ## Импорт
 
 ### Файлды жүктеу
 
-1. **Settings → Import** бөліміне өтіңіз
-2. **"Файлды таңдау"** батырмасын басыңыз
-3. JSON-бэкапты таңдаңыз (кез келген түрі: FAQ, TTS Presets немесе Full Config)
-4. **"Импорттау"** батырмасын басыңыз
+1. **Settings → export** бөліміне өтіңіз
+2. Импорт блогындағы **«Импорт»** батырмасын басыңыз
+3. JSON файлын таңдаңыз (FAQ, TTS Presets немесе Full Config)
 
 ### Біріктіру стратегиясы
 
-Импорт **merge стратегиясын** қолданады (толық қайта жазу емес):
+JSON импорты жазбаларды **қосады** (толық қайта жазу емес):
 
 | Жағдай | Әрекет |
 |----------|----------|
-| **Жазба бар** (ID немесе бірегей өріс бойынша) | Жаңартылады (merge) |
-| **Жазба жаңа** | Құрылады |
+| **Файлдағы FAQ / пресет** | Жүйеге жіберіледі (`POST /admin/faq`, `POST /admin/tts/presets/custom`) |
+| Full Config ішіндегі **LLM параметрлері** | Импортталмайды |
 | **Жазба жүйеде бар, бірақ импортта жоқ** | **Жойылмайды** (қалады) |
 
-### Мысал
+### Серверлік бэкапты қалпына келтіру
 
-**Ағымдағы жүйе:**
-- FAQ: 100 жазба
-- Боттар: 5 бот
-
-**Импорт файлы:**
-- FAQ: 50 жазба (20 жаңа, 30 жаңарту)
-- Боттар: 3 бот (1 жаңа, 2 жаңарту)
-
-**Нәтиже:**
-- FAQ: **120 жазба** (100 + 20 жаңа)
-- Боттар: **6 бот** (5 + 1 жаңа)
+`filename` және `restore_database` (әдепкі бойынша `true`), `restore_voices`, `restore_adapters` жалаушаларымен `POST /admin/backup/restore`:
+- Қалпына келтірер алдында архив тексеріледі (`manifest.json` бар-жоғы, файлдардың бар-жоғы, MD5)
+- Ағымдағы база қасында `*.db.bak` ретінде сақталады, ескі WAL/SHM файлдары жойылады
 
 ### Валидация
 
-Импорт алдында жүйе мыналарды тексереді:
-- ✅ JSON жарамды
-- ✅ Пішім нұсқасы үйлесімді
-- ✅ Міндетті өрістер бар
-- ✅ Деректер түрлері дұрыс
-
-Қате болса → импорт кері қайтарылады (rollback), жүйе бастапқы күйінде қалады.
+`POST /admin/backup/{filename}/validate` мыналарды тексереді:
+- ✅ ZIP бүлінбеген
+- ✅ `manifest.json` бар және оқылады
+- ✅ Манифесттегі барлық файлдар архивте бар
+- ✅ Әр файлдың MD5-і манифестпен сәйкес келеді
 
 ## Архитектура
 
 ### Сервис
 
-`app/services/backup_service.py` — экспорт/импорттың негізгі логикасы:
+`app/services/backup_service.py` — ZIP-архивтерді жасау, тексеру және қалпына келтіру:
 
 ```python
 class BackupService:
-    async def export_faq() -> dict
-    async def export_tts_presets() -> dict
-    async def export_full_config() -> dict
-    async def import_config(data: dict) -> ImportResult
+    def create_backup(include_voices, include_adapters, description) -> dict
+    def list_backups() -> list[dict]
+    def get_backup_info(filename) -> dict
+    def validate_backup(filename) -> dict
+    def restore_backup(filename, restore_database, restore_voices, restore_adapters) -> dict
+    def delete_backup(filename) -> dict
+    def get_system_info() -> dict
 ```
+
+Жылдам JSON экспорт/импорт — `admin/src/composables/useExportImport.ts` (браузерде FAQ және TTS-тің кәдімгі API-лары арқылы жұмыс істейді).
 
 ### Роутер
 
-`app/routers/backup.py` — HTTP API:
-
-```python
-@router.get("/admin/backup/export/faq")
-@router.get("/admin/backup/export/presets")
-@router.get("/admin/backup/export/full")
-@router.post("/admin/backup/import")
-```
+`modules/admin/router_backup.py` — HTTP API (`/admin/backup` префиксі).
 
 ### Күн пішімі
 
-Барлық timestamps ISO 8601 пішімінде: `2026-02-11T12:00:00Z`
+Барлық timestamps ISO 8601 пішімінде: `2026-02-11T12:00:00`
 
 ## API эндпоинттері
 
@@ -220,28 +146,29 @@ class BackupService:
 
 | Әдіс | Endpoint | Сипаттама |
 |-------|----------|----------|
-| GET | `/admin/backup/export/faq` | FAQ жүктеп алу (JSON) |
-| GET | `/admin/backup/export/presets` | TTS пресеттерін жүктеп алу (JSON) |
-| GET | `/admin/backup/export/full` | Толық конфигурацияны жүктеп алу (JSON) |
+| GET | `/admin/backup/system-info` | Дерекқордың, дауыстардың, адаптерлердің көлемі, бэкаптар саны |
+| GET | `/admin/backup/list` | Архивтер тізімі |
+| GET | `/admin/backup/{filename}` | Архивтің манифесті мен құрамы |
+| GET | `/admin/backup/{filename}/download` | Архивті жүктеп алу |
+| POST | `/admin/backup/create` | Архив жасау (`include_voices`, `include_adapters`, `description`) |
+| DELETE | `/admin/backup/{filename}` | Архивті жою |
 
 ### Импорт
 
 | Әдіс | Endpoint | Сипаттама |
 |-------|----------|----------|
-| POST | `/admin/backup/import` | JSON жүктеу және импорттау |
+| POST | `/admin/backup/{filename}/validate` | Тұтастығын тексеру |
+| POST | `/admin/backup/restore` | Архивтен қалпына келтіру |
 
-**Сұраныс пішімі (multipart/form-data):**
+**Сұраныс пішімі:**
 
-```http
-POST /admin/backup/import
-Content-Type: multipart/form-data
-
-------WebKitFormBoundary
-Content-Disposition: form-data; name="file"; filename="backup.json"
-Content-Type: application/json
-
-{...}
-------WebKitFormBoundary--
+```json
+{
+  "filename": "backup_20260211_120000.zip",
+  "restore_database": true,
+  "restore_voices": false,
+  "restore_adapters": false
+}
 ```
 
 **Жауап:**
@@ -249,27 +176,20 @@ Content-Type: application/json
 ```json
 {
   "success": true,
-  "message": "Импорт завершён",
-  "imported": {
-    "faq": 20,
-    "tts_presets": 5,
-    "bot_instances": 2,
-    "widget_instances": 1
-  },
-  "updated": {
-    "faq": 30,
-    "bot_instances": 2
-  }
+  "restored_files": ["data/secretary.db"],
+  "manifest": {...}
 }
 ```
 
 ## RBAC
 
-| Рөл | FAQ экспорты | Full экспорты | Импорт |
-|------|-------------|--------------|--------|
-| **Admin** | ✅ Барлық FAQ | ✅ Бүкіл жүйе | ✅ Кез келген деректер |
-| **User/Web** | ✅ Өз FAQ-тары | ❌ Тыйым салынған | ✅ Өз FAQ-тары |
-| **Guest** | ❌ Тыйым салынған | ❌ Тыйым салынған | ❌ Тыйым салынған |
+| Құқық (`system`) | Не рұқсат етілген |
+|------------------|---------------|
+| **view** | system-info, тізім, ақпарат, архивті жүктеп алу |
+| **edit** | + архивті тексеру |
+| **manage** | + жасау, қалпына келтіру, жою |
+
+Жылдам JSON экспорт/импорт FAQ және TTS модульдерінің құқықтарын пайдаланады.
 
 ## Пайдалану
 
@@ -278,84 +198,72 @@ Content-Type: application/json
 **Апта сайынғы бэкап:**
 
 ```bash
-# Толық конфигурацияны жүктеп алу
-curl -H "Authorization: Bearer $TOKEN" \
-  https://api.example.com/admin/backup/export/full \
-  -o backup_$(date +%Y%m%d).json
+# Архив жасау
+curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"description": "weekly"}' \
+  https://api.example.com/admin/backup/create
 
-# Git-ке сақтау
-git add backups/
-git commit -m "Backup $(date +%Y-%m-%d)"
-git push
+# Оны жүктеп алу
+curl -H "Authorization: Bearer $TOKEN" \
+  https://api.example.com/admin/backup/backup_20260211_120000.zip/download \
+  -o backup_$(date +%Y%m%d).zip
 ```
 
 ### dev → prod көшіру
 
 ```bash
-# 1. dev-серверден экспорттау
-curl -H "Authorization: Bearer $DEV_TOKEN" \
-  https://dev.example.com/admin/backup/export/full \
-  -o dev_config.json
+# 1. dev-серверде архив жасап, жүктеп алу (жоғарыны қараңыз)
 
-# 2. Sensitive деректерді өңдеу (API keys, tokens)
-vim dev_config.json
+# 2. Архивті prod-тағы backups/ каталогына салу
 
-# 3. prod-қа импорттау
-curl -H "Authorization: Bearer $PROD_TOKEN" \
-  -F "file=@dev_config.json" \
-  https://prod.example.com/admin/backup/import
+# 3. prod-та қалпына келтіру
+curl -X POST -H "Authorization: Bearer $PROD_TOKEN" -H "Content-Type: application/json" \
+  -d '{"filename": "backup_20260211_120000.zip"}' \
+  https://prod.example.com/admin/backup/restore
 ```
 
 ### Ақаудан кейін қалпына келтіру
 
 ```bash
-# Соңғы бэкапты импорттау
-curl -H "Authorization: Bearer $TOKEN" \
-  -F "file=@backup_latest.json" \
-  https://api.example.com/admin/backup/import
+# Соңғы архивті қалпына келтіру
+curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"filename": "backup_latest.zip", "restore_database": true}' \
+  https://api.example.com/admin/backup/restore
 ```
 
 ## Қауіпсіздік
 
 | Механизм | Сипаттама |
 |----------|----------|
-| **Sensitive жасыру** | API keys мен токендер `***MASKED***` ретінде экспортталады |
-| **RBAC тексеруі** | Full Config экспорты/импорты тек Admin үшін |
-| **Rollback** | Қате болғанда импорт кері қайтарылады |
-| **Аудит логы** | Барлық импорттар `user_id` және timestamp-пен логқа жазылады |
+| **Архивтегі құпиялар** | Архивте бүкіл дерекқор бар, API-кілттер мен токендерді қоса — оны құпия ретінде сақтаңыз |
+| **RBAC тексеруі** | Жасау, қалпына келтіру және жою — тек `system: manage` |
+| **Тұтастықты тексеру** | Қалпына келтірер алдында әр файлдың MD5-і салыстырылады |
+| **Сақтандыру көшірмесі** | Қалпына келтірер алдында ағымдағы база `*.db.bak` ретінде сақталады |
 
 ## Шектеулер
 
-- **Экспортталмайды:**
-  - Чат-сессиялар (`ChatSession`)
-  - GSM қоңыраулар логтары (`GSMCallLog`, `GSMSMSLog`)
-  - Төлемдер тарихы (`Payment`)
-  - Wiki RAG индексі (автоматты түрде қайта индекстеледі)
-  - Пайдаланушылар (`User`) — тек `scripts/manage_users.py` арқылы
+- **Серверлік бэкапқа кірмейді:**
+  - Wiki беттері және білім базасының индекстері
+  - Модельдер (LLM, TTS, STT)
+  - `.env` файлы
 
-- **Импорт файлының ең үлкен көлемі:** 50MB
+- **Дауыс сэмплдері** — тек әдепкі дауыс каталогтары (`Анна/`, `Марина/`)
 
-- **Нұсқа пішімі:** Жүйе нұсқалардың үйлесімділігін тексереді; ескі пішімдерді импорттау миграцияны талап етуі мүмкін
+- **Қалпына келтіру** бүкіл базаны ауыстырады (біріктіру емес)
 
 ## Жиі кездесетін мәселелер
 
-### Импорт bot_token-ді жаңартпайды
+### Қалпына келтіру қабылданбады: "Backup validation failed"
 
-**Себебі:** Токен жасырылған (`"***MASKED***"`)
+**Себебі:** Архив бүлінген немесе файл манифесттегі бақылау сомасымен сәйкес келмейді
 
-**Шешімі:** Импорт алдында JSON-ды өңдеп, нақты токенді көрсетіңіз
+**Шешімі:** Архивті қайта жүктеп алыңыз немесе басқа бэкапты пайдаланыңыз
 
-### "Invalid JSON format" қатесі
+### "Invalid export file format" қатесі
 
-**Себебі:** Файл бүлінген немесе пішімі дұрыс емес
+**Себебі:** Жылдам импортқа арналған JSON файлы бүлінген немесе Settings → export бөлімінен алынбаған
 
-**Шешімі:** JSON жарамдылығын `jq` немесе JSON-валидатор арқылы тексеріңіз
-
-### Импорт үзілді, жүйе үйлесімсіз күйде
-
-**Себебі:** Rollback іске аспады (баг)
-
-**Шешімі:** Алдыңғы бэкаптан қалпына келтіріңіз немесе ДҚ-ны миграциялар арқылы қайта құрыңыз
+**Шешімі:** JSON жарамдылығын `jq` арқылы және `version`, `type`, `data` өрістерінің бар-жоғын тексеріңіз
 
 ---
 

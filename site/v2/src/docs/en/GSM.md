@@ -1,5 +1,5 @@
 <!--
-source: 2d18e4b5637c
+source: b60ce3609c51
 name: GSM Telephony
 title: AI Secretary on the Phone: Calls and SMS via a GSM Modem — Sekretar24
 description: Telephony for the AI secretary via the SIM7600E-H GSM module: answering calls, an AI answering machine and SMS. Connecting and configuring the module.
@@ -47,9 +47,9 @@ GSM module information:
 
 | Button | Description |
 |--------|----------|
-| 🔌 **Initialize** | Connect to the module |
-| 📞 **Answer** | Accept an incoming call |
-| 📴 **Hang up** | End the current call |
+| 🔌 **Initialize** | Connect to the module (shown while the module is not connected) |
+| 📞 **Call** | Dial a number |
+| 📴 **Hang up** | End the current call (in the "Active call" card) |
 
 ### Calls
 
@@ -62,7 +62,6 @@ Call history:
 | **Status** | Completed / Missed / Failed |
 | **Start** | Start time |
 | **Duration** | Call duration |
-| **Preview** | Short summary of the conversation |
 
 ### SMS
 
@@ -71,9 +70,11 @@ Call history:
 | Field | Description |
 |------|----------|
 | **Number** | Recipient's number (+7...) |
-| **Text** | Message text (up to 160 characters) |
+| **Text** | Message text (up to 160 Latin characters, up to 70 Cyrillic — Cyrillic is sent in UCS2) |
 
-#### Message history
+#### Conversations
+
+Messages are grouped by the contact's number: the list of conversations is on the left, the dialog with a reply field on the right. The "Read SMS from SIM" button fetches the messages stored on the SIM card.
 
 | Column | Description |
 |---------|----------|
@@ -84,6 +85,21 @@ Call history:
 | **Status** | Delivered / Pending / Failed |
 
 ### Settings
+
+The tab shows whether the voice assistant service is active ("Service active" / "Service unavailable") and its settings (the "Save" button):
+
+| Parameter | Description |
+|----------|----------|
+| **LLM provider** | "Default (system)", vLLM (local) or one of the cloud providers |
+| **TTS engine** | XTTS v2 (voice cloning, GPU) or Piper (ready-made voices, CPU) |
+| **Piper voice** | Irina (female) or Dmitri (male) |
+| **Auto-answer** | Answer calls automatically; rings before answering |
+| **Auto-reply to incoming SMS** | The assistant receives an SMS, generates a reply via the LLM and sends an SMS back |
+| **Greeting** | The assistant's first phrase when answering a call |
+| **System prompt** | Instruction for the LLM: role, answer style, restrictions |
+| **Knowledge base (RAG)** | Off / All collections / Selected collections |
+
+The module parameters below are not shown in the interface — they are set via the API (`GET/PUT /admin/gsm/config`).
 
 #### Ports
 
@@ -126,15 +142,6 @@ Call history:
 | **Silence** | Silence timeout (sec) | 5 |
 | **Max. duration** | Maximum call length (sec) | 300 |
 
-#### LLM / TTS
-
-| Parameter | Description |
-|----------|----------|
-| **LLM Backend** | vLLM / Gemini / Cloud |
-| **Persona** | Persona selection |
-| **TTS voice** | Voice for responses |
-| **TTS preset** | Synthesis settings |
-
 ### Debug
 
 A console for sending AT commands directly to the module.
@@ -148,7 +155,7 @@ A console for sending AT commands directly to the module.
 | `AT+CSQ` | Signal strength |
 | `AT+CPIN?` | SIM status |
 | `AT+COPS?` | Current operator |
-| `AT+CNUM` | Phone number |
+| `AT+CREG?` | Network registration |
 
 #### Available ports
 
@@ -241,18 +248,27 @@ After connecting, these ports appear:
 | Method | Endpoint | Description |
 |-------|----------|----------|
 | GET | `/admin/gsm/status` | Module status |
+| GET | `/admin/gsm/internet-status` | Internet connection status and the current LLM backend |
 | POST | `/admin/gsm/initialize` | Initialize |
 | GET | `/admin/gsm/config` | Get config |
 | PUT | `/admin/gsm/config` | Update config |
 | GET | `/admin/gsm/calls` | List calls |
 | GET | `/admin/gsm/calls/active` | Active call |
+| GET | `/admin/gsm/calls/{id}` | Call by ID |
 | POST | `/admin/gsm/calls/answer` | Answer |
 | POST | `/admin/gsm/calls/hangup` | Hang up |
 | POST | `/admin/gsm/calls/dial` | Dial |
 | GET | `/admin/gsm/sms` | List SMS |
 | POST | `/admin/gsm/sms` | Send SMS |
+| POST | `/admin/gsm/sms/read-modem` | Read SMS from the SIM |
+| POST | `/admin/gsm/sms/clear-modem` | Clear SMS on the SIM |
+| GET | `/admin/gsm/conversations` | List conversations |
+| GET | `/admin/gsm/conversations/{number}` | Conversation with a number |
+| POST | `/admin/gsm/dtmf` | Send DTMF tones during a call |
 | POST | `/admin/gsm/at` | AT command |
 | GET | `/admin/gsm/ports` | List ports |
+| GET | `/admin/gsm/voice-call/status` | Voice assistant status |
+| GET/PUT | `/admin/gsm/voice-call/config` | Voice assistant settings (the "Settings" tab) |
 
 ## Statuses
 

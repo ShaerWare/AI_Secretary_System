@@ -1,5 +1,5 @@
 <!--
-source: 8ba1ff374bfe
+source: abae3741863b
 name: VLESS Proxy for Gemini
 description: Set up a VLESS proxy (xray-core) so Sekretar24 can reach the Google Gemini API from regions where it is restricted.
 -->
@@ -85,9 +85,9 @@ vless://uuid@host:443?security=tls&type=ws&path=/ws#MyVLESS
 
 ### Step 2: Configure the proxy
 
-1. In the provider dialog, find "VLESS Proxy"
-2. Paste the VLESS URL
-3. Click "Test proxy"
+1. In the provider dialog, find "VLESS Proxy (optional)"
+2. Paste one or more VLESS URLs, one per line (several addresses give automatic switching to the next proxy if the current one is unavailable)
+3. Click "Test All Proxies" — the result is shown for each proxy
 
 ### Step 3: Verify
 
@@ -107,7 +107,10 @@ After a successful test, save the provider.
 |----------|----------|
 | `GET /admin/llm/proxy/status` | xray and proxy status |
 | `POST /admin/llm/proxy/test` | Test a VLESS URL |
+| `POST /admin/llm/proxy/test-multiple` | Test a list of VLESS URLs |
 | `GET /admin/llm/proxy/validate` | Validate the URL format |
+| `POST /admin/llm/proxy/reset` | Re-enable all proxies in the list |
+| `POST /admin/llm/proxy/switch-next` | Switch to the next proxy manually |
 
 ## Statuses
 
@@ -120,12 +123,12 @@ After a successful test, save the provider.
 
 ## Storage
 
-The VLESS URL is stored in the provider's `config` field:
+VLESS URLs are stored as a list in the provider's `config` field (the old `vless_url` field with a single address is still read):
 
 ```json
 {
   "temperature": 0.7,
-  "vless_url": "vless://uuid@host:port?..."
+  "vless_urls": ["vless://uuid@host1:port?...#proxy1", "vless://uuid@host2:port?...#proxy2"]
 }
 ```
 
@@ -140,7 +143,7 @@ The VLESS URL is stored in the provider's `config` field:
 
 ## Fallback
 
-If the proxy is unavailable, the system tries to connect directly and logs a warning.
+If several proxies are set, the provider switches to the next one in the list when the current one fails. If the proxy did not come up, the system tries to connect directly and logs a warning.
 
 ## The proxy is global — what this means for localhost
 

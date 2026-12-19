@@ -1,5 +1,5 @@
 <!--
-source: 07a24b32c39c
+source: cf3f46b8b7fa
 name: Local models
 description: Manage AI models in Sekretar24: download from the HuggingFace Hub, browse, delete and switch LLM, TTS, STT models and LoRA adapters.
 -->
@@ -30,7 +30,7 @@ Managing AI models: downloading from the HuggingFace Hub, browsing, deleting, sw
 | ru_RU-dmitri-medium | Piper | ~60 MB | CPU |
 | ru_RU-irina-medium | Piper | ~60 MB | CPU |
 
-XTTS is downloaded automatically on first use into `~/.cache/tts_models/`. Piper models live in `models/piper/`.
+XTTS is downloaded automatically on first use into `~/.local/share/tts/`. Piper models live in `models/piper/`.
 
 ### STT models
 
@@ -38,7 +38,7 @@ XTTS is downloaded automatically on first use into `~/.cache/tts_models/`. Piper
 |--------|--------|------|--------|
 | vosk-model-ru-0.42 | Vosk | Russian | ~1.5 GB |
 | vosk-model-small-ru | Vosk | Russian (small) | ~45 MB |
-| Whisper | OpenAI Whisper | Multilingual | Auto |
+| Whisper | faster-whisper | Multilingual | Auto |
 
 The Vosk model has to be downloaded manually into `models/vosk/`. Whisper is downloaded automatically.
 
@@ -48,56 +48,55 @@ LoRA adapters trained in [[Finetune]]:
 
 | Adapter | Base | Purpose |
 |---------|------|------------|
-| qwen2.5-7b-anna-lora | Qwen2.5-7B | Anna persona |
-| qwen2.5-7b-marina-lora | Qwen2.5-7B | Marina persona |
+| qwen2.5-7b-lydia-lora | Qwen2.5-7B | The adapter that `start_gpu.sh` loads |
 
-Location: `models/lora/` or `finetune/output/`.
+Location: `finetune/adapters/`.
 
 ## Downloading a model
 
 ### From the admin panel
 
-1. Click "Download model"
-2. Enter the HuggingFace ID: `Qwen/Qwen2.5-7B-Instruct-AWQ`
+1. In the "Download from HuggingFace" section, find the model by search or enter the HuggingFace ID: `Qwen/Qwen2.5-7B-Instruct-AWQ`
+2. Click "Download"
 3. Wait for the download to finish (progress bar, speed, ETA)
-4. The model appears in the list
+4. The model appears in the "Local Models" list (the "Scan Models" button rescans the disk)
 
 ### Via the API
 
 ```bash
-POST /admin/llm/models/download
-{"model_id": "Qwen/Qwen2.5-7B-Instruct-AWQ"}
+POST /admin/models/download
+{"repo_id": "Qwen/Qwen2.5-7B-Instruct-AWQ"}
 ```
 
-Progress via SSE: `GET /admin/llm/models/download/progress`
+Progress: `GET /admin/models/download/status` (polling)
 
 ## Management
 
 ### Deleting
 
 1. Select a model → trash icon
-2. Confirm the deletion
+2. Confirm the deletion ("Delete")
 
-A model used by the running vLLM cannot be deleted.
+Only models from the HuggingFace cache, `models/` and `finetune/` can be deleted. There is no check whether vLLM is using the model — don't delete the active model.
 
 ### Activating a LoRA
 
 ```bash
 POST /admin/finetune/adapters/activate
-{"adapter": "qwen2.5-7b-anna-lora"}
+{"adapter": "qwen2.5-7b-lydia-lora"}
 ```
 
-Hot-swap without restarting vLLM (if vLLM supports it).
+Hot-swap is not implemented yet: the adapter is only marked active; vLLM loads the adapter from `LORA_PATH` in `start_gpu.sh` — restart vLLM after switching.
 
 ## Storage paths
 
 | Type | Path |
 |-----|------|
 | LLM | `~/.cache/huggingface/` (HF Hub cache) |
-| XTTS | `~/.cache/tts_models/` |
+| XTTS | `~/.local/share/tts/` |
 | Piper | `models/piper/` |
 | Vosk | `models/vosk/` |
-| LoRA | `models/lora/` or `finetune/output/` |
+| LoRA | `finetune/adapters/` |
 
 ## Choosing a model by VRAM
 
@@ -112,10 +111,12 @@ Hot-swap without restarting vLLM (if vLLM supports it).
 
 | Endpoint | Description |
 |----------|----------|
-| `GET /admin/llm/models` | List models |
-| `POST /admin/llm/models/download` | Start a download |
-| `GET /admin/llm/models/download/progress` | Progress via SSE |
-| `DELETE /admin/llm/models/{model_id}` | Delete a model |
+| `GET /admin/models/list` | List models |
+| `POST /admin/models/scan` | Rescan the disk |
+| `GET /admin/models/search?query=` | Search on HuggingFace |
+| `POST /admin/models/download` | Start a download |
+| `GET /admin/models/download/status` | Download status |
+| `DELETE /admin/models/delete?path=` | Delete a model |
 | `GET /admin/finetune/adapters` | List LoRA adapters |
 | `POST /admin/finetune/adapters/activate` | Activate a LoRA |
 

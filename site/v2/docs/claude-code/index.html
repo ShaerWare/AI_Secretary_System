@@ -26,7 +26,7 @@
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:locale:alternate" content="kk_KZ">
 <meta property="article:published_time" content="2026-02-21">
-<meta property="article:modified_time" content="2026-03-03">
+<meta property="article:modified_time" content="2026-12-19">
 <meta property="article:section" content="Интеграции">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Claude Code в админке — документация Секретарь24">
@@ -46,7 +46,7 @@
    "url": "https://ai-sekretar24.ru/docs/claude-code/",
    "mainEntityOfPage": "https://ai-sekretar24.ru/docs/claude-code/",
    "datePublished": "2026-02-21",
-   "dateModified": "2026-03-03",
+   "dateModified": "2026-12-19",
    "image": "https://ai-sekretar24.ru/og-image.png",
    "author": {
     "@id": "https://ai-sekretar24.ru/#org"
@@ -443,7 +443,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
   <a href="/docs/" aria-current="page">Документация</a>
   <div class="cta"><a class="btn" href="/admin/#/login">Войти</a><a class="btn p" href="/admin/#/demo">Демо админки</a></div>
 </div></nav>
-<main class="docs" lang="ru"><nav class="side" aria-label="Разделы документации"><details><summary>Разделы документации</summary><div><b>Главная</b><a href="/docs/">Обзор</a><a href="/docs/architecture/">Архитектура системы</a><a href="/docs/landing-site/">Лендинг: устройство и сборка</a><b>Мониторинг</b><a href="/docs/dashboard/">Главная панель</a><a href="/docs/monitoring/">Мониторинг сервера</a><a href="/docs/services/">Сервисы системы</a><a href="/docs/audit/">Журнал аудита</a><a href="/docs/usage/">Статистика и лимиты</a><b>ИИ и модели</b><a href="/docs/llm/">Языковые модели</a><a href="/docs/tts/">Синтез речи и голоса</a><a href="/docs/models/">Локальные модели</a><a href="/docs/finetune/">Дообучение моделей (LoRA)</a><a href="/docs/personas/">Персоны ассистента</a><a href="/docs/prompts/">Системные промпты</a><b>Каналы</b><a href="/docs/chat/">Чаты с ассистентами</a><a href="/docs/chat-sharing/">Совместный доступ к чатам</a><a href="/docs/telegram/">Telegram-боты</a><a href="/docs/workroom/">Рабочее пространство в Telegram</a><a href="/docs/whatsapp/">WhatsApp-боты</a><a href="/docs/widget/">Чат-виджет для сайта</a><a href="/docs/mobile-app/">Мобильное приложение</a><a href="/docs/gsm/">GSM-телефония</a><b>Бизнес</b><a href="/docs/kp/">КП — коммерческие предложения из переписки</a><a href="/docs/faq/">Быстрые ответы (FAQ)</a><a href="/docs/sales/">Воронка продаж в Telegram</a><a href="/docs/crm/">CRM и amoCRM</a><a href="/docs/woocommerce/">Интеграция с WooCommerce</a><a href="/docs/product-search/">Единый поиск товара</a><a href="/docs/payments/">Приём платежей в ботах</a><a href="/docs/kanban/">Канбан-доска задач</a><b>Система</b><a href="/docs/users/">Пользователи и приглашения</a><a href="/docs/settings/">Настройки</a><a href="/docs/backup/">Резервное копирование и перенос настроек</a><a href="/docs/wiki-rag/">База знаний (RAG)</a><a href="/docs/deployment-profiles/">Профили развёртывания</a><a href="/docs/internet-access/">Доступ из интернета (секретарь на своём компьютере)</a><b>Интеграции</b><a href="/docs/cloud-llm-providers/">Облачные языковые модели</a><a href="/docs/claude-code/" aria-current="page">Claude Code в админке</a><a href="/docs/vector-search/">Векторный поиск</a><a href="/docs/vless-proxy/">Прокси VLESS для Gemini</a><b>Безопасность</b><a href="/docs/registration/">Регистрация и восстановление доступа</a><a href="/docs/data-privacy/">Конфиденциальность данных</a><a href="/docs/rbac/">Роли и права доступа</a><b>Справка</b><a href="/docs/installation/">Установка Секретарь24</a><a href="/docs/cloud-ai-training/">Облачный ИИ: датасет и обучение</a><a href="/docs/response-pipeline/">Как ассистент формирует ответ</a><a href="/docs/api-reference/">Справочник API</a><a href="/docs/troubleshooting/">Решение проблем</a><b>Ещё</b><a href="/docs/agentic-rag/">Агентный поиск по базе знаний</a><a href="/docs/database/">База данных</a><a href="/docs/tasks/">Задачи: канбан и диаграмма Ганта</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/">Секретарь24</a> › <a href="/docs/">Документация</a> › <span>Claude Code в админке</span></div><h1>Claude Code в админке</h1><p class="upd">Обновлено 03.03.2026</p><div class="prose"><p>WebSocket-терминал для Claude Code CLI, встроенный в админ-панель. Позволяет администраторам взаимодействовать с Claude Code напрямую из браузера: отправлять запросы, видеть потоковый вывод текста, мышление модели, вызовы инструментов и результаты их выполнения.</p>
+<main class="docs" lang="ru"><nav class="side" aria-label="Разделы документации"><details><summary>Разделы документации</summary><div><b>Главная</b><a href="/docs/">Обзор</a><a href="/docs/architecture/">Архитектура системы</a><a href="/docs/landing-site/">Лендинг: устройство и сборка</a><b>Мониторинг</b><a href="/docs/dashboard/">Главная панель</a><a href="/docs/monitoring/">Мониторинг сервера</a><a href="/docs/services/">Сервисы системы</a><a href="/docs/audit/">Журнал аудита</a><a href="/docs/usage/">Статистика и лимиты</a><b>ИИ и модели</b><a href="/docs/llm/">Языковые модели</a><a href="/docs/tts/">Синтез речи и голоса</a><a href="/docs/models/">Локальные модели</a><a href="/docs/finetune/">Дообучение моделей (LoRA)</a><a href="/docs/personas/">Персоны ассистента</a><a href="/docs/prompts/">Системные промпты</a><b>Каналы</b><a href="/docs/chat/">Чаты с ассистентами</a><a href="/docs/chat-sharing/">Совместный доступ к чатам</a><a href="/docs/telegram/">Telegram-боты</a><a href="/docs/workroom/">Рабочее пространство в Telegram</a><a href="/docs/whatsapp/">WhatsApp-боты</a><a href="/docs/widget/">Чат-виджет для сайта</a><a href="/docs/mobile-app/">Мобильное приложение</a><a href="/docs/gsm/">GSM-телефония</a><b>Бизнес</b><a href="/docs/kp/">КП — коммерческие предложения из переписки</a><a href="/docs/faq/">Быстрые ответы (FAQ)</a><a href="/docs/sales/">Воронка продаж в Telegram</a><a href="/docs/crm/">CRM и amoCRM</a><a href="/docs/woocommerce/">Интеграция с WooCommerce</a><a href="/docs/product-search/">Единый поиск товара</a><a href="/docs/payments/">Приём платежей в ботах</a><a href="/docs/kanban/">Канбан-доска задач</a><a href="/docs/tasks/">Задачи: канбан и диаграмма Ганта</a><b>Система</b><a href="/docs/users/">Пользователи и приглашения</a><a href="/docs/settings/">Настройки</a><a href="/docs/backup/">Резервное копирование и перенос настроек</a><a href="/docs/wiki-rag/">База знаний (RAG)</a><a href="/docs/agentic-rag/">Агентный поиск по базе знаний</a><a href="/docs/deployment-profiles/">Профили развёртывания</a><a href="/docs/internet-access/">Доступ из интернета (секретарь на своём компьютере)</a><b>Интеграции</b><a href="/docs/cloud-llm-providers/">Облачные языковые модели</a><a href="/docs/claude-code/" aria-current="page">Claude Code в админке</a><a href="/docs/vector-search/">Векторный поиск</a><a href="/docs/vless-proxy/">Прокси VLESS для Gemini</a><b>Безопасность</b><a href="/docs/registration/">Регистрация и восстановление доступа</a><a href="/docs/data-privacy/">Конфиденциальность данных</a><a href="/docs/rbac/">Роли и права доступа</a><b>Справка</b><a href="/docs/installation/">Установка Секретарь24</a><a href="/docs/cloud-ai-training/">Облачный ИИ: датасет и обучение</a><a href="/docs/response-pipeline/">Как ассистент формирует ответ</a><a href="/docs/api-reference/">Справочник API</a><a href="/docs/database/">База данных</a><a href="/docs/troubleshooting/">Решение проблем</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/">Секретарь24</a> › <a href="/docs/">Документация</a> › <span>Claude Code в админке</span></div><h1>Claude Code в админке</h1><p class="upd">Обновлено 19.12.2026</p><div class="prose"><p>WebSocket-терминал для Claude Code CLI, встроенный в админ-панель. Позволяет администраторам взаимодействовать с Claude Code напрямую из браузера: отправлять запросы, видеть потоковый вывод текста, мышление модели, вызовы инструментов и результаты их выполнения.</p>
 <p><strong>Доступ:</strong> только admin | <strong>Путь:</strong> интеграция в Chat View</p>
 <h2 id="концепция">Концепция</h2>
 <p>Claude Code Web UI — это браузерный интерфейс к Claude Code CLI. Вместо работы в терминале администратор взаимодействует с Claude через WebSocket-соединение в админ-панели.</p>
@@ -454,12 +454,13 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <p>Процесс:</p>
 <ol>
 <li>Пользователь вводит промпт в интерфейсе</li>
-<li>Orchestrator запускает Claude CLI как subprocess с флагами <code>--output-format stream-json --verbose</code></li>
+<li>Orchestrator запускает Claude CLI как subprocess с флагами <code>--output-format stream-json --verbose --permission-mode acceptEdits</code></li>
 <li>CLI выводит NDJSON-поток событий в stdout</li>
 <li>Orchestrator парсит каждую строку и ретранслирует события через WebSocket</li>
 <li>Frontend отображает текст, мышление и инструменты в реальном времени</li>
 </ol>
-<p>Рабочая директория CLI ограничена списком разрешённых путей (<code>_ALLOWED_CWDS</code>). По умолчанию: <code>/root</code>.</p>
+<p>Рабочая директория CLI ограничена списком разрешённых путей (<code>_ALLOWED_CWDS</code>). По умолчанию — каталог проекта: <code>/opt/ai-secretary</code> (в Docker — <code>/app</code>).</p>
+<p><strong>Проекты.</strong> Кроме встроенных директорий можно сохранить свои проекты: локальный (путь на этом сервере) или SSH (хост, пользователь, порт, ключ) — тогда команда <code>claude</code> выполняется на удалённой машине через SSH. Проект выбирается при старте сессии (<code>project_id</code>).</p>
 <h2 id="подключение">Подключение</h2>
 <h3 id="websocket">WebSocket</h3>
 <p><strong>URL:</strong> <code>ws://{host}/admin/claude-code/ws?token=&lt;jwt&gt;</code></p>
@@ -483,8 +484,8 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <tbody>
 <tr>
 <td><code>start</code></td>
-<td><code>prompt</code>, <code>cwd?</code>, <code>context_files?</code></td>
-<td>Новая сессия. Создаёт запись в БД, запускает CLI</td>
+<td><code>prompt</code>, <code>cwd?</code>, <code>context_files?</code>, <code>project_id?</code>, <code>chat_session_id?</code>, <code>kanban_task_id?</code></td>
+<td>Новая сессия. Создаёт запись в БД, запускает CLI; может быть привязана к чату и задаче канбана</td>
 </tr>
 <tr>
 <td><code>message</code></td>
@@ -495,6 +496,11 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <td><code>abort</code></td>
 <td>—</td>
 <td>Принудительное завершение процесса (<code>kill</code>)</td>
+</tr>
+<tr>
+<td><code>save_transcript</code></td>
+<td><code>session_id</code>, <code>transcript</code></td>
+<td>Сохранить транскрипт сессии в БД</td>
 </tr>
 </tbody>
 </table></div>
@@ -752,6 +758,21 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <td>Рабочая директория CLI</td>
 </tr>
 <tr>
+<td><code>projectId</code></td>
+<td><code>number?</code></td>
+<td>Выбранный проект</td>
+</tr>
+<tr>
+<td><code>chatSessionId</code></td>
+<td><code>string?</code></td>
+<td>Привязанный чат</td>
+</tr>
+<tr>
+<td><code>kanbanTaskId</code></td>
+<td><code>number?</code></td>
+<td>Привязанная задача канбана</td>
+</tr>
+<tr>
 <td><code>pendingContextFiles</code></td>
 <td><code>CcContextFile[]</code></td>
 <td>Файлы для первого запроса</td>
@@ -810,7 +831,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </tr>
 <tr>
 <td><strong>Только admin</strong></td>
-<td>REST-эндпоинты защищены <code>require_admin</code>. WebSocket проверяет <code>_ALLOWED_USERS</code></td>
+<td>REST-эндпоинты требуют право <code>claude_code:manage</code>. WebSocket проверяет <code>_ALLOWED_USERS</code></td>
 </tr>
 <tr>
 <td><strong>Белый список пользователей</strong></td>
@@ -818,7 +839,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </tr>
 <tr>
 <td><strong>Ограниченные директории</strong></td>
-<td>CLI работает только в <code>_ALLOWED_CWDS</code>: <code>/root</code>, <code>/opt/ai-secretary</code>, <code>/tmp</code></td>
+<td>CLI работает только в <code>_ALLOWED_CWDS</code>: <code>/opt/ai-secretary</code>, <code>/app</code>, <code>/root</code>, <code>/tmp</code> (и в путях сохранённых проектов)</td>
 </tr>
 <tr>
 <td><strong>Таймаут тишины</strong></td>
@@ -866,9 +887,24 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <td>Список сессий текущего пользователя</td>
 </tr>
 <tr>
+<td><code>/admin/claude-code/sessions/by-chat/{chat_session_id}</code></td>
+<td><code>GET</code></td>
+<td>Сессии, привязанные к чату</td>
+</tr>
+<tr>
 <td><code>/admin/claude-code/sessions/{id}</code></td>
 <td><code>GET</code></td>
 <td>Детали конкретной сессии</td>
+</tr>
+<tr>
+<td><code>/admin/claude-code/sessions/{id}/transcript</code></td>
+<td><code>GET</code></td>
+<td>Сессия с полным транскриптом</td>
+</tr>
+<tr>
+<td><code>/admin/claude-code/sessions/{id}</code></td>
+<td><code>PATCH</code></td>
+<td>Изменить <code>title</code>, <code>kanban_task_id</code>, <code>chat_session_id</code></td>
 </tr>
 <tr>
 <td><code>/admin/claude-code/sessions/{id}</code></td>
@@ -879,6 +915,21 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <td><code>/admin/claude-code/directories</code></td>
 <td><code>GET</code></td>
 <td>Список разрешённых рабочих директорий и директория по умолчанию</td>
+</tr>
+<tr>
+<td><code>/admin/claude-code/projects</code></td>
+<td><code>GET</code></td>
+<td>Проекты: встроенные директории + сохранённые</td>
+</tr>
+<tr>
+<td><code>/admin/claude-code/projects</code></td>
+<td><code>POST</code></td>
+<td>Создать проект (<code>name</code>, <code>path</code>, <code>type</code>: <code>local</code> или <code>ssh</code>, для SSH — <code>ssh_host</code>, <code>ssh_user</code>, <code>ssh_port</code>, <code>ssh_key_path</code>)</td>
+</tr>
+<tr>
+<td><code>/admin/claude-code/projects/{id}</code></td>
+<td><code>DELETE</code></td>
+<td>Удалить проект</td>
 </tr>
 </tbody>
 </table></div>
@@ -892,8 +943,8 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </code></pre>
 <p><strong>GET /directories:</strong></p>
 <pre><code class="language-json">{
-  &quot;directories&quot;: [&quot;/root&quot;, &quot;/opt/ai-secretary&quot;, &quot;/tmp&quot;],
-  &quot;default&quot;: &quot;/root&quot;
+  &quot;directories&quot;: [&quot;/opt/ai-secretary&quot;, &quot;/app&quot;, &quot;/root&quot;, &quot;/tmp&quot;],
+  &quot;default&quot;: &quot;/opt/ai-secretary&quot;
 }
 </code></pre>
 <h2 id="rbac">RBAC</h2>
@@ -923,6 +974,10 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </tr>
 <tr>
 <td>Список директорий</td>
+<td>admin</td>
+</tr>
+<tr>
+<td>Проекты (список, создание, удаление)</td>
 <td>admin</td>
 </tr>
 </tbody>

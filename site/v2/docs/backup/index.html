@@ -26,7 +26,7 @@
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:locale:alternate" content="kk_KZ">
 <meta property="article:published_time" content="2026-02-11">
-<meta property="article:modified_time" content="2026-03-03">
+<meta property="article:modified_time" content="2026-12-19">
 <meta property="article:section" content="Система">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Резервное копирование и перенос настроек — документация Секретарь24">
@@ -46,7 +46,7 @@
    "url": "https://ai-sekretar24.ru/docs/backup/",
    "mainEntityOfPage": "https://ai-sekretar24.ru/docs/backup/",
    "datePublished": "2026-02-11",
-   "dateModified": "2026-03-03",
+   "dateModified": "2026-12-19",
    "image": "https://ai-sekretar24.ru/img/docs/backup.webp",
    "author": {
     "@id": "https://ai-sekretar24.ru/#org"
@@ -443,129 +443,90 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
   <a href="/docs/" aria-current="page">Документация</a>
   <div class="cta"><a class="btn" href="/admin/#/login">Войти</a><a class="btn p" href="/admin/#/demo">Демо админки</a></div>
 </div></nav>
-<main class="docs" lang="ru"><nav class="side" aria-label="Разделы документации"><details><summary>Разделы документации</summary><div><b>Главная</b><a href="/docs/">Обзор</a><a href="/docs/architecture/">Архитектура системы</a><a href="/docs/landing-site/">Лендинг: устройство и сборка</a><b>Мониторинг</b><a href="/docs/dashboard/">Главная панель</a><a href="/docs/monitoring/">Мониторинг сервера</a><a href="/docs/services/">Сервисы системы</a><a href="/docs/audit/">Журнал аудита</a><a href="/docs/usage/">Статистика и лимиты</a><b>ИИ и модели</b><a href="/docs/llm/">Языковые модели</a><a href="/docs/tts/">Синтез речи и голоса</a><a href="/docs/models/">Локальные модели</a><a href="/docs/finetune/">Дообучение моделей (LoRA)</a><a href="/docs/personas/">Персоны ассистента</a><a href="/docs/prompts/">Системные промпты</a><b>Каналы</b><a href="/docs/chat/">Чаты с ассистентами</a><a href="/docs/chat-sharing/">Совместный доступ к чатам</a><a href="/docs/telegram/">Telegram-боты</a><a href="/docs/workroom/">Рабочее пространство в Telegram</a><a href="/docs/whatsapp/">WhatsApp-боты</a><a href="/docs/widget/">Чат-виджет для сайта</a><a href="/docs/mobile-app/">Мобильное приложение</a><a href="/docs/gsm/">GSM-телефония</a><b>Бизнес</b><a href="/docs/kp/">КП — коммерческие предложения из переписки</a><a href="/docs/faq/">Быстрые ответы (FAQ)</a><a href="/docs/sales/">Воронка продаж в Telegram</a><a href="/docs/crm/">CRM и amoCRM</a><a href="/docs/woocommerce/">Интеграция с WooCommerce</a><a href="/docs/product-search/">Единый поиск товара</a><a href="/docs/payments/">Приём платежей в ботах</a><a href="/docs/kanban/">Канбан-доска задач</a><b>Система</b><a href="/docs/users/">Пользователи и приглашения</a><a href="/docs/settings/">Настройки</a><a href="/docs/backup/" aria-current="page">Резервное копирование и перенос настроек</a><a href="/docs/wiki-rag/">База знаний (RAG)</a><a href="/docs/deployment-profiles/">Профили развёртывания</a><a href="/docs/internet-access/">Доступ из интернета (секретарь на своём компьютере)</a><b>Интеграции</b><a href="/docs/cloud-llm-providers/">Облачные языковые модели</a><a href="/docs/claude-code/">Claude Code в админке</a><a href="/docs/vector-search/">Векторный поиск</a><a href="/docs/vless-proxy/">Прокси VLESS для Gemini</a><b>Безопасность</b><a href="/docs/registration/">Регистрация и восстановление доступа</a><a href="/docs/data-privacy/">Конфиденциальность данных</a><a href="/docs/rbac/">Роли и права доступа</a><b>Справка</b><a href="/docs/installation/">Установка Секретарь24</a><a href="/docs/cloud-ai-training/">Облачный ИИ: датасет и обучение</a><a href="/docs/response-pipeline/">Как ассистент формирует ответ</a><a href="/docs/api-reference/">Справочник API</a><a href="/docs/troubleshooting/">Решение проблем</a><b>Ещё</b><a href="/docs/agentic-rag/">Агентный поиск по базе знаний</a><a href="/docs/database/">База данных</a><a href="/docs/tasks/">Задачи: канбан и диаграмма Ганта</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/">Секретарь24</a> › <a href="/docs/">Документация</a> › <span>Резервное копирование и перенос настроек</span></div><h1>Резервное копирование и перенос настроек</h1><p class="upd">Обновлено 03.03.2026</p><div class="prose"><p>Экспорт и импорт конфигурации системы для резервного копирования и миграции между окружениями.</p>
+<main class="docs" lang="ru"><nav class="side" aria-label="Разделы документации"><details><summary>Разделы документации</summary><div><b>Главная</b><a href="/docs/">Обзор</a><a href="/docs/architecture/">Архитектура системы</a><a href="/docs/landing-site/">Лендинг: устройство и сборка</a><b>Мониторинг</b><a href="/docs/dashboard/">Главная панель</a><a href="/docs/monitoring/">Мониторинг сервера</a><a href="/docs/services/">Сервисы системы</a><a href="/docs/audit/">Журнал аудита</a><a href="/docs/usage/">Статистика и лимиты</a><b>ИИ и модели</b><a href="/docs/llm/">Языковые модели</a><a href="/docs/tts/">Синтез речи и голоса</a><a href="/docs/models/">Локальные модели</a><a href="/docs/finetune/">Дообучение моделей (LoRA)</a><a href="/docs/personas/">Персоны ассистента</a><a href="/docs/prompts/">Системные промпты</a><b>Каналы</b><a href="/docs/chat/">Чаты с ассистентами</a><a href="/docs/chat-sharing/">Совместный доступ к чатам</a><a href="/docs/telegram/">Telegram-боты</a><a href="/docs/workroom/">Рабочее пространство в Telegram</a><a href="/docs/whatsapp/">WhatsApp-боты</a><a href="/docs/widget/">Чат-виджет для сайта</a><a href="/docs/mobile-app/">Мобильное приложение</a><a href="/docs/gsm/">GSM-телефония</a><b>Бизнес</b><a href="/docs/kp/">КП — коммерческие предложения из переписки</a><a href="/docs/faq/">Быстрые ответы (FAQ)</a><a href="/docs/sales/">Воронка продаж в Telegram</a><a href="/docs/crm/">CRM и amoCRM</a><a href="/docs/woocommerce/">Интеграция с WooCommerce</a><a href="/docs/product-search/">Единый поиск товара</a><a href="/docs/payments/">Приём платежей в ботах</a><a href="/docs/kanban/">Канбан-доска задач</a><a href="/docs/tasks/">Задачи: канбан и диаграмма Ганта</a><b>Система</b><a href="/docs/users/">Пользователи и приглашения</a><a href="/docs/settings/">Настройки</a><a href="/docs/backup/" aria-current="page">Резервное копирование и перенос настроек</a><a href="/docs/wiki-rag/">База знаний (RAG)</a><a href="/docs/agentic-rag/">Агентный поиск по базе знаний</a><a href="/docs/deployment-profiles/">Профили развёртывания</a><a href="/docs/internet-access/">Доступ из интернета (секретарь на своём компьютере)</a><b>Интеграции</b><a href="/docs/cloud-llm-providers/">Облачные языковые модели</a><a href="/docs/claude-code/">Claude Code в админке</a><a href="/docs/vector-search/">Векторный поиск</a><a href="/docs/vless-proxy/">Прокси VLESS для Gemini</a><b>Безопасность</b><a href="/docs/registration/">Регистрация и восстановление доступа</a><a href="/docs/data-privacy/">Конфиденциальность данных</a><a href="/docs/rbac/">Роли и права доступа</a><b>Справка</b><a href="/docs/installation/">Установка Секретарь24</a><a href="/docs/cloud-ai-training/">Облачный ИИ: датасет и обучение</a><a href="/docs/response-pipeline/">Как ассистент формирует ответ</a><a href="/docs/api-reference/">Справочник API</a><a href="/docs/database/">База данных</a><a href="/docs/troubleshooting/">Решение проблем</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/">Секретарь24</a> › <a href="/docs/">Документация</a> › <span>Резервное копирование и перенос настроек</span></div><h1>Резервное копирование и перенос настроек</h1><p class="upd">Обновлено 19.12.2026</p><div class="prose"><p>Экспорт и импорт конфигурации системы для резервного копирования и миграции между окружениями.</p>
 <figure class="shot"><a href="/img/docs/backup.webp" target="_blank" rel="noopener"><img src="/img/docs/backup.webp" alt="Экспорт и импорт конфигурации" width="1440" height="900" loading="lazy" decoding="async"></a><figcaption>Экспорт и импорт конфигурации</figcaption></figure>
 
 <h2 id="концепция">Концепция</h2>
-<p>Backup-система позволяет:</p>
+<p>Резервное копирование устроено на двух уровнях:</p>
 <ul>
-<li><strong>Экспортировать</strong> конфигурацию и данные в JSON-файлы</li>
-<li><strong>Импортировать</strong> конфигурацию из JSON обратно в систему</li>
-<li><strong>Мигрировать</strong> настройки между окружениями (dev → prod)</li>
-<li><strong>Версионировать</strong> конфигурацию через Git</li>
+<li><strong>Быстрый экспорт/импорт</strong> в браузере — раздел <strong>Settings → export</strong>: JSON-файлы с FAQ, TTS-пресетами и параметрами LLM</li>
+<li><strong>Серверные бэкапы</strong> через API <code>/admin/backup/*</code> — ZIP-архивы с базой данных SQLite и, по выбору, голосовыми сэмплами и LoRA-адаптерами</li>
+<li><strong>Мигрировать</strong> настройки между окружениями (dev → prod) можно скачав архив и восстановив его на другом сервере</li>
 </ul>
-<p>Всё управление происходит из раздела <strong>Settings → Export/Import</strong>.</p>
 <h2 id="типы-экспорта">Типы экспорта</h2>
 <h3 id="1-faq-база-знаний">1. FAQ (База знаний)</h3>
-<p>Экспортирует все FAQ-записи (вопрос-ответ пары):</p>
-<pre><code class="language-json">{
-  &quot;faq&quot;: [
-    {
-      &quot;question&quot;: &quot;Как настроить бота?&quot;,
-      &quot;answer&quot;: &quot;Перейдите в раздел Telegram...&quot;,
-      &quot;category&quot;: &quot;Общие&quot;,
-      &quot;enabled&quot;: true,
-      &quot;owner_id&quot;: 1
-    }
-  ],
-  &quot;exported_at&quot;: &quot;2026-02-11T12:00:00Z&quot;,
-  &quot;version&quot;: &quot;1.0&quot;
-}
-</code></pre>
-<p><strong>Формат:</strong> <code>faq_backup_YYYYMMDD_HHMMSS.json</code></p>
-<p><strong>Размер:</strong> ~10KB на 100 записей</p>
-<h3 id="2-tts-presets-пресеты-голосов">2. TTS Presets (Пресеты голосов)</h3>
-<p>Экспортирует все пресеты TTS (XTTS v2, OpenVoice, Piper):</p>
-<pre><code class="language-json">{
-  &quot;tts_presets&quot;: [
-    {
-      &quot;name&quot;: &quot;Anna Default&quot;,
-      &quot;engine&quot;: &quot;xtts&quot;,
-      &quot;voice_id&quot;: &quot;anna&quot;,
-      &quot;speed&quot;: 1.0,
-      &quot;pitch&quot;: 1.0,
-      &quot;owner_id&quot;: 1
-    }
-  ],
-  &quot;exported_at&quot;: &quot;2026-02-11T12:00:00Z&quot;,
-  &quot;version&quot;: &quot;1.0&quot;
-}
-</code></pre>
-<p><strong>Формат:</strong> <code>tts_presets_backup_YYYYMMDD_HHMMSS.json</code></p>
-<p><strong>Размер:</strong> ~5KB на 50 пресетов</p>
-<h3 id="3-full-config-полная-конфигурация">3. Full Config (Полная конфигурация)</h3>
-<p>Экспортирует <strong>всю систему</strong>:</p>
+<p>Кнопка <strong>FAQ Only</strong> в Settings → export. Экспортирует все FAQ-записи (триггер → ответ):</p>
 <pre><code class="language-json">{
   &quot;version&quot;: &quot;1.0&quot;,
-  &quot;exported_at&quot;: &quot;2026-02-11T12:00:00Z&quot;,
-  &quot;faq&quot;: [...],
-  &quot;tts_presets&quot;: [...],
-  &quot;cloud_llm_providers&quot;: [
-    {
-      &quot;name&quot;: &quot;Gemini Pro&quot;,
-      &quot;provider_type&quot;: &quot;gemini&quot;,
-      &quot;api_key&quot;: &quot;***MASKED***&quot;,
-      &quot;model_name&quot;: &quot;gemini-2.0-flash-exp&quot;,
-      &quot;owner_id&quot;: 1
-    }
-  ],
-  &quot;bot_instances&quot;: [
-    {
-      &quot;bot_id&quot;: &quot;sales-bot&quot;,
-      &quot;bot_token&quot;: &quot;***MASKED***&quot;,
-      &quot;bot_username&quot;: &quot;SalesBot&quot;,
-      &quot;system_prompt&quot;: &quot;Ты — менеджер по продажам...&quot;,
-      &quot;llm_backend&quot;: &quot;cloud:1&quot;,
-      &quot;tts_engine&quot;: &quot;xtts&quot;,
-      &quot;voice_id&quot;: &quot;anna&quot;,
-      &quot;enabled&quot;: true,
-      &quot;auto_start&quot;: true,
-      &quot;owner_id&quot;: 1
-    }
-  ],
-  &quot;widget_instances&quot;: [
-    {
-      &quot;instance_id&quot;: &quot;support-widget&quot;,
-      &quot;display_name&quot;: &quot;Support Chat&quot;,
-      &quot;system_prompt&quot;: &quot;Ты — агент поддержки...&quot;,
-      &quot;llm_backend&quot;: &quot;vllm&quot;,
-      &quot;persona&quot;: &quot;anna&quot;,
-      &quot;appearance_config&quot;: {
-        &quot;title&quot;: &quot;Поддержка 24/7&quot;,
-        &quot;greeting&quot;: &quot;Здравствуйте! Чем могу помочь?&quot;,
-        &quot;primary_color&quot;: &quot;#c2410c&quot;
-      },
-      &quot;enabled&quot;: true,
-      &quot;owner_id&quot;: 1
-    }
-  ]
+  &quot;exportedAt&quot;: &quot;2026-02-11T12:00:00.000Z&quot;,
+  &quot;type&quot;: &quot;faq&quot;,
+  &quot;data&quot;: {
+    &quot;Как настроить бота?&quot;: &quot;Перейдите в раздел Telegram...&quot;
+  }
 }
 </code></pre>
-<p><strong>Формат:</strong> <code>full_config_backup_YYYYMMDD_HHMMSS.json</code></p>
-<p><strong>Размер:</strong> Зависит от количества ботов и виджетов (~100KB для средней системы)</p>
+<p><strong>Формат:</strong> <code>faq-export-&lt;timestamp&gt;.json</code></p>
+<h3 id="2-tts-presets-пресеты-голосов">2. TTS Presets (Пресеты голосов)</h3>
+<p>Кнопка <strong>TTS Presets</strong> — экспортирует пользовательские пресеты голоса (<code>GET /admin/tts/presets/custom</code>).</p>
+<p><strong>Формат:</strong> <code>presets-export-&lt;timestamp&gt;.json</code></p>
+<h3 id="3-full-config-полная-конфигурация">3. Full Config (Полная конфигурация)</h3>
+<p>Кнопка <strong>Full Configuration</strong> — в одном файле FAQ, TTS-пресеты и параметры LLM (<code>GET /admin/llm/params</code>):</p>
+<pre><code class="language-json">{
+  &quot;version&quot;: &quot;1.0&quot;,
+  &quot;exportedAt&quot;: &quot;2026-02-11T12:00:00.000Z&quot;,
+  &quot;type&quot;: &quot;full&quot;,
+  &quot;data&quot;: {
+    &quot;faq&quot;: {...},
+    &quot;presets&quot;: {...},
+    &quot;llmParams&quot;: {...}
+  }
+}
+</code></pre>
+<p><strong>Формат:</strong> <code>full-config-export-&lt;timestamp&gt;.json</code></p>
+<p>Персоны, боты, виджеты, облачные провайдеры и пользователи в JSON-экспорт не входят — они хранятся в базе данных и сохраняются серверным бэкапом (ниже).</p>
+<h3 id="4-серверный-бэкап-zip">4. Серверный бэкап (ZIP)</h3>
+<p><code>POST /admin/backup/create</code> создаёт архив <code>backups/backup_YYYYMMDD_HHMMSS.zip</code>:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Содержимое</th>
+<th>Когда</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>data/secretary.db</code> (+ WAL/SHM)</td>
+<td>Всегда (перед копированием выполняется WAL checkpoint)</td>
+</tr>
+<tr>
+<td><code>data/*sales*.db</code></td>
+<td>Всегда, если такие базы есть</td>
+</tr>
+<tr>
+<td><code>voices/...</code> — голосовые сэмплы (<code>.wav</code>, <code>.mp3</code>, <code>.ogg</code>)</td>
+<td><code>include_voices: true</code></td>
+</tr>
+<tr>
+<td><code>adapters/...</code> — LoRA-адаптеры из <code>finetune/adapters/</code></td>
+<td><code>include_adapters: true</code></td>
+</tr>
+<tr>
+<td><code>manifest.json</code></td>
+<td>Всегда: версия, дата, описание, размеры и MD5 каждого файла</td>
+</tr>
+</tbody>
+</table></div>
 <h3 id="маскировка-sensitive-данных">Маскировка sensitive данных</h3>
-<p>При экспорте автоматически <strong>маскируются</strong>:</p>
-<ul>
-<li><code>api_key</code> → <code>"***MASKED***"</code></li>
-<li><code>bot_token</code> → <code>"***MASKED***"</code></li>
-<li><code>client_secret</code> → <code>"***MASKED***"</code></li>
-<li><code>notification_secret</code> → <code>"***MASKED***"</code></li>
-</ul>
-<p>При импорте:</p>
-<ul>
-<li>Если значение = <code>"***MASKED***"</code> → <strong>не обновляется</strong> (остаётся старое)</li>
-<li>Если значение != <code>"***MASKED***"</code> → <strong>обновляется</strong></li>
-</ul>
+<p>Серверный бэкап — это копия базы данных целиком, <strong>включая API-ключи и токены ботов</strong>. Храните архивы как секреты и не передавайте третьим лицам.</p>
 <h2 id="импорт">Импорт</h2>
 <h3 id="загрузка-файла">Загрузка файла</h3>
 <ol>
-<li>Перейдите в <strong>Settings → Import</strong></li>
-<li>Нажмите <strong>"Выбрать файл"</strong></li>
-<li>Выберите JSON-бэкап (любого типа: FAQ, TTS Presets или Full Config)</li>
-<li>Нажмите <strong>"Импортировать"</strong></li>
+<li>Перейдите в <strong>Settings → export</strong></li>
+<li>Нажмите <strong>«Импорт»</strong> в блоке импорта</li>
+<li>Выберите JSON-файл (FAQ, TTS Presets или Full Config)</li>
 </ol>
 <h3 id="стратегия-слияния">Стратегия слияния</h3>
-<p>Импорт использует <strong>merge стратегию</strong> (не полная перезапись):</p>
+<p>Импорт JSON <strong>добавляет</strong> записи (не полная перезапись):</p>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -575,12 +536,12 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </thead>
 <tbody>
 <tr>
-<td><strong>Запись существует</strong> (по ID или уникальному полю)</td>
-<td>Обновляется (merge)</td>
+<td><strong>FAQ / пресет из файла</strong></td>
+<td>Отправляется в систему (<code>POST /admin/faq</code>, <code>POST /admin/tts/presets/custom</code>)</td>
 </tr>
 <tr>
-<td><strong>Запись новая</strong></td>
-<td>Создаётся</td>
+<td><strong>Параметры LLM</strong> из Full Config</td>
+<td>Не импортируются</td>
 </tr>
 <tr>
 <td><strong>Запись есть в системе, но нет в импорте</strong></td>
@@ -588,49 +549,37 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </tr>
 </tbody>
 </table></div>
-<h3 id="пример">Пример</h3>
-<p><strong>Текущая система:</strong></p>
+<h3 id="восстановление-серверного-бэкапа">Восстановление серверного бэкапа</h3>
+<p><code>POST /admin/backup/restore</code> с <code>filename</code> и флагами <code>restore_database</code> (по умолчанию <code>true</code>), <code>restore_voices</code>, <code>restore_adapters</code>:</p>
 <ul>
-<li>FAQ: 100 записей</li>
-<li>Боты: 5 ботов</li>
-</ul>
-<p><strong>Импорт файла:</strong></p>
-<ul>
-<li>FAQ: 50 записей (20 новых, 30 обновлений)</li>
-<li>Боты: 3 бота (1 новый, 2 обновления)</li>
-</ul>
-<p><strong>Результат:</strong></p>
-<ul>
-<li>FAQ: <strong>120 записей</strong> (100 + 20 новых)</li>
-<li>Боты: <strong>6 ботов</strong> (5 + 1 новый)</li>
+<li>Перед восстановлением архив проверяется (наличие <code>manifest.json</code>, наличие файлов, MD5)</li>
+<li>Текущая база сохраняется рядом как <code>*.db.bak</code>, старые WAL/SHM удаляются</li>
 </ul>
 <h3 id="валидация">Валидация</h3>
-<p>Перед импортом система проверяет:</p>
+<p><code>POST /admin/backup/{filename}/validate</code> проверяет:</p>
 <ul>
-<li>✅ JSON валиден</li>
-<li>✅ Версия формата совместима</li>
-<li>✅ Обязательные поля присутствуют</li>
-<li>✅ Типы данных корректны</li>
+<li>✅ ZIP не повреждён</li>
+<li>✅ <code>manifest.json</code> есть и читается</li>
+<li>✅ Все файлы из манифеста есть в архиве</li>
+<li>✅ MD5 каждого файла совпадает с манифестом</li>
 </ul>
-<p>Если ошибка → импорт откатывается (rollback), система остаётся в исходном состоянии.</p>
 <h2 id="архитектура">Архитектура</h2>
 <h3 id="сервис">Сервис</h3>
-<p><code>app/services/backup_service.py</code> — основная логика экспорта/импорта:</p>
+<p><code>app/services/backup_service.py</code> — создание, проверка и восстановление ZIP-архивов:</p>
 <pre><code class="language-python">class BackupService:
-    async def export_faq() -&gt; dict
-    async def export_tts_presets() -&gt; dict
-    async def export_full_config() -&gt; dict
-    async def import_config(data: dict) -&gt; ImportResult
+    def create_backup(include_voices, include_adapters, description) -&gt; dict
+    def list_backups() -&gt; list[dict]
+    def get_backup_info(filename) -&gt; dict
+    def validate_backup(filename) -&gt; dict
+    def restore_backup(filename, restore_database, restore_voices, restore_adapters) -&gt; dict
+    def delete_backup(filename) -&gt; dict
+    def get_system_info() -&gt; dict
 </code></pre>
+<p>Быстрый экспорт/импорт JSON — <code>admin/src/composables/useExportImport.ts</code> (работает в браузере через обычные API FAQ и TTS).</p>
 <h3 id="роутер">Роутер</h3>
-<p><code>app/routers/backup.py</code> — HTTP API:</p>
-<pre><code class="language-python">@router.get(&quot;/admin/backup/export/faq&quot;)
-@router.get(&quot;/admin/backup/export/presets&quot;)
-@router.get(&quot;/admin/backup/export/full&quot;)
-@router.post(&quot;/admin/backup/import&quot;)
-</code></pre>
+<p><code>modules/admin/router_backup.py</code> — HTTP API (префикс <code>/admin/backup</code>).</p>
 <h3 id="формат-даты">Формат даты</h3>
-<p>Все timestamps в ISO 8601: <code>2026-02-11T12:00:00Z</code></p>
+<p>Все timestamps в ISO 8601: <code>2026-02-11T12:00:00</code></p>
 <h2 id="api-эндпоинты">API эндпоинты</h2>
 <h3 id="экспорт">Экспорт</h3>
 <div class="tw"><table>
@@ -644,18 +593,33 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <tbody>
 <tr>
 <td>GET</td>
-<td><code>/admin/backup/export/faq</code></td>
-<td>Скачать FAQ (JSON)</td>
+<td><code>/admin/backup/system-info</code></td>
+<td>Размеры базы, голосов, адаптеров, число бэкапов</td>
 </tr>
 <tr>
 <td>GET</td>
-<td><code>/admin/backup/export/presets</code></td>
-<td>Скачать TTS пресеты (JSON)</td>
+<td><code>/admin/backup/list</code></td>
+<td>Список архивов</td>
 </tr>
 <tr>
 <td>GET</td>
-<td><code>/admin/backup/export/full</code></td>
-<td>Скачать полную конфигурацию (JSON)</td>
+<td><code>/admin/backup/{filename}</code></td>
+<td>Манифест и состав архива</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/admin/backup/{filename}/download</code></td>
+<td>Скачать архив</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/admin/backup/create</code></td>
+<td>Создать архив (<code>include_voices</code>, <code>include_adapters</code>, <code>description</code>)</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/admin/backup/{filename}</code></td>
+<td>Удалить архив</td>
 </tr>
 </tbody>
 </table></div>
@@ -671,101 +635,83 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <tbody>
 <tr>
 <td>POST</td>
-<td><code>/admin/backup/import</code></td>
-<td>Загрузить и импортировать JSON</td>
+<td><code>/admin/backup/{filename}/validate</code></td>
+<td>Проверить целостность</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/admin/backup/restore</code></td>
+<td>Восстановить из архива</td>
 </tr>
 </tbody>
 </table></div>
-<p><strong>Формат запроса (multipart/form-data):</strong></p>
-<pre><code class="language-http">POST /admin/backup/import
-Content-Type: multipart/form-data
-
-------WebKitFormBoundary
-Content-Disposition: form-data; name=&quot;file&quot;; filename=&quot;backup.json&quot;
-Content-Type: application/json
-
-{...}
-------WebKitFormBoundary--
+<p><strong>Формат запроса:</strong></p>
+<pre><code class="language-json">{
+  &quot;filename&quot;: &quot;backup_20260211_120000.zip&quot;,
+  &quot;restore_database&quot;: true,
+  &quot;restore_voices&quot;: false,
+  &quot;restore_adapters&quot;: false
+}
 </code></pre>
 <p><strong>Ответ:</strong></p>
 <pre><code class="language-json">{
   &quot;success&quot;: true,
-  &quot;message&quot;: &quot;Импорт завершён&quot;,
-  &quot;imported&quot;: {
-    &quot;faq&quot;: 20,
-    &quot;tts_presets&quot;: 5,
-    &quot;bot_instances&quot;: 2,
-    &quot;widget_instances&quot;: 1
-  },
-  &quot;updated&quot;: {
-    &quot;faq&quot;: 30,
-    &quot;bot_instances&quot;: 2
-  }
+  &quot;restored_files&quot;: [&quot;data/secretary.db&quot;],
+  &quot;manifest&quot;: {...}
 }
 </code></pre>
 <h2 id="rbac">RBAC</h2>
 <div class="tw"><table>
 <thead>
 <tr>
-<th>Роль</th>
-<th>Экспорт FAQ</th>
-<th>Экспорт Full</th>
-<th>Импорт</th>
+<th>Право (<code>system</code>)</th>
+<th>Что разрешено</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Admin</strong></td>
-<td>✅ Все FAQ</td>
-<td>✅ Вся система</td>
-<td>✅ Любые данные</td>
+<td><strong>view</strong></td>
+<td>system-info, список, информация, скачивание архива</td>
 </tr>
 <tr>
-<td><strong>User/Web</strong></td>
-<td>✅ Свои FAQ</td>
-<td>❌ Запрещено</td>
-<td>✅ Свои FAQ</td>
+<td><strong>edit</strong></td>
+<td>+ проверка архива</td>
 </tr>
 <tr>
-<td><strong>Guest</strong></td>
-<td>❌ Запрещено</td>
-<td>❌ Запрещено</td>
-<td>❌ Запрещено</td>
+<td><strong>manage</strong></td>
+<td>+ создание, восстановление, удаление</td>
 </tr>
 </tbody>
 </table></div>
+<p>Быстрый JSON-экспорт/импорт использует права модулей FAQ и TTS.</p>
 <h2 id="использование">Использование</h2>
 <h3 id="резервное-копирование">Резервное копирование</h3>
 <p><strong>Еженедельный бэкап:</strong></p>
-<pre><code class="language-bash"># Скачать полную конфигурацию
-curl -H &quot;Authorization: Bearer $TOKEN&quot; \
-  https://api.example.com/admin/backup/export/full \
-  -o backup_$(date +%Y%m%d).json
+<pre><code class="language-bash"># Создать архив
+curl -X POST -H &quot;Authorization: Bearer $TOKEN&quot; -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;description&quot;: &quot;weekly&quot;}' \
+  https://api.example.com/admin/backup/create
 
-# Сохранить в Git
-git add backups/
-git commit -m &quot;Backup $(date +%Y-%m-%d)&quot;
-git push
+# Скачать его
+curl -H &quot;Authorization: Bearer $TOKEN&quot; \
+  https://api.example.com/admin/backup/backup_20260211_120000.zip/download \
+  -o backup_$(date +%Y%m%d).zip
 </code></pre>
 <h3 id="миграция-dev--prod">Миграция dev → prod</h3>
-<pre><code class="language-bash"># 1. Экспортировать с dev-сервера
-curl -H &quot;Authorization: Bearer $DEV_TOKEN&quot; \
-  https://dev.example.com/admin/backup/export/full \
-  -o dev_config.json
+<pre><code class="language-bash"># 1. Создать и скачать архив на dev-сервере (см. выше)
 
-# 2. Отредактировать sensitive данные (API keys, tokens)
-vim dev_config.json
+# 2. Положить архив в каталог backups/ на prod
 
-# 3. Импортировать на prod
-curl -H &quot;Authorization: Bearer $PROD_TOKEN&quot; \
-  -F &quot;file=@dev_config.json&quot; \
-  https://prod.example.com/admin/backup/import
+# 3. Восстановить на prod
+curl -X POST -H &quot;Authorization: Bearer $PROD_TOKEN&quot; -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;filename&quot;: &quot;backup_20260211_120000.zip&quot;}' \
+  https://prod.example.com/admin/backup/restore
 </code></pre>
 <h3 id="восстановление-после-сбоя">Восстановление после сбоя</h3>
-<pre><code class="language-bash"># Импортировать последний бэкап
-curl -H &quot;Authorization: Bearer $TOKEN&quot; \
-  -F &quot;file=@backup_latest.json&quot; \
-  https://api.example.com/admin/backup/import
+<pre><code class="language-bash"># Восстановить последний архив
+curl -X POST -H &quot;Authorization: Bearer $TOKEN&quot; -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;filename&quot;: &quot;backup_latest.zip&quot;, &quot;restore_database&quot;: true}' \
+  https://api.example.com/admin/backup/restore
 </code></pre>
 <h2 id="безопасность">Безопасность</h2>
 <div class="tw"><table>
@@ -777,50 +723,45 @@ curl -H &quot;Authorization: Bearer $TOKEN&quot; \
 </thead>
 <tbody>
 <tr>
-<td><strong>Sensitive маскировка</strong></td>
-<td>API keys и токены экспортируются как <code>***MASKED***</code></td>
+<td><strong>Секреты в архиве</strong></td>
+<td>Архив содержит базу целиком, включая API-ключи и токены — храните его как секрет</td>
 </tr>
 <tr>
 <td><strong>RBAC проверка</strong></td>
-<td>Admin-only для Full Config экспорта/импорта</td>
+<td>Создание, восстановление и удаление — только <code>system: manage</code></td>
 </tr>
 <tr>
-<td><strong>Rollback</strong></td>
-<td>Импорт откатывается при ошибках</td>
+<td><strong>Проверка целостности</strong></td>
+<td>MD5 каждого файла сверяется перед восстановлением</td>
 </tr>
 <tr>
-<td><strong>Аудит лог</strong></td>
-<td>Все импорты логируются с <code>user_id</code> и timestamp</td>
+<td><strong>Страховочная копия</strong></td>
+<td>Текущая база сохраняется как <code>*.db.bak</code> перед восстановлением</td>
 </tr>
 </tbody>
 </table></div>
 <h2 id="ограничения">Ограничения</h2>
 <ul>
-<li><strong>Не экспортируются:</strong></li>
-<li>Чат-сессии (<code>ChatSession</code>)</li>
-<li>Логи звонков GSM (<code>GSMCallLog</code>, <code>GSMSMSLog</code>)</li>
-<li>История платежей (<code>Payment</code>)</li>
-<li>Wiki RAG индекс (переиндексируется автоматически)</li>
+<li><strong>Не входят в серверный бэкап:</strong></li>
+<li>Wiki-страницы и индексы базы знаний</li>
+<li>Модели (LLM, TTS, STT)</li>
 <li>
-<p>Пользователи (<code>User</code>) — только через <code>scripts/manage_users.py</code></p>
+<p>Файл <code>.env</code></p>
 </li>
 <li>
-<p><strong>Максимальный размер файла импорта:</strong> 50MB</p>
+<p><strong>Голосовые сэмплы</strong> — только каталоги голосов по умолчанию (<code>Анна/</code>, <code>Марина/</code>)</p>
 </li>
 <li>
-<p><strong>Формат версии:</strong> Система проверяет совместимость версий; импорт старых форматов может требовать миграции</p>
+<p><strong>Восстановление</strong> заменяет базу целиком (не слияние)</p>
 </li>
 </ul>
 <h2 id="типичные-проблемы">Типичные проблемы</h2>
-<h3 id="импорт-не-обновляет-bot_token">Импорт не обновляет bot_token</h3>
-<p><strong>Причина:</strong> Токен замаскирован (<code>"***MASKED***"</code>)</p>
-<p><strong>Решение:</strong> Отредактируйте JSON перед импортом и укажите реальный токен</p>
-<h3 id="ошибка-invalid-json-format">Ошибка "Invalid JSON format"</h3>
-<p><strong>Причина:</strong> Файл повреждён или неправильный формат</p>
-<p><strong>Решение:</strong> Проверьте валидность JSON через <code>jq</code> или JSON-валидатор</p>
-<h3 id="импорт-прерван-система-в-неконсистентном-состоянии">Импорт прерван, система в неконсистентном состоянии</h3>
-<p><strong>Причина:</strong> Rollback не сработал (баг)</p>
-<p><strong>Решение:</strong> Восстановите из предыдущего бэкапа или пересоздайте БД через миграции</p>
+<h3 id="восстановление-отклонено-backup-validation-failed">Восстановление отклонено: "Backup validation failed"</h3>
+<p><strong>Причина:</strong> Архив повреждён или файл не совпадает с контрольной суммой в манифесте</p>
+<p><strong>Решение:</strong> Скачайте архив заново или используйте другой бэкап</p>
+<h3 id="ошибка-invalid-export-file-format">Ошибка "Invalid export file format"</h3>
+<p><strong>Причина:</strong> JSON-файл для быстрого импорта повреждён или не из Settings → export</p>
+<p><strong>Решение:</strong> Проверьте валидность JSON через <code>jq</code> и наличие полей <code>version</code>, <code>type</code>, <code>data</code></p>
 <hr />
 <p>← <a href="/docs/settings/">Настройки</a> | <a href="/docs/">Обзор</a> →</p></div><nav class="pn" aria-label="Соседние страницы"><a href="/docs/settings/"><small>← Назад</small>Настройки</a><a class="nx" href="/docs/wiki-rag/"><small>Дальше →</small>База знаний (RAG)</a></nav><aside class="dcta">
   <h2>Попробуйте Секретарь24</h2>

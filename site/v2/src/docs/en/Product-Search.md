@@ -1,5 +1,5 @@
 <!--
-source: 1e6d9a0bf2d8
+source: ab8d94c7c99c
 name: Unified Product Search
 description: Where the Sekretar24 sales assistant gets prices, SKUs, stock and delivery times: store catalog and supplier price lists. The assistant never invents items.
 -->
@@ -13,6 +13,7 @@ The subsystem the sales assistant takes prices, SKUs, availability and delivery 
 |---|---|---|---|
 | **Site catalog** (WooCommerce) | name, SKU, retail price, specifications, link, availability and delivery time for some items | 30,163 items | automatically, every night |
 | **Supplier price lists** (xlsx/xls/pdf) | purchase price, supplier stock | 7 suppliers, incl. Promsitekh | automatically, every night — from a Google Drive folder or a folder on the server |
+| **Store availability feed** (YML, `PROCUREMENT_FEED_URL`) | stock and delivery time on top of catalog items | ~2,300 items | automatically, every night — after the catalog, before the price lists |
 | EKF IMS (API) | — | not connected | — |
 
 Purchase prices are confidential. **Only a manager** sees them in the admin chat; the site widget, WhatsApp and Telegram get only the catalog's retail prices, with no mention of suppliers.
@@ -21,7 +22,7 @@ Purchase prices are confidential. **Only a manager** sees them in the admin chat
 
 This is the most delicate part. The store **does not keep its own inventory** — stock tracking in WooCommerce is turned off for all 30,163 products, and the "in stock" status is set by default on every one of them. It cannot be taken as availability: the assistant would answer "✅ In stock" for any item in the catalog.
 
-Real availability data comes from two places — supplier stock in the product card and supplier price lists:
+Real availability data comes from three places — the store availability feed, supplier stock in the product card and supplier price lists:
 
 | What the assistant says | What is behind it | How many items |
 |---|---|---|
@@ -60,7 +61,7 @@ For questions about meaning ("what should power a 5.5 kW pump") the descriptive 
 
 ## Commercial quote
 
-The assistant assembles a draft quote: a table of items, totals excluding VAT / VAT 16% / including VAT, the US dollar rate with its date (if an item has a foreign-currency price list), a line about delivery charged by actual weight and dimensions, and the price validity period. Suppliers are not disclosed to the customer. Items with zero margin are automatically left out of the total — they are flagged for the director. **Every quote is a draft awaiting approval**, not a final document.
+The assistant assembles a draft quote: a table of items, totals excluding VAT / VAT 16% / including VAT, the US dollar rate with its date (if an item has a foreign-currency price list), a line about delivery charged by actual weight and dimensions, and the price validity period. Suppliers are not disclosed to the customer. Items with zero margin are automatically left out of the total — they are flagged for the director. If the exact model the customer asks for is not in the catalog, a similar product of another brand or rating is not substituted into the quote: it is marked as an analog and not included in the total — the decision on a replacement is up to the manager. **Every quote is a draft awaiting approval**, not a final document.
 
 ## How to update a supplier price list
 
@@ -69,7 +70,7 @@ The assistant assembles a draft quote: a table of items, totals excluding VAT / 
 1. In the admin panel: **Settings → Google** — connect the account the price-list folder is shared with.
 2. **Knowledge base → Google Drive tab → "Connect a folder or files"**.
 3. Select the folder (the **"Shared with me"** section holds folders others have shared with you) or paste a link to it. You can tick individual files.
-4. Purpose — **"Supplier price lists"** (or "Price lists + knowledge base"). Leave the "Check for changes once a day" box ticked.
+4. Purpose — **"Supplier price lists"** (or "Both"). Leave the "Check for changes once a day" box ticked.
 
 From then on, suppliers can simply replace files in the Drive folder. Every night, right before prices are recalculated, the secretary checks the file dates: if something changed, it downloads and recalculates; if not, it touches nothing. The ↻ button updates immediately.
 

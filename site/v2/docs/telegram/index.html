@@ -26,7 +26,7 @@
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:locale:alternate" content="kk_KZ">
 <meta property="article:published_time" content="2026-01-30">
-<meta property="article:modified_time" content="2026-12-14">
+<meta property="article:modified_time" content="2026-12-19">
 <meta property="article:section" content="Каналы">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Telegram-бот с ИИ для бизнеса: настройка, продажи, КП — Секретарь24">
@@ -46,7 +46,7 @@
    "url": "https://ai-sekretar24.ru/docs/telegram/",
    "mainEntityOfPage": "https://ai-sekretar24.ru/docs/telegram/",
    "datePublished": "2026-01-30",
-   "dateModified": "2026-12-14",
+   "dateModified": "2026-12-19",
    "image": "https://ai-sekretar24.ru/img/docs/telegram.webp",
    "author": {
     "@id": "https://ai-sekretar24.ru/#org"
@@ -443,7 +443,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
   <a href="/docs/" aria-current="page">Документация</a>
   <div class="cta"><a class="btn" href="/admin/#/login">Войти</a><a class="btn p" href="/admin/#/demo">Демо админки</a></div>
 </div></nav>
-<main class="docs" lang="ru"><nav class="side" aria-label="Разделы документации"><details><summary>Разделы документации</summary><div><b>Главная</b><a href="/docs/">Обзор</a><a href="/docs/architecture/">Архитектура системы</a><a href="/docs/landing-site/">Лендинг: устройство и сборка</a><b>Мониторинг</b><a href="/docs/dashboard/">Главная панель</a><a href="/docs/monitoring/">Мониторинг сервера</a><a href="/docs/services/">Сервисы системы</a><a href="/docs/audit/">Журнал аудита</a><a href="/docs/usage/">Статистика и лимиты</a><b>ИИ и модели</b><a href="/docs/llm/">Языковые модели</a><a href="/docs/tts/">Синтез речи и голоса</a><a href="/docs/models/">Локальные модели</a><a href="/docs/finetune/">Дообучение моделей (LoRA)</a><a href="/docs/personas/">Персоны ассистента</a><a href="/docs/prompts/">Системные промпты</a><b>Каналы</b><a href="/docs/chat/">Чаты с ассистентами</a><a href="/docs/chat-sharing/">Совместный доступ к чатам</a><a href="/docs/telegram/" aria-current="page">Telegram-боты</a><a href="/docs/workroom/">Рабочее пространство в Telegram</a><a href="/docs/whatsapp/">WhatsApp-боты</a><a href="/docs/widget/">Чат-виджет для сайта</a><a href="/docs/mobile-app/">Мобильное приложение</a><a href="/docs/gsm/">GSM-телефония</a><b>Бизнес</b><a href="/docs/kp/">КП — коммерческие предложения из переписки</a><a href="/docs/faq/">Быстрые ответы (FAQ)</a><a href="/docs/sales/">Воронка продаж в Telegram</a><a href="/docs/crm/">CRM и amoCRM</a><a href="/docs/woocommerce/">Интеграция с WooCommerce</a><a href="/docs/product-search/">Единый поиск товара</a><a href="/docs/payments/">Приём платежей в ботах</a><a href="/docs/kanban/">Канбан-доска задач</a><b>Система</b><a href="/docs/users/">Пользователи и приглашения</a><a href="/docs/settings/">Настройки</a><a href="/docs/backup/">Резервное копирование и перенос настроек</a><a href="/docs/wiki-rag/">База знаний (RAG)</a><a href="/docs/deployment-profiles/">Профили развёртывания</a><a href="/docs/internet-access/">Доступ из интернета (секретарь на своём компьютере)</a><b>Интеграции</b><a href="/docs/cloud-llm-providers/">Облачные языковые модели</a><a href="/docs/claude-code/">Claude Code в админке</a><a href="/docs/vector-search/">Векторный поиск</a><a href="/docs/vless-proxy/">Прокси VLESS для Gemini</a><b>Безопасность</b><a href="/docs/registration/">Регистрация и восстановление доступа</a><a href="/docs/data-privacy/">Конфиденциальность данных</a><a href="/docs/rbac/">Роли и права доступа</a><b>Справка</b><a href="/docs/installation/">Установка Секретарь24</a><a href="/docs/cloud-ai-training/">Облачный ИИ: датасет и обучение</a><a href="/docs/response-pipeline/">Как ассистент формирует ответ</a><a href="/docs/api-reference/">Справочник API</a><a href="/docs/troubleshooting/">Решение проблем</a><b>Ещё</b><a href="/docs/agentic-rag/">Агентный поиск по базе знаний</a><a href="/docs/database/">База данных</a><a href="/docs/tasks/">Задачи: канбан и диаграмма Ганта</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/">Секретарь24</a> › <a href="/docs/">Документация</a> › <span>Telegram-боты</span></div><h1>Telegram-боты</h1><p class="upd">Обновлено 14.12.2026</p><div class="prose"><blockquote>
+<main class="docs" lang="ru"><nav class="side" aria-label="Разделы документации"><details><summary>Разделы документации</summary><div><b>Главная</b><a href="/docs/">Обзор</a><a href="/docs/architecture/">Архитектура системы</a><a href="/docs/landing-site/">Лендинг: устройство и сборка</a><b>Мониторинг</b><a href="/docs/dashboard/">Главная панель</a><a href="/docs/monitoring/">Мониторинг сервера</a><a href="/docs/services/">Сервисы системы</a><a href="/docs/audit/">Журнал аудита</a><a href="/docs/usage/">Статистика и лимиты</a><b>ИИ и модели</b><a href="/docs/llm/">Языковые модели</a><a href="/docs/tts/">Синтез речи и голоса</a><a href="/docs/models/">Локальные модели</a><a href="/docs/finetune/">Дообучение моделей (LoRA)</a><a href="/docs/personas/">Персоны ассистента</a><a href="/docs/prompts/">Системные промпты</a><b>Каналы</b><a href="/docs/chat/">Чаты с ассистентами</a><a href="/docs/chat-sharing/">Совместный доступ к чатам</a><a href="/docs/telegram/" aria-current="page">Telegram-боты</a><a href="/docs/workroom/">Рабочее пространство в Telegram</a><a href="/docs/whatsapp/">WhatsApp-боты</a><a href="/docs/widget/">Чат-виджет для сайта</a><a href="/docs/mobile-app/">Мобильное приложение</a><a href="/docs/gsm/">GSM-телефония</a><b>Бизнес</b><a href="/docs/kp/">КП — коммерческие предложения из переписки</a><a href="/docs/faq/">Быстрые ответы (FAQ)</a><a href="/docs/sales/">Воронка продаж в Telegram</a><a href="/docs/crm/">CRM и amoCRM</a><a href="/docs/woocommerce/">Интеграция с WooCommerce</a><a href="/docs/product-search/">Единый поиск товара</a><a href="/docs/payments/">Приём платежей в ботах</a><a href="/docs/kanban/">Канбан-доска задач</a><a href="/docs/tasks/">Задачи: канбан и диаграмма Ганта</a><b>Система</b><a href="/docs/users/">Пользователи и приглашения</a><a href="/docs/settings/">Настройки</a><a href="/docs/backup/">Резервное копирование и перенос настроек</a><a href="/docs/wiki-rag/">База знаний (RAG)</a><a href="/docs/agentic-rag/">Агентный поиск по базе знаний</a><a href="/docs/deployment-profiles/">Профили развёртывания</a><a href="/docs/internet-access/">Доступ из интернета (секретарь на своём компьютере)</a><b>Интеграции</b><a href="/docs/cloud-llm-providers/">Облачные языковые модели</a><a href="/docs/claude-code/">Claude Code в админке</a><a href="/docs/vector-search/">Векторный поиск</a><a href="/docs/vless-proxy/">Прокси VLESS для Gemini</a><b>Безопасность</b><a href="/docs/registration/">Регистрация и восстановление доступа</a><a href="/docs/data-privacy/">Конфиденциальность данных</a><a href="/docs/rbac/">Роли и права доступа</a><b>Справка</b><a href="/docs/installation/">Установка Секретарь24</a><a href="/docs/cloud-ai-training/">Облачный ИИ: датасет и обучение</a><a href="/docs/response-pipeline/">Как ассистент формирует ответ</a><a href="/docs/api-reference/">Справочник API</a><a href="/docs/database/">База данных</a><a href="/docs/troubleshooting/">Решение проблем</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/">Секретарь24</a> › <a href="/docs/">Документация</a> › <span>Telegram-боты</span></div><h1>Telegram-боты</h1><p class="upd">Обновлено 19.12.2026</p><div class="prose"><blockquote>
 <p>⭐ <strong>Telegram как пульт КП.</strong> Черновики коммерческих предложений приходят менеджеру карточкой с кнопками «✅ Отправить», «✏️ Изменить текст», «❌ Отменить». Подробно: <a href="/docs/kp/">КП — коммерческие предложения из переписки</a>.</p>
 </blockquote>
 <figure class="shot"><a href="/img/docs/telegram.webp" target="_blank" rel="noopener"><img src="/img/docs/telegram.webp" alt="Telegram-боты: статус, доступ, настройки" width="1440" height="900" loading="lazy" decoding="async"></a><figcaption>Telegram-боты: статус, доступ, настройки</figcaption></figure>
@@ -458,6 +458,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <li>Поддерживает <strong>кнопки действий</strong> с переопределением AI-настроек</li>
 <li>Принимает платежи (Telegram Stars, YooKassa, YooMoney)</li>
 <li>Управляется (start/stop/restart) из админ-панели</li>
+<li>Может стать внутренним рабочим пространством сотрудников (проекты и чаты) — см. <a href="/docs/workroom/">Рабочее пространство в Telegram</a></li>
 </ul>
 <h2 id="список-ботов">Список ботов</h2>
 <p>Левая панель отображает все инстансы:</p>
@@ -593,19 +594,15 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <tbody>
 <tr>
 <td><strong>LLM Backend</strong></td>
-<td><code>vllm</code>, <code>gemini</code> или <code>cloud:{provider_id}</code></td>
+<td><code>vllm</code> или <code>cloud:{provider_id}</code> (включённые облачные провайдеры)</td>
 </tr>
 <tr>
 <td><strong>Персона</strong></td>
-<td><code>anna</code> или <code>marina</code></td>
+<td>Одна из персон (<a href="/docs/personas/">Персоны ассистента</a>) или «— без персоны —»; пока у бота нет своего промпта, промпт и параметры генерации берутся из персоны</td>
 </tr>
 <tr>
 <td><strong>System Prompt</strong></td>
 <td>Кастомный системный промпт</td>
-</tr>
-<tr>
-<td><strong>LLM Params</strong></td>
-<td>JSON с параметрами: <code>temperature</code>, <code>max_tokens</code>, <code>top_p</code></td>
 </tr>
 <tr>
 <td><strong>База знаний</strong></td>
@@ -631,7 +628,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </tr>
 <tr>
 <td><strong>Voice</strong></td>
-<td>ID голоса (<code>anna</code>, <code>marina</code>)</td>
+<td>Голос персоны (выбирается из списка персон)</td>
 </tr>
 <tr>
 <td><strong>Preset</strong></td>
@@ -652,12 +649,12 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <tr>
 <td><strong>Rate Limit Count</strong></td>
 <td>Максимум сообщений за период</td>
-<td>5</td>
+<td>пусто — без ограничения</td>
 </tr>
 <tr>
 <td><strong>Rate Limit Hours</strong></td>
 <td>Период в часах</td>
-<td>5</td>
+<td>пусто — без ограничения</td>
 </tr>
 </tbody>
 </table></div>
@@ -871,7 +868,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <ol>
 <li><strong>Action Button</strong> — если пользователь нажал кнопку действия</li>
 <li><strong>Сегмент воронки</strong> — если пользователь прошёл квиз и попал в сегмент</li>
-<li><strong>Дефолт бота</strong> — <code>system_prompt</code> + <code>llm_backend</code> инстанса</li>
+<li><strong>Дефолт бота</strong> — <code>system_prompt</code> + <code>llm_backend</code> инстанса (без своего промпта — промпт выбранной персоны)</li>
 </ol>
 <h2 id="команды-бота">Команды бота</h2>
 <div class="tw"><table>
@@ -888,19 +885,35 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </tr>
 <tr>
 <td><code>/help</code></td>
-<td>Список команд</td>
+<td>Список команд (в режиме воронки продаж)</td>
 </tr>
 <tr>
 <td><code>/new</code></td>
 <td>Сбросить контекст (новая сессия)</td>
 </tr>
 <tr>
-<td><code>/status</code></td>
-<td>Статистика бота (только для админов)</td>
+<td><code>/model</code></td>
+<td>Выбор модели</td>
 </tr>
 <tr>
-<td><code>/pay</code></td>
-<td>Меню товаров для оплаты</td>
+<td><code>/menu</code></td>
+<td>Вернуться в меню воронки продаж</td>
+</tr>
+<tr>
+<td><code>/chat</code></td>
+<td>Выйти из воронки в AI-чат</td>
+</tr>
+<tr>
+<td><code>/tz</code></td>
+<td>Квиз для составления ТЗ</td>
+</tr>
+<tr>
+<td><code>/news</code></td>
+<td>Новости проекта</td>
+</tr>
+<tr>
+<td><code>/broadcast</code></td>
+<td>Ручная рассылка новостей (только для админов бота)</td>
 </tr>
 </tbody>
 </table></div>
@@ -1012,6 +1025,16 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <td><code>/admin/telegram/instances/{id}/payments/stats</code></td>
 <td>Статистика выручки</td>
 </tr>
+<tr>
+<td>GET/POST</td>
+<td><code>/admin/telegram/instances/{id}/shares</code></td>
+<td>Совместный доступ к боту (просмотр / редактирование)</td>
+</tr>
+<tr>
+<td>PUT/DELETE</td>
+<td><code>/admin/telegram/instances/{id}/shares/{user_id}</code></td>
+<td>Изменить / убрать доступ пользователя</td>
+</tr>
 </tbody>
 </table></div>
 <h3 id="воронка-продаж">Воронка продаж</h3>
@@ -1086,7 +1109,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <h2 id="rbac">RBAC</h2>
 <ul>
 <li><strong>Admin</strong> — видит и управляет всеми ботами в workspace</li>
-<li><strong>User/Web</strong> — только свои боты (<code>owner_id</code>)</li>
+<li><strong>User/Web</strong> — только свои боты (<code>owner_id</code>) и боты, к которым им открыли доступ («Поделиться»)</li>
 <li><strong>Guest</strong> — только чтение</li>
 </ul>
 <p>Все CRUD-эндпоинты и action-эндпоинты (start/stop/restart/logs/sessions) фильтруются по <code>workspace_id</code> из JWT. Системные методы (<code>get_auto_start_instances</code>, <code>get_instance_with_token</code>) и публичные эндпоинты (payments, bot session registration, YooMoney callback) не фильтруются — работают без JWT-контекста.</p>

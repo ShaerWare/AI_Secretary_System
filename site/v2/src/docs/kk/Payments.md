@@ -1,5 +1,5 @@
 <!--
-source: 7f8a546487c6
+source: 0ba2e85d25b7
 name: Боттарда төлем қабылдау
 title: Telegram-боттағы төлем: Stars, ЮKassa, ЮMoney — Секретарь24
 description: Секретарь24 Telegram-боттарында Telegram Stars, YooKassa және YooMoney арқылы төлем қабылдауды баптау: тауарлар, вебхуктар, статистика.
@@ -22,20 +22,21 @@ Telegram-боттарда Telegram Stars, YooKassa және YooMoney арқыл�
 
 Үш әдіс те қатар жұмыс істейді — әр бот үшін біреуін немесе бірнешеуін баптауға болады.
 
+Баптау — **Telegram** бетінде бот карточкасында, **«Төлемдер»** блогы: «Төлемдерді қосу» ауыстырғышы, содан кейін төлем тәсілдері мен «Тауарлар/қызметтер» тізімі.
+
 ## Telegram Stars (XTR)
 
 ### Баптау
 
 | Параметр | Сипаттама |
 |----------|----------|
-| **Қосулы** | Белсендіру ауыстырғышы |
-| **Star Rate** | Айырбастау бағамы 1 XTR = N рубль (бағаларды есептеу үшін) |
+| **Қосулы** | «Telegram Stars (XTR) арқылы төлем қабылдау» ауыстырғышы |
 
 ### Қалай жұмыс істейді
 
 ```
-1. Бот /buy командасын немесе inline төлем батырмасын алады
-2. Stars (XTR) бағасымен Telegram Invoice жасайды
+1. Бот /pay командасын алады
+2. Stars (XTR) бағасымен Telegram Invoice жасайды — тауардың «Бағасы (Stars)» өрісі
 3. Пайдаланушы Telegram арқылы stars-пен төлейді
 4. Telegram PreCheckoutQuery жібереді → бот растайды
 5. Сәтті төлемнен кейін → SuccessfulPayment update
@@ -54,15 +55,14 @@ Telegram-боттарда Telegram Stars, YooKassa және YooMoney арқыл�
 
 | Параметр | Сипаттама |
 |----------|----------|
-| **Қосулы** | Белсендіру ауыстырғышы |
-| **Provider Token** | Telegram Payments үшін YooKassa дүкенінің токені |
+| **YooKassa токені** | Telegram Payments үшін YooKassa provider token (берілсе — тәсіл қосулы) |
 
 ### Provider Token алу
 
 1. [YooKassa](https://yookassa.ru/) жүйесінде тіркеліңіз
 2. Дүкен құрыңыз
-3. Баптауларды ашыңыз → Telegram Payments API
-4. `provider_token` көшіріп алыңыз
+3. [@BotFather](https://t.me/BotFather) ішінде: ботты таңдаңыз → Payments → YooKassa
+4. Берілген `provider_token` көшіріп алыңыз
 
 ### Қалай жұмыс істейді
 
@@ -101,16 +101,16 @@ YooMoney **OAuth2 + Quickpay URL** арқылы біріктіріледі:
 
 | Параметр | Сипаттама |
 |----------|----------|
-| **Қосулы** | Белсендіру ауыстырғышы |
-| **Client ID** | YooMoney-дегі қосымша ID-і |
-| **Client Secret** | Қосымшаның құпия кілті |
-| **Wallet ID** | ЮMoney әмиянының нөмірі (410...) |
-| **Notification Secret** | Вебхук қолтаңбасын тексеруге арналған құпия жол |
+| **client_id** | YooMoney-дегі қосымша ID-і |
+| **client_secret** | Қосымшаның құпия кілті; вебхук қолтаңбасы да сол арқылы тексеріледі |
+| **redirect_uri** | Кері шақыру URL, сырттан қолжетімді болуы тиіс |
+
+Әмиян нөмірі бөлек енгізілмейді — ол авторизация кезінде анықталып, «Әмиян» жолында көрсетіледі.
 
 #### 3-қадам: Авторизация
 
-1. **«Авторизация сілтемесін алу»** батырмасын басыңыз
-2. Сілтеме бойынша өтіп, әмиянға қол жеткізуді растаңыз
+1. **«YooMoney авторизациясы»** батырмасын басыңыз (батырма client_id толтырылғанда көрінеді)
+2. Ашылған терезеде әмиянға қол жеткізуді растаңыз
 3. Редиректтен кейін жүйе `code`-ты `access_token`-ге автоматты түрде алмастырады
 4. Токен ДҚ-да сақталады
 
@@ -135,11 +135,11 @@ YooMoney **OAuth2 + Quickpay URL** арқылы біріктіріледі:
 Бот жеке төлем сілтемелерін жасайды:
 
 ```
-https://yoomoney.ru/quickpay/confirm?
+https://yoomoney.ru/quickpay/confirm.xml?
   receiver={wallet_id}&
-  quickpay-form=shop&
+  quickpay-form=button&
   targets={description}&
-  paymentType=PC&
+  paymentType=AC&
   sum={amount}&
   label={bot_id}_{product_id}_{user_id}&
   successURL={success_url}
@@ -162,7 +162,7 @@ YooMoney төлемдер туралы хабарламаларды `POST /webho
 1. Әмиян баптауларын ашыңыз → Хабарламалар
 2. URL көрсетіңіз: `https://your-server.com/webhooks/yoomoney`
 3. HTTP-хабарламаларды қосыңыз
-4. `notification_secret` көрсетіңіз (әкімші панеліндегімен бірдей жол)
+4. Хабарламалар құпиясын көрсетіңіз — әкімші панеліндегі `client_secret` өрісіндегімен бірдей жол
 
 #### Хабарлама форматы
 
@@ -197,9 +197,8 @@ notification_type&operation_id&amount&currency&datetime&sender&codepro&notificat
 1. Webhook хабарламаны алады
 2. sha1_hash тексереді
 3. label-ді талдайды → bot_id, product_id, user_id шығарады
-4. Төлемді ДҚ-ға сақтайды (PaymentRepository)
-5. data/payment_notifications/{operation_id}.json ішіне JSON-файл жазады
-6. Бот файлды оқып, өнімді пайдаланушыға береді
+4. Төлемді ДҚ-ға сақтайды (PaymentRepository), сома — тиынмен
+5. data/payment_notifications/{bot_id}_{operation_id}.json ішіне JSON-файл жазады
 ```
 
 ### Статусты тексеру
@@ -208,9 +207,11 @@ API: `GET /admin/telegram/instances/{id}/yoomoney/status`
 
 ```json
 {
-  "configured": true,
   "connected": true,
-  "wallet_id": "410011234567890"
+  "wallet_id": "410011234567890",
+  "balance": 1500.0,
+  "currency": "RUB",
+  "account_type": "personal"
 }
 ```
 
@@ -226,12 +227,12 @@ API: `POST /admin/telegram/instances/{id}/yoomoney/disconnect`
 
 | Өріс | Сипаттама |
 |------|----------|
-| **Title** | Өнім атауы |
-| **Description** | Сипаттама (255 таңбаға дейін) |
-| **Price (RUB)** | Рубльмен баға (YooKassa және YooMoney үшін) |
-| **Price (Stars)** | XTR-мен баға (Telegram Stars үшін) |
+| **Атауы** | Өнім атауы |
+| **Сипаттамасы** | Сипаттама (255 таңбаға дейін) |
+| **Бағасы (тиын)** | Тиынмен баға (YooKassa және YooMoney үшін) |
+| **Бағасы (Stars)** | XTR-мен баға (Telegram Stars үшін) |
 
-Өнімдер **Sales** бөлімінде бапталады ([[Sales]] қараңыз).
+Өнімдер бот баптауларындағы **«Төлемдер» → «Тауарлар/қызметтер»** блогында бапталады; «Төлемнен кейінгі хабарлама» да сонда.
 
 ## Төлемдер статистикасы
 
@@ -246,14 +247,17 @@ API: `GET /admin/telegram/instances/{id}/payments`
   "payments": [
     {
       "id": 1,
-      "bot_instance_id": "sales-bot",
+      "bot_id": "sales-bot",
       "user_id": 12345,
-      "product_id": 1,
-      "amount": 100.00,
+      "username": "410011234567890",
+      "payment_type": "yoomoney",
+      "product_id": "product_1",
+      "amount": 10000,
       "currency": "RUB",
-      "payment_method": "yoomoney",
+      "telegram_payment_id": "",
+      "provider_payment_id": "123456789",
       "status": "completed",
-      "created_at": "2026-02-11T12:00:00Z"
+      "created": "2026-02-11T12:00:00"
     }
   ]
 }
@@ -265,16 +269,12 @@ API: `GET /admin/telegram/instances/{id}/payments/stats`
 
 ```json
 {
-  "total_revenue": 15000.00,
-  "total_payments": 150,
-  "by_method": {
-    "telegram_stars": 80,
-    "yookassa": 50,
-    "yoomoney": 20
-  },
-  "by_product": {
-    "product_1": 12000.00,
-    "product_2": 3000.00
+  "stats": {
+    "total_count": 150,
+    "by_currency": {
+      "RUB": {"count": 70, "total_amount": 1500000},
+      "XTR": {"count": 80, "total_amount": 8000}
+    }
   }
 }
 ```
@@ -315,7 +315,7 @@ API: `GET /admin/telegram/instances/{id}/payments/stats`
 |----------|----------|
 | **SHA-1 тексеру** | YooMoney webhook `sha1_hash` қолтаңбасын тексереді |
 | **Label format** | `bot_id_product_id_user_id` белгісі төлемді біржақты сәйкестендіреді |
-| **Notification secret** | ДҚ-да сақталады, API responses ішінде берілмейді |
+| **client_secret** | Ол хабарламалар құпиясы да; ДҚ-да сақталады, API responses ішінде берілмейді |
 | **OAuth2 tokens** | `access_token` ДҚ-да шифрланып сақталады (бапталған болса) |
 
 ## Жиі кездесетін мәселелер
@@ -324,7 +324,7 @@ API: `GET /admin/telegram/instances/{id}/payments/stats`
 
 **Шешім:**
 1. ЮMoney әмиянының баптауларында HTTP-хабарламалар қосылғанын тексеріңіз
-2. `notification_secret` әкімші панелінде және әмиян баптауларында сәйкес келетініне көз жеткізіңіз
+2. Әмиян баптауларындағы хабарламалар құпиясы әкімші панеліндегі `client_secret`-пен сәйкес келетініне көз жеткізіңіз
 3. Логтарды тексеріңіз: `data/payment_notifications/` — файлдар жазылып жатыр ма?
 
 ### Telegram Stars қолжетімсіз

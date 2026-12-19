@@ -1,5 +1,5 @@
 <!--
-source: 52a41a0eb599
+source: 329ba3cb1f3b
 name: Жүйелік промпттар
 description: Жүйелік промпттардың толық картасы: олар қайда сақталады, басымдығы қалай анықталады және әкімші панелінде қайда өңделеді.
 -->
@@ -12,26 +12,31 @@ description: Жүйелік промпттардың толық картасы: 
 LLM-ге әр сұрау кезінде түпкілікті system prompt бірнеше деңгейден құралады:
 
 ```
-1. Виджеттің/боттың/сессияның жеке промпты   ← берілсе, сол қолданылады
+1. Сұраудағы айқын оверрайд / виджеттің/боттың/сессияның жеке промпты  ← берілсе, сол қолданылады
         ↓ (бос болса)
-2. Персона промпты (Анна/Марина)              ← ДҚ-дан (llm_presets кестесі)
+2. Байланыстырылған персона промпты            ← ДҚ-дан (llm_presets кестесі), [[Personas]] қараңыз
         ↓ (бос болса)
-3. SECRETARY_PERSONAS ішіндегі промпт          ← Python-ға хардкодталған
+3. prompts/platform-agent.md                   ← клиенттік арналар (виджет/Telegram/WhatsApp) үшін емес
+                                                 және пайдаланушының «таза» ассистенттері үшін емес
         ↓ (бос болса)
-4. _DEFAULT_RAG_PROMPT                         ← кодтағы fallback
+4. LLM-сервис промпты                          ← сервистің белсенді персонасы (SECRETARY_PERSONAS)
+        ↓ (бос болса)
+5. _DEFAULT_RAG_PROMPT                         ← кодтағы fallback
         ↓
-5. + Wiki RAG контексті                        ← табылса қосылады
+6. + Wiki RAG контексті                        ← one-shot; агенттік режимде — knowledge_search құралы арқылы
         ↓
-6. + _NO_TOOLS_SUFFIX                          ← ӘРҚАШАН _finalize_prompt() арқылы
+7. + сессияның контекст файлдары, веб-іздеу нәтижелері
+        ↓
+8. + _finalize_prompt() арқылы суффикс         ← құралдар болмаса, _NO_TOOLS_SUFFIX
         ↓
 Түпкілікті system prompt → LLM
 ```
 
-Құрастыру коды: `app/routers/chat.py` — `_finalize_prompt()` функциясы чаттың барлық 4 эндпоинтіне қолданылады.
+Құрастыру коды: `modules/chat/facade.py` — чаттың барлық эндпоинттеріне ортақ `_build_prompt()` және `_finalize_prompt()` функциялары.
 
 ### Tool-call галлюцинацияларынан қорғау
 
-`_finalize_prompt()` әр промптқа `_NO_TOOLS_SUFFIX` суффиксін автоматты түрде қосады:
+Модельге құралдар берілмесе, `_finalize_prompt()` промптқа `_NO_TOOLS_SUFFIX` суффиксін қосады (агенттік RAG немесе веб-іздеу кезінде оның орнына құралдар сипаттамасы қосылады, [[Agentic-RAG]] қараңыз):
 
 ```
 ВАЖНО: Ты — чат-бот без доступа к инструментам, файлам и командам.
@@ -52,9 +57,9 @@ filesystem, code execution или любые блоки вида `command { ... 
 
 | Орны | Файл | Басымдық |
 |-------|------|-----------|
-| **ДҚ** (`llm_presets` кестесі) | `db/models.py` → `LLMPreset` | Бірінші (негізгі) |
-| **Python коды** (fallback) | `vllm_llm_service.py:160-210` → `SECRETARY_PERSONAS` | Екінші (ДҚ бос болса) |
-| **Python коды** (seed) | `db/models.py:1110-1169` → `DEFAULT_LLM_PRESETS` | Миграция кезіндегі бастапқы деректер |
+| **ДҚ** (`llm_presets` кестесі) | `modules/llm/models.py` → `LLMPreset` | Бірінші (негізгі) |
+| **Python коды** (fallback) | `vllm_llm_service.py` → `SECRETARY_PERSONAS` | Екінші (ДҚ бос болса) |
+| **Python коды** (seed) | `modules/llm/models.py` → `DEFAULT_LLM_PRESETS` | Миграция кезіндегі бастапқы деректер |
 
 ДҚ-дағы промпт әрқашан басым. Алғашқы іске қосқанда `DEFAULT_LLM_PRESETS` деректері `llm_presets` кестесіне көшіріледі.
 
@@ -67,7 +72,7 @@ filesystem, code execution или любые блоки вида `command { ... 
 
 ### Әкімші панелінде қайда өңдеуге болады
 
-**Әкімші панелі → LLM → Персоналар (Personas)**
+**Әкімші панелі → LLM → Хатшы персоналары**
 
 1. Персонаны таңдаңыз (Анна немесе Марина)
 2. **System Prompt** өңдеңіз
@@ -113,7 +118,7 @@ POST /admin/llm/prompt/{persona}/reset  # Әдепкіге қалпына кел
 
 ## 2. Арна промпттары (per-instance)
 
-Әр виджеттің, Telegram-боттың және WhatsApp-боттың персона промптын басып озатын **өз system prompt**-ы болуы мүмкін.
+Әр виджеттің, Telegram-боттың, WhatsApp-боттың және мобильді қосымша ассистентінің персона промптын басып озатын **өз system prompt**-ы болуы мүмкін.
 
 ### Қайда сақталады
 
@@ -122,6 +127,7 @@ POST /admin/llm/prompt/{persona}/reset  # Әдепкіге қалпына кел
 | Виджет | `widget_instances` | `system_prompt` |
 | Telegram бот | `bot_instances` | `system_prompt` |
 | WhatsApp бот | `whatsapp_instances` | `system_prompt` |
+| Мобильді ассистент | `mobile_app_instances` | `system_prompt` |
 | Чат-сессия | `chat_sessions` | `system_prompt` |
 
 ### Әкімші панелінде қайда өңдеуге болады
@@ -131,17 +137,21 @@ POST /admin/llm/prompt/{persona}/reset  # Әдепкіге қалпына кел
 | **Виджет** | Widget → инстансты таңдау → Өңдеу → AI қойындысы → System Prompt |
 | **Telegram бот** | Telegram → инстансты таңдау → Өңдеу → System Prompt |
 | **WhatsApp бот** | WhatsApp → инстансты таңдау → Өңдеу → System Prompt |
-| **Чат-сессия** | Chat → сессияны ашу → Settings2 батырмасы (⚙) → жылжымалы панель → Session Prompt. .txt/.md файлдарын тіркеуге болады |
+| **Чат-сессия** | Көмекшілер → сессияны ашу → Settings2 батырмасы (⚙) → жылжымалы панель → «Сессия промпты» қойындысы. .txt/.md файлдары «Контекст файлдары» қойындысында тіркеледі |
 
 ### Кодтағы басымдық логикасы
 
 ```python
-# app/routers/chat.py:309-311
-custom_prompt = widget.get("system_prompt")    # ← виджет/бот промпты
-
-default_prompt = custom_prompt                  # ← бар болса қолданамыз
-if not default_prompt:
-    default_prompt = active_llm.get_system_prompt()  # ← әйтпесе персона промпты
+# modules/chat/facade.py: _build_prompt()
+prompt = explicit or session.get("system_prompt")   # ← виджет/бот/сессия промпты
+if not prompt and persona:
+    prompt = persona.system_prompt                  # ← әйтпесе персона промпты
+if not prompt and _is_blank_assistant(session):
+    return None                                     # ← «таза» ассистент: промптсыз
+if not prompt and session.get("source") not in _CLIENT_CHANNELS:
+    prompt = _load_platform_agent_prompt()          # ← platform-agent.md
+if not prompt and hasattr(llm, "get_system_prompt"):
+    prompt = llm.get_system_prompt()                # ← LLM-сервис промпты
 ```
 
 Егер виджеттің/боттың `system_prompt` өрісі **бос** болса — персона промпты қолданылады. Егер **толтырылған** болса — персона еленбейді.
@@ -158,17 +168,17 @@ if not default_prompt:
 
 ## 3. Wiki RAG контексті (автоматты)
 
-Кез келген system prompt-тың **соңына** автоматты түрде қосылады. Баптауды қажет етпейді.
+Чатқа/арнаға коллекциялар таңдалса (`rag_mode` мәні `none` емес), system prompt-тың **соңына** автоматты түрде қосылады. Модель құралдарды қолдаса, оның орнына өзі `knowledge_search` арқылы іздейді — [[Agentic-RAG]] қараңыз.
 
 ### Қалай жұмыс істейді
 
 ```python
-# app/routers/chat.py:314-318
-wiki_rag = container.wiki_rag_service
-if wiki_rag and default_prompt and msg_request.content:
-    wiki_context = wiki_rag.retrieve(msg_request.content, top_k=3)
-    if wiki_context:
-        default_prompt = f"{default_prompt}\n\n{wiki_context}"
+# modules/chat/facade.py: _inject_rag_context()
+wiki_context = wiki_rag.retrieve_multi(user_content, collection_ids, top_k=7, max_chars=4000)
+base = base_prompt or _DEFAULT_RAG_PROMPT
+if wiki_context:
+    return f"{base}{rag_instruction}\n{wiki_context}"   # «КОНТЕКСТ ИЗ БАЗЫ ЗНАНИЙ…» (білім базасынан контекст)
+return f"{base}{no_context_instruction}"               # «не найдено… НЕ выдумывай» (табылмады, ойдан шығарма)
 ```
 
 ### Енгізілетін контекст форматы
@@ -199,8 +209,8 @@ wiki-pages/*.md ішіндегі секция мәтіні ...
 
 | Орны | Файл |
 |-------|------|
-| **ДҚ** (`bot_agent_prompts` кестесі) | `db/models.py` → `BotAgentPrompt` |
-| **Python коды** (seed) | `db/models.py:2139-2341` → `DEFAULT_AGENT_PROMPTS` |
+| **ДҚ** (`bot_agent_prompts` кестесі) | `modules/channels/telegram/models.py` → `BotAgentPrompt` |
+| **Python коды** (seed) | `modules/channels/telegram/models.py` → `DEFAULT_AGENT_PROMPTS` |
 
 ### Промпт кілттері
 
@@ -227,7 +237,7 @@ wiki-pages/*.md ішіндегі секция мәтіні ...
 
 ### Әкімші панелінде қайда өңдеуге болады
 
-**Әкімші панелі → Telegram → ботты таңдау → Sales қойындысы → Agent Prompts**
+**Әкімші панелі → Telegram → ботты таңдау → «Воронка» қойындысы → «Агент промпттары»**
 
 Әр промпт үшін мыналарды өзгертуге болады:
 - System prompt мәтіні
@@ -237,10 +247,10 @@ wiki-pages/*.md ішіндегі секция мәтіні ...
 ### API
 
 ```
-GET    /admin/bots/{bot_id}/sales/prompts              # Бот промпттарының тізімі
-POST   /admin/bots/{bot_id}/sales/prompts              # Промпт құру
-PUT    /admin/bots/{bot_id}/sales/prompts/{prompt_id}  # Жаңарту
-DELETE /admin/bots/{bot_id}/sales/prompts/{prompt_id}  # Жою
+GET    /admin/telegram/instances/{instance_id}/prompts              # Бот промпттарының тізімі
+POST   /admin/telegram/instances/{instance_id}/prompts              # Промпт құру
+PUT    /admin/telegram/instances/{instance_id}/prompts/{prompt_id}  # Жаңарту
+DELETE /admin/telegram/instances/{instance_id}/prompts/{prompt_id}  # Жою
 ```
 
 ---
@@ -251,20 +261,20 @@ Telegram-бот reply-пернетақтасының әр батырмасыны
 
 ### Қайда сақталады
 
-`action_buttons` конфигурациясы бот баптауларының JSON өрісінде (`BotInstance.config`) сақталады. Әдепкі батырмалар: `db/models.py:916-1045` → `DEFAULT_ACTION_BUTTONS`.
+`action_buttons` конфигурациясы бот баптауларының JSON өрісінде (`BotInstance.config`) сақталады. Әдепкі батырмалар: `modules/channels/telegram/models.py` → `DEFAULT_ACTION_BUTTONS`.
 
 ### Өз промпттары бар батырмалар
 
 | Батырма | Промпт |
 |--------|--------|
 | **❓ Сұрақ қою** | Жобаның AI-ассистенті, орнату, баптау, функционал туралы сұрақтарға жауап береді |
-| **📋 ТТ құрастыру** | Техникалық тапсырмаларды құрастыру жөніндегі маман |
+| **📋 Тапсырысты есептеу** | Техникалық тапсырмаларды құрастыру жөніндегі маман |
 
-Қалған батырмаларда (📦 Орнату, 💳 Төлем, 🛠 Техқолдау, 📚 Wiki, 🤝 Серіктестік) `system_prompt: null` — олар әдепкі промптты пайдаланады немесе әрекетті LLM-сіз орындайды.
+Қалған батырмаларда (📦 Өз бетінше орнату, 💳 Төлем, 🛠 Техқолдау, 📚 Wiki, 📰 Жаңалықтар, 🚀 Бастау) `system_prompt: null` — олар әдепкі промптты пайдаланады немесе әрекетті LLM-сіз орындайды.
 
 ### Әкімші панелінде қайда өңдеуге болады
 
-**Әкімші панелі → Telegram → ботты таңдау → Action Buttons қойындысы**
+**Әкімші панелі → Telegram → ботты таңдау → «Түймелер» қойындысы**
 
 Әр батырма үшін мыналарды беруге болады:
 - LLM Backend (негізгіден бөлек)
@@ -282,7 +292,7 @@ Telegram-бот reply-пернетақтасының әр батырмасыны
 `cloud_llm_providers` кестесінің `config` (JSON) өрісі → `system_prompt` кілті.
 
 ```python
-# cloud_llm_service.py:598
+# cloud_llm_service.py (CloudLLMService.__init__)
 self.system_prompt = provider_config.get("system_prompt", "")
 ```
 
@@ -311,15 +321,18 @@ self.system_prompt = provider_config.get("system_prompt", "")
 │    → widget_instances.system_prompt              │
 │    → bot_instances.system_prompt                 │
 │    → whatsapp_instances.system_prompt            │
+│    → mobile_app_instances.system_prompt          │
 │    → chat_sessions.system_prompt                 │
 │                                                  │
-│ 2. Бос болса → персона промпты                   │
+│ 2. Бос болса → байланыстырылған персона промпты  │
 │    → llm_presets.system_prompt (ДҚ-дан)          │
-│    → SECRETARY_PERSONAS (кодтағы fallback)       │
+│ 3. Бос болса → platform-agent.md (клиенттік      │
+│    арналар үшін емес), содан кейін LLM-сервис    │
+│    промпты                                       │
 │                                                  │
-│ 3. Wiki RAG → ӘРҚАШАН соңына                     │
-│    → wiki_rag.retrieve(хабарлама, top_k=3)       │
-│    → "\n\n[Документация по теме:]\n..."          │
+│ 4. Wiki RAG → соңына (one-shot режим)            │
+│    → retrieve(хабарлама, top_k=7, max_chars=4000)│
+│    → "[Документация по теме:]\n..."              │
 └──────────────────────────────────────────────────┘
 ```
 
@@ -346,7 +359,7 @@ URL: http://localhost:8002/admin/
 
 ## Ұсыныстар
 
-1. **Персонадан бастаңыз** — Анна/Марина промптын өз бизнесіңізге бейімдеп өңдеңіз (LLM → Персоналар)
+1. **Персонадан бастаңыз** — Анна/Марина промптын өз бизнесіңізге бейімдеп өңдеңіз (LLM → Хатшы персоналары)
 2. **Әртүрлі арналар үшін** — басқа стиль қажет болса, виджет/бот баптауларында жеке промпт беріңіз
 3. **Құжаттаманы жүктеңіз** — Wiki RAG кез келген промптты сіздің `.md` файлдарыңыздағы контекстпен автоматты түрде толықтырады
 4. **Тестілеңіз** — мінез-құлықты тексеру үшін әкімші панеліндегі чатты немесе тест-виджетті пайдаланыңыз

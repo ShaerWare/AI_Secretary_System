@@ -1,5 +1,5 @@
 <!--
-source: 86c7e81e3d18
+source: 293e6f711180
 name: Users and invitations
 description: Managing users, roles, invite links and sessions on the Users page of the Sekretar24 admin panel, plus the CLI tool and the API.
 -->
@@ -106,9 +106,11 @@ After sign-up — automatic login and a redirect to `/chat`.
 
 | Role | Description | Deletion |
 |------|----------|----------|
+| **owner** | System owner, full access to all modules | Not allowed |
 | **admin** | Full access to all modules | Not allowed |
 | **operator** | Read + write resources | Not allowed |
 | **viewer** | Read only | Not allowed |
+| **member** | Self-registered users: only their own chats (`chat: edit`). Permissions are reset to this set on every startup | Not allowed |
 
 Custom roles with any set of permissions can be created via the API.
 
@@ -136,6 +138,7 @@ The CLI tool `manage_users.py` uses legacy roles. The mapping:
 | user | operator |
 | web | operator |
 | guest | viewer |
+| member | member |
 
 ## Sessions and authentication
 
@@ -187,11 +190,15 @@ python scripts/manage_users.py delete alice                   # Delete
 | `POST` | `/admin/auth/login` | Login (username + password) | Rate-limited |
 | `GET` | `/admin/auth/me` | Current user | Authenticated |
 | `GET` | `/admin/auth/profile` | Full profile | Authenticated |
-| `PUT` | `/admin/auth/profile` | Update display name | settings:edit |
-| `POST` | `/admin/auth/change-password` | Change password (revokes all sessions) | settings:edit |
+| `PUT` | `/admin/auth/profile` | Update display name | Authenticated (except guest) |
+| `POST` | `/admin/auth/change-password` | Change password (revokes all sessions) | Authenticated (except guest) |
 | `GET` | `/admin/auth/sessions` | Active sessions | Authenticated |
 | `DELETE` | `/admin/auth/sessions/{jti}` | Revoke a session | Authenticated |
 | `GET` | `/admin/auth/permissions` | Current user's permissions | Authenticated |
+| `GET` | `/admin/auth/signup/config` | Whether self-registration is enabled | Public |
+| `POST` | `/admin/auth/signup/challenge` | Anti-bot check challenge | Public |
+| `POST` | `/admin/auth/register` | Self-registration (see [[Registration]]) | Rate-limited |
+| `POST` | `/admin/auth/recover` | Access recovery with the 12 words | Rate-limited |
 
 ### Workspace and members
 

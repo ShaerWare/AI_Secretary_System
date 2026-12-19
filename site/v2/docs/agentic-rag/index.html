@@ -26,8 +26,8 @@
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:locale:alternate" content="kk_KZ">
 <meta property="article:published_time" content="2026-03-05">
-<meta property="article:modified_time" content="2026-08-28">
-<meta property="article:section" content="Ещё">
+<meta property="article:modified_time" content="2026-12-19">
+<meta property="article:section" content="Система">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Agentic RAG: ассистент сам ищет в базе знаний — Секретарь24">
 <meta name="twitter:description" content="Режим, в котором LLM сам решает, когда и что искать в базе знаний. Вместо одноразовой инжекции контекста перед запросом, LLM получает инструмент…">
@@ -46,7 +46,7 @@
    "url": "https://ai-sekretar24.ru/docs/agentic-rag/",
    "mainEntityOfPage": "https://ai-sekretar24.ru/docs/agentic-rag/",
    "datePublished": "2026-03-05",
-   "dateModified": "2026-08-28",
+   "dateModified": "2026-12-19",
    "image": "https://ai-sekretar24.ru/og-image.png",
    "author": {
     "@id": "https://ai-sekretar24.ru/#org"
@@ -443,7 +443,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
   <a href="/docs/" aria-current="page">Документация</a>
   <div class="cta"><a class="btn" href="/admin/#/login">Войти</a><a class="btn p" href="/admin/#/demo">Демо админки</a></div>
 </div></nav>
-<main class="docs" lang="ru"><nav class="side" aria-label="Разделы документации"><details><summary>Разделы документации</summary><div><b>Главная</b><a href="/docs/">Обзор</a><a href="/docs/architecture/">Архитектура системы</a><a href="/docs/landing-site/">Лендинг: устройство и сборка</a><b>Мониторинг</b><a href="/docs/dashboard/">Главная панель</a><a href="/docs/monitoring/">Мониторинг сервера</a><a href="/docs/services/">Сервисы системы</a><a href="/docs/audit/">Журнал аудита</a><a href="/docs/usage/">Статистика и лимиты</a><b>ИИ и модели</b><a href="/docs/llm/">Языковые модели</a><a href="/docs/tts/">Синтез речи и голоса</a><a href="/docs/models/">Локальные модели</a><a href="/docs/finetune/">Дообучение моделей (LoRA)</a><a href="/docs/personas/">Персоны ассистента</a><a href="/docs/prompts/">Системные промпты</a><b>Каналы</b><a href="/docs/chat/">Чаты с ассистентами</a><a href="/docs/chat-sharing/">Совместный доступ к чатам</a><a href="/docs/telegram/">Telegram-боты</a><a href="/docs/workroom/">Рабочее пространство в Telegram</a><a href="/docs/whatsapp/">WhatsApp-боты</a><a href="/docs/widget/">Чат-виджет для сайта</a><a href="/docs/mobile-app/">Мобильное приложение</a><a href="/docs/gsm/">GSM-телефония</a><b>Бизнес</b><a href="/docs/kp/">КП — коммерческие предложения из переписки</a><a href="/docs/faq/">Быстрые ответы (FAQ)</a><a href="/docs/sales/">Воронка продаж в Telegram</a><a href="/docs/crm/">CRM и amoCRM</a><a href="/docs/woocommerce/">Интеграция с WooCommerce</a><a href="/docs/product-search/">Единый поиск товара</a><a href="/docs/payments/">Приём платежей в ботах</a><a href="/docs/kanban/">Канбан-доска задач</a><b>Система</b><a href="/docs/users/">Пользователи и приглашения</a><a href="/docs/settings/">Настройки</a><a href="/docs/backup/">Резервное копирование и перенос настроек</a><a href="/docs/wiki-rag/">База знаний (RAG)</a><a href="/docs/deployment-profiles/">Профили развёртывания</a><a href="/docs/internet-access/">Доступ из интернета (секретарь на своём компьютере)</a><b>Интеграции</b><a href="/docs/cloud-llm-providers/">Облачные языковые модели</a><a href="/docs/claude-code/">Claude Code в админке</a><a href="/docs/vector-search/">Векторный поиск</a><a href="/docs/vless-proxy/">Прокси VLESS для Gemini</a><b>Безопасность</b><a href="/docs/registration/">Регистрация и восстановление доступа</a><a href="/docs/data-privacy/">Конфиденциальность данных</a><a href="/docs/rbac/">Роли и права доступа</a><b>Справка</b><a href="/docs/installation/">Установка Секретарь24</a><a href="/docs/cloud-ai-training/">Облачный ИИ: датасет и обучение</a><a href="/docs/response-pipeline/">Как ассистент формирует ответ</a><a href="/docs/api-reference/">Справочник API</a><a href="/docs/troubleshooting/">Решение проблем</a><b>Ещё</b><a href="/docs/agentic-rag/" aria-current="page">Агентный поиск по базе знаний</a><a href="/docs/database/">База данных</a><a href="/docs/tasks/">Задачи: канбан и диаграмма Ганта</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/">Секретарь24</a> › <a href="/docs/">Документация</a> › <span>Агентный поиск по базе знаний</span></div><h1>Агентный поиск по базе знаний</h1><p class="upd">Обновлено 28.08.2026</p><div class="prose"><p>Режим, в котором LLM сам решает, когда и что искать в базе знаний. Вместо одноразовой инжекции контекста перед запросом, LLM получает инструмент <code>knowledge_search</code> и вызывает его по мере необходимости — может искать несколько раз с разными запросами в рамках одного ответа.</p>
+<main class="docs" lang="ru"><nav class="side" aria-label="Разделы документации"><details><summary>Разделы документации</summary><div><b>Главная</b><a href="/docs/">Обзор</a><a href="/docs/architecture/">Архитектура системы</a><a href="/docs/landing-site/">Лендинг: устройство и сборка</a><b>Мониторинг</b><a href="/docs/dashboard/">Главная панель</a><a href="/docs/monitoring/">Мониторинг сервера</a><a href="/docs/services/">Сервисы системы</a><a href="/docs/audit/">Журнал аудита</a><a href="/docs/usage/">Статистика и лимиты</a><b>ИИ и модели</b><a href="/docs/llm/">Языковые модели</a><a href="/docs/tts/">Синтез речи и голоса</a><a href="/docs/models/">Локальные модели</a><a href="/docs/finetune/">Дообучение моделей (LoRA)</a><a href="/docs/personas/">Персоны ассистента</a><a href="/docs/prompts/">Системные промпты</a><b>Каналы</b><a href="/docs/chat/">Чаты с ассистентами</a><a href="/docs/chat-sharing/">Совместный доступ к чатам</a><a href="/docs/telegram/">Telegram-боты</a><a href="/docs/workroom/">Рабочее пространство в Telegram</a><a href="/docs/whatsapp/">WhatsApp-боты</a><a href="/docs/widget/">Чат-виджет для сайта</a><a href="/docs/mobile-app/">Мобильное приложение</a><a href="/docs/gsm/">GSM-телефония</a><b>Бизнес</b><a href="/docs/kp/">КП — коммерческие предложения из переписки</a><a href="/docs/faq/">Быстрые ответы (FAQ)</a><a href="/docs/sales/">Воронка продаж в Telegram</a><a href="/docs/crm/">CRM и amoCRM</a><a href="/docs/woocommerce/">Интеграция с WooCommerce</a><a href="/docs/product-search/">Единый поиск товара</a><a href="/docs/payments/">Приём платежей в ботах</a><a href="/docs/kanban/">Канбан-доска задач</a><a href="/docs/tasks/">Задачи: канбан и диаграмма Ганта</a><b>Система</b><a href="/docs/users/">Пользователи и приглашения</a><a href="/docs/settings/">Настройки</a><a href="/docs/backup/">Резервное копирование и перенос настроек</a><a href="/docs/wiki-rag/">База знаний (RAG)</a><a href="/docs/agentic-rag/" aria-current="page">Агентный поиск по базе знаний</a><a href="/docs/deployment-profiles/">Профили развёртывания</a><a href="/docs/internet-access/">Доступ из интернета (секретарь на своём компьютере)</a><b>Интеграции</b><a href="/docs/cloud-llm-providers/">Облачные языковые модели</a><a href="/docs/claude-code/">Claude Code в админке</a><a href="/docs/vector-search/">Векторный поиск</a><a href="/docs/vless-proxy/">Прокси VLESS для Gemini</a><b>Безопасность</b><a href="/docs/registration/">Регистрация и восстановление доступа</a><a href="/docs/data-privacy/">Конфиденциальность данных</a><a href="/docs/rbac/">Роли и права доступа</a><b>Справка</b><a href="/docs/installation/">Установка Секретарь24</a><a href="/docs/cloud-ai-training/">Облачный ИИ: датасет и обучение</a><a href="/docs/response-pipeline/">Как ассистент формирует ответ</a><a href="/docs/api-reference/">Справочник API</a><a href="/docs/database/">База данных</a><a href="/docs/troubleshooting/">Решение проблем</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/">Секретарь24</a> › <a href="/docs/">Документация</a> › <span>Агентный поиск по базе знаний</span></div><h1>Агентный поиск по базе знаний</h1><p class="upd">Обновлено 19.12.2026</p><div class="prose"><p>Режим, в котором LLM сам решает, когда и что искать в базе знаний. Вместо одноразовой инжекции контекста перед запросом, LLM получает инструмент <code>knowledge_search</code> и вызывает его по мере необходимости — может искать несколько раз с разными запросами в рамках одного ответа.</p>
 <h2 id="как-работает">Как работает</h2>
 <h3 id="one-shot-rag-прежний-режим">One-shot RAG (прежний режим)</h3>
 <pre><code>1. Пользователь: &quot;Какие тарифы на подключение?&quot;
@@ -469,7 +469,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 │ Frontend │◄───────────────────│  Server   │
 │ ChatView │  tool_start/end    │  Router   │
 └─────────┘                     └────┬─────┘
-                                     │ loop (max 5)
+                                     │ loop (max 10)
                                      ▼
                                ┌──────────┐
                                │   LLM    │
@@ -487,7 +487,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
   &quot;type&quot;: &quot;function&quot;,
   &quot;function&quot;: {
     &quot;name&quot;: &quot;knowledge_search&quot;,
-    &quot;description&quot;: &quot;Search the knowledge base for relevant information.&quot;,
+    &quot;description&quot;: &quot;Search the knowledge base for relevant information. Use when the user asks something that might be answered by documentation.&quot;,
     &quot;parameters&quot;: {
       &quot;type&quot;: &quot;object&quot;,
       &quot;properties&quot;: {
@@ -502,7 +502,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 }
 </code></pre>
 <h3 id="цикл-работы-streaming-endpoint">Цикл работы (streaming endpoint)</h3>
-<pre><code class="language-python">for iteration in range(MAX_TOOL_ITERATIONS):  # max 5
+<pre><code class="language-python">for iteration in range(MAX_TOOL_ITERATIONS):  # max 10
     # 1. Отправляем messages в LLM с tools=[knowledge_search]
     for event in llm.generate(messages, stream=True, tools=tools):
         if event.type == &quot;content&quot;:
@@ -534,7 +534,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <tbody>
 <tr>
 <td><code>MAX_TOOL_ITERATIONS</code></td>
-<td>5</td>
+<td>10</td>
 <td>Максимум итераций цикла (защита от бесконечного поиска)</td>
 </tr>
 <tr>
@@ -594,6 +594,11 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </tr>
 <tr>
 <td><strong>vLLM (Qwen2.5)</strong></td>
+<td><code>true</code></td>
+<td>Agentic</td>
+</tr>
+<tr>
+<td><strong>llama.cpp / Strata</strong> (локальная модель)</td>
 <td><code>true</code></td>
 <td>Agentic</td>
 </tr>
@@ -736,7 +741,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <li><code>wiki_rag</code> инициализирован — сервис базы знаний доступен</li>
 <li>Провайдер поддерживает tools — <code>supports_tools = True</code> (эмуляция бриджа сюда НЕ считается, только веб-поиск)</li>
 </ol>
-<p>Проверяется функцией <code>_should_use_agentic_rag()</code> в <code>modules/chat/router.py</code>.</p>
+<p>Проверяется функцией <code>_should_use_agentic_rag()</code> в <code>modules/chat/facade.py</code>.</p>
 <h2 id="файлы">Файлы</h2>
 <div class="tw"><table>
 <thead>
@@ -755,7 +760,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <td><code>VLLMLLMService.supports_tools</code>, <code>generate_with_tools()</code></td>
 </tr>
 <tr>
-<td><code>modules/chat/router.py</code></td>
+<td><code>modules/chat/facade.py</code></td>
 <td><code>KNOWLEDGE_SEARCH_TOOL</code>, agentic loop, <code>_should_use_agentic_rag()</code>, <code>_execute_knowledge_search()</code></td>
 </tr>
 <tr>
@@ -773,7 +778,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </tbody>
 </table></div>
 <hr />
-<p>← <a href="/docs/wiki-rag/">База знаний (RAG)</a> | <a href="/docs/chat/">Чаты с ассистентами</a> →</p></div><nav class="pn" aria-label="Соседние страницы"><a href="/docs/troubleshooting/"><small>← Назад</small>Решение проблем</a><a class="nx" href="/docs/database/"><small>Дальше →</small>База данных</a></nav><aside class="dcta">
+<p>← <a href="/docs/wiki-rag/">База знаний (RAG)</a> | <a href="/docs/chat/">Чаты с ассистентами</a> →</p></div><nav class="pn" aria-label="Соседние страницы"><a href="/docs/wiki-rag/"><small>← Назад</small>База знаний (RAG)</a><a class="nx" href="/docs/deployment-profiles/"><small>Дальше →</small>Профили развёртывания</a></nav><aside class="dcta">
   <h2>Попробуйте Секретарь24</h2>
   <p>Откройте рабочую админку на тестовых данных без регистрации или закажите установку на ваш сервер за один рабочий день.</p>
   <div class="cta"><a class="btn p" href="/admin/#/demo">Демо админки</a><a class="btn" href="/#lead">Установим за 5 000 ₽</a></div>

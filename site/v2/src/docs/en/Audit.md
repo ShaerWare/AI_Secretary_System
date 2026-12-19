@@ -1,7 +1,7 @@
 <!--
-source: edb0f2d280a1
+source: 74b6ca8d02bb
 name: Audit Log
-description: The audit log records who did what in Sekretar24, when and with what result: event types, filters, export to JSON/CSV, cleanup and access levels.
+description: The audit log records who did what in Sekretar24, when and from which IP: event types, filters, export to JSON/CSV, cleanup and access levels.
 -->
 # Audit
 
@@ -18,7 +18,7 @@ The audit logs every significant action in the system:
 - Who did it
 - What was done
 - When it was done
-- With what result
+- From which IP
 
 This matters for security and for troubleshooting.
 
@@ -29,75 +29,45 @@ This matters for security and for troubleshooting.
 | Column | Description |
 |---------|----------|
 | **Time** | Date and time of the event |
-| **User** | Who performed the action |
 | **Action** | Action type |
-| **Object** | What it was performed on |
-| **Result** | Success / Error |
-| **Details** | Details |
+| **Resource** | What it was performed on (and the object ID) |
+| **User** | Who performed the action |
+| **IP Address** | The address the request came from |
+| **Details** | Details (clicking a row opens «Log Details») |
 
 ### Filters
 
 | Filter | Description |
 |--------|----------|
-| **Period** | Time range |
-| **User** | A specific user |
+| **From Date / To Date** | Time range |
 | **Action** | Action type |
-| **Result** | Success / Error / All |
+| **Resource** | Object type |
 
 ## Event types
 
-### Authentication
+Each record is a pair of an **action** (`action`) + a **resource** (`resource`).
 
-| Event | Description |
+### Actions
+
+| Action | Description |
 |---------|----------|
+| `create` / `update` / `delete` | Object created, changed, deleted |
 | `login` | Successful login |
-| `login_failed` | Failed login attempt |
-| `logout` | Logout |
-| `token_refresh` | Token refresh |
+| `revoke` | Session revoked |
+| `share` / `unshare` | Access to a bot, widget or assistant opened / closed |
+| `sync` | Synchronization (amoCRM, knowledge base, catalog, etc.) |
+| `approve` / `reject` | Outbound message or quote approved / rejected |
+| `gdpr_delete` | User data deleted (see [[Data-Privacy]]) |
 
-### Service management
+### Resources
 
-| Event | Description |
-|---------|----------|
-| `service_start` | Service started |
-| `service_stop` | Service stopped |
-| `service_restart` | Service restarted |
-
-### LLM settings
-
-| Event | Description |
-|---------|----------|
-| `llm_backend_change` | Backend changed |
-| `persona_change` | Persona changed |
-| `provider_create` | Provider created |
-| `provider_update` | Provider updated |
-| `provider_delete` | Provider deleted |
-
-### TTS settings
-
-| Event | Description |
-|---------|----------|
-| `voice_change` | Voice changed |
-| `preset_create` | Preset created |
-| `preset_delete` | Preset deleted |
-
-### Chat
-
-| Event | Description |
-|---------|----------|
-| `session_create` | Session created |
-| `session_delete` | Session deleted |
-| `bulk_delete` | Bulk delete |
+Examples: `auth`, `profile`, `password`, `session`, `user`, `role`, `workspace_member`, `workspace_invite`, `user_self_signup`, `config`, `cloud_provider`, `llm_preset`, `faq`, `knowledge_collection`, `bot_instance`, `whatsapp_instance`, `widget_instance`, `mobile_app_instance`, `kanban_project`, `outbound`, `kp`.
 
 ### Bots and widgets
 
 | Event | Description |
 |---------|----------|
-| `bot_create` | Bot created |
-| `bot_start` | Bot started |
-| `bot_stop` | Bot stopped |
 | `process_died` | Bot process exited (crash or graceful stop) |
-| `widget_create` | Widget created |
 
 #### process_died
 
@@ -138,10 +108,9 @@ The event is published after `session.commit()`. Subscribers filter by `namespac
 
 ### Exporting
 
-1. Set up the filters
-2. Click "Export"
-3. Choose a format
-4. Download the file
+1. Set the period in the filters («From Date» / «To Date»)
+2. Click the **JSON** or **CSV** export button
+3. The file downloads automatically
 
 ## Data cleanup
 
@@ -150,41 +119,46 @@ The event is published after `session.commit()`. Subscribers filter by `namespac
 Audit logs are stored in SQLite. Rotation is configured via the API:
 
 ```
-DELETE /admin/audit/cleanup?days=90
+POST /admin/audit/cleanup?days=90
 ```
 
-Deletes records older than the given number of days (90 by default).
+Deletes records older than the given number of days (90 by default, minimum 7).
 
 ### Manual
 
-The "Clear" button in the UI deletes old records after confirmation.
+The «Cleanup» button in the UI deletes records older than 90 days.
 
 ## Statistics
 
 | Metric | Description |
 |---------|----------|
-| **Total records** | Total number of audit logs |
-| **For the period** | Count after filtering |
-| **By type** | Grouped by action |
+| **Total Records** | Total number of audit logs |
+| **Last 24h** | Records in the last 24 hours |
+| **Resources** | How many distinct resource types are in the log |
+| **Actions** | How many distinct action types are in the log |
 
 For advanced usage analytics: [[Usage]]
 
 ## Access levels
 
+In the admin panel the Audit page opens only for administrators (other users work in chat-only mode). API permissions:
+
 | Role | Access |
 |------|--------|
-| **admin** | All logs, cleanup, export |
-| **user** | Only their own actions, export |
-| **web** | Only their own actions |
-| **guest** | No access |
+| **admin** | All logs, cleanup, export (`audit: manage`) |
+| **user** | All logs, export (`audit: view`) |
+| **web** | All logs, export (`audit: view`) |
+| **guest** | All logs, export (`audit: view`) |
+| **member** | No access |
 
 ## API
 
 | Method | Path | Description |
 |-------|------|----------|
-| `GET` | `/admin/audit/logs` | Get logs (filters: user, action, date_from, date_to) |
+| `GET` | `/admin/audit/logs` | Get logs (filters: action, resource, user_id, from_date, to_date, limit, offset) |
 | `GET` | `/admin/audit/stats` | Audit statistics |
-| `DELETE` | `/admin/audit/cleanup` | Delete old records |
+| `GET` | `/admin/audit/export` | Export (format: json / csv, from_date, to_date) |
+| `POST` | `/admin/audit/cleanup` | Delete old records (`days`, minimum 7) |
 
 Full reference: [[API-Reference]]
 

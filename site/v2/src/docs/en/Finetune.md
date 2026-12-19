@@ -1,12 +1,12 @@
 <!--
-source: cb286e884422
+source: 32a9b4f794e4
 name: Model fine-tuning (LoRA)
 description: Fine-tune Sekretar24 models locally: LoRA adapters for Qwen2.5-7B from Telegram exports or project data, and Qwen3-TTS voice training on your GPU.
 -->
 
 # Fine-tuning
 
-The fine-tuning system includes two independent pipelines: **LLM fine-tuning** (LoRA adapters for the language model) and **TTS fine-tuning** (training the Qwen3-TTS voice model). Both are available in the admin panel on the Finetune tab (two sub-tabs: LLM and TTS).
+The fine-tuning system includes two independent pipelines: **LLM fine-tuning** (LoRA adapters for the language model) and **TTS fine-tuning** (training the Qwen3-TTS voice model). Both are available in the admin panel in the «Fine-tune» section (Finetune; two sub-tabs: LLM Training and TTS Training). LoRA training is the Local (LoRA) mode of the LLM Training sub-tab; the Cloud AI mode is described in [[Cloud-AI-Training]].
 
 ## Screenshot
 
@@ -38,7 +38,7 @@ There are two ways to get a training dataset:
 #### From a Telegram export
 
 1. Export a chat from Telegram Desktop (JSON format — the `result.json` file)
-2. On the Finetune → LLM tab, click **"Upload Dataset"** and choose the file
+2. In Fine-tune → LLM Training, in the Dataset (Telegram Export) block, click **"Select File"**, choose the file and click **"Upload"**
 3. Set the processing parameters:
 
 | Parameter | Description | Default |
@@ -50,7 +50,7 @@ There are two ways to get a training dataset:
 | **max_dialog_length** | Maximum messages in one dialogue (long ones are split) | 20 |
 | **include_groups** | Include group chats | false |
 
-4. Click **"Process Dataset"** — the system parses the JSON, filters it, merges consecutive messages from the same author and splits it into chunks
+4. Click **"Process Telegram Export"** — the system parses the JSON, filters it, merges consecutive messages from the same author and splits it into chunks
 
 **Output JSONL format:**
 
@@ -71,7 +71,7 @@ The **"Generate Project Dataset"** button creates training data automatically fr
 | **Documentation** | include_docs | Technical Q&A from CLAUDE.md and docs/ |
 | **Escalation** | include_escalation | Templates for handing a client over to an operator |
 | **Code** | include_code | Python routers, ORM models, Pydantic schemas, docstrings |
-| **GitHub** | github_url + branch | Shallow clone of an external repository, parsing *.py and *.md |
+| **GitHub** | github_repo_url + github_branch | Shallow clone of an external repository (GitHub or GitLab), parsing *.py and *.md |
 
 Result: `finetune/datasets/project_dataset.jsonl`.
 
@@ -123,7 +123,7 @@ The configuration is saved to `finetune/training_config.json`.
 
 ### 3. Training
 
-**Start:** click **"Start Training"**. The system runs `finetune/train.py` as a subprocess in a separate virtualenv (`~/qwen-finetune/train_venv`) with `CUDA_VISIBLE_DEVICES=1`.
+**Start:** click **"Start"** in the Training block. The system runs `finetune/train.py` as a subprocess in a separate virtualenv (`~/qwen-finetune/train_venv`) with `CUDA_VISIBLE_DEVICES=1`.
 
 **Real-time monitoring:**
 
@@ -145,7 +145,7 @@ When training finishes, the adapter appears in the list. Storage: `finetune/adap
 | **Activate** | Mark the adapter as active (written to `finetune/adapters/.active`) |
 | **Delete** | Delete the adapter directory |
 
-**Deployment:** after activating an adapter you need to **restart vLLM** — on startup it reads the `.active` file and loads the specified adapter. Hot swapping via the vLLM API is planned.
+**Deployment:** vLLM does not read `.active` — `start_gpu.sh` loads the adapter from the `LORA_PATH` path (default `finetune/adapters/qwen2.5-7b-lydia-lora/final`). To apply a different adapter, set its path in `LORA_PATH` and **restart vLLM**. Hot swapping via the vLLM API is planned.
 
 **Alternative — merging weights:** the `finetune/merge_lora.py` script merges the LoRA weights into the base model, producing a single model. It needs ~30GB of RAM (loaded on the CPU). After merging, the adapter is not needed for inference.
 
@@ -177,7 +177,7 @@ Base model: `Qwen/Qwen3-TTS-12Hz-1.7B-Base`. Base directory: `~/qwen3-tts/`.
 
 ### 1. Uploading voice samples
 
-Upload audio files (WAV, MP3, OGG) with the **"Upload"** button. The system automatically gets the duration via `soundfile`. Metadata is stored in `~/qwen3-tts/samples_metadata.json`.
+Upload audio files (WAV, MP3, OGG): **"Select Files"**, then **"Upload All"**. The system automatically gets the duration via `soundfile`. Metadata is stored in `~/qwen3-tts/samples_metadata.json`.
 
 Each sample shows: file name, duration, size, transcript.
 
@@ -246,6 +246,7 @@ POST /admin/finetune/dataset/config              # Update settings
 GET  /admin/finetune/dataset/processing-status   # Processing progress
 GET  /admin/finetune/dataset/stats               # Dataset statistics
 GET  /admin/finetune/dataset/list                # List datasets
+POST /admin/finetune/dataset/augment             # Dataset augmentation
 POST /admin/finetune/dataset/generate-project    # Generate from the project
 
 # Training

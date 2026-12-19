@@ -1,5 +1,5 @@
 <!--
-source: dd7082138a42
+source: b8a74c770552
 name: Deployment profiles
 description: The DEPLOYMENT_MODE variable runs the same Sekretar24 code on a GPU server (full set) or in the cloud (cloud LLMs only, no heavy GPU dependencies).
 -->
@@ -33,6 +33,8 @@ Add to `.env`:
 ```bash
 DEPLOYMENT_MODE=cloud    # For a cloud server without a GPU
 ```
+
+`docker-compose.yml` does not pass this variable into the container by itself: add the line `- DEPLOYMENT_MODE=${DEPLOYMENT_MODE:-full}` to the `environment:` section of the `orchestrator` service.
 
 Then rebuild:
 
@@ -70,6 +72,7 @@ curl -s http://localhost:8002/admin/deployment-mode
 - `gsm.router` — GSM telephony (SIM7600E-H)
 - `stt.router` — service endpoints for speech recognition (status, models, test). Voice input in the chat (`/admin/stt/engines`, `/admin/stt/transcribe`) is always registered, and in cloud mode it forwards the recording to the workstation through the tunnel
 - `tts.router` — voice presets (XTTS/Piper)
+- LLM and TTS fine-tuning, voices, models, internet access (`modules/network`)
 
 **Services that are NOT initialized:**
 - Piper TTS
@@ -104,10 +107,9 @@ curl -s http://localhost:8002/admin/deployment-mode
 | TTS | XTTS/Piper presets are not needed |
 | Monitoring | GPU/CPU metrics are irrelevant |
 | Models | HuggingFace models are not loaded |
-| Finetune | LoRA training requires a GPU |
 | GSM | There is no hardware modem |
 
-Navigating directly by URL to a hidden tab redirects to `/chat`.
+Navigating directly by URL to a hidden tab redirects to `/chat`. The «Fine-tune» tab (Finetune) stays in Cloud mode but shows only Cloud AI (the knowledge base) — LoRA training requires a GPU.
 
 ## Deployment Mode vs user roles
 

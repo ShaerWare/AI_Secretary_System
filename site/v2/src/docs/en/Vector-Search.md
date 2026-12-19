@@ -1,5 +1,5 @@
 <!--
-source: 55a7756ca6a6
+source: 193418625697
 name: Vector Search
 description: A local semantic search microservice for text documents: chunking, multilingual embeddings and ChromaDB storage, with no external APIs.
 -->
@@ -46,10 +46,10 @@ Document text
 └──────────┘     └──────────┘     └──────────┘
 ```
 
-1. The text is normalized and split into chunks (~2000 characters)
+1. The text is split into chunks (500 characters with an overlap of 50 by default)
 2. Each chunk is turned into a vector of 768 numbers
-3. The vector + metadata are saved in ChromaDB
-4. On a repeated upsert with the same `doc_id`, the old chunks are replaced
+3. The vector + metadata are saved in ChromaDB (one ChromaDB collection per `group`)
+4. The record ID is computed from the `doc_id`, the chunk number and the text — a repeated upsert of the same text overwrites the record
 
 ### Search process (Search)
 
@@ -67,29 +67,28 @@ Document text
 1. The query is turned into a vector
 2. ChromaDB finds the nearest vectors (cosine similarity)
 3. Filtering by `min_similarity`, `doc_id`, `group`
-4. Pagination and returning the results
+4. Returning up to `limit` results
 
 ### Chunking (splitting text)
 
 | Step | Description |
 |-----|----------|
-| **Normalization** | Removes extra spaces and line breaks |
-| **Structural split** | By headings (`#`), paragraphs (`\n\n`), sentences (`.!?`) |
-| **Chunk assembly** | Accumulates blocks up to `chunk_size` characters (2000 by default) |
-| **15% overlap** | The end of the previous chunk is repeated at the start of the next one |
-| **Word-safe** | Never cuts a word in half |
+| **Chunk assembly** | The text is cut into pieces of `chunk_size` characters (500 by default) |
+| **Overlap** | The last `chunk_overlap` characters (50 by default) are repeated at the start of the next chunk |
+| **No splitting** | If the text is shorter than `chunk_size`, it is saved as a single record |
 
 ## API
 
-**Base URL:** `https://ai-sekretar24.ru/vector-search`
-**Swagger UI:** [/vector-search/docs](https://ai-sekretar24.ru/vector-search/docs)
-**Auth:** header `Authorization: Bearer <AUTH_KEY>` (except `/health`)
+**Base URL:** `http://localhost:8003` (Docker profile `vector-search`)
+**Swagger UI:** `/docs`
+**Auth:** header `Authorization: Bearer <VECTOR_SEARCH_TOKEN>` (except `/health`; if `VECTOR_SEARCH_TOKEN` is empty, authorization is off)
 
 ### Uploading data
 
 | Method | Path | Description |
 |-------|------|----------|
 | `POST` | `/upsert` | Upload text (auto-chunking + embedding) |
+| `POST` | `/upsert-batch` | Upload many short texts in one call (no chunking, one record per text) |
 
 **Request body:**
 ```json
@@ -97,15 +96,20 @@ Document text
   "text": "Текст документа...",
   "doc_id": "catalog-v2",
   "group": "products",
-  "chunk_size": 2000
+  "chunk_size": 500,
+  "chunk_overlap": 50,
+  "metadata": {}
 }
 ```
 
-- `doc_id` (optional) — on a repeated upsert with the same ID, the old chunks are replaced
-- `group` (optional) — grouping for filtering during search
-- `chunk_size` (optional) — chunk size in characters (2000 by default)
+- `doc_id` (optional) — document identifier; you can filter and delete by it
+- `group` (optional, `default` by default) — the group; search runs within one group
+- `chunk_size` (optional) — chunk size in characters (500 by default)
+- `chunk_overlap` (optional) — chunk overlap (50 by default)
 
-**Response:** `{"ids": ["uuid1", "uuid2", ...]}`
+**Response:** `{"status": "ok", "record_ids": ["...", "..."], "chunks": 2}`
+
+**`/upsert-batch` body:** `{"group": "products", "items": [{"text": "...", "doc_id": "...", "metadata": {}}]}`
 
 ### Search
 
@@ -119,29 +123,24 @@ Document text
 {
   "text": "поисковый запрос",
   "doc_id": "optional",
-  "group": "optional",
-  "min_similarity": 0.5,
-  "limit": 10,
-  "page": 1
+  "group": "default",
+  "min_similarity": 0.3,
+  "limit": 5
 }
 ```
 
 **Response:**
 ```json
 {
-  "items": [
+  "results": [
     {
-      "id": "uuid",
+      "record_id": "...",
       "text": "найденный чанк...",
-      "doc_id": "catalog-v2",
-      "group": "products",
-      "chunk_index": 0,
-      "similarity": 0.87
+      "similarity": 0.87,
+      "metadata": {"doc_id": "catalog-v2", "chunk_index": 0, "chunk_count": 1}
     }
   ],
-  "total": 5,
-  "page": 1,
-  "limit": 10
+  "total": 1
 }
 ```
 
@@ -153,74 +152,52 @@ Document text
 }
 ```
 
-**Response:** `{"similarity": 0.87}`
+**Response:** `{"similarity": 0.87, "record_id": "..."}`
 
 ### Reading data
 
 | Method | Path | Description |
 |-------|------|----------|
-| `GET` | `/count` | Number of records (query params: `text?`, `doc_id?`, `group?`, `min_similarity?`) |
+| `GET` | `/count` | Number of records in a group (query params: `group?`) |
 | `GET` | `/ids` | List of record IDs (query params: `doc_id?`, `group?`) |
-| `GET` | `/records` | Paginated list (query params: `doc_id?`, `group?`, `limit?`, `page?`) |
+| `GET` | `/records` | Records with text and metadata (query params: `doc_id?`, `group?`, `limit?`) |
 
 ### Deleting
 
 | Method | Path | Description |
 |-------|------|----------|
-| `DELETE` | `/record/{id}` | Delete one record |
-| `DELETE` | `/document/{doc_id}` | Delete all chunks of a document |
-| `DELETE` | `/group/{group}` | Delete all records of a group |
-| `DELETE` | `/clear` | Clear everything |
+| `POST` | `/delete/record` | Delete one record (`{"record_id": "..."}`) |
+| `POST` | `/delete/document` | Delete all chunks of a document (`{"doc_id": "...", "group": "..."}`) |
+| `POST` | `/delete/group` | Delete the whole group (`{"group": "..."}`) |
+| `POST` | `/clear` | Clear everything |
 
 ### Health
 
 | Method | Path | Auth | Description |
 |-------|------|------|----------|
-| `GET` | `/health` | No | `{"status": "ok", "model": "paraphrase-multilingual-mpnet-base-v2"}` |
+| `GET` | `/health` | No | `{"status": "ok", "model": "paraphrase-multilingual-mpnet-base-v2", "dims": 768, "collections": 3}` |
 
 ## Deployment
 
-**Server:** `155.212.231.7` (the same VPS as Sekretar24)
-**Port:** 8003 (proxied by nginx as `/vector-search/`)
-**Systemd:** `vector-search.service`
-**Data:** `/opt/vector-search/data/chroma/`
-**Model:** `/opt/vector-search/.cache/huggingface/` (~420MB)
+The microservice is part of the repository (`services/vector-search/`, a single file `main.py`) and runs as a Docker profile — see the [Docker Compose](#docker-compose) section below.
 
-### Managing the service
+| Variable | Default | Description |
+|------------|--------------|----------|
+| `VECTOR_SEARCH_TOKEN` | empty | Bearer token; empty — no authorization |
+| `VECTOR_SEARCH_MODEL` | `paraphrase-multilingual-mpnet-base-v2` | sentence-transformers model |
+| `VECTOR_SEARCH_DATA_DIR` | `./data` | ChromaDB data directory |
 
-```bash
-systemctl status vector-search     # Status
-systemctl restart vector-search    # Restart
-journalctl -u vector-search -f     # Logs
-```
-
-### Layout on the server
-
-```
-/opt/vector-search/
-├── app/                    # Source code
-│   ├── main.py             # FastAPI + routes
-│   ├── auth.py             # Bearer token
-│   ├── chunker.py          # Text splitting
-│   ├── embedder.py         # sentence-transformers
-│   ├── storage.py          # ChromaDB wrapper
-│   └── config.py           # Settings (.env)
-├── tests/                  # Tests (pytest)
-├── data/chroma/            # ChromaDB data
-├── .cache/huggingface/     # Model cache
-├── venv/                   # Python virtual environment
-└── .env                    # Configuration (AUTH_KEY)
-```
+The model is downloaded when the image is built, so changes to `main.py` require a rebuild: `docker compose --profile vector-search build vector-search`.
 
 ## Stack
 
 | Component | Technology |
 |-----------|-----------|
-| **Language** | Python 3.12 |
+| **Language** | Python 3.11 |
 | **Framework** | FastAPI + Uvicorn |
 | **Embeddings** | sentence-transformers (paraphrase-multilingual-mpnet-base-v2, 768d) |
-| **Vector DB** | ChromaDB 0.6.x (persistent, cosine similarity) |
-| **Configuration** | pydantic-settings + .env |
+| **Vector DB** | ChromaDB (persistent, cosine similarity) |
+| **Configuration** | environment variables |
 | **RAM usage** | ~1.1GB (model + ChromaDB) |
 
 ## Usage examples
@@ -229,7 +206,7 @@ journalctl -u vector-search -f     # Logs
 
 ```bash
 AUTH="Authorization: Bearer YOUR_KEY"
-URL="https://ai-sekretar24.ru/vector-search"
+URL="http://localhost:8003"
 
 # Upload a document
 curl -X POST $URL/upsert \
@@ -239,13 +216,15 @@ curl -X POST $URL/upsert \
 # Search by meaning
 curl -X POST $URL/search \
   -H "$AUTH" -H "Content-Type: application/json" \
-  -d '{"text": "запрос", "min_similarity": 0.4}'
+  -d '{"text": "запрос", "group": "knowledge", "min_similarity": 0.4}'
 
-# Number of records
-curl "$URL/count" -H "$AUTH"
+# Number of records in a group
+curl "$URL/count?group=knowledge" -H "$AUTH"
 
 # Delete a document
-curl -X DELETE "$URL/document/doc-1" -H "$AUTH"
+curl -X POST $URL/delete/document \
+  -H "$AUTH" -H "Content-Type: application/json" \
+  -d '{"doc_id": "doc-1", "group": "knowledge"}'
 ```
 
 ### Integration with Sekretar24 (RAG)
@@ -258,7 +237,7 @@ Starting with PR #637, Vector Search is **automatically integrated** into WikiRA
 WikiRAGService.search_async() / retrieve_async()
       │
       ├── BM25 (always, sync → asyncio.to_thread)
-      ├── Embeddings (Local/Gemini/OpenAI, sync → asyncio.to_thread)
+      ├── Embeddings (Local/Gemini/OpenAI, sync → asyncio.to_thread; not built if VECTOR_SEARCH_URL is set)
       └── Vector Search (async HTTP → microservice)
       │
       └── asyncio.gather → Merge + Deduplicate → Top-K results

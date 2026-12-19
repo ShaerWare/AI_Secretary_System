@@ -1,5 +1,5 @@
 <!--
-source: 1580b553f8d6
+source: 272ab173c9aa
 name: Жүйе сервистері
 description: Секретарь24 фондық сервистерін басқару: vLLM, XTTS, Piper, STT іске қосу, тоқтату, қайта іске қосу, күйді бақылау және логтарды қарау.
 -->
@@ -18,10 +18,9 @@ description: Секретарь24 фондық сервистерін басқа
 |--------|----------|------|-----|------------|
 | **vLLM** | Жергілікті LLM сервері | 11434 | Иә | Subprocess / Docker |
 | **Orchestrator** | Негізгі FastAPI сервері | 8002 | — | Internal (systemd) |
-| **XTTS** | Дауысты клондау | — | Иә (CC ≥ 7.0) | Internal |
+| **XTTS** (Анна, Марина) | Дауысты клондау | — | Иә (CC ≥ 7.0) | Internal |
 | **OpenVoice** | Балама TTS | — | Иә (CC ≥ 6.1) | Internal |
 | **Piper** | Алдын ала оқытылған TTS (CPU) | — | Жоқ | Internal |
-| **STT** | Сөйлеуді тану | — | Жоқ | Internal |
 
 **Internal** сервистер orchestrator-мен бірге іске қосылады және оларды бөлек басқаруға болмайды.
 
@@ -38,11 +37,11 @@ Docker анықталса, vLLM Docker API арқылы басқарылады:
 
 | Өріс | Сипаттама |
 |------|----------|
-| **Күйі** | Running (жасыл) / Stopped (сұр) / Error (қызыл) |
+| **Күйі** | Running (жасыл) / Not running (қызыл) |
 | **PID** | Процесс ID-і (немесе Docker үшін container_id) |
 | **Memory** | RAM пайдалану (MB) |
-| **Uptime** | Соңғы іске қосылғаннан бергі жұмыс уақыты |
-| **Last Error** | Соңғы қате (болса) |
+| **Port** | Сервис порты (болса) |
+| **Last Error** | Соңғы қате (тоқтатылған сервис үшін) |
 
 ## Басқару
 
@@ -92,7 +91,7 @@ Docker анықталса, vLLM Docker API арқылы басқарылады:
 | `VLLM_API_URL` | Сервер API-інің URL-і | `http://localhost:11434` |
 | `VLLM_CONTAINER_NAME` | Docker контейнерінің аты | `ai-secretary-vllm` |
 | `VLLM_GPU_ID` | Контейнерге арналған GPU ID-і | `1` |
-| `GPU_MEMORY_UTILIZATION` | VRAM лимиті | `0.5` (50%) |
+| `--gpu-memory-utilization` | VRAM лимиті (контейнер жалауы, `service_manager.py` ішінде берілген) | `0.5` (50%) |
 
 ## API
 

@@ -1,5 +1,5 @@
 <!--
-source: 55a7756ca6a6
+source: 193418625697
 name: Векторлық іздеу
 description: Мәтіндік құжаттар бойынша семантикалық іздеу микросервисі: ChromaDB, көптілді embeddings, сыртқы API-сыз толығымен жергілікті жұмыс.
 -->
@@ -47,10 +47,10 @@ description: Мәтіндік құжаттар бойынша семантика
 └──────────┘     └──────────┘     └──────────┘
 ```
 
-1. Мәтін қалыпқа келтіріліп, чанктарға бөлінеді (~2000 таңба)
+1. Мәтін чанктарға бөлінеді (әдепкі бойынша 500 таңба, 50 таңба қабаттасумен)
 2. Әр чанк 768 саннан тұратын векторға айналады
-3. Вектор + метадеректер ChromaDB-ге сақталады
-4. Сол `doc_id`-мен қайта upsert жасағанда ескі чанктар ауыстырылады
+3. Вектор + метадеректер ChromaDB-ге сақталады (әр `group` үшін бір ChromaDB коллекциясы)
+4. Жазба ID-і `doc_id`, чанк нөмірі және мәтін бойынша есептеледі — сол мәтінді қайта upsert жасау жазбаны қайта жазады
 
 ### Іздеу процесі (Search)
 
@@ -68,29 +68,28 @@ description: Мәтіндік құжаттар бойынша семантика
 1. Сұраныс векторға айналады
 2. ChromaDB ең жақын векторларды табады (cosine similarity)
 3. `min_similarity`, `doc_id`, `group` бойынша сүзгілеу
-4. Беттеу және нәтижелерді қайтару
+4. `limit`-ке дейін нәтиже қайтару
 
 ### Chunking (мәтінді бөлу)
 
 | Қадам | Сипаттама |
 |-----|----------|
-| **Қалыпқа келтіру** | Артық бос орындар мен жол ауыстыруларды алып тастайды |
-| **Құрылымдық бөлу** | Тақырыптар (`#`), абзацтар (`\n\n`), сөйлемдер (`.!?`) бойынша |
-| **Чанктарды жинау** | Блоктарды `chunk_size` таңбаға дейін жинайды (әдепкі бойынша 2000) |
-| **Overlap 15%** | Алдыңғы чанктың соңы келесісінің басында қайталанады |
-| **Word-safe** | Сөзді ешқашан ортасынан үзбейді |
+| **Чанктарды жинау** | Мәтін `chunk_size` таңбадан бөліктерге кесіледі (әдепкі бойынша 500) |
+| **Overlap** | Соңғы `chunk_overlap` таңба (әдепкі бойынша 50) келесі чанктың басында қайталанады |
+| **Бөлусіз** | Мәтін `chunk_size`-тан қысқа болса — бір жазба ретінде сақталады |
 
 ## API
 
-**Base URL:** `https://ai-sekretar24.ru/vector-search`
-**Swagger UI:** [/vector-search/docs](https://ai-sekretar24.ru/vector-search/docs)
-**Auth:** `Authorization: Bearer <AUTH_KEY>` тақырыбы (`/health`-тен басқа)
+**Base URL:** `http://localhost:8003` (Docker profile `vector-search`)
+**Swagger UI:** `/docs`
+**Auth:** `Authorization: Bearer <VECTOR_SEARCH_TOKEN>` тақырыбы (`/health`-тен басқа; `VECTOR_SEARCH_TOKEN` бос болса — авторизация өшірулі)
 
 ### Деректерді жүктеу
 
 | Әдіс | Жол | Сипаттама |
 |-------|------|----------|
 | `POST` | `/upsert` | Мәтінді жүктеу (авто-chunking + embedding) |
+| `POST` | `/upsert-batch` | Көп қысқа мәтінді бір шақырумен жүктеу (chunking-сіз, әр мәтінге бір жазба) |
 
 **Сұраныс денесі:**
 ```json
@@ -98,15 +97,20 @@ description: Мәтіндік құжаттар бойынша семантика
   "text": "Құжат мәтіні...",
   "doc_id": "catalog-v2",
   "group": "products",
-  "chunk_size": 2000
+  "chunk_size": 500,
+  "chunk_overlap": 50,
+  "metadata": {}
 }
 ```
 
-- `doc_id` (міндетті емес) — сол ID-мен қайта upsert жасағанда ескі чанктар ауыстырылады
-- `group` (міндетті емес) — іздеу кезінде сүзгілеуге арналған топтастыру
-- `chunk_size` (міндетті емес) — чанк көлемі таңбамен (әдепкі бойынша 2000)
+- `doc_id` (міндетті емес) — құжат идентификаторы, ол бойынша сүзгілеуге және жоюға болады
+- `group` (міндетті емес, әдепкі бойынша `default`) — топ; іздеу бір топ ішінде жүреді
+- `chunk_size` (міндетті емес) — чанк көлемі таңбамен (әдепкі бойынша 500)
+- `chunk_overlap` (міндетті емес) — чанктардың қабаттасуы (әдепкі бойынша 50)
 
-**Жауап:** `{"ids": ["uuid1", "uuid2", ...]}`
+**Жауап:** `{"status": "ok", "record_ids": ["...", "..."], "chunks": 2}`
+
+**`/upsert-batch` денесі:** `{"group": "products", "items": [{"text": "...", "doc_id": "...", "metadata": {}}]}`
 
 ### Іздеу
 
@@ -120,29 +124,24 @@ description: Мәтіндік құжаттар бойынша семантика
 {
   "text": "іздеу сұранысы",
   "doc_id": "optional",
-  "group": "optional",
-  "min_similarity": 0.5,
-  "limit": 10,
-  "page": 1
+  "group": "default",
+  "min_similarity": 0.3,
+  "limit": 5
 }
 ```
 
 **Жауап:**
 ```json
 {
-  "items": [
+  "results": [
     {
-      "id": "uuid",
+      "record_id": "...",
       "text": "табылған чанк...",
-      "doc_id": "catalog-v2",
-      "group": "products",
-      "chunk_index": 0,
-      "similarity": 0.87
+      "similarity": 0.87,
+      "metadata": {"doc_id": "catalog-v2", "chunk_index": 0, "chunk_count": 1}
     }
   ],
-  "total": 5,
-  "page": 1,
-  "limit": 10
+  "total": 1
 }
 ```
 
@@ -154,74 +153,52 @@ description: Мәтіндік құжаттар бойынша семантика
 }
 ```
 
-**Жауап:** `{"similarity": 0.87}`
+**Жауап:** `{"similarity": 0.87, "record_id": "..."}`
 
 ### Деректерді алу
 
 | Әдіс | Жол | Сипаттама |
 |-------|------|----------|
-| `GET` | `/count` | Жазбалар саны (query params: `text?`, `doc_id?`, `group?`, `min_similarity?`) |
+| `GET` | `/count` | Топтағы жазбалар саны (query params: `group?`) |
 | `GET` | `/ids` | Жазбалар ID тізімі (query params: `doc_id?`, `group?`) |
-| `GET` | `/records` | Беттелген тізім (query params: `doc_id?`, `group?`, `limit?`, `page?`) |
+| `GET` | `/records` | Мәтіні мен метадеректері бар жазбалар (query params: `doc_id?`, `group?`, `limit?`) |
 
 ### Жою
 
 | Әдіс | Жол | Сипаттама |
 |-------|------|----------|
-| `DELETE` | `/record/{id}` | Бір жазбаны жою |
-| `DELETE` | `/document/{doc_id}` | Құжаттың барлық чанктарын жою |
-| `DELETE` | `/group/{group}` | Топтың барлық жазбаларын жою |
-| `DELETE` | `/clear` | Барлығын тазалау |
+| `POST` | `/delete/record` | Бір жазбаны жою (`{"record_id": "..."}`) |
+| `POST` | `/delete/document` | Құжаттың барлық чанктарын жою (`{"doc_id": "...", "group": "..."}`) |
+| `POST` | `/delete/group` | Бүкіл топты жою (`{"group": "..."}`) |
+| `POST` | `/clear` | Барлығын тазалау |
 
 ### Денсаулық
 
 | Әдіс | Жол | Auth | Сипаттама |
 |-------|------|------|----------|
-| `GET` | `/health` | Жоқ | `{"status": "ok", "model": "paraphrase-multilingual-mpnet-base-v2"}` |
+| `GET` | `/health` | Жоқ | `{"status": "ok", "model": "paraphrase-multilingual-mpnet-base-v2", "dims": 768, "collections": 3}` |
 
 ## Деплой
 
-**Сервер:** `155.212.231.7` (Секретарь24-пен бірдей VPS)
-**Порт:** 8003 (nginx арқылы `/vector-search/` ретінде проксиленеді)
-**Systemd:** `vector-search.service`
-**Деректер:** `/opt/vector-search/data/chroma/`
-**Модель:** `/opt/vector-search/.cache/huggingface/` (~420MB)
+Микросервис репозиторийге кіреді (`services/vector-search/`, бір `main.py` файлы) және Docker profile ретінде іске қосылады — төмендегі [Docker Compose](#docker-compose) бөлімін қараңыз.
 
-### Сервисті басқару
+| Айнымалы | Әдепкі | Сипаттама |
+|------------|--------------|----------|
+| `VECTOR_SEARCH_TOKEN` | бос | Bearer-токен; бос — авторизациясыз |
+| `VECTOR_SEARCH_MODEL` | `paraphrase-multilingual-mpnet-base-v2` | sentence-transformers моделі |
+| `VECTOR_SEARCH_DATA_DIR` | `./data` | ChromaDB деректерінің каталогы |
 
-```bash
-systemctl status vector-search     # Күйі
-systemctl restart vector-search    # Қайта іске қосу
-journalctl -u vector-search -f     # Логтар
-```
-
-### Сервердегі құрылым
-
-```
-/opt/vector-search/
-├── app/                    # Бастапқы код
-│   ├── main.py             # FastAPI + роуттар
-│   ├── auth.py             # Bearer token
-│   ├── chunker.py          # Мәтінді бөлу
-│   ├── embedder.py         # sentence-transformers
-│   ├── storage.py          # ChromaDB қабықшасы
-│   └── config.py           # Баптаулар (.env)
-├── tests/                  # Тесттер (pytest)
-├── data/chroma/            # ChromaDB деректері
-├── .cache/huggingface/     # Модель кеші
-├── venv/                   # Python виртуалды ортасы
-└── .env                    # Конфигурация (AUTH_KEY)
-```
+Модель образды жинау кезінде жүктеледі, сондықтан `main.py` өзгерістері қайта жинауды талап етеді: `docker compose --profile vector-search build vector-search`.
 
 ## Стек
 
 | Компонент | Технология |
 |-----------|-----------|
-| **Тіл** | Python 3.12 |
+| **Тіл** | Python 3.11 |
 | **Фреймворк** | FastAPI + Uvicorn |
 | **Embeddings** | sentence-transformers (paraphrase-multilingual-mpnet-base-v2, 768d) |
-| **Векторлық ДҚ** | ChromaDB 0.6.x (persistent, cosine similarity) |
-| **Конфигурация** | pydantic-settings + .env |
+| **Векторлық ДҚ** | ChromaDB (persistent, cosine similarity) |
+| **Конфигурация** | орта айнымалылары |
 | **RAM тұтынуы** | ~1.1GB (модель + ChromaDB) |
 
 ## Пайдалану мысалдары
@@ -230,7 +207,7 @@ journalctl -u vector-search -f     # Логтар
 
 ```bash
 AUTH="Authorization: Bearer YOUR_KEY"
-URL="https://ai-sekretar24.ru/vector-search"
+URL="http://localhost:8003"
 
 # Құжатты жүктеу
 curl -X POST $URL/upsert \
@@ -240,13 +217,15 @@ curl -X POST $URL/upsert \
 # Мағынасы бойынша іздеу
 curl -X POST $URL/search \
   -H "$AUTH" -H "Content-Type: application/json" \
-  -d '{"text": "сұраныс", "min_similarity": 0.4}'
+  -d '{"text": "сұраныс", "group": "knowledge", "min_similarity": 0.4}'
 
-# Жазбалар саны
-curl "$URL/count" -H "$AUTH"
+# Топтағы жазбалар саны
+curl "$URL/count?group=knowledge" -H "$AUTH"
 
 # Құжатты жою
-curl -X DELETE "$URL/document/doc-1" -H "$AUTH"
+curl -X POST $URL/delete/document \
+  -H "$AUTH" -H "Content-Type: application/json" \
+  -d '{"doc_id": "doc-1", "group": "knowledge"}'
 ```
 
 ### Секретарь24-пен интеграция (RAG)
@@ -259,7 +238,7 @@ PR #637-ден бастап Vector Search WikiRAGService-ке параллель
 WikiRAGService.search_async() / retrieve_async()
       │
       ├── BM25 (әрқашан, sync → asyncio.to_thread)
-      ├── Embeddings (Local/Gemini/OpenAI, sync → asyncio.to_thread)
+      ├── Embeddings (Local/Gemini/OpenAI, sync → asyncio.to_thread; VECTOR_SEARCH_URL берілсе, құрылмайды)
       └── Vector Search (async HTTP → микросервис)
       │
       └── asyncio.gather → Merge + Deduplicate → Top-K results

@@ -26,7 +26,7 @@
 <meta property="og:locale:alternate" content="ru_RU">
 <meta property="og:locale:alternate" content="kk_KZ">
 <meta property="article:published_time" content="2026-02-21">
-<meta property="article:modified_time" content="2026-03-03">
+<meta property="article:modified_time" content="2026-12-19">
 <meta property="article:section" content="Integrations">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Claude Code in the admin panel — Sekretar24 docs">
@@ -46,7 +46,7 @@
    "url": "https://ai-sekretar24.ru/en/docs/claude-code/",
    "mainEntityOfPage": "https://ai-sekretar24.ru/en/docs/claude-code/",
    "datePublished": "2026-02-21",
-   "dateModified": "2026-03-03",
+   "dateModified": "2026-12-19",
    "image": "https://ai-sekretar24.ru/og-image-en.png",
    "author": {
     "@id": "https://ai-sekretar24.ru/#org"
@@ -443,7 +443,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
   <a href="/en/docs/" aria-current="page">Docs</a>
   <div class="cta"><a class="btn" href="/admin/#/login">Log in</a><a class="btn p" href="/admin/#/demo">Admin demo</a></div>
 </div></nav>
-<main class="docs" lang="en"><nav class="side" aria-label="Docs sections"><details><summary>Docs sections</summary><div><b>Getting started</b><a href="/en/docs/">Overview</a><a href="/en/docs/architecture/">System architecture</a><a href="/en/docs/landing-site/">Landing site: structure and build</a><b>Monitoring</b><a href="/en/docs/dashboard/">Dashboard</a><a href="/en/docs/monitoring/">Server monitoring</a><a href="/en/docs/services/">System Services</a><a href="/en/docs/audit/">Audit Log</a><a href="/en/docs/usage/">Usage and limits</a><b>AI and models</b><a href="/en/docs/llm/">Language Models</a><a href="/en/docs/tts/">Speech Synthesis and Voices</a><a href="/en/docs/models/">Local models</a><a href="/en/docs/finetune/">Model fine-tuning (LoRA)</a><a href="/en/docs/personas/">Assistant Personas</a><a href="/en/docs/prompts/">System Prompts</a><b>Channels</b><a href="/en/docs/chat/">Chats with Assistants</a><a href="/en/docs/chat-sharing/">Chat sharing</a><a href="/en/docs/telegram/">Telegram Bots</a><a href="/en/docs/workroom/">Telegram workspace</a><a href="/en/docs/whatsapp/">WhatsApp Bots</a><a href="/en/docs/widget/">Website Chat Widget</a><a href="/en/docs/mobile-app/">Mobile app</a><a href="/en/docs/gsm/">GSM Telephony</a><b>Business</b><a href="/en/docs/kp/">Quotes from client chats</a><a href="/en/docs/faq/">Quick Answers (FAQ)</a><a href="/en/docs/sales/">Telegram Sales Funnel</a><a href="/en/docs/crm/">CRM and amoCRM</a><a href="/en/docs/woocommerce/">WooCommerce Integration</a><a href="/en/docs/product-search/">Unified Product Search</a><a href="/en/docs/payments/">Accepting payments in bots</a><a href="/en/docs/kanban/">Kanban Task Board</a><b>System</b><a href="/en/docs/users/">Users and invitations</a><a href="/en/docs/settings/">Settings</a><a href="/en/docs/backup/">Backup and Settings Transfer</a><a href="/en/docs/wiki-rag/">Knowledge Base (RAG)</a><a href="/en/docs/deployment-profiles/">Deployment profiles</a><a href="/en/docs/internet-access/">Internet access</a><b>Integrations</b><a href="/en/docs/cloud-llm-providers/">Cloud language models</a><a href="/en/docs/claude-code/" aria-current="page">Claude Code in the admin panel</a><a href="/en/docs/vector-search/">Vector Search</a><a href="/en/docs/vless-proxy/">VLESS Proxy for Gemini</a><b>Security</b><a href="/en/docs/registration/">Registration and Access Recovery</a><a href="/en/docs/data-privacy/">Data privacy</a><a href="/en/docs/rbac/">Roles and Access Rights</a><b>Reference</b><a href="/en/docs/installation/">Installing Sekretar24</a><a href="/en/docs/cloud-ai-training/">Cloud AI: dataset and training</a><a href="/en/docs/response-pipeline/">How the assistant builds an answer</a><a href="/en/docs/api-reference/">API reference</a><a href="/en/docs/troubleshooting/">Troubleshooting</a><b>More</b><a href="/en/docs/agentic-rag/">Agentic Knowledge Base Search</a><a href="/en/docs/database/">Database</a><a href="/en/docs/tasks/">Tasks: Kanban and Gantt Chart</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/en/">Sekretar24</a> › <a href="/en/docs/">Docs</a> › <span>Claude Code in the admin panel</span></div><h1>Claude Code in the admin panel</h1><p class="upd">Updated 03.03.2026</p><div class="prose"><p>A WebSocket terminal for the Claude Code CLI built into the admin panel. It lets administrators work with Claude Code directly from the browser: send prompts and see streaming text output, model thinking, tool calls, and their results.</p>
+<main class="docs" lang="en"><nav class="side" aria-label="Docs sections"><details><summary>Docs sections</summary><div><b>Getting started</b><a href="/en/docs/">Overview</a><a href="/en/docs/architecture/">System architecture</a><a href="/en/docs/landing-site/">Landing site: structure and build</a><b>Monitoring</b><a href="/en/docs/dashboard/">Dashboard</a><a href="/en/docs/monitoring/">Server monitoring</a><a href="/en/docs/services/">System Services</a><a href="/en/docs/audit/">Audit Log</a><a href="/en/docs/usage/">Usage and limits</a><b>AI and models</b><a href="/en/docs/llm/">Language Models</a><a href="/en/docs/tts/">Speech Synthesis and Voices</a><a href="/en/docs/models/">Local models</a><a href="/en/docs/finetune/">Model fine-tuning (LoRA)</a><a href="/en/docs/personas/">Assistant Personas</a><a href="/en/docs/prompts/">System Prompts</a><b>Channels</b><a href="/en/docs/chat/">Chats with Assistants</a><a href="/en/docs/chat-sharing/">Chat sharing</a><a href="/en/docs/telegram/">Telegram Bots</a><a href="/en/docs/workroom/">Telegram workspace</a><a href="/en/docs/whatsapp/">WhatsApp Bots</a><a href="/en/docs/widget/">Website Chat Widget</a><a href="/en/docs/mobile-app/">Mobile app</a><a href="/en/docs/gsm/">GSM Telephony</a><b>Business</b><a href="/en/docs/kp/">Quotes from client chats</a><a href="/en/docs/faq/">Quick Answers (FAQ)</a><a href="/en/docs/sales/">Telegram Sales Funnel</a><a href="/en/docs/crm/">CRM and amoCRM</a><a href="/en/docs/woocommerce/">WooCommerce Integration</a><a href="/en/docs/product-search/">Unified Product Search</a><a href="/en/docs/payments/">Accepting payments in bots</a><a href="/en/docs/kanban/">Kanban Task Board</a><a href="/en/docs/tasks/">Tasks: Kanban and Gantt Chart</a><b>System</b><a href="/en/docs/users/">Users and invitations</a><a href="/en/docs/settings/">Settings</a><a href="/en/docs/backup/">Backup and Settings Transfer</a><a href="/en/docs/wiki-rag/">Knowledge Base (RAG)</a><a href="/en/docs/agentic-rag/">Agentic Knowledge Base Search</a><a href="/en/docs/deployment-profiles/">Deployment profiles</a><a href="/en/docs/internet-access/">Internet access</a><b>Integrations</b><a href="/en/docs/cloud-llm-providers/">Cloud language models</a><a href="/en/docs/claude-code/" aria-current="page">Claude Code in the admin panel</a><a href="/en/docs/vector-search/">Vector Search</a><a href="/en/docs/vless-proxy/">VLESS Proxy for Gemini</a><b>Security</b><a href="/en/docs/registration/">Registration and Access Recovery</a><a href="/en/docs/data-privacy/">Data privacy</a><a href="/en/docs/rbac/">Roles and Access Rights</a><b>Reference</b><a href="/en/docs/installation/">Installing Sekretar24</a><a href="/en/docs/cloud-ai-training/">Cloud AI: dataset and training</a><a href="/en/docs/response-pipeline/">How the assistant builds an answer</a><a href="/en/docs/api-reference/">API reference</a><a href="/en/docs/database/">Database</a><a href="/en/docs/troubleshooting/">Troubleshooting</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/en/">Sekretar24</a> › <a href="/en/docs/">Docs</a> › <span>Claude Code in the admin panel</span></div><h1>Claude Code in the admin panel</h1><p class="upd">Updated 19.12.2026</p><div class="prose"><p>A WebSocket terminal for the Claude Code CLI built into the admin panel. It lets administrators work with Claude Code directly from the browser: send prompts and see streaming text output, model thinking, tool calls, and their results.</p>
 <p><strong>Access:</strong> admin only | <strong>Location:</strong> integrated into the Chat View</p>
 <h2 id="concept">Concept</h2>
 <p>Claude Code Web UI is a browser interface to the Claude Code CLI. Instead of working in a terminal, the administrator interacts with Claude over a WebSocket connection in the admin panel.</p>
@@ -454,12 +454,13 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <p>Process:</p>
 <ol>
 <li>The user enters a prompt in the interface</li>
-<li>The Orchestrator launches the Claude CLI as a subprocess with the flags <code>--output-format stream-json --verbose</code></li>
+<li>The Orchestrator launches the Claude CLI as a subprocess with the flags <code>--output-format stream-json --verbose --permission-mode acceptEdits</code></li>
 <li>The CLI writes an NDJSON stream of events to stdout</li>
 <li>The Orchestrator parses each line and relays the events over the WebSocket</li>
 <li>The frontend displays text, thinking, and tools in real time</li>
 </ol>
-<p>The CLI's working directory is limited to a list of allowed paths (<code>_ALLOWED_CWDS</code>). Default: <code>/root</code>.</p>
+<p>The CLI's working directory is limited to a list of allowed paths (<code>_ALLOWED_CWDS</code>). Default: the project directory <code>/opt/ai-secretary</code> (<code>/app</code> in Docker).</p>
+<p><strong>Projects.</strong> Besides the built-in directories you can save your own projects: local (a path on this server) or SSH (host, user, port, key) — in that case the <code>claude</code> command runs on the remote machine over SSH. The project is chosen when the session starts (<code>project_id</code>).</p>
 <h2 id="connecting">Connecting</h2>
 <h3 id="websocket">WebSocket</h3>
 <p><strong>URL:</strong> <code>ws://{host}/admin/claude-code/ws?token=&lt;jwt&gt;</code></p>
@@ -483,8 +484,8 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <tbody>
 <tr>
 <td><code>start</code></td>
-<td><code>prompt</code>, <code>cwd?</code>, <code>context_files?</code></td>
-<td>New session. Creates a DB record and launches the CLI</td>
+<td><code>prompt</code>, <code>cwd?</code>, <code>context_files?</code>, <code>project_id?</code>, <code>chat_session_id?</code>, <code>kanban_task_id?</code></td>
+<td>New session. Creates a DB record and launches the CLI; can be linked to a chat and a kanban task</td>
 </tr>
 <tr>
 <td><code>message</code></td>
@@ -495,6 +496,11 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <td><code>abort</code></td>
 <td>—</td>
 <td>Forcefully terminate the process (<code>kill</code>)</td>
+</tr>
+<tr>
+<td><code>save_transcript</code></td>
+<td><code>session_id</code>, <code>transcript</code></td>
+<td>Save the session transcript to the DB</td>
 </tr>
 </tbody>
 </table></div>
@@ -752,6 +758,21 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <td>CLI working directory</td>
 </tr>
 <tr>
+<td><code>projectId</code></td>
+<td><code>number?</code></td>
+<td>Selected project</td>
+</tr>
+<tr>
+<td><code>chatSessionId</code></td>
+<td><code>string?</code></td>
+<td>Linked chat</td>
+</tr>
+<tr>
+<td><code>kanbanTaskId</code></td>
+<td><code>number?</code></td>
+<td>Linked kanban task</td>
+</tr>
+<tr>
 <td><code>pendingContextFiles</code></td>
 <td><code>CcContextFile[]</code></td>
 <td>Files for the first request</td>
@@ -810,7 +831,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </tr>
 <tr>
 <td><strong>Admin only</strong></td>
-<td>REST endpoints are protected by <code>require_admin</code>. The WebSocket checks <code>_ALLOWED_USERS</code></td>
+<td>REST endpoints require the <code>claude_code:manage</code> permission. The WebSocket checks <code>_ALLOWED_USERS</code></td>
 </tr>
 <tr>
 <td><strong>User whitelist</strong></td>
@@ -818,7 +839,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </tr>
 <tr>
 <td><strong>Restricted directories</strong></td>
-<td>The CLI works only in <code>_ALLOWED_CWDS</code>: <code>/root</code>, <code>/opt/ai-secretary</code>, <code>/tmp</code></td>
+<td>The CLI works only in <code>_ALLOWED_CWDS</code>: <code>/opt/ai-secretary</code>, <code>/app</code>, <code>/root</code>, <code>/tmp</code> (and in the paths of saved projects)</td>
 </tr>
 <tr>
 <td><strong>Silence timeout</strong></td>
@@ -866,9 +887,24 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <td>List the current user's sessions</td>
 </tr>
 <tr>
+<td><code>/admin/claude-code/sessions/by-chat/{chat_session_id}</code></td>
+<td><code>GET</code></td>
+<td>Sessions linked to a chat</td>
+</tr>
+<tr>
 <td><code>/admin/claude-code/sessions/{id}</code></td>
 <td><code>GET</code></td>
 <td>Details of a specific session</td>
+</tr>
+<tr>
+<td><code>/admin/claude-code/sessions/{id}/transcript</code></td>
+<td><code>GET</code></td>
+<td>Session with its full transcript</td>
+</tr>
+<tr>
+<td><code>/admin/claude-code/sessions/{id}</code></td>
+<td><code>PATCH</code></td>
+<td>Change <code>title</code>, <code>kanban_task_id</code>, <code>chat_session_id</code></td>
 </tr>
 <tr>
 <td><code>/admin/claude-code/sessions/{id}</code></td>
@@ -879,6 +915,21 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <td><code>/admin/claude-code/directories</code></td>
 <td><code>GET</code></td>
 <td>List of allowed working directories and the default directory</td>
+</tr>
+<tr>
+<td><code>/admin/claude-code/projects</code></td>
+<td><code>GET</code></td>
+<td>Projects: built-in directories + saved ones</td>
+</tr>
+<tr>
+<td><code>/admin/claude-code/projects</code></td>
+<td><code>POST</code></td>
+<td>Create a project (<code>name</code>, <code>path</code>, <code>type</code>: <code>local</code> or <code>ssh</code>; for SSH — <code>ssh_host</code>, <code>ssh_user</code>, <code>ssh_port</code>, <code>ssh_key_path</code>)</td>
+</tr>
+<tr>
+<td><code>/admin/claude-code/projects/{id}</code></td>
+<td><code>DELETE</code></td>
+<td>Delete a project</td>
 </tr>
 </tbody>
 </table></div>
@@ -892,8 +943,8 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </code></pre>
 <p><strong>GET /directories:</strong></p>
 <pre><code class="language-json">{
-  &quot;directories&quot;: [&quot;/root&quot;, &quot;/opt/ai-secretary&quot;, &quot;/tmp&quot;],
-  &quot;default&quot;: &quot;/root&quot;
+  &quot;directories&quot;: [&quot;/opt/ai-secretary&quot;, &quot;/app&quot;, &quot;/root&quot;, &quot;/tmp&quot;],
+  &quot;default&quot;: &quot;/opt/ai-secretary&quot;
 }
 </code></pre>
 <h2 id="rbac">RBAC</h2>
@@ -923,6 +974,10 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </tr>
 <tr>
 <td>List directories</td>
+<td>admin</td>
+</tr>
+<tr>
+<td>Projects (list, create, delete)</td>
 <td>admin</td>
 </tr>
 </tbody>

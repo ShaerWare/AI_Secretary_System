@@ -1,5 +1,5 @@
 <!--
-source: 94fc53c2b203
+source: 9d8ff6bbf946
 name: Cloud language models
 title: Cloud LLMs: OpenRouter, Claude, Gemini, GPT, DeepSeek — Sekretar24
 description: Cloud models for the AI secretary: OpenRouter with free models, Claude, Gemini, OpenAI, DeepSeek, Kimi. Connection, models and automatic fallback.
@@ -74,7 +74,7 @@ What it does:
 
 After the seeder, what remains is:
 1. Sign up at [openrouter.ai](https://openrouter.ai) and get an API key
-2. In the admin panel at `/admin/llm`, paste the key into the `openrouter-default` provider and enable it
+2. In the admin panel, LLM section, paste the key into the `openrouter-default` provider and enable it
 3. Optionally, make it the default or choose it in Telegram bots / widgets via `llm_backend = cloud:openrouter-default`
 
 ### Manual setup (without the seeder)
@@ -85,7 +85,7 @@ After the seeder, what remains is:
    - Type: OpenRouter
    - API Key: your key
    - Model: the first one in the chain
-   - Add `"fallback_models": [...]` in the desired order to the JSON `config`
+   - The form has no field for the chain: `"fallback_models": [...]` in the desired order is passed in `config` via the API (`PUT /admin/llm/providers/{id}`)
 
 ## Google Gemini
 

@@ -1,5 +1,5 @@
 <!--
-source: 52a41a0eb599
+source: 329ba3cb1f3b
 name: System Prompts
 description: A full map of Sekretar24 system prompts: where they are stored, how they are prioritized, and where to edit them for personas, widgets, bots and sales funnels.
 -->
@@ -12,26 +12,31 @@ A full map of system prompts: where they are stored, how they are prioritized, w
 For every LLM request, the final system prompt is assembled from several levels:
 
 ```
-1. Custom widget/bot/session prompt           ← if set, it is used
+1. Explicit override from the request / custom widget/bot/session prompt  ← if set, it is used
         ↓ (if empty)
-2. Persona prompt (Anna/Marina)               ← from the DB (llm_presets table)
+2. Prompt of the linked persona                ← from the DB (llm_presets table), see [[Personas]]
         ↓ (if empty)
-3. Prompt from SECRETARY_PERSONAS             ← hardcoded in Python
+3. prompts/platform-agent.md                   ← not for client channels (widget/Telegram/WhatsApp)
+                                                 and not for the user's "blank" assistants
         ↓ (if empty)
-4. _DEFAULT_RAG_PROMPT                        ← code fallback
+4. LLM service prompt                          ← the service's active persona (SECRETARY_PERSONAS)
+        ↓ (if empty)
+5. _DEFAULT_RAG_PROMPT                         ← code fallback
         ↓
-5. + Wiki RAG context                         ← added if found
+6. + Wiki RAG context                          ← one-shot; in agentic mode — via the knowledge_search tool
         ↓
-6. + _NO_TOOLS_SUFFIX                         ← ALWAYS via _finalize_prompt()
+7. + session context files, web search results
+        ↓
+8. + suffix via _finalize_prompt()             ← _NO_TOOLS_SUFFIX if there are no tools
         ↓
 Final system prompt → LLM
 ```
 
-Assembly code: `app/routers/chat.py` — the `_finalize_prompt()` function is applied to all 4 chat endpoints.
+Assembly code: `modules/chat/facade.py` — the `_build_prompt()` and `_finalize_prompt()` functions, shared by all chat endpoints.
 
 ### Protection against tool-call hallucinations
 
-`_finalize_prompt()` automatically appends `_NO_TOOLS_SUFFIX` to every prompt:
+`_finalize_prompt()` appends `_NO_TOOLS_SUFFIX` to the prompt if the model is given no tools (with agentic RAG or web search, a description of the tools is appended instead, see [[Agentic-RAG]]):
 
 ```
 IMPORTANT: You are a chatbot with no access to tools, files or commands.
@@ -52,9 +57,9 @@ The main system prompt that defines the secretary's behavior.
 
 | Location | File | Priority |
 |-------|------|-----------|
-| **DB** (`llm_presets` table) | `db/models.py` → `LLMPreset` | First (primary) |
-| **Python code** (fallback) | `vllm_llm_service.py:160-210` → `SECRETARY_PERSONAS` | Second (if the DB is empty) |
-| **Python code** (seed) | `db/models.py:1110-1169` → `DEFAULT_LLM_PRESETS` | Initial data during migration |
+| **DB** (`llm_presets` table) | `modules/llm/models.py` → `LLMPreset` | First (primary) |
+| **Python code** (fallback) | `vllm_llm_service.py` → `SECRETARY_PERSONAS` | Second (if the DB is empty) |
+| **Python code** (seed) | `modules/llm/models.py` → `DEFAULT_LLM_PRESETS` | Initial data during migration |
 
 The prompt from the DB always takes precedence. On first launch, data from `DEFAULT_LLM_PRESETS` is copied into the `llm_presets` table.
 
@@ -67,7 +72,7 @@ The prompt from the DB always takes precedence. On first launch, data from `DEFA
 
 ### Where to edit in the admin panel
 
-**Admin panel → LLM → Personas**
+**Admin panel → LLM → Secretary Personas**
 
 1. Select a persona (Anna or Marina)
 2. Edit the **System Prompt**
@@ -113,7 +118,7 @@ EXAMPLES:
 
 ## 2. Channel prompts (per-instance)
 
-Each widget, Telegram bot and WhatsApp bot can have **its own system prompt** that overrides the persona prompt.
+Each widget, Telegram bot, WhatsApp bot and mobile app assistant can have **its own system prompt** that overrides the persona prompt.
 
 ### Where they are stored
 
@@ -122,6 +127,7 @@ Each widget, Telegram bot and WhatsApp bot can have **its own system prompt** th
 | Widget | `widget_instances` | `system_prompt` |
 | Telegram bot | `bot_instances` | `system_prompt` |
 | WhatsApp bot | `whatsapp_instances` | `system_prompt` |
+| Mobile assistant | `mobile_app_instances` | `system_prompt` |
 | Chat session | `chat_sessions` | `system_prompt` |
 
 ### Where to edit in the admin panel
@@ -131,17 +137,21 @@ Each widget, Telegram bot and WhatsApp bot can have **its own system prompt** th
 | **Widget** | Widget → select an instance → Edit → AI tab → System Prompt |
 | **Telegram bot** | Telegram → select an instance → Edit → System Prompt |
 | **WhatsApp bot** | WhatsApp → select an instance → Edit → System Prompt |
-| **Chat session** | Chat → open a session → Settings2 button (⚙) → slide-out panel → Session Prompt. You can attach .txt/.md files |
+| **Chat session** | Assistants → open a session → Settings2 button (⚙) → slide-out panel → «Session Prompt» tab. .txt/.md files are attached in the «Context Files» tab |
 
 ### Priority logic in code
 
 ```python
-# app/routers/chat.py:309-311
-custom_prompt = widget.get("system_prompt")    # ← widget/bot prompt
-
-default_prompt = custom_prompt                  # ← use it if present
-if not default_prompt:
-    default_prompt = active_llm.get_system_prompt()  # ← otherwise the persona prompt
+# modules/chat/facade.py: _build_prompt()
+prompt = explicit or session.get("system_prompt")   # ← widget/bot/session prompt
+if not prompt and persona:
+    prompt = persona.system_prompt                  # ← otherwise the persona prompt
+if not prompt and _is_blank_assistant(session):
+    return None                                     # ← "blank" assistant: no prompt
+if not prompt and session.get("source") not in _CLIENT_CHANNELS:
+    prompt = _load_platform_agent_prompt()          # ← platform-agent.md
+if not prompt and hasattr(llm, "get_system_prompt"):
+    prompt = llm.get_system_prompt()                # ← LLM service prompt
 ```
 
 If the widget/bot `system_prompt` field is **empty**, the persona prompt is used. If it is **filled in**, the persona is ignored.
@@ -158,17 +168,17 @@ Be polite and suggest related products (cards, vases).
 
 ## 3. Wiki RAG context (automatic)
 
-Appended **to the end** of any system prompt automatically. No setup required.
+Appended **to the end** of the system prompt automatically if collections are selected for the chat/channel (`rag_mode` is not `none`). If the model supports tools, it searches by itself through `knowledge_search` instead — see [[Agentic-RAG]].
 
 ### How it works
 
 ```python
-# app/routers/chat.py:314-318
-wiki_rag = container.wiki_rag_service
-if wiki_rag and default_prompt and msg_request.content:
-    wiki_context = wiki_rag.retrieve(msg_request.content, top_k=3)
-    if wiki_context:
-        default_prompt = f"{default_prompt}\n\n{wiki_context}"
+# modules/chat/facade.py: _inject_rag_context()
+wiki_context = wiki_rag.retrieve_multi(user_content, collection_ids, top_k=7, max_chars=4000)
+base = base_prompt or _DEFAULT_RAG_PROMPT
+if wiki_context:
+    return f"{base}{rag_instruction}\n{wiki_context}"   # "КОНТЕКСТ ИЗ БАЗЫ ЗНАНИЙ…" (knowledge base context)
+return f"{base}{no_context_instruction}"               # "не найдено… НЕ выдумывай" (nothing found, do not make things up)
 ```
 
 ### Format of the injected context
@@ -199,8 +209,8 @@ Telegram bots with a sales funnel use a separate prompt system — one prompt fo
 
 | Location | File |
 |-------|------|
-| **DB** (`bot_agent_prompts` table) | `db/models.py` → `BotAgentPrompt` |
-| **Python code** (seed) | `db/models.py:2139-2341` → `DEFAULT_AGENT_PROMPTS` |
+| **DB** (`bot_agent_prompts` table) | `modules/channels/telegram/models.py` → `BotAgentPrompt` |
+| **Python code** (seed) | `modules/channels/telegram/models.py` → `DEFAULT_AGENT_PROMPTS` |
 
 ### Prompt keys
 
@@ -227,7 +237,7 @@ The `bot_segments` table contains routing rules: the quiz answers determine the 
 
 ### Where to edit in the admin panel
 
-**Admin panel → Telegram → select a bot → Sales tab → Agent Prompts**
+**Admin panel → Telegram → select a bot → «Funnel» tab → «Agent Prompts»**
 
 For each prompt you can change:
 - System prompt text
@@ -237,10 +247,10 @@ For each prompt you can change:
 ### API
 
 ```
-GET    /admin/bots/{bot_id}/sales/prompts              # List the bot's prompts
-POST   /admin/bots/{bot_id}/sales/prompts              # Create a prompt
-PUT    /admin/bots/{bot_id}/sales/prompts/{prompt_id}  # Update
-DELETE /admin/bots/{bot_id}/sales/prompts/{prompt_id}  # Delete
+GET    /admin/telegram/instances/{instance_id}/prompts              # List the bot's prompts
+POST   /admin/telegram/instances/{instance_id}/prompts              # Create a prompt
+PUT    /admin/telegram/instances/{instance_id}/prompts/{prompt_id}  # Update
+DELETE /admin/telegram/instances/{instance_id}/prompts/{prompt_id}  # Delete
 ```
 
 ---
@@ -251,20 +261,20 @@ Each button of a Telegram bot's reply keyboard can have its own system prompt.
 
 ### Where they are stored
 
-The `action_buttons` configuration is stored in the JSON settings field of the bot (`BotInstance.config`). Default buttons: `db/models.py:916-1045` → `DEFAULT_ACTION_BUTTONS`.
+The `action_buttons` configuration is stored in the JSON settings field of the bot (`BotInstance.config`). Default buttons: `modules/channels/telegram/models.py` → `DEFAULT_ACTION_BUTTONS`.
 
 ### Buttons with their own prompts
 
 | Button | Prompt |
 |--------|--------|
 | **❓ Ask a question** | The project's AI assistant, answers questions about installation, configuration, features |
-| **📋 Write a spec** | A specialist in writing technical specifications |
+| **📋 Calculate an order** | A specialist in writing technical specifications |
 
-The other buttons (📦 Install, 💳 Payment, 🛠 Support, 📚 Wiki, 🤝 Partnership) have `system_prompt: null` — they use the default prompt or perform an action without the LLM.
+The other buttons (📦 Install it yourself, 💳 Payment, 🛠 Support, 📚 Wiki, 📰 News, 🚀 Start) have `system_prompt: null` — they use the default prompt or perform an action without the LLM.
 
 ### Where to edit in the admin panel
 
-**Admin panel → Telegram → select a bot → Action Buttons tab**
+**Admin panel → Telegram → select a bot → «Buttons» tab**
 
 For each button you can set:
 - LLM Backend (separate from the main one)
@@ -282,7 +292,7 @@ Cloud providers can have their own system prompt in the extended configuration.
 The `config` (JSON) field of the `cloud_llm_providers` table → the `system_prompt` key.
 
 ```python
-# cloud_llm_service.py:598
+# cloud_llm_service.py (CloudLLMService.__init__)
 self.system_prompt = provider_config.get("system_prompt", "")
 ```
 
@@ -311,15 +321,17 @@ This prompt is used when `CloudLLMService` is called directly (the OpenAI-compat
 │    → widget_instances.system_prompt              │
 │    → bot_instances.system_prompt                 │
 │    → whatsapp_instances.system_prompt            │
+│    → mobile_app_instances.system_prompt          │
 │    → chat_sessions.system_prompt                 │
 │                                                  │
-│ 2. If empty → persona prompt                     │
+│ 2. If empty → linked persona prompt              │
 │    → llm_presets.system_prompt (from the DB)     │
-│    → SECRETARY_PERSONAS (fallback from code)     │
+│ 3. If empty → platform-agent.md (not for         │
+│    client channels), then the LLM service prompt │
 │                                                  │
-│ 3. Wiki RAG → ALWAYS at the end                  │
-│    → wiki_rag.retrieve(message, top_k=3)         │
-│    → "\n\n[Документация по теме:]\n..."          │
+│ 4. Wiki RAG → at the end (one-shot mode)         │
+│    → retrieve(message, top_k=7, max_chars=4000)  │
+│    → "[Документация по теме:]\n..."              │
 └──────────────────────────────────────────────────┘
 ```
 
@@ -346,7 +358,7 @@ Login: admin / Password: admin
 
 ## Recommendations
 
-1. **Start with a persona** — adapt Anna's/Marina's prompt to your business (LLM → Personas)
+1. **Start with a persona** — adapt Anna's/Marina's prompt to your business (LLM → Secretary Personas)
 2. **For different channels** — set a custom prompt in the widget/bot settings if you need a different style
 3. **Upload documentation** — Wiki RAG will automatically enrich any prompt with context from your `.md` files
 4. **Test** — use the chat in the admin panel or a test widget to check the behavior

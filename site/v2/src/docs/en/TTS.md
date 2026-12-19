@@ -1,5 +1,5 @@
 <!--
-source: a799d193ec9f
+source: d04015982fac
 name: Speech Synthesis and Voices
 title: Speech Synthesis and Voice Cloning (XTTS, Piper) — Sekretar24
 description: Configure voices and synthesis parameters, manage presets and test TTS in Sekretar24: XTTS v2 voice cloning on GPU and fast Piper voices on CPU.
@@ -24,6 +24,12 @@ High-quality voice cloning on GPU:
 | **Anna** | Female voice, friendly | CUDA GPU |
 | **Marina** | Female voice, professional | CUDA GPU |
 
+### OpenVoice v2 (GPU)
+
+| Voice | Description | Requirements |
+|-------|----------|------------|
+| **Marina (OpenVoice)** | A clone of Marina's voice for GPUs where XTTS doesn't work | CUDA GPU (CC 6.1+) |
+
 ### Piper TTS (CPU)
 
 Fast CPU synthesis with pre-trained voices:
@@ -35,9 +41,9 @@ Fast CPU synthesis with pre-trained voices:
 
 ## Choosing a Voice
 
-1. Choose the engine (XTTS or Piper)
-2. Choose a voice from the list
-3. Click "Apply"
+1. Voices are grouped by engine (XTTS, OpenVoice, Piper)
+2. Click a voice card — it becomes active right away
+3. The play button on the card plays a sample of the voice
 
 The current voice is shown in the section header.
 
@@ -45,12 +51,12 @@ The current voice is shown in the section header.
 
 | Parameter | Description | Range | Default |
 |----------|----------|----------|--------------|
-| **Speed** | Speech rate | 0.5 - 2.0 | 1.0 |
-| **Temperature** | Variability | 0.1 - 1.0 | 0.7 |
-| **Top K** | Sampling | 1 - 100 | 50 |
-| **Top P** | Nucleus sampling | 0.0 - 1.0 | 0.85 |
-| **Repetition Penalty** | Penalty for repetition | 1.0 - 2.0 | 1.0 |
-| **Length Penalty** | Penalty for length | 0.5 - 2.0 | 1.0 |
+| **Speed** | Speech rate | 0.5 - 2.0 | 0.98 |
+| **Temperature** | Variability | 0.1 - 1.0 | 0.75 |
+| **Top K** | Sampling | 1 - 100 | 55 |
+| **Top P** | Nucleus sampling | 0.1 - 1.0 | 0.88 |
+| **Repetition Penalty** | Penalty for repetition | 1.0 - 10.0 | 4.0 |
+| **GPT Cond Length** | Length of the voice sample used for conditioning, sec | 6 - 30 | 20 |
 
 ## Presets
 
@@ -59,24 +65,24 @@ The current voice is shown in the section header.
 ### Creating a Preset
 
 1. Adjust the parameters
-2. Click "Save as preset"
-3. Enter a name
+2. In the Custom Presets section, click "Create"
+3. Enter a name and click "Create"
 4. The preset appears in the list
 
 ### Managing Presets
 
-- **Load** — apply the preset's parameters
-- **Update** — save the current parameters to the preset
-- **Delete** — delete the preset
+- **Built-in preset** — click its button above the parameters to apply it
+- **Delete** — delete a custom preset (trash icon)
 
 ### Built-in Presets
 
 | Preset | Description |
 |--------|----------|
-| **Default** | Balanced settings |
-| **Fast** | Fast synthesis, lower quality |
-| **Quality** | High quality, slower |
-| **Expressive** | Emotional speech |
+| **Natural** | As natural as possible, used by default |
+| **Neutral** | Neutral business tone |
+| **Warm** | Soft, friendly speech |
+| **Energetic** | Faster and more expressive |
+| **Calm** | Slower and steadier |
 
 ## Testing
 
@@ -90,7 +96,7 @@ The current voice is shown in the section header.
 ### Caching
 
 - **Cache status** — shows the number of cached phrases
-- **Clear cache** — delete all cached audio
+- **Clear** — delete all cached audio
 - Caching speeds up repeated synthesis of identical phrases
 
 ## TTS Streaming

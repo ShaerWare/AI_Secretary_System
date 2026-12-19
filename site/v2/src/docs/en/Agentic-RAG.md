@@ -1,5 +1,5 @@
 <!--
-source: f8d52a4b954e
+source: bbb68c8937b3
 name: Agentic Knowledge Base Search
 title: Agentic RAG: the Assistant Searches the Knowledge Base Itself — Sekretar24
 description: In agentic RAG mode the LLM decides when and what to search in the knowledge base, calling the knowledge_search tool several times per answer.
@@ -46,7 +46,7 @@ The agentic loop runs on the server. The frontend receives ordinary text chunks 
 │ Frontend │◄───────────────────│  Server   │
 │ ChatView │  tool_start/end    │  Router   │
 └─────────┘                     └────┬─────┘
-                                     │ loop (max 5)
+                                     │ loop (max 10)
                                      ▼
                                ┌──────────┐
                                │   LLM    │
@@ -67,7 +67,7 @@ The agentic loop runs on the server. The frontend receives ordinary text chunks 
   "type": "function",
   "function": {
     "name": "knowledge_search",
-    "description": "Search the knowledge base for relevant information.",
+    "description": "Search the knowledge base for relevant information. Use when the user asks something that might be answered by documentation.",
     "parameters": {
       "type": "object",
       "properties": {
@@ -85,7 +85,7 @@ The agentic loop runs on the server. The frontend receives ordinary text chunks 
 ### The loop (streaming endpoint)
 
 ```python
-for iteration in range(MAX_TOOL_ITERATIONS):  # max 5
+for iteration in range(MAX_TOOL_ITERATIONS):  # max 10
     # 1. Send messages to the LLM with tools=[knowledge_search]
     for event in llm.generate(messages, stream=True, tools=tools):
         if event.type == "content":
@@ -110,7 +110,7 @@ for iteration in range(MAX_TOOL_ITERATIONS):  # max 5
 
 | Parameter | Value | Description |
 |----------|----------|----------|
-| `MAX_TOOL_ITERATIONS` | 5 | Maximum loop iterations (protection against endless searching) |
+| `MAX_TOOL_ITERATIONS` | 10 | Maximum loop iterations (protection against endless searching) |
 | `top_k` | 5 | Results per search query |
 | `max_chars` | 3000 | Max context characters per search |
 
@@ -131,6 +131,7 @@ Agentic RAG works only with providers that support the OpenAI-compatible tool ca
 | **Kimi (Moonshot)** | `true` | Agentic |
 | **Claude Bridge** | `false` (+ `supports_tools_emulated = true`) | One-shot (fallback), but web search works |
 | **vLLM (Qwen2.5)** | `true` | Agentic |
+| **llama.cpp / Strata** (local model) | `true` | Agentic |
 | **Google Gemini SDK** | `false` | One-shot (fallback) |
 | **Custom** | `true` | Agentic |
 
@@ -231,7 +232,7 @@ Agentic RAG is activated when **all** conditions are met:
 3. `wiki_rag` is initialized — the knowledge base service is available
 4. The provider supports tools — `supports_tools = True` (bridge emulation does NOT count here, only for web search)
 
-This is checked by the `_should_use_agentic_rag()` function in `modules/chat/router.py`.
+This is checked by the `_should_use_agentic_rag()` function in `modules/chat/facade.py`.
 
 ## Files
 
@@ -239,7 +240,7 @@ This is checked by the `_should_use_agentic_rag()` function in `modules/chat/rou
 |------|-----------|
 | `cloud_llm_service.py` | `BaseLLMProvider.supports_tools` / `supports_tools_emulated`, `generate_with_tools()` in `OpenAICompatibleProvider` |
 | `vllm_llm_service.py` | `VLLMLLMService.supports_tools`, `generate_with_tools()` |
-| `modules/chat/router.py` | `KNOWLEDGE_SEARCH_TOOL`, agentic loop, `_should_use_agentic_rag()`, `_execute_knowledge_search()` |
+| `modules/chat/facade.py` | `KNOWLEDGE_SEARCH_TOOL`, agentic loop, `_should_use_agentic_rag()`, `_execute_knowledge_search()` |
 | `admin/src/views/ChatView.vue` | `searchingQuery` ref, handling of `tool_start`/`tool_end`, inline indicator |
 | `admin/src/api/chat.ts` | Extended stream callback type (`query`, `name`, `found`) |
 | `admin/src/plugins/i18n.ts` | Key `chatView.searchingKnowledge` (ru/en/kk) |

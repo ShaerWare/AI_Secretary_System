@@ -26,7 +26,7 @@
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:locale:alternate" content="kk_KZ">
 <meta property="article:published_time" content="2026-02-11">
-<meta property="article:modified_time" content="2026-04-28">
+<meta property="article:modified_time" content="2026-12-19">
 <meta property="article:section" content="Мониторинг">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Статистика и лимиты — документация Секретарь24">
@@ -46,7 +46,7 @@
    "url": "https://ai-sekretar24.ru/docs/usage/",
    "mainEntityOfPage": "https://ai-sekretar24.ru/docs/usage/",
    "datePublished": "2026-02-11",
-   "dateModified": "2026-04-28",
+   "dateModified": "2026-12-19",
    "image": "https://ai-sekretar24.ru/img/docs/usage.webp",
    "author": {
     "@id": "https://ai-sekretar24.ru/#org"
@@ -443,16 +443,16 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
   <a href="/docs/" aria-current="page">Документация</a>
   <div class="cta"><a class="btn" href="/admin/#/login">Войти</a><a class="btn p" href="/admin/#/demo">Демо админки</a></div>
 </div></nav>
-<main class="docs" lang="ru"><nav class="side" aria-label="Разделы документации"><details><summary>Разделы документации</summary><div><b>Главная</b><a href="/docs/">Обзор</a><a href="/docs/architecture/">Архитектура системы</a><a href="/docs/landing-site/">Лендинг: устройство и сборка</a><b>Мониторинг</b><a href="/docs/dashboard/">Главная панель</a><a href="/docs/monitoring/">Мониторинг сервера</a><a href="/docs/services/">Сервисы системы</a><a href="/docs/audit/">Журнал аудита</a><a href="/docs/usage/" aria-current="page">Статистика и лимиты</a><b>ИИ и модели</b><a href="/docs/llm/">Языковые модели</a><a href="/docs/tts/">Синтез речи и голоса</a><a href="/docs/models/">Локальные модели</a><a href="/docs/finetune/">Дообучение моделей (LoRA)</a><a href="/docs/personas/">Персоны ассистента</a><a href="/docs/prompts/">Системные промпты</a><b>Каналы</b><a href="/docs/chat/">Чаты с ассистентами</a><a href="/docs/chat-sharing/">Совместный доступ к чатам</a><a href="/docs/telegram/">Telegram-боты</a><a href="/docs/workroom/">Рабочее пространство в Telegram</a><a href="/docs/whatsapp/">WhatsApp-боты</a><a href="/docs/widget/">Чат-виджет для сайта</a><a href="/docs/mobile-app/">Мобильное приложение</a><a href="/docs/gsm/">GSM-телефония</a><b>Бизнес</b><a href="/docs/kp/">КП — коммерческие предложения из переписки</a><a href="/docs/faq/">Быстрые ответы (FAQ)</a><a href="/docs/sales/">Воронка продаж в Telegram</a><a href="/docs/crm/">CRM и amoCRM</a><a href="/docs/woocommerce/">Интеграция с WooCommerce</a><a href="/docs/product-search/">Единый поиск товара</a><a href="/docs/payments/">Приём платежей в ботах</a><a href="/docs/kanban/">Канбан-доска задач</a><b>Система</b><a href="/docs/users/">Пользователи и приглашения</a><a href="/docs/settings/">Настройки</a><a href="/docs/backup/">Резервное копирование и перенос настроек</a><a href="/docs/wiki-rag/">База знаний (RAG)</a><a href="/docs/deployment-profiles/">Профили развёртывания</a><a href="/docs/internet-access/">Доступ из интернета (секретарь на своём компьютере)</a><b>Интеграции</b><a href="/docs/cloud-llm-providers/">Облачные языковые модели</a><a href="/docs/claude-code/">Claude Code в админке</a><a href="/docs/vector-search/">Векторный поиск</a><a href="/docs/vless-proxy/">Прокси VLESS для Gemini</a><b>Безопасность</b><a href="/docs/registration/">Регистрация и восстановление доступа</a><a href="/docs/data-privacy/">Конфиденциальность данных</a><a href="/docs/rbac/">Роли и права доступа</a><b>Справка</b><a href="/docs/installation/">Установка Секретарь24</a><a href="/docs/cloud-ai-training/">Облачный ИИ: датасет и обучение</a><a href="/docs/response-pipeline/">Как ассистент формирует ответ</a><a href="/docs/api-reference/">Справочник API</a><a href="/docs/troubleshooting/">Решение проблем</a><b>Ещё</b><a href="/docs/agentic-rag/">Агентный поиск по базе знаний</a><a href="/docs/database/">База данных</a><a href="/docs/tasks/">Задачи: канбан и диаграмма Ганта</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/">Секретарь24</a> › <a href="/docs/">Документация</a> › <span>Статистика и лимиты</span></div><h1>Статистика и лимиты</h1><p class="upd">Обновлено 28.04.2026</p><div class="prose"><p>Отслеживание использования LLM, TTS и STT сервисов с настраиваемыми лимитами и автоматической очисткой логов.</p>
+<main class="docs" lang="ru"><nav class="side" aria-label="Разделы документации"><details><summary>Разделы документации</summary><div><b>Главная</b><a href="/docs/">Обзор</a><a href="/docs/architecture/">Архитектура системы</a><a href="/docs/landing-site/">Лендинг: устройство и сборка</a><b>Мониторинг</b><a href="/docs/dashboard/">Главная панель</a><a href="/docs/monitoring/">Мониторинг сервера</a><a href="/docs/services/">Сервисы системы</a><a href="/docs/audit/">Журнал аудита</a><a href="/docs/usage/" aria-current="page">Статистика и лимиты</a><b>ИИ и модели</b><a href="/docs/llm/">Языковые модели</a><a href="/docs/tts/">Синтез речи и голоса</a><a href="/docs/models/">Локальные модели</a><a href="/docs/finetune/">Дообучение моделей (LoRA)</a><a href="/docs/personas/">Персоны ассистента</a><a href="/docs/prompts/">Системные промпты</a><b>Каналы</b><a href="/docs/chat/">Чаты с ассистентами</a><a href="/docs/chat-sharing/">Совместный доступ к чатам</a><a href="/docs/telegram/">Telegram-боты</a><a href="/docs/workroom/">Рабочее пространство в Telegram</a><a href="/docs/whatsapp/">WhatsApp-боты</a><a href="/docs/widget/">Чат-виджет для сайта</a><a href="/docs/mobile-app/">Мобильное приложение</a><a href="/docs/gsm/">GSM-телефония</a><b>Бизнес</b><a href="/docs/kp/">КП — коммерческие предложения из переписки</a><a href="/docs/faq/">Быстрые ответы (FAQ)</a><a href="/docs/sales/">Воронка продаж в Telegram</a><a href="/docs/crm/">CRM и amoCRM</a><a href="/docs/woocommerce/">Интеграция с WooCommerce</a><a href="/docs/product-search/">Единый поиск товара</a><a href="/docs/payments/">Приём платежей в ботах</a><a href="/docs/kanban/">Канбан-доска задач</a><a href="/docs/tasks/">Задачи: канбан и диаграмма Ганта</a><b>Система</b><a href="/docs/users/">Пользователи и приглашения</a><a href="/docs/settings/">Настройки</a><a href="/docs/backup/">Резервное копирование и перенос настроек</a><a href="/docs/wiki-rag/">База знаний (RAG)</a><a href="/docs/agentic-rag/">Агентный поиск по базе знаний</a><a href="/docs/deployment-profiles/">Профили развёртывания</a><a href="/docs/internet-access/">Доступ из интернета (секретарь на своём компьютере)</a><b>Интеграции</b><a href="/docs/cloud-llm-providers/">Облачные языковые модели</a><a href="/docs/claude-code/">Claude Code в админке</a><a href="/docs/vector-search/">Векторный поиск</a><a href="/docs/vless-proxy/">Прокси VLESS для Gemini</a><b>Безопасность</b><a href="/docs/registration/">Регистрация и восстановление доступа</a><a href="/docs/data-privacy/">Конфиденциальность данных</a><a href="/docs/rbac/">Роли и права доступа</a><b>Справка</b><a href="/docs/installation/">Установка Секретарь24</a><a href="/docs/cloud-ai-training/">Облачный ИИ: датасет и обучение</a><a href="/docs/response-pipeline/">Как ассистент формирует ответ</a><a href="/docs/api-reference/">Справочник API</a><a href="/docs/database/">База данных</a><a href="/docs/troubleshooting/">Решение проблем</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/">Секретарь24</a> › <a href="/docs/">Документация</a> › <span>Статистика и лимиты</span></div><h1>Статистика и лимиты</h1><p class="upd">Обновлено 19.12.2026</p><div class="prose"><p>Отслеживание использования LLM, TTS и STT сервисов с настраиваемыми лимитами и автоматической очисткой логов.</p>
 <figure class="shot"><a href="/img/docs/usage.webp" target="_blank" rel="noopener"><img src="/img/docs/usage.webp" alt="Использование и лимиты по TTS, STT и LLM" width="1440" height="900" loading="lazy" decoding="async"></a><figcaption>Использование и лимиты по TTS, STT и LLM</figcaption></figure>
 
 <h2 id="концепция">Концепция</h2>
 <p>Система <strong>Usage</strong> отслеживает потребление AI-сервисов в реальном времени:</p>
 <ul>
-<li><strong>Логирование всех запросов</strong>: LLM (генерация текста), TTS (синтез речи), STT (распознавание речи)</li>
+<li><strong>Логирование запросов</strong>: автоматически пишутся ответы LLM-провайдеров <code>claude</code> и <code>claude_bridge</code> в чатах; другие события (в т.ч. TTS и STT) можно записать через <code>POST /admin/usage/log</code></li>
 <li><strong>Лимиты потребления</strong>: дневные и месячные ограничения по сервисам</li>
-<li><strong>Hard/Soft лимиты</strong>: блокировка при превышении или только предупреждение</li>
-<li><strong>Автоматическая очистка</strong>: удаление старых логов по расписанию</li>
+<li><strong>Hard/Soft лимиты</strong>: флаг блокировки хранится и проверяется через <code>GET /admin/usage/check/{service_type}</code>; сама система запросы по лимитам не блокирует</li>
+<li><strong>Очистка</strong>: удаление старых логов через API</li>
 <li><strong>Аналитика</strong>: агрегированная статистика по периодам и источникам</li>
 <li><strong>Per-user учёт токенов Claude</strong>: каждая запись в <code>usage_log</code> от Claude-провайдера хранит <code>user_id</code> владельца чата → видно кто сколько потратил за период</li>
 </ul>
@@ -496,8 +496,8 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <li><strong>Админка</strong> (<a href="/docs/users/">Users</a>): колонка «Токены» в таблице участников воркспейса.</li>
 </ul>
 <h2 id="страница-usage">Страница Usage</h2>
-<p>Управление через <code>UsageView.vue</code> с тремя основными вкладками:</p>
-<h3 id="вкладка-stats-статистика">Вкладка Stats (Статистика)</h3>
+<p>Страница <code>#/usage</code> (<code>UsageView.vue</code>; в боковом меню ссылки на неё нет) — одна страница без вкладок: карточки TTS/STT/LLM с дневным и месячным потреблением относительно лимитов, итоги, журнал и окно «Настроить лимиты».</p>
+<h3 id="статистика">Статистика</h3>
 <p>Агрегированные данные о потреблении сервисов.</p>
 <h4 id="фильтры">Фильтры</h4>
 <div class="tw"><table>
@@ -509,20 +509,12 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </thead>
 <tbody>
 <tr>
-<td><strong>Service Type</strong></td>
-<td>Тип сервиса: <code>tts</code>, <code>llm</code>, <code>stt</code> (или "Все")</td>
+<td><strong>service_type</strong></td>
+<td>Тип сервиса: <code>tts</code>, <code>llm</code>, <code>stt</code> (только в API)</td>
 </tr>
 <tr>
-<td><strong>Period</strong></td>
-<td>Период статистики: 7 дней, 30 дней, 90 дней, год (по умолчанию 30 дней)</td>
-</tr>
-<tr>
-<td><strong>From Date</strong></td>
-<td>Дата начала (опционально)</td>
-</tr>
-<tr>
-<td><strong>To Date</strong></td>
-<td>Дата окончания (опционально)</td>
+<td><strong>period_days</strong></td>
+<td>Период статистики, 1–365 дней (на странице — всегда 30 дней)</td>
 </tr>
 </tbody>
 </table></div>
@@ -536,35 +528,26 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </thead>
 <tbody>
 <tr>
-<td><strong>Total Requests</strong></td>
+<td><strong>Всего запросов</strong></td>
 <td>Общее количество запросов за период</td>
 </tr>
 <tr>
-<td><strong>Unique Users</strong></td>
-<td>Количество уникальных пользователей</td>
+<td><strong>Общая стоимость</strong></td>
+<td>Сумма <code>cost_usd</code> за период</td>
 </tr>
 <tr>
-<td><strong>Total Tokens</strong></td>
-<td>Суммарное количество токенов (для LLM)</td>
+<td><strong>Активных лимитов</strong></td>
+<td>Сколько лимитов включено</td>
 </tr>
 <tr>
-<td><strong>Total Duration</strong></td>
-<td>Суммарная длительность (для TTS/STT, секунды)</td>
-</tr>
-<tr>
-<td><strong>Avg Response Time</strong></td>
-<td>Среднее время ответа (мс)</td>
+<td><strong>По сервисам</strong></td>
+<td>Запросы и единицы (<code>units</code>) по каждому сервису</td>
 </tr>
 </tbody>
 </table></div>
 <h4 id="график-потребления">График потребления</h4>
-<p>Визуализация использования сервисов по дням/часам:</p>
-<ul>
-<li><strong>LLM</strong>: количество токенов</li>
-<li><strong>TTS</strong>: секунды синтеза</li>
-<li><strong>STT</strong>: секунды распознавания</li>
-</ul>
-<h3 id="вкладка-logs-логи-запросов">Вкладка Logs (Логи запросов)</h3>
+<p>Графика на странице нет. API (<code>GET /admin/usage/stats</code>) возвращает разбивку по дням за последние 7 дней (<code>daily</code>: запросы, единицы, стоимость) и по источникам (<code>by_source</code>).</p>
+<h3 id="журнал-использования">Журнал использования</h3>
 <p>Детальная таблица всех запросов к AI-сервисам.</p>
 <h4 id="колонки-таблицы">Колонки таблицы</h4>
 <div class="tw"><table>
@@ -580,32 +563,24 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <td>Дата и время запроса</td>
 </tr>
 <tr>
-<td><strong>Service Type</strong></td>
+<td><strong>Сервис</strong></td>
 <td>Тип сервиса (<code>tts</code>, <code>llm</code>, <code>stt</code>)</td>
 </tr>
 <tr>
-<td><strong>Action</strong></td>
-<td>Действие (например, <code>generate</code>, <code>synthesize</code>, <code>transcribe</code>)</td>
+<td><strong>Действие</strong></td>
+<td>Действие (для чата LLM — <code>chat</code>)</td>
 </tr>
 <tr>
-<td><strong>Source</strong></td>
-<td>Источник запроса (<code>telegram_bot:{id}</code>, <code>widget:{id}</code>, <code>api</code>, <code>admin</code>)</td>
+<td><strong>Источник</strong></td>
+<td>Источник запроса (<code>admin</code>, <code>telegram</code>, <code>widget</code> и т.д.)</td>
 </tr>
 <tr>
-<td><strong>User ID</strong></td>
-<td>Идентификатор пользователя (если применимо)</td>
+<td><strong>Единицы</strong></td>
+<td>Токены (LLM) или другие единицы потребления</td>
 </tr>
 <tr>
-<td><strong>Tokens/Duration</strong></td>
-<td>Количество токенов (LLM) или длительность (TTS/STT)</td>
-</tr>
-<tr>
-<td><strong>Status</strong></td>
-<td>Статус запроса (<code>success</code>, <code>error</code>, <code>rate_limited</code>)</td>
-</tr>
-<tr>
-<td><strong>Details</strong></td>
-<td>Дополнительная информация (модель, параметры, ошибки)</td>
+<td><strong>Стоимость</strong></td>
+<td><code>cost_usd</code>, если передана</td>
 </tr>
 </tbody>
 </table></div>
@@ -624,7 +599,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </tr>
 <tr>
 <td><strong>Action</strong></td>
-<td>Фильтр по действию</td>
+<td>Фильтр по действию (только API)</td>
 </tr>
 <tr>
 <td><strong>Source</strong></td>
@@ -632,15 +607,15 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </tr>
 <tr>
 <td><strong>From Date</strong></td>
-<td>Дата начала</td>
+<td>Дата начала (только API)</td>
 </tr>
 <tr>
 <td><strong>To Date</strong></td>
-<td>Дата окончания</td>
+<td>Дата окончания (только API)</td>
 </tr>
 <tr>
 <td><strong>Limit</strong></td>
-<td>Количество записей (по умолчанию 100)</td>
+<td>Количество записей (в API по умолчанию 100, максимум 500; на странице — 50)</td>
 </tr>
 <tr>
 <td><strong>Offset</strong></td>
@@ -653,19 +628,20 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
   &quot;id&quot;: 12345,
   &quot;timestamp&quot;: &quot;2026-02-11T14:30:00Z&quot;,
   &quot;service_type&quot;: &quot;llm&quot;,
-  &quot;action&quot;: &quot;generate&quot;,
-  &quot;source&quot;: &quot;telegram_bot:sales-bot&quot;,
-  &quot;user_id&quot;: &quot;123456789&quot;,
-  &quot;tokens&quot;: 450,
-  &quot;status&quot;: &quot;success&quot;,
+  &quot;action&quot;: &quot;chat&quot;,
+  &quot;source&quot;: &quot;telegram&quot;,
+  &quot;source_id&quot;: &quot;&lt;id сессии&gt;&quot;,
+  &quot;user_id&quot;: 3,
+  &quot;units_consumed&quot;: 450,
   &quot;details&quot;: {
-    &quot;model&quot;: &quot;qwen2.5-7b&quot;,
-    &quot;temperature&quot;: 0.7,
-    &quot;max_tokens&quot;: 500
+    &quot;input_tokens&quot;: 400,
+    &quot;output_tokens&quot;: 50,
+    &quot;model&quot;: &quot;claude-sonnet-4-6&quot;,
+    &quot;estimated&quot;: false
   }
 }
 </code></pre>
-<h3 id="вкладка-limits-лимиты">Вкладка Limits (Лимиты)</h3>
+<h3 id="лимиты-окно-настроить-лимиты">Лимиты (окно «Настроить лимиты»)</h3>
 <p>Настройка ограничений потребления с возможностью создания, редактирования и удаления правил.</p>
 <h4 id="поля-лимита">Поля лимита</h4>
 <div class="tw"><table>
@@ -709,8 +685,8 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </code></pre>
 <p><strong>Поведение:</strong></p>
 <ul>
-<li>При достижении <strong>80%</strong> (80 000 токенов) система отправит предупреждение (если настроены уведомления)</li>
-<li>При превышении <strong>100%</strong> (100 000 токенов) запросы будут <strong>блокироваться</strong> (hard_limit = true)</li>
+<li>При достижении <strong>80%</strong> (80 000 токенов) <code>GET /admin/usage/check/llm</code> вернёт предупреждение</li>
+<li>При превышении <strong>100%</strong> (100 000 токенов) проверка вернёт запрет (hard_limit = true); сами чаты по лимитам не блокируются</li>
 </ul>
 <h4 id="мягкий-лимит-soft-limit">Мягкий лимит (Soft Limit)</h4>
 <pre><code class="language-json">{
@@ -724,10 +700,10 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <p><strong>Поведение:</strong></p>
 <ul>
 <li>При достижении <strong>90%</strong> (32 400 секунд) предупреждение</li>
-<li>При превышении <strong>100%</strong> запросы <strong>НЕ блокируются</strong>, только логируется превышение</li>
+<li>При превышении <strong>100%</strong> проверка не запрещает запрос</li>
 </ul>
 <h3 id="summary-сводка">Summary (Сводка)</h3>
-<p>Общая сводка по всем сервисам за выбранный период:</p>
+<p>Сводка по каждому сервису (<code>tts</code>, <code>stt</code>, <code>llm</code>) — карточки вверху страницы, <code>GET /admin/usage/summary</code>:</p>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -737,25 +713,21 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </thead>
 <tbody>
 <tr>
-<td><strong>Total LLM Tokens</strong></td>
-<td>Всего использовано токенов LLM</td>
+<td><strong>daily.used / daily.limit</strong></td>
+<td>Потребление за сегодня и дневной лимит</td>
 </tr>
 <tr>
-<td><strong>Total TTS Seconds</strong></td>
-<td>Всего секунд синтеза TTS</td>
+<td><strong>monthly.used / monthly.limit</strong></td>
+<td>Потребление за месяц и месячный лимит</td>
 </tr>
 <tr>
-<td><strong>Total STT Seconds</strong></td>
-<td>Всего секунд распознавания STT</td>
-</tr>
-<tr>
-<td><strong>Total Cost</strong></td>
-<td>Приблизительная стоимость (если настроены тарифы)</td>
+<td><strong>percent</strong></td>
+<td>Процент от лимита</td>
 </tr>
 </tbody>
 </table></div>
 <h2 id="cleanup-очистка-старых-логов">Cleanup (Очистка старых логов)</h2>
-<p>Функция автоматической очистки устаревших логов для экономии места в БД.</p>
+<p>Очистка устаревших логов для экономии места в БД — только через API, кнопки на странице нет.</p>
 <h3 id="параметры">Параметры</h3>
 <div class="tw"><table>
 <thead>
@@ -766,23 +738,22 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </thead>
 <tbody>
 <tr>
-<td><strong>Days to Keep</strong></td>
-<td>Количество дней для хранения логов (по умолчанию 30)</td>
+<td><strong>days</strong></td>
+<td>Количество дней для хранения логов (по умолчанию 90, от 7 до 365)</td>
 </tr>
 </tbody>
 </table></div>
-<h3 id="кнопка-очистить-логи">Кнопка "Очистить логи"</h3>
-<p>При нажатии удаляются все логи старше указанного количества дней.</p>
+<h3 id="запрос-очистки">Запрос очистки</h3>
+<p>Удаляются все логи старше указанного количества дней.</p>
 <p><strong>Пример:</strong></p>
 <ul>
-<li><code>Days to Keep = 30</code> → удалятся все логи старше 30 дней от текущей даты</li>
+<li><code>days=30</code> → удалятся все логи старше 30 дней от текущей даты</li>
 </ul>
 <h3 id="автоматическая-очистка">Автоматическая очистка</h3>
 <p>Можно настроить cron-задачу для периодической очистки:</p>
 <pre><code class="language-bash"># Каждый день в 3:00 удалять логи старше 90 дней
-0 3 * * * curl -X POST http://localhost:8002/admin/usage/cleanup \
-  -H &quot;Authorization: Bearer &lt;admin_token&gt;&quot; \
-  -d '{&quot;days&quot;: 90}'
+0 3 * * * curl -X POST &quot;http://localhost:8002/admin/usage/cleanup?days=90&quot; \
+  -H &quot;Authorization: Bearer &lt;admin_token&gt;&quot;
 </code></pre>
 <h2 id="api-эндпоинты">API эндпоинты</h2>
 <div class="tw"><table>
@@ -821,38 +792,45 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </tr>
 <tr>
 <td>DELETE</td>
-<td><code>/admin/usage/limits</code></td>
+<td><code>/admin/usage/limits/{service_type}/{limit_type}</code></td>
 <td>Удалить лимит</td>
 </tr>
 <tr>
+<td>GET</td>
+<td><code>/admin/usage/check/{service_type}</code></td>
+<td>Проверить потребление против лимита</td>
+</tr>
+<tr>
 <td>POST</td>
-<td><code>/admin/usage/cleanup</code></td>
+<td><code>/admin/usage/log</code></td>
+<td>Записать событие использования</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/admin/usage/cleanup?days=</code></td>
 <td>Очистить старые логи</td>
 </tr>
 </tbody>
 </table></div>
 <h3 id="пример-получить-статистику">Пример: Получить статистику</h3>
-<pre><code class="language-http">GET /admin/usage/stats?service_type=llm&amp;period=30
+<pre><code class="language-http">GET /admin/usage/stats?service_type=llm&amp;period_days=30
 Authorization: Bearer &lt;jwt_token&gt;
 </code></pre>
 <h3 id="пример-ответа-статистика">Пример ответа: Статистика</h3>
 <pre><code class="language-json">{
-  &quot;total_requests&quot;: 1523,
-  &quot;unique_users&quot;: 47,
-  &quot;total_tokens&quot;: 856340,
-  &quot;avg_response_time&quot;: 1250,
-  &quot;by_day&quot;: [
-    {
-      &quot;date&quot;: &quot;2026-02-01&quot;,
-      &quot;requests&quot;: 52,
-      &quot;tokens&quot;: 28400
+  &quot;stats&quot;: {
+    &quot;period_days&quot;: 30,
+    &quot;from_date&quot;: &quot;2026-01-12T10:00:00&quot;,
+    &quot;by_service&quot;: {
+      &quot;llm&quot;: {&quot;units&quot;: 856340, &quot;requests&quot;: 1523, &quot;cost_usd&quot;: 0.0}
     },
-    {
-      &quot;date&quot;: &quot;2026-02-02&quot;,
-      &quot;requests&quot;: 61,
-      &quot;tokens&quot;: 31200
-    }
-  ]
+    &quot;by_source&quot;: {
+      &quot;telegram&quot;: {&quot;units&quot;: 256000, &quot;requests&quot;: 450}
+    },
+    &quot;daily&quot;: [
+      {&quot;date&quot;: &quot;2026-02-01&quot;, &quot;units&quot;: 28400, &quot;requests&quot;: 52, &quot;cost_usd&quot;: 0.0}
+    ]
+  }
 }
 </code></pre>
 <h3 id="пример-установить-лимит">Пример: Установить лимит</h3>
@@ -869,49 +847,45 @@ Content-Type: application/json
 }
 </code></pre>
 <h3 id="пример-очистка-логов">Пример: Очистка логов</h3>
-<pre><code class="language-http">POST /admin/usage/cleanup
+<pre><code class="language-http">POST /admin/usage/cleanup?days=90
 Authorization: Bearer &lt;jwt_token&gt;
-Content-Type: application/json
-
-{
-  &quot;days&quot;: 90
-}
 </code></pre>
 <p><strong>Ответ:</strong></p>
 <pre><code class="language-json">{
-  &quot;status&quot;: &quot;success&quot;,
-  &quot;deleted_count&quot;: 3542,
-  &quot;message&quot;: &quot;Удалено 3542 записей старше 90 дней&quot;
+  &quot;status&quot;: &quot;ok&quot;,
+  &quot;deleted&quot;: 3542,
+  &quot;retention_days&quot;: 90
 }
 </code></pre>
 <h2 id="мониторинг-лимитов">Мониторинг лимитов</h2>
-<p>Система автоматически проверяет лимиты при каждом запросе к AI-сервисам:</p>
+<p>Проверка лимитов доступна через <code>GET /admin/usage/check/{service_type}?limit_type=daily|monthly</code>; оркестратор сам её перед запросами к AI-сервисам не вызывает:</p>
 <h3 id="поток-проверки">Поток проверки</h3>
 <pre><code>1. Запрос к LLM/TTS/STT
    ↓
-2. UsageService.check_limit(service_type, limit_type)
+2. GET /admin/usage/check/{service_type} → check_limit()
    ↓
 3. Получить текущее потребление за период (день/месяц)
    ↓
 4. Сравнить с лимитом
    ↓
-5а. Если &lt; warning_threshold → разрешить запрос
-5б. Если ≥ warning_threshold &lt; limit → разрешить + предупреждение
-5в. Если ≥ limit и hard_limit=true → заблокировать
-5г. Если ≥ limit и hard_limit=false → разрешить + лог превышения
+5а. Если &lt; warning_threshold → within_limits: true
+5б. Если ≥ warning_threshold &lt; limit → within_limits: true + warnings
+5в. Если ≥ limit и hard_limit=true → blocked: true
+5г. Если ≥ limit и hard_limit=false → within_limits: true + warnings
 </code></pre>
-<h3 id="ответ-при-блокировке">Ответ при блокировке</h3>
+<h3 id="ответ-проверки">Ответ проверки</h3>
 <pre><code class="language-json">{
-  &quot;error&quot;: &quot;Rate limit exceeded&quot;,
   &quot;service_type&quot;: &quot;llm&quot;,
   &quot;limit_type&quot;: &quot;daily&quot;,
   &quot;current_usage&quot;: 105000,
-  &quot;limit_value&quot;: 100000,
-  &quot;reset_at&quot;: &quot;2026-02-12T00:00:00Z&quot;
+  &quot;within_limits&quot;: false,
+  &quot;blocked&quot;: true,
+  &quot;warnings&quot;: [&quot;llm daily лимит превышен (105000/100000)&quot;],
+  &quot;limits&quot;: [...]
 }
 </code></pre>
 <h2 id="интеграция-с-источниками">Интеграция с источниками</h2>
-<p>Каждый источник запросов логируется с уникальным идентификатором:</p>
+<p>Источник пишется в поле <code>source</code>, а идентификатор (для чатов — ID сессии) — в <code>source_id</code>:</p>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -923,28 +897,18 @@ Content-Type: application/json
 <tbody>
 <tr>
 <td><strong>Telegram Bot</strong></td>
-<td><code>telegram_bot:{instance_id}</code></td>
-<td><code>telegram_bot:sales-bot</code></td>
+<td><code>telegram</code></td>
+<td><code>telegram</code></td>
 </tr>
 <tr>
 <td><strong>Widget</strong></td>
-<td><code>widget:{instance_id}</code></td>
-<td><code>widget:support-widget</code></td>
-</tr>
-<tr>
-<td><strong>API</strong></td>
-<td><code>api</code></td>
-<td><code>api</code></td>
+<td><code>widget</code></td>
+<td><code>widget</code></td>
 </tr>
 <tr>
 <td><strong>Admin Panel</strong></td>
-<td><code>admin:{user_id}</code></td>
-<td><code>admin:1</code></td>
-</tr>
-<tr>
-<td><strong>GSM</strong></td>
-<td><code>gsm:{modem_id}</code></td>
-<td><code>gsm:sim7600</code></td>
+<td><code>admin</code></td>
+<td><code>admin</code></td>
 </tr>
 </tbody>
 </table></div>
@@ -952,26 +916,26 @@ Content-Type: application/json
 <p>Статистика разбита по источникам:</p>
 <pre><code class="language-json">{
   &quot;by_source&quot;: {
-    &quot;telegram_bot:sales-bot&quot;: {
+    &quot;telegram&quot;: {
       &quot;requests&quot;: 450,
-      &quot;tokens&quot;: 256000
+      &quot;units&quot;: 256000
     },
-    &quot;widget:support-widget&quot;: {
+    &quot;widget&quot;: {
       &quot;requests&quot;: 120,
-      &quot;tokens&quot;: 68000
+      &quot;units&quot;: 68000
     },
-    &quot;api&quot;: {
+    &quot;admin&quot;: {
       &quot;requests&quot;: 30,
-      &quot;tokens&quot;: 15000
+      &quot;units&quot;: 15000
     }
   }
 }
 </code></pre>
 <h2 id="rbac">RBAC</h2>
 <ul>
-<li><strong>Admin</strong> — полный доступ ко всей статистике и лимитам</li>
-<li><strong>User</strong> — чтение статистики + управление своими лимитами</li>
-<li><strong>Guest</strong> — только чтение статистики (без редактирования лимитов)</li>
+<li><strong>Admin</strong> — полный доступ ко всей статистике, лимитам и очистке (<code>usage:manage</code>)</li>
+<li><strong>User</strong> (роль в воркспейсе <code>operator</code>) — только чтение статистики (<code>usage:view</code>), лимиты менять нельзя</li>
+<li><strong>Guest</strong> (роль <code>viewer</code>) — доступа к Usage нет</li>
 </ul>
 <hr />
 <p>← <a href="/docs/crm/">CRM и amoCRM</a> | <a href="/docs/settings/">Настройки</a> →</p></div><nav class="pn" aria-label="Соседние страницы"><a href="/docs/audit/"><small>← Назад</small>Журнал аудита</a><a class="nx" href="/docs/llm/"><small>Дальше →</small>Языковые модели</a></nav><aside class="dcta">

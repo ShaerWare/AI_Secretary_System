@@ -1,5 +1,5 @@
 <!--
-source: 4b1ed0082330
+source: 2e3498a26a82
 name: Troubleshooting
 description: Common Sekretar24 problems and fixes: vLLM and cloud LLMs, TTS, Telegram bots, widgets, amoCRM, Docker, database, logs and monitoring.
 -->
@@ -46,15 +46,15 @@ curl http://localhost:11434/v1/models
 
 | Problem | Solution |
 |----------|---------|
-| Wrong API key | Check the key in Admin Panel → Services → LLM → Cloud Providers |
+| Wrong API key | Check the key in Admin Panel → LLM → Cloud LLM Providers |
 | Provider unavailable | Click "Test" to check availability |
 | Gemini is blocked | Set up a VLESS proxy (see [[VLESS-Proxy]]) |
 | Rate limit exceeded | Switch to another provider or wait for the quota to reset |
 
 **Check:**
 ```bash
-# Test Gemini via the API
-curl -X POST http://localhost:8002/admin/cloud-llm/test/1 \
+# Test a provider via the API (provider ID from the LLM section)
+curl -X POST http://localhost:8002/admin/llm/providers/<id>/test \
   -H "Authorization: Bearer <token>"
 ```
 
@@ -88,14 +88,14 @@ curl -X POST http://localhost:8002/admin/cloud-llm/test/1 \
 | GTX 1080 Ti | 6.1 | ❌ (use OpenVoice) |
 | GTX 1060 | 6.1 | ❌ (use Piper) |
 
-**Solution:** Switch to OpenVoice or Piper in Admin Panel → Services → TTS
+**Solution:** Switch to OpenVoice or Piper in Admin Panel → TTS
 
 ### No sound in the chat
 
 **Check:**
-1. Admin Panel → Services → TTS → choose a TTS engine (XTTS, OpenVoice, Piper)
-2. Admin Panel → Services → TTS → choose a voice preset
-3. Test the voice: enter text → "Test Voice"
+1. Admin Panel → TTS → choose a voice of the engine you need (XTTS, OpenVoice, Piper)
+2. Admin Panel → TTS → choose an XTTS preset
+3. Test the voice: in the "Test Synthesis" section enter text → "Synthesize"
 
 **Possible causes:**
 
@@ -103,7 +103,7 @@ curl -X POST http://localhost:8002/admin/cloud-llm/test/1 \
 |----------|---------|
 | No TTS engine selected | Choose XTTS, OpenVoice or Piper |
 | No voice preset | Create a preset in Admin Panel → TTS |
-| Synthesis error | Check the orchestrator logs: `docker logs ai-secretary-orchestrator` |
+| Synthesis error | Check the orchestrator logs: `docker logs ai-secretary` |
 
 ### GPU out of memory during TTS
 
@@ -150,17 +150,17 @@ tail -f logs/telegram_bot_1.log
 
 1. **LLM backend not configured:** Admin Panel → Telegram Bots → [Bot] → AI Settings → choose an LLM backend
 2. **vLLM unavailable:** check `curl http://localhost:11434/v1/models`
-3. **Cloud LLM provider disabled:** Admin Panel → Services → LLM → Cloud Providers → enable the provider
+3. **Cloud LLM provider disabled:** Admin Panel → LLM → Cloud LLM Providers → enable the provider
 4. **Error in the prompt:** check that the bot's system prompt is correct
 
 **Debug:**
 ```bash
 # Check the bot status
-curl -X GET http://localhost:8002/admin/telegram/bots/1 \
+curl -X GET http://localhost:8002/admin/telegram/instances/<id>/status \
   -H "Authorization: Bearer <token>"
 
-# Send a test message
-curl -X POST http://localhost:8002/admin/telegram/bots/1/test \
+# The last lines of the bot log
+curl -X GET http://localhost:8002/admin/telegram/instances/<id>/logs \
   -H "Authorization: Bearer <token>"
 ```
 
@@ -174,7 +174,7 @@ curl -X POST http://localhost:8002/admin/telegram/bots/1/test \
 
 **Telegram Stars:**
 
-1. Make sure Stars is enabled in the bot settings (Payment tab)
+1. Make sure Stars is enabled in the bot settings (the «Payments» section in the bot edit dialog)
 2. Check that the bot has permission to accept payments (@BotFather → /mybots → Bot Settings → Payments)
 
 ## Widgets
@@ -182,21 +182,21 @@ curl -X POST http://localhost:8002/admin/telegram/bots/1/test \
 ### The widget does not show on the website
 
 **Symptoms:**
-- The `ai-chat-widget.js` script loads, but the icon does not appear
-- Browser console: "Widget instance disabled"
+- The `widget.js` script loads, but the icon does not appear
+- No errors in the console — a disabled widget is simply not rendered
 
 **Causes:**
 
 | Problem | Solution |
 |----------|---------|
-| The widget is disabled | Admin Panel → Chat Widgets → enable the widget |
+| The widget is disabled | Admin Panel → Chat Widget → enable the widget |
 | Domain not whitelisted | Add the domain to `allowed_domains` (for example: `example.com`) |
 | `/widget/status` returns `enabled: false` | Check the widget status via the API |
 
 **Status check (public endpoint):**
 ```bash
-curl http://localhost:8002/widget/status?instance_id=123
-# Response: {"enabled": true, "name": "My Widget"}
+curl http://localhost:8002/widget/status?instance=<id>
+# Response: {"enabled": true}
 ```
 
 ### CORS errors
@@ -205,11 +205,11 @@ curl http://localhost:8002/widget/status?instance_id=123
 - The browser blocks requests to the API
 - "Access-Control-Allow-Origin" error
 
-**Solution:** `ai-chat-widget.js` automatically adds the `Access-Control-Allow-Origin: *` header. If the problem persists:
+**Solution:** the CORS headers are set by the server. By default `CORS_ORIGINS=*` allows any domain; if `CORS_ORIGINS` holds a list of domains, only those and the domains from the widgets' `allowed_domains` are allowed. If the problem persists:
 
 1. Check that you are using the current version of the widget
 2. Make sure the tunnel URL is correct (ngrok, cloudflare, etc.)
-3. Check the CORS settings in the orchestrator (`*` must be allowed for widget endpoints)
+3. Check `CORS_ORIGINS` in `.env` and the widget's `allowed_domains`
 
 ## amoCRM
 
@@ -226,12 +226,12 @@ curl http://localhost:8002/widget/status?instance_id=123
 |----------|---------|
 | Wrong subdomain | It must be `yourcompany` (not `yourcompany.amocrm.ru`) |
 | Wrong client_id / secret | Copy them from the integration settings in amoCRM |
-| Wrong redirect_uri | It must match the one set in the integration (for example: `http://localhost:8002/admin/amocrm/callback`) |
+| Wrong redirect_uri | It must match the one set in the integration (for example: `http://localhost:8002/admin/crm/oauth-redirect`) |
 
-**For private integrations:**
-1. Get the authorization code from the integration settings in amoCRM
-2. Paste it into Admin Panel → Services → amoCRM → "Authorization Code"
-3. Click "Save" — the system exchanges the code for tokens
+**Connecting:**
+1. Admin Panel → CRM → «Settings» tab: enter the subdomain, Client ID, Client Secret and Redirect URI
+2. Click «Connect» and confirm access in amoCRM
+3. After you return, the system exchanges the code for tokens by itself
 
 ### Docker cannot reach amoCRM (VPN on the host)
 
@@ -348,12 +348,12 @@ This is the Docker bridge IP, reachable from containers.
 | Problem | Solution |
 |----------|---------|
 | Not enough disk space | Free up disk space: `df -h`, delete old logs |
-| The DB file is corrupted | Restore from a backup: Admin Panel → Settings → Backup |
-| A migration was not applied | Run the migrations: `python scripts/migrate_*.py` |
+| The DB file is corrupted | Restore from a backup via the API: `GET /admin/backup/list`, then `POST /admin/backup/restore` (see [[Backup]]) |
+| A migration was not applied | Run the migrations: `alembic upgrade head` (and the needed `python scripts/migrate_*.py`) |
 
 **DB integrity check:**
 ```bash
-sqlite3 data.db "PRAGMA integrity_check;"
+sqlite3 data/secretary.db "PRAGMA integrity_check;"
 # The response must be: ok
 ```
 
@@ -363,10 +363,10 @@ sqlite3 data.db "PRAGMA integrity_check;"
 
 | Service | Log path |
 |--------|--------------|
-| Orchestrator | `docker logs ai-secretary-orchestrator` |
+| Orchestrator | `docker logs ai-secretary` (locally: `logs/orchestrator.log`) |
 | vLLM | `docker logs ai-secretary-vllm` |
 | Telegram bot | `logs/telegram_bot_{id}.log` |
-| GSM | `logs/gsm_service.log` |
+| GSM | in the orchestrator logs |
 
 ### Useful commands
 

@@ -1,5 +1,5 @@
 <!--
-source: 872dde0dfbda
+source: 833491a8fae4
 name: Ассистент жауапты қалай құрады
 description: Хабарларды өңдеу пайплайны: білім базасын индекстеуден (RAG) және FAQ тексеруден бастап чаттағы, виджеттегі және Telegram-дағы ассистенттің соңғы жауабына дейін.
 -->
@@ -15,7 +15,8 @@ description: Хабарларды өңдеу пайплайны: білім ба
 |-------|----------|-----|-----|------|
 | **Admin Chat** | `POST /admin/chat/sessions/{id}/stream` | иә | иә | JWT |
 | **Telegram бот** | → HTTP арқылы Admin Chat-қа проксилейді | иә | иә | internal token |
-| **Виджет (жария)** | `POST /widget/chat/session/{id}/stream` | жоқ | иә | жоқ |
+| **WhatsApp бот** | → HTTP арқылы Admin Chat-қа проксилейді (`source="whatsapp"`) | иә | иә | internal token |
+| **Виджет (жария)** | `POST /widget/chat/session/{id}/stream` | иә | иә | жоқ |
 | **Виджет (әкімші панелінде)** | → `widget_instance_id` арқылы Admin Chat-тан өтеді | иә | иә | JWT |
 
 ## 1. RAG — білім базасын индекстеу
@@ -49,10 +50,11 @@ WikiRAGService(Path("wiki-pages"))
 ### Іздеу: `WikiRAGService.retrieve()`
 
 ```
-retrieve(query, top_k=3, max_chars=2500)
+retrieve(query, top_k=3, max_chars=2500)          # әдепкі мәндер; чат top_k=7, max_chars=4000 мәндерімен шақырады
   │
   ├─ 1. Embedding search (cosine similarity > 0.3) — провайдер қолжетімді болса
-  ├─ 2. BM25 Okapi-ге фолбэк (k1=1.5, b=0.75, min_score=0.5)
+  ├─ 2. BM25 Okapi-ге фолбэк (k1=1.5, b=0.75, min_score=0.3)
+  │    (+ VECTOR_SEARCH_URL берілсе, Vector Search — [[Vector-Search]] қараңыз)
   └─ 3. Нәтижені пішімдеу:
        "[Документация по теме:]\n\n## Title (source_file)\nbody..."
 ```
@@ -84,7 +86,7 @@ _check_faq(user_message):
 
 ## 3. Admin Chat — толық пайплайн
 
-Эндпоинт: `POST /admin/chat/sessions/{id}/stream` (`app/routers/chat.py`)
+Эндпоинт: `POST /admin/chat/sessions/{id}/stream` (`modules/chat/router.py` → `modules/chat/facade.py`)
 
 ```
 Пайдаланушы хабары
@@ -96,10 +98,11 @@ _check_faq(user_message):
   │     ChatService.add_message(session_id, "user", content)
   │
   ├─ 3. Жүйелік промпт
-  │     Арнайы (виджет / оверрайд) > llm.get_system_prompt() > _DEFAULT_RAG_PROMPT
+  │     Оверрайд > сессия/инстанс промпты > персона > platform-agent.md (клиенттік арналар үшін емес) > llm.get_system_prompt()
   │
   ├─ 4. RAG-инъекция
-  │     wiki_rag.retrieve(query, top_k=3) → жүйелік промптқа қосып жазылады
+  │     wiki_rag.retrieve(query, top_k=7, max_chars=4000) → жүйелік промптқа қосып жазылады
+  │     (провайдер құралдарды қолдаса — модель knowledge_search-ті өзі шақырады, [[Agentic-RAG]] қараңыз)
   │
   ├─ 5. LLM үшін хабарларды жинау
   │     get_messages_for_llm(session_id, system_prompt) →
@@ -128,13 +131,15 @@ LLM көретін соңғы жүйелік промпт қабат-қабат 
 ```
 ┌─────────────────────────────────────────────────┐
 │ Базалық промпт                                  │
-│   widget.system_prompt                          │
-│   НЕМЕСЕ llm_override.system_prompt             │
-│   НЕМЕСЕ provider_config.system_prompt (cloud)  │
-│   НЕМЕСЕ persona prompt (vLLM: Анна/Марина)     │
-│   НЕМЕСЕ _DEFAULT_RAG_PROMPT (фолбэк)           │
+│   llm_override.system_prompt / виджет           │
+│   НЕМЕСЕ сессия/инстанс system_prompt           │
+│   НЕМЕСЕ persona prompt (байланған персона)     │
+│   НЕМЕСЕ prompts/platform-agent.md              │
+│       (виджет, Telegram, WhatsApp-тан басқа)    │
+│   НЕМЕСЕ llm.get_system_prompt()                │
 ├─────────────────────────────────────────────────┤
 │ + RAG-контекст (табылса)                        │
+│   --- КОНТЕКСТ ИЗ БАЗЫ ЗНАНИЙ ... ---           │
 │   [Документация по теме:]                       │
 │   ## Секция тақырыбы (дереккөз.md)              │
 │   Релевантты секцияның мазмұны...               │
@@ -207,7 +212,7 @@ Quiz: жоба түрі → сипаттама → бизнес-мақсат →
   ├─ Виджет-инстанс конфигінен LLM (widget.llm_backend)
   ├─ Per-instance rate limit (rate_limit_count / rate_limit_hours)
   ├─ Виджет конфигінен жүйелік промпт
-  ├─ ⚠️ RAG-СІЗ — retrieve() шақырылмайды
+  ├─ Виджет коллекциялары бойынша RAG (+ web_search) — Admin Chat-тағыдай, ортақ chat facade арқылы
   ├─ FAQ → LLM → SSE стрим
   └─ ДҚ-ға сақтау
 ```
@@ -249,7 +254,7 @@ CloudLLMService
   │   └─ Түрлендіреді: system→system_instruction, assistant→"model" role
   │
   └─ OpenAICompatibleProvider — httpx → /chat/completions
-      └─ Қамтиды: OpenAI, Claude, DeepSeek, Kimi, OpenRouter, claude_bridge, Custom
+      └─ Қамтиды: OpenAI, Claude, DeepSeek, Kimi, OpenRouter, claude_bridge, llama.cpp, Strata, Custom
       └─ claude_bridge: read timeout 300s, max_tokens 4096 (vs 60s/512 default)
 ```
 
@@ -274,7 +279,7 @@ CloudLLMService
               │                                                           │
               │  /admin/chat/sessions/{id}/stream    /widget/.../stream   │
               │         │                                  │              │
-              │         ├─ RAG: wiki_rag.retrieve()       RAG жоқ        │
+              │         ├─ RAG: wiki_rag.retrieve()       ├─ RAG        │
               │         ├─ FAQ check                       ├─ FAQ check  │
               │         ├─ LLM call                        ├─ LLM call   │
               │         └─ SSE stream                      └─ SSE stream │

@@ -1,17 +1,17 @@
 <!--
-source: c83715cba2f3
+source: aef140547455
 name: Tasks: Kanban and Gantt Chart
 description: The Tasks tab in Sekretar24: a drag-and-drop kanban board and a Gantt roadmap with checklists, dependencies, deadlines and access rights.
 -->
 # Tasks
 
-The **Tasks** tab offers two display modes: a **Kanban board** with drag-and-drop and a **Gantt chart** (Roadmap) for visualizing timelines. You switch between modes with the toggle button in the header (Board / Roadmap).
+The **Tasks** tab offers two display modes: a **Kanban board** with drag-and-drop and a **Gantt chart** (Roadmap) for visualizing timelines. You switch between modes with the toggle button in the header (Board / Roadmap). On the left is the list of boards: «Local Tasks» and projects linked to GitHub repositories (see [[Kanban]]).
 
 ## Task Statuses
 
 | Status | Description | Color |
 |--------|----------|------|
-| **Draft** | New task, visible only to its author | Gray |
+| **Draft** | Legacy draft status, visible only to its author; shown on the board in the «To Do» column | Gray |
 | **To Do** | Planned task | Blue |
 | **In Progress** | Task being worked on | Yellow |
 | **Review** | Task under review | Purple |
@@ -21,7 +21,7 @@ The **Tasks** tab offers two display modes: a **Kanban board** with drag-and-dro
 
 ### Columns
 
-The board shows 5 columns, one per status. Tasks within a column are sorted by the `position` field.
+The board shows 4 columns: «To Do», «In Progress», «Review», «Done». Tasks within a column are sorted by the `position` field.
 
 ### Task Cards
 
@@ -39,7 +39,7 @@ Private tasks (drafts) are shown with a dashed border.
 
 - **Between columns** — dragging a card from one column to another changes the task status
 - **Within a column** — changes the task's order (position)
-- When dragged from Draft to any other status, the task automatically becomes public
+- On its first move (to any status except Draft) a private task automatically becomes public
 - In guest mode, dragging is disabled
 
 ### Resizable Columns
@@ -64,14 +64,14 @@ Private tasks (drafts) are shown with a dashed border.
 
 ### The "+ New task" Button
 
-Located at the bottom of the **Draft** column. Opens the creation form with these fields:
+A «+» button in the header of each column. Opens the creation form with these fields:
 - **Title** (required)
 - **Description** (text field)
 - **Assignee**
 - **Tags** (comma-separated)
 - **Start date / Due date**
 
-A new task is always created with the **Draft** status and is visible only to its author until the status changes.
+A new task is created with the status of the column where «+» was clicked and is visible only to its author until its first status change or move.
 
 ## Gantt Chart (Roadmap)
 
@@ -121,7 +121,7 @@ Clicking a card opens a modal with full information:
 
 ### Changing the Status
 
-A dropdown for quickly changing the status. When moving from Draft to any other status, the task automatically becomes public.
+A dropdown for quickly changing the status. When moving to any status except Draft, the task automatically becomes public.
 
 ### Checklist
 
@@ -144,7 +144,7 @@ The delete button is available only to administrators.
 
 | Action | guest | user / web | admin |
 |----------|-------|------------|-------|
-| Viewing tasks | - | Own + public | All |
+| Viewing tasks | Public | Own + public | All |
 | Creating | - | + | + |
 | Editing | - | Own only | All |
 | Drag-and-drop | - | + | + |
@@ -162,12 +162,13 @@ The delete button is available only to administrators.
 | File | Description |
 |------|----------|
 | `views/KanbanView.vue` | Root component: header, view switcher, modals |
-| `components/kanban/KanbanBoard.vue` | Board: 5 columns, vuedraggable, resize, collapse, drag-to-scroll |
+| `components/kanban/KanbanBoard.vue` | Board: 4 columns, vuedraggable, resize, collapse, drag-to-scroll |
 | `components/kanban/KanbanRoadmap.vue` | Gantt chart: frappe-gantt, Day/Week/Month switching |
 | `components/kanban/KanbanCard.vue` | Task card: title, tags, assignee, due date, checklist bar |
 | `components/kanban/KanbanCardDetail.vue` | Task details modal |
 | `components/kanban/KanbanTaskForm.vue` | Create/edit form |
 | `components/kanban/KanbanStatusBadge.vue` | Colored status badge |
+| `components/kanban/KanbanProjectForm.vue` | Form for creating/configuring a GitHub project |
 | `stores/kanban.ts` | Pinia store with `tasksByStatus`, `ganttTasks` |
 | `types/frappe-gantt.d.ts` | TypeScript declarations for frappe-gantt |
 
@@ -184,6 +185,9 @@ The delete button is available only to administrators.
 | is_private | BOOLEAN | Private task |
 | assignee | VARCHAR(100) | Assignee |
 | created_by | VARCHAR(100) | Author |
+| owner_id | INTEGER FK | Owner (user) |
+| project_id | INTEGER FK | Project (`kanban_projects`); empty — «Local Tasks» |
+| github_issue_number | INTEGER | Number of the linked GitHub Issue |
 | start_date | VARCHAR(10) | Start date (YYYY-MM-DD) |
 | due_date | VARCHAR(10) | Deadline (YYYY-MM-DD) |
 | position | INTEGER | Sort position within the column |

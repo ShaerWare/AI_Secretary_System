@@ -1,5 +1,5 @@
 <!--
-source: 8ba1ff374bfe
+source: abae3741863b
 name: Gemini-ге арналған VLESS прокси
 description: Шектеулері бар өңірлерден Google Gemini API-ге қол жеткізу үшін VLESS прокси баптау: xray-core, VLESS URL форматы, тексеру және жиі қателер.
 -->
@@ -86,9 +86,9 @@ vless://uuid@host:443?security=tls&type=ws&path=/ws#MyVLESS
 
 ### 2-қадам: Проксиді баптаңыз
 
-1. Провайдердің модаль терезесінде "VLESS Proxy" табыңыз
-2. VLESS URL қойыңыз
-3. "Проксиді тексеру" батырмасын басыңыз
+1. Провайдердің модаль терезесінде "VLESS Proxy (optional)" табыңыз
+2. Бір немесе бірнеше VLESS URL қойыңыз — әр жолға біреуден (бірнеше мекенжай ағымдағы прокси қолжетімсіз болса, келесі проксиге автоматты түрде ауысуға мүмкіндік береді)
+3. "Test All Proxies" батырмасын басыңыз — нәтиже әр прокси бойынша көрсетіледі
 
 ### 3-қадам: Тексеріңіз
 
@@ -108,7 +108,10 @@ vless://uuid@host:443?security=tls&type=ws&path=/ws#MyVLESS
 |----------|----------|
 | `GET /admin/llm/proxy/status` | xray және прокси күйі |
 | `POST /admin/llm/proxy/test` | VLESS URL тесті |
+| `POST /admin/llm/proxy/test-multiple` | VLESS URL тізімінің тесті |
 | `GET /admin/llm/proxy/validate` | URL форматын валидациялау |
+| `POST /admin/llm/proxy/reset` | Тізімдегі барлық проксиді қайта қосу |
+| `POST /admin/llm/proxy/switch-next` | Келесі проксиге қолмен ауысу |
 
 ## Күйлер
 
@@ -121,12 +124,12 @@ vless://uuid@host:443?security=tls&type=ws&path=/ws#MyVLESS
 
 ## Сақтау
 
-VLESS URL провайдердің `config` өрісінде сақталады:
+VLESS URL-дер провайдердің `config` өрісінде тізім ретінде сақталады (бір мекенжайы бар ескі `vless_url` өрісі де оқылады):
 
 ```json
 {
   "temperature": 0.7,
-  "vless_url": "vless://uuid@host:port?..."
+  "vless_urls": ["vless://uuid@host1:port?...#proxy1", "vless://uuid@host2:port?...#proxy2"]
 }
 ```
 
@@ -141,7 +144,7 @@ VLESS URL провайдердің `config` өрісінде сақталады:
 
 ## Fallback
 
-Прокси қолжетімсіз болса, жүйе логтарда ескерту қалдырып, тікелей қосылуға тырысады.
+Бірнеше прокси көрсетілсе, ағымдағысы істен шыққанда провайдер тізімдегі келесісіне ауысады. Прокси көтерілмесе, жүйе логтарда ескерту қалдырып, тікелей қосылуға тырысады.
 
 ## Прокси жаһандық — бұл localhost үшін нені білдіреді
 

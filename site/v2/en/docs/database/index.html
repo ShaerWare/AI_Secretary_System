@@ -26,8 +26,8 @@
 <meta property="og:locale:alternate" content="ru_RU">
 <meta property="og:locale:alternate" content="kk_KZ">
 <meta property="article:published_time" content="2026-03-02">
-<meta property="article:modified_time" content="2026-03-16">
-<meta property="article:section" content="More">
+<meta property="article:modified_time" content="2026-12-19">
+<meta property="article:section" content="Reference">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Database — Sekretar24 docs">
 <meta name="twitter:description" content="How Sekretar24 stores data in SQLite: three database files, WAL mode and PRAGMA settings, SQLITE_BUSY retries, Unit of Work, models and migrations.">
@@ -46,7 +46,7 @@
    "url": "https://ai-sekretar24.ru/en/docs/database/",
    "mainEntityOfPage": "https://ai-sekretar24.ru/en/docs/database/",
    "datePublished": "2026-03-02",
-   "dateModified": "2026-03-16",
+   "dateModified": "2026-12-19",
    "image": "https://ai-sekretar24.ru/og-image-en.png",
    "author": {
     "@id": "https://ai-sekretar24.ru/#org"
@@ -443,7 +443,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
   <a href="/en/docs/" aria-current="page">Docs</a>
   <div class="cta"><a class="btn" href="/admin/#/login">Log in</a><a class="btn p" href="/admin/#/demo">Admin demo</a></div>
 </div></nav>
-<main class="docs" lang="en"><nav class="side" aria-label="Docs sections"><details><summary>Docs sections</summary><div><b>Getting started</b><a href="/en/docs/">Overview</a><a href="/en/docs/architecture/">System architecture</a><a href="/en/docs/landing-site/">Landing site: structure and build</a><b>Monitoring</b><a href="/en/docs/dashboard/">Dashboard</a><a href="/en/docs/monitoring/">Server monitoring</a><a href="/en/docs/services/">System Services</a><a href="/en/docs/audit/">Audit Log</a><a href="/en/docs/usage/">Usage and limits</a><b>AI and models</b><a href="/en/docs/llm/">Language Models</a><a href="/en/docs/tts/">Speech Synthesis and Voices</a><a href="/en/docs/models/">Local models</a><a href="/en/docs/finetune/">Model fine-tuning (LoRA)</a><a href="/en/docs/personas/">Assistant Personas</a><a href="/en/docs/prompts/">System Prompts</a><b>Channels</b><a href="/en/docs/chat/">Chats with Assistants</a><a href="/en/docs/chat-sharing/">Chat sharing</a><a href="/en/docs/telegram/">Telegram Bots</a><a href="/en/docs/workroom/">Telegram workspace</a><a href="/en/docs/whatsapp/">WhatsApp Bots</a><a href="/en/docs/widget/">Website Chat Widget</a><a href="/en/docs/mobile-app/">Mobile app</a><a href="/en/docs/gsm/">GSM Telephony</a><b>Business</b><a href="/en/docs/kp/">Quotes from client chats</a><a href="/en/docs/faq/">Quick Answers (FAQ)</a><a href="/en/docs/sales/">Telegram Sales Funnel</a><a href="/en/docs/crm/">CRM and amoCRM</a><a href="/en/docs/woocommerce/">WooCommerce Integration</a><a href="/en/docs/product-search/">Unified Product Search</a><a href="/en/docs/payments/">Accepting payments in bots</a><a href="/en/docs/kanban/">Kanban Task Board</a><b>System</b><a href="/en/docs/users/">Users and invitations</a><a href="/en/docs/settings/">Settings</a><a href="/en/docs/backup/">Backup and Settings Transfer</a><a href="/en/docs/wiki-rag/">Knowledge Base (RAG)</a><a href="/en/docs/deployment-profiles/">Deployment profiles</a><a href="/en/docs/internet-access/">Internet access</a><b>Integrations</b><a href="/en/docs/cloud-llm-providers/">Cloud language models</a><a href="/en/docs/claude-code/">Claude Code in the admin panel</a><a href="/en/docs/vector-search/">Vector Search</a><a href="/en/docs/vless-proxy/">VLESS Proxy for Gemini</a><b>Security</b><a href="/en/docs/registration/">Registration and Access Recovery</a><a href="/en/docs/data-privacy/">Data privacy</a><a href="/en/docs/rbac/">Roles and Access Rights</a><b>Reference</b><a href="/en/docs/installation/">Installing Sekretar24</a><a href="/en/docs/cloud-ai-training/">Cloud AI: dataset and training</a><a href="/en/docs/response-pipeline/">How the assistant builds an answer</a><a href="/en/docs/api-reference/">API reference</a><a href="/en/docs/troubleshooting/">Troubleshooting</a><b>More</b><a href="/en/docs/agentic-rag/">Agentic Knowledge Base Search</a><a href="/en/docs/database/" aria-current="page">Database</a><a href="/en/docs/tasks/">Tasks: Kanban and Gantt Chart</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/en/">Sekretar24</a> › <a href="/en/docs/">Docs</a> › <span>Database</span></div><h1>Database</h1><p class="upd">Updated 16.03.2026</p><div class="prose"><p>The system uses SQLite as its main DBMS via async SQLAlchemy + aiosqlite. There are three independent DB files:</p>
+<main class="docs" lang="en"><nav class="side" aria-label="Docs sections"><details><summary>Docs sections</summary><div><b>Getting started</b><a href="/en/docs/">Overview</a><a href="/en/docs/architecture/">System architecture</a><a href="/en/docs/landing-site/">Landing site: structure and build</a><b>Monitoring</b><a href="/en/docs/dashboard/">Dashboard</a><a href="/en/docs/monitoring/">Server monitoring</a><a href="/en/docs/services/">System Services</a><a href="/en/docs/audit/">Audit Log</a><a href="/en/docs/usage/">Usage and limits</a><b>AI and models</b><a href="/en/docs/llm/">Language Models</a><a href="/en/docs/tts/">Speech Synthesis and Voices</a><a href="/en/docs/models/">Local models</a><a href="/en/docs/finetune/">Model fine-tuning (LoRA)</a><a href="/en/docs/personas/">Assistant Personas</a><a href="/en/docs/prompts/">System Prompts</a><b>Channels</b><a href="/en/docs/chat/">Chats with Assistants</a><a href="/en/docs/chat-sharing/">Chat sharing</a><a href="/en/docs/telegram/">Telegram Bots</a><a href="/en/docs/workroom/">Telegram workspace</a><a href="/en/docs/whatsapp/">WhatsApp Bots</a><a href="/en/docs/widget/">Website Chat Widget</a><a href="/en/docs/mobile-app/">Mobile app</a><a href="/en/docs/gsm/">GSM Telephony</a><b>Business</b><a href="/en/docs/kp/">Quotes from client chats</a><a href="/en/docs/faq/">Quick Answers (FAQ)</a><a href="/en/docs/sales/">Telegram Sales Funnel</a><a href="/en/docs/crm/">CRM and amoCRM</a><a href="/en/docs/woocommerce/">WooCommerce Integration</a><a href="/en/docs/product-search/">Unified Product Search</a><a href="/en/docs/payments/">Accepting payments in bots</a><a href="/en/docs/kanban/">Kanban Task Board</a><a href="/en/docs/tasks/">Tasks: Kanban and Gantt Chart</a><b>System</b><a href="/en/docs/users/">Users and invitations</a><a href="/en/docs/settings/">Settings</a><a href="/en/docs/backup/">Backup and Settings Transfer</a><a href="/en/docs/wiki-rag/">Knowledge Base (RAG)</a><a href="/en/docs/agentic-rag/">Agentic Knowledge Base Search</a><a href="/en/docs/deployment-profiles/">Deployment profiles</a><a href="/en/docs/internet-access/">Internet access</a><b>Integrations</b><a href="/en/docs/cloud-llm-providers/">Cloud language models</a><a href="/en/docs/claude-code/">Claude Code in the admin panel</a><a href="/en/docs/vector-search/">Vector Search</a><a href="/en/docs/vless-proxy/">VLESS Proxy for Gemini</a><b>Security</b><a href="/en/docs/registration/">Registration and Access Recovery</a><a href="/en/docs/data-privacy/">Data privacy</a><a href="/en/docs/rbac/">Roles and Access Rights</a><b>Reference</b><a href="/en/docs/installation/">Installing Sekretar24</a><a href="/en/docs/cloud-ai-training/">Cloud AI: dataset and training</a><a href="/en/docs/response-pipeline/">How the assistant builds an answer</a><a href="/en/docs/api-reference/">API reference</a><a href="/en/docs/database/" aria-current="page">Database</a><a href="/en/docs/troubleshooting/">Troubleshooting</a></div></details><script>if(innerWidth>860)document.currentScript.previousElementSibling.open=true</script></nav><article class="doc"><div class="crumbs"><a href="/en/">Sekretar24</a> › <a href="/en/docs/">Docs</a> › <span>Database</span></div><h1>Database</h1><p class="upd">Updated 19.12.2026</p><div class="prose"><p>The system uses SQLite as its main DBMS via async SQLAlchemy + aiosqlite. There are three independent DB files:</p>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -568,15 +568,16 @@ await self._db.execute(&quot;PRAGMA synchronous=NORMAL&quot;)
 </tr>
 </tbody>
 </table></div>
-<p>The decorator is applied to <strong>all 16 write methods</strong> in <code>db/integration.py</code>:</p>
+<p>The decorator is applied to the write methods of domain services (<code>modules/*/service.py</code>), including:</p>
 <ul>
-<li><code>AsyncChatManager</code> — 10 methods (create/update/delete session, add/edit/delete message, branch, switch)</li>
-<li><code>AsyncTelegramSessionManager.set_session</code></li>
-<li><code>AsyncAuditLogger.log</code></li>
-<li><code>AsyncPaymentManager.log_payment</code></li>
-<li><code>AsyncUserSessionManager</code> — 3 methods (create, revoke, cleanup)</li>
+<li><code>ChatService</code> — 11 methods (create/update/delete session, bulk delete, add/edit/delete message, branch, switch, rename branch)</li>
+<li><code>TelegramSessionService.set_session</code></li>
+<li><code>AuditService.log</code></li>
+<li><code>PaymentService.log_payment</code></li>
+<li><code>UserSessionService</code> — 4 methods (create, revoke by jti, revoke by user-agent, cleanup)</li>
+<li>as well as the services for the outbound message queue, quotes, the workroom, client cards and procurement</li>
 </ul>
-<p>Each manager method is a full transaction (<code>async with AsyncSessionLocal(): ... commit()</code>), so a retry automatically gets a fresh session.</p>
+<p>Each service method is a full transaction (<code>async with AsyncSessionLocal(): ... commit()</code>), so a retry automatically gets a fresh session.</p>
 <h2 id="health-check">Health Check</h2>
 <p>The <code>GET /health</code> endpoint returns extended DB information. The query is wrapped in <code>asyncio.wait_for(timeout=5s)</code> — with a locked DB it returns <code>{"status": "timeout"}</code> instead of hanging.</p>
 <pre><code class="language-json">{
@@ -635,7 +636,7 @@ await self._db.execute(&quot;PRAGMA synchronous=NORMAL&quot;)
 <h3 id="graceful-shutdown">Graceful Shutdown</h3>
 <p><code>close_db()</code> runs <code>PRAGMA wal_checkpoint(TRUNCATE)</code> before <code>engine.dispose()</code> — all data from the WAL is moved into the main file, and the WAL is reset.</p>
 <h2 id="unit-of-work-transactions">Unit of Work (transactions)</h2>
-<p>The main DB uses the <strong>Unit of Work</strong> pattern: repositories <strong>only</strong> call <code>flush()</code> (send SQL to the DB without committing), and the <strong>commit</strong> is done by the calling code — a manager (<code>db/integration.py</code>), a router or a service.</p>
+<p>The main DB uses the <strong>Unit of Work</strong> pattern: repositories <strong>only</strong> call <code>flush()</code> (send SQL to the DB without committing), and the <strong>commit</strong> is done by the calling code — a domain service (<code>modules/*/service.py</code>) or a router.</p>
 <pre><code>┌──────────────────────────────────────────┐
 │ Caller (manager / router / service)      │
 │  async with AsyncSessionLocal() as s:    │
@@ -675,13 +676,13 @@ await self._db.execute(&quot;PRAGMA synchronous=NORMAL&quot;)
 <td>No</td>
 </tr>
 <tr>
-<td><strong>Managers</strong> (<code>db/integration.py</code>)</td>
+<td><strong>Domain services</strong> (<code>modules/*/service.py</code>)</td>
 <td>No</td>
 <td>Yes (after all operations)</td>
 <td>No (handled by the session context)</td>
 </tr>
 <tr>
-<td><strong>Routers</strong> (<code>app/routers/</code>)</td>
+<td><strong>Routers</strong> (<code>modules/*/router*.py</code>)</td>
 <td>No</td>
 <td>Yes (write blocks with <code>AsyncSessionLocal</code>)</td>
 <td>No</td>
@@ -707,7 +708,7 @@ async def create(self, entity):
     await self.session.flush()  # SQL INSERT, but not committed
     return entity
 
-# db/integration.py — commit in the manager
+# modules/core/service.py — commit in the domain service
 async def create_user(self, ...):
     async with AsyncSessionLocal() as session:
         repo = UserRepository(session)
@@ -728,7 +729,7 @@ async with AsyncSessionLocal() as session:
     # no commit → the data is lost!
 </code></pre>
 <h2 id="models">Models</h2>
-<p>53 SQLAlchemy models are split across 16 domain files <code>modules/{domain}/models.py</code>. <code>Base</code> is defined in <code>db/database.py</code>. <code>db/models.py</code> is a re-export facade for backward compatibility.</p>
+<p>70 SQLAlchemy models are split across 23 domain files <code>modules/{domain}/models.py</code>. <code>Base</code> is defined in <code>db/database.py</code>. <code>db/models.py</code> is a re-export facade for backward compatibility.</p>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -746,7 +747,7 @@ async with AsyncSessionLocal() as session:
 <tr>
 <td>chat</td>
 <td><code>modules/chat/models.py</code></td>
-<td>ChatSession, ChatMessage, ChatSessionShare, ResourceShare</td>
+<td>ChatSession, ChatSessionPrompt, ChatMessage, ChatSessionShare, ResourceShare</td>
 </tr>
 <tr>
 <td>telegram</td>
@@ -764,6 +765,11 @@ async with AsyncSessionLocal() as session:
 <td>WidgetInstance</td>
 </tr>
 <tr>
+<td>mobile</td>
+<td><code>modules/channels/mobile/models.py</code></td>
+<td>MobileAppInstance, MobilePushToken</td>
+</tr>
+<tr>
 <td>llm</td>
 <td><code>modules/llm/models.py</code></td>
 <td>CloudLLMProvider, LLMPreset</td>
@@ -771,7 +777,7 @@ async with AsyncSessionLocal() as session:
 <tr>
 <td>knowledge</td>
 <td><code>modules/knowledge/models.py</code></td>
-<td>KnowledgeCollection, KnowledgeDocument, FAQEntry, GitHubRepoProject</td>
+<td>KnowledgeCollection, KnowledgeDocument, FAQEntry, GitHubRepoProject, RSSFeed, RSSFeedItem, GoogleDriveProject</td>
 </tr>
 <tr>
 <td>speech</td>
@@ -817,6 +823,36 @@ async with AsyncSessionLocal() as session:
 <td>telephony</td>
 <td><code>modules/telephony/models.py</code></td>
 <td>GSMCallLog, GSMSMSLog</td>
+</tr>
+<tr>
+<td>google</td>
+<td><code>modules/google/models.py</code></td>
+<td>GoogleOAuthToken</td>
+</tr>
+<tr>
+<td>outbound</td>
+<td><code>modules/outbound/models.py</code></td>
+<td>OutboundMessage</td>
+</tr>
+<tr>
+<td>kp</td>
+<td><code>modules/kp/models.py</code></td>
+<td>KpQuote, KpTimerRule, KpEvent</td>
+</tr>
+<tr>
+<td>clients</td>
+<td><code>modules/clients/models.py</code></td>
+<td>ClientProfile</td>
+</tr>
+<tr>
+<td>procurement</td>
+<td><code>modules/procurement/models.py</code></td>
+<td>ProductOffer</td>
+</tr>
+<tr>
+<td>workroom</td>
+<td><code>modules/workroom/models.py</code></td>
+<td>WorkProject, WorkProjectChat, WorkUserState, WorkMessageLink</td>
 </tr>
 </tbody>
 </table></div>
@@ -899,7 +935,7 @@ synchronous = 1
 # Empty output = no FK violations
 </code></pre>
 <h2 id="tests">Tests</h2>
-<p>65 tests in <code>tests/unit/</code>:</p>
+<p>About 580 tests in <code>tests/unit/</code>:</p>
 <pre><code class="language-bash">pytest tests/unit/ -v -o asyncio_mode=auto
 </code></pre>
 <h3 id="sqlite_busy-retry-tests-test_retry_on_busypy">SQLITE_BUSY retry tests (<code>test_retry_on_busy.py</code>)</h3>
@@ -1122,7 +1158,7 @@ synchronous = 1
 </tbody>
 </table></div>
 <hr />
-<p>← <a href="/en/docs/backup/">Backup and Settings Transfer</a> | <a href="/en/docs/wiki-rag/">Knowledge Base (RAG)</a> →</p></div><nav class="pn" aria-label="Adjacent pages"><a href="/en/docs/agentic-rag/"><small>← Previous</small>Agentic Knowledge Base Search</a><a class="nx" href="/en/docs/tasks/"><small>Next →</small>Tasks: Kanban and Gantt Chart</a></nav><aside class="dcta">
+<p>← <a href="/en/docs/backup/">Backup and Settings Transfer</a> | <a href="/en/docs/wiki-rag/">Knowledge Base (RAG)</a> →</p></div><nav class="pn" aria-label="Adjacent pages"><a href="/en/docs/api-reference/"><small>← Previous</small>API reference</a><a class="nx" href="/en/docs/troubleshooting/"><small>Next →</small>Troubleshooting</a></nav><aside class="dcta">
   <h2>Try Sekretar24</h2>
   <p>Open a working admin panel with sample data, no sign-up needed, or order installation on your server within one working day.</p>
   <div class="cta"><a class="btn p" href="/admin/#/demo">Admin demo</a><a class="btn" href="/en/#lead">Setup for 5,000 ₽</a></div>

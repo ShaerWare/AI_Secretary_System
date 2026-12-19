@@ -1,5 +1,5 @@
 <!--
-source: a203c85140e3
+source: 2c7c9d269a07
 name: Website Chat Widget
 title: AI Chatbot for Your Website: a Widget in One Tag — Sekretar24
 description: An AI assistant chat widget for any website with a single script tag: separate answer settings, voice and look for each widget.
@@ -60,6 +60,10 @@ The configuration is organized into tabs:
 | **Placeholder** | Text in the input field | `Введите сообщение...` |
 | **Color** | Primary color (hex). 6 presets + custom | `#c2410c` |
 | **Position** | Chat button: `right` or `left` | `right` |
+| **Button icon** | Chat, Headset, Robot, Comment, Support, Wave | Chat |
+| **Button size (px)** | Size of the round chat button | `60` |
+| **Bottom / side offset (px)** | Button position on the page | `20` / `20` |
+| **Placeholder color and font** | Styling of the text in the input field | — |
 
 ### Domains
 
@@ -77,17 +81,17 @@ The configuration is organized into tabs:
 
 | Parameter | Description |
 |----------|----------|
-| **LLM Backend** | `vllm`, `gemini` or `cloud:{provider_id}` |
-| **Persona** | `anna` or `marina` |
-| **System Prompt** | Custom system prompt |
-| **LLM Params** | JSON with parameters: `temperature`, `max_tokens` |
+| **LLM Backend** | `vllm` or `cloud:{provider_id}` (connected cloud providers) |
+| **Persona** | One of the personas ([[Personas]]) or «— no persona —»; while the widget has no prompt of its own, the prompt and generation parameters come from the persona |
+| **System Prompt** | Custom system prompt (when filled in, it overrides the persona's prompt) |
+| **Web search** | The assistant can look up fresh information online. Works with tool-capable LLMs (Claude, GPT) |
 
 ### TTS settings
 
 | Parameter | Description |
 |----------|----------|
 | **Engine** | `xtts`, `piper` or `openvoice` |
-| **Voice** | Voice ID (`anna`, `marina`) |
+| **Voice** | The persona's voice (chosen from the list of personas) |
 | **Preset** | Optional TTS preset |
 
 ### RAG (Knowledge base)
@@ -105,8 +109,8 @@ RAG settings define which documents from the knowledge base (Wiki RAG) are added
 
 | Parameter | Description | Default |
 |----------|----------|--------------|
-| **Rate Limit Count** | Maximum messages per period | 5 |
-| **Rate Limit Hours** | Period in hours | 5 |
+| **Rate Limit Count** | Maximum messages per period | empty — no limit |
+| **Rate Limit Hours** | Period in hours | empty — no limit |
 
 ### Embed code (Code)
 
@@ -180,12 +184,14 @@ This lets you **disable the widget remotely** — on the next page load the chat
 
 ```
 9.  The user clicks the button → chat window
-10. First message → POST /admin/chat/sessions
+10. First message → POST /widget/chat/session
     (source=widget, source_id={instance_id})
-11. Each message → POST /admin/chat/sessions/{id}/stream
+11. Each message → POST /widget/chat/session/{id}/stream
     with widget_instance_id → the backend uses the widget's AI/TTS config
 12. The response is streamed via SSE: {type: "chunk", content: "..."}
 ```
+
+After the assistant's second reply the widget offers the visitor to leave contact details (name + phone or email; this can be skipped). They go to `POST /widget/chat/session/{id}/contacts` and are passed to amoCRM if it is connected ([[CRM]]).
 
 ### Sessions (Replain-style persistence)
 
@@ -225,6 +231,8 @@ window.aiChat = {
 | GET | `/admin/widget/instances/{id}` | Instance config |
 | PUT | `/admin/widget/instances/{id}` | Update an instance |
 | DELETE | `/admin/widget/instances/{id}` | Delete an instance |
+| GET/POST | `/admin/widget/instances/{id}/shares` | Shared access to the widget (view / edit) |
+| PUT/DELETE | `/admin/widget/instances/{id}/shares/{user_id}` | Change / remove a user's access |
 
 ### Public (no authorization)
 
@@ -232,15 +240,18 @@ window.aiChat = {
 |-------|----------|----------|
 | GET | `/widget.js?instance={id}` | Dynamic widget JS script |
 | GET | `/widget/status?instance={id}` | Check the enabled status |
+| POST | `/widget/chat/session` | Create a chat session |
 | GET | `/widget/chat/session/{id}` | Load the session history |
+| POST | `/widget/chat/session/{id}/stream` | Send a message, the reply is streamed (SSE) |
+| POST | `/widget/chat/session/{id}/contacts` | Visitor contacts from the in-chat form |
 
 ## RBAC
 
 - **Admin** — sees and manages all widgets in the workspace
-- **User/Web** — only their own widgets (`owner_id`)
+- **User/Web** — only their own widgets (`owner_id`) and widgets shared with them («Share»)
 - **Guest** — read only
 
-All CRUD endpoints are filtered by `workspace_id` from the JWT. Public endpoints (`widget.js`, `/widget/status`, `/widget/chat/session/{id}`) are not filtered — they work without a JWT context.
+All CRUD endpoints are filtered by `workspace_id` from the JWT. Public endpoints (`widget.js`, `/widget/status`, `/widget/chat/session/...`) are not filtered — they work without a JWT context.
 
 ## Security
 

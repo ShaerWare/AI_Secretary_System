@@ -1,17 +1,17 @@
 <!--
-source: e2e77557ecae
+source: 30d1cf6ae773
 name: Сервер мониторингі
-description: Жүйені толық бақылау: GPU, CPU, RAM, дискілер, Docker контейнерлері, желі, процестер және логтар — нақты уақыттағы графиктермен.
+description: Жүйені толық бақылау: GPU, CPU, RAM, дискілер, Docker контейнерлері, желі, процестер және логтар — деректер әр 5 секунд сайын жаңартылады.
 -->
 # Мониторинг
 
 Жүйені толық бақылау: GPU, CPU, RAM, дискілер, Docker контейнерлері, желі, процестер және логтар.
 
-> **Көрінуі:** `cloud` режимінде және `web` рөлі үшін жасырылған.
+> **Көрінуі:** `cloud` режимінде және әкімшілерден басқалардың бәрі үшін жасырылған (`users: manage` құқығы болмаса, тек чат ашылады).
 
 ## Шолу
 
-Мониторинг беті деректерді nvidia-smi, psutil және Docker CLI арқылы жинау үшін `SystemMonitor` (`system_monitor.py`) қолданады. Деректер SSE арқылы нақты уақытта жаңартылады, қажет болғанда polling-ке ауысады.
+Мониторинг беті деректерді nvidia-smi, psutil және Docker CLI арқылы жинау үшін `SystemMonitor` (`system_monitor.py`) қолданады. Деректер әр 5 секунд сайын сұрау (polling) арқылы жаңартылады, GPU жадының тарихы — SSE арқылы.
 
 ## GPU метрикалары
 
@@ -25,7 +25,7 @@ description: Жүйені толық бақылау: GPU, CPU, RAM, дискіл
 | **Power Draw** | Энергия тұтыну (W) | nvidia-smi |
 | **Fan Speed** | Желдеткіш жылдамдығы (%) | nvidia-smi |
 
-Графиктер Chart.js негізінде, 5 минуттық тарих (5 секунд аралықпен 60 нүкте).
+Мәндер әр 5 секунд сайын жаңартылады. Тарих графигі — «GPU #0 Memory History» (GPU жады, 5 секунд аралықпен SSE деректері).
 
 ### GPU туралы толық ақпарат
 
@@ -139,10 +139,10 @@ CPU + RAM бойынша үздік 10 процесс:
 
 | Режим | Әрекеті |
 |-------|-----------|
-| **SSE** (басым) | `/admin/monitor/gpu/stream` арқылы лезде жаңарту |
-| **Polling** (fallback) | `/admin/monitor/gpu` мекенжайына әр 5 секунд сайын сұрау |
+| **SSE** | `/admin/monitor/gpu/stream` арқылы GPU жадының тарихы |
+| **Polling** | `/admin/monitor/system` және `/admin/monitor/metrics` мекенжайларына әр 5 секунд сайын, `/admin/monitor/health` мекенжайына әр 10 секунд сайын сұрау |
 
-Ауысу автоматты: SSE → қате болса → polling.
+[[Dashboard]] бетінде GPU спарклайндары автоматты түрде ауысады: SSE → қате болса → `/admin/monitor/gpu` polling.
 
 ## API
 
@@ -155,6 +155,8 @@ CPU + RAM бойынша үздік 10 процесс:
 | `GET /admin/monitor/errors` | Соңғы қателер |
 | `POST /admin/monitor/metrics/reset` | Есептегіштерді нөлдеу |
 | `GET /admin/monitor/system` | Толық күй (GPU + CPU + RAM + Disk + Docker + Network + Processes) |
+| `GET /admin/monitor/rate-limits` | Rate limiting ағымдағы баптаулары |
+| `GET /admin/monitor/security` | Қауіпсіздік конфигурациясы (rate limits, CORS, security headers) |
 
 ---
 

@@ -1,5 +1,5 @@
 <!--
-source: 86c7e81e3d18
+source: 293e6f711180
 name: Қатысушылар және шақырулар
 description: Әкімші панеліндегі Users беті арқылы пайдаланушыларды, рөлдерді, шақыруларды және сессияларды басқару.
 -->
@@ -106,9 +106,11 @@ Users беті (`UsersView.vue`) — команданы басқарудың б�
 
 | Рөл | Сипаттамасы | Жою |
 |------|----------|----------|
+| **owner** | Жүйе иесі, барлық модульдерге толық қолжетімділік | Болмайды |
 | **admin** | Барлық модульдерге толық қолжетімділік | Болмайды |
 | **operator** | Ресурстарды оқу + жазу | Болмайды |
 | **viewer** | Тек оқу | Болмайды |
+| **member** | Өздігінен тіркелгендер: тек өз чаттары (`chat: edit`). Рұқсаттар әр іске қосылған сайын осы жиынға қайтарылады | Болмайды |
 
 Кастомды рөлдерді API арқылы еркін рұқсаттар жиынтығымен жасауға болады.
 
@@ -136,6 +138,7 @@ Users беті (`UsersView.vue`) — команданы басқарудың б�
 | user | operator |
 | web | operator |
 | guest | viewer |
+| member | member |
 
 ## Сессиялар және аутентификация
 
@@ -187,11 +190,15 @@ python scripts/manage_users.py delete alice                   # Жою
 | `POST` | `/admin/auth/login` | Кіру (username + password) | Rate-limited |
 | `GET` | `/admin/auth/me` | Ағымдағы пайдаланушы | Авторизация |
 | `GET` | `/admin/auth/profile` | Толық профиль | Авторизация |
-| `PUT` | `/admin/auth/profile` | Display name жаңарту | settings:edit |
-| `POST` | `/admin/auth/change-password` | Құпиясөзді ауыстыру (барлық сессияларды кері қайтарып алады) | settings:edit |
+| `PUT` | `/admin/auth/profile` | Display name жаңарту | Авторизация (guest-тен басқа) |
+| `POST` | `/admin/auth/change-password` | Құпиясөзді ауыстыру (барлық сессияларды кері қайтарып алады) | Авторизация (guest-тен басқа) |
 | `GET` | `/admin/auth/sessions` | Белсенді сессиялар | Авторизация |
 | `DELETE` | `/admin/auth/sessions/{jti}` | Сессияны кері қайтарып алу | Авторизация |
 | `GET` | `/admin/auth/permissions` | Ағымдағы пайдаланушының рұқсаттары | Авторизация |
+| `GET` | `/admin/auth/signup/config` | Өздігінен тіркелу қосулы ма | Жария |
+| `POST` | `/admin/auth/signup/challenge` | Антибот-тексерудің тапсырмасы | Жария |
+| `POST` | `/admin/auth/register` | Өздігінен тіркелу ([[Registration]] қараңыз) | Rate-limited |
+| `POST` | `/admin/auth/recover` | 12 сөз арқылы қолжетімділікті қалпына келтіру | Rate-limited |
 
 ### Воркспейс және қатысушылар
 
