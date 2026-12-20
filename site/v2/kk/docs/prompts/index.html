@@ -92,7 +92,7 @@
 <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <script>try{var s=localStorage.getItem('admin_theme');if(s==='system'||!s)s=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.skin=s}catch(e){}</script>
-<!-- Yandex.Metrika counter: only on the production domain, so local previews don't pollute stats -->
+<!-- Analytics: Yandex.Metrika + Google Tag Manager, only on the production domain, so local previews don't pollute stats -->
 <script>
 /* starts only after the visitor accepts cookies (banner at the bottom, choice in localStorage.cookie_ok) */
 window.__ymStart=function(){
@@ -105,10 +105,18 @@ if (!window.ym && /(^|\.)ai-sekretar24\.ru$/.test(location.hostname)) {
     })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=115152122', 'ym');
 
     ym(115152122, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+}
+/* Google Tag Manager GTM-M7N7XJ5X (GA4 is configured inside the container) */
+if (!window.__gtm && /(^|\.)ai-sekretar24\.ru$/.test(location.hostname)) {
+    window.__gtm=1;
+    window.dataLayer=window.dataLayer||[];
+    window.gtag=function(){dataLayer.push(arguments);};
+    gtag('js', new Date());
+    var g=document.createElement('script');g.async=1;g.src='https://www.googletagmanager.com/gtm.js?id=GTM-M7N7XJ5X';document.head.appendChild(g);
 }};
 try{if(localStorage.getItem('cookie_ok')==='1')window.__ymStart()}catch(e){}
 </script>
-<!-- /Yandex.Metrika counter -->
+<!-- /Analytics -->
 <style>
 :root,[data-skin=dark]{color-scheme:dark;
 --bg:#020817;--bg2:#0a1428;--card:#0b1630;--line:#1e293b;--line2:#273449;
@@ -910,7 +918,7 @@ URL: http://localhost:8002/admin/
 </div></footer>
 
 <div class="cookie" id="cookie" role="dialog" aria-live="polite" aria-label="Cookie">
-  <p><span>Сайтты жақсарту үшін cookie мен Яндекс.Метриканы қолданамыз.</span> <a href="/privacy-policy?lang=kk">Толығырақ</a></p>
+  <p><span>Сайтты жақсарту үшін cookie, Яндекс.Метрика мен Google Analytics қолданамыз.</span> <a href="/privacy-policy?lang=kk">Толығырақ</a></p>
   <button class="btn" type="button" id="ck_no">Бас тарту</button>
   <button class="btn p" type="button" id="ck_ok">Қабылдау</button>
 </div>
@@ -935,7 +943,7 @@ const nav=document.querySelector('nav'),burger=document.getElementById('burger')
 const closeNav=()=>{nav.classList.remove('open');burger.setAttribute('aria-expanded','false')};
 burger.addEventListener('click',()=>{const o=nav.classList.toggle('open');burger.setAttribute('aria-expanded',o)});
 document.getElementById('mnav').addEventListener('click',e=>{if(e.target.closest('a'))closeNav()});
-/* cookies: Metrika starts only after "Принять" */
+/* cookies: Metrika and GTM start only after "Принять" */
 const ck=document.getElementById('cookie');
 let ckv=null;try{ckv=localStorage.getItem('cookie_ok')}catch(e){}
 if(ckv===null&&location.protocol!=='file:')ck.classList.add('on');
@@ -947,12 +955,13 @@ if(location.protocol!=='file:'){
  w.src=/(^|\.)ai-sekretar24\.ru$/.test(location.hostname)?'/local/widget.js?instance=ai-sekretar24':'/widget.js?instance=ai-sekretar24&api=self';
  document.head.append(w);document.documentElement.classList.add('has-w');
 }
-/* Цели Метрики (тип «JavaScript-событие», id — как в коде):
+/* Цели Метрики (тип «JavaScript-событие», id — как в коде); те же id уходят в dataLayer
+   как {event:id} — в GTM это триггер «Специальное событие»:
    demo, signup, login, download (GitHub), apk, telegram, whatsapp, phone, lead,
    chat_open / chat_msg (чат-виджет), contact — любой контакт (lead, telegram, whatsapp, phone, chat_msg):
    на неё удобно оптимизировать Директ. chat_* и contact — не чаще раза за просмотр. */
 const YM=115152122,fired={};
-const goal=(g,once)=>{if(once){if(fired[g])return;fired[g]=1}try{window.ym&&ym(YM,'reachGoal',g)}catch(e){}};
+const goal=(g,once)=>{if(once){if(fired[g])return;fired[g]=1}try{window.ym&&ym(YM,'reachGoal',g)}catch(e){}if(window.__gtm)dataLayer.push({event:g})};
 const contactGoal=g=>{goal(g);goal('contact',true)};
 document.addEventListener('click',e=>{
  const a=e.target.closest('a[href]');if(!a)return;const h=a.getAttribute('href');

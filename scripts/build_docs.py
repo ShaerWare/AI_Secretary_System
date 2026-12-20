@@ -827,7 +827,7 @@ def chrome(lang: str = "ru") -> dict[str, str]:
         return m.group(0)
 
     style = grab(r"<style>.*?</style>")
-    metrika = grab(r"<!-- Yandex\.Metrika counter.*?<!-- /Yandex\.Metrika counter -->")
+    metrika = grab(r"<!-- Analytics:.*?<!-- /Analytics -->")
     theme_boot = grab(r"<script>try\{var s=localStorage\.getItem\('admin_theme'\).*?</script>")
     nav = grab(r"<nav aria-label=.*?</nav>", built, built_path)
     footer = grab(r"<footer>.*?</footer>", built, built_path)
