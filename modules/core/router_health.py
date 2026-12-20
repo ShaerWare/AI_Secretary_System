@@ -28,16 +28,21 @@ if DEPLOYMENT_MODE not in ("full", "cloud", "local"):
     DEPLOYMENT_MODE = "full"
 
 # The landing is a static, self-contained page: its own inline scripts, self-hosted fonts
-# and Yandex.Metrika (counter 115152122, webvisor on — needs blob: frames).
+# Yandex.Metrika (counter 115152122, webvisor on — needs blob: frames) and Google Tag Manager
+# GTM-M7N7XJ5X with GA4 inside. Production nginx sends no CSP; this one is for the :8002 preview.
 _METRIKA = "https://mc.yandex.ru https://mc.yandex.com https://mc.yandex.kz https://mc.yandex.by"
+_GOOGLE = (
+    "https://www.googletagmanager.com https://*.googletagmanager.com"
+    " https://*.google-analytics.com https://*.analytics.google.com"
+)
 LANDING_CSP = "; ".join(
     [
         "default-src 'self'",
-        f"script-src 'self' 'unsafe-inline' {_METRIKA} https://yastatic.net",
+        f"script-src 'self' 'unsafe-inline' {_METRIKA} https://yastatic.net {_GOOGLE}",
         "style-src 'self' 'unsafe-inline'",
         "font-src 'self'",
-        f"img-src 'self' data: {_METRIKA}",
-        f"connect-src 'self' {_METRIKA}",
+        f"img-src 'self' data: {_METRIKA} {_GOOGLE}",
+        f"connect-src 'self' {_METRIKA} {_GOOGLE}",
         f"frame-src blob: {_METRIKA}",
         f"child-src blob: {_METRIKA}",
         "frame-ancestors 'none'",
