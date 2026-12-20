@@ -92,7 +92,7 @@
 <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <script>try{var s=localStorage.getItem('admin_theme');if(s==='system'||!s)s=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.skin=s}catch(e){}</script>
-<!-- Analytics: Yandex.Metrika + Google Tag Manager, only on the production domain, so local previews don't pollute stats -->
+<!-- Analytics: Yandex.Metrika + Google Tag Manager + РСЯ ads, only on the production domain, so local previews don't pollute stats -->
 <script>
 /* starts only after the visitor accepts cookies (banner at the bottom, choice in localStorage.cookie_ok) */
 window.__ymStart=function(){
@@ -107,6 +107,12 @@ if (!window.ym && /(^|\.)ai-sekretar24\.ru$/.test(location.hostname)) {
     ym(115152122, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
 }
 window.__gtmStart();
+/* Yandex Autoplacement (РСЯ) 20705611 — ad slots are placed by Yandex itself */
+if (!window.__rsya && /(^|\.)ai-sekretar24\.ru$/.test(location.hostname)) {
+    window.__rsya=1;
+    var c=document.createElement('script');c.async=1;c.src='https://yandex.ru/ads/system/context.js';document.head.appendChild(c);
+    var l=document.createElement('script');l.async=1;l.src='https://yandex.ru/ads/system/ap-loader.js';l.setAttribute('data-page-id','20705611');document.head.appendChild(l);
+}
 };
 /* Google Tag Manager GTM-M7N7XJ5X (GA4 is configured inside the container) */
 window.__gtmStart=function(){
@@ -604,7 +610,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </div></footer>
 
 <div class="cookie" id="cookie" role="dialog" aria-live="polite" aria-label="Cookie">
-  <p><span>We use cookies, Yandex.Metrica and Google Analytics to understand how to improve the site.</span> <a href="/privacy-policy?lang=en">Details</a></p>
+  <p><span>We use cookies, Yandex.Metrica, Google Analytics and Yandex ads to improve the site.</span> <a href="/privacy-policy?lang=en">Details</a></p>
   <button class="btn" type="button" id="ck_no">Decline</button>
   <button class="btn p" type="button" id="ck_ok">Accept</button>
 </div>
