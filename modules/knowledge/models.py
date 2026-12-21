@@ -423,3 +423,61 @@ class GoogleDriveProject(Base):
             "created": self.created.isoformat() if self.created else None,
             "updated": self.updated.isoformat() if self.updated else None,
         }
+
+
+class KnowledgeSiteFeed(Base):
+    """A site's knowledge feed (JSON, contract v1) mirrored into a collection.
+
+    The site (Bizzio, StroyTorgi, …) publishes every document its assistant may know —
+    procedure cards, company profiles, a feature guide — at one URL behind a bearer
+    token. Each sync takes the whole feed: new and changed documents are written,
+    documents gone from the feed are removed. See docs/arch/knowledge-rag.md.
+    """
+
+    __tablename__ = "knowledge_site_feeds"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    name: Mapped[str] = mapped_column(String(200), nullable=False)
+    url: Mapped[str] = mapped_column(String(500), nullable=False, unique=True)
+    token: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
+    collection_id: Mapped[Optional[int]] = mapped_column(
+        Integer, ForeignKey("knowledge_collections.id"), nullable=True, index=True
+    )
+    enabled: Mapped[bool] = mapped_column(Boolean, default=True, server_default="1")
+    last_synced: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    last_error: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    sync_status: Mapped[str] = mapped_column(String(20), default="idle", server_default="idle")
+    document_count: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    content_hash: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    generated_at: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    workspace_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("workspaces.id"), nullable=False, server_default="1"
+    )
+    created: Mapped[datetime] = mapped_column(
+        DateTime, default=datetime.utcnow, server_default=text("CURRENT_TIMESTAMP")
+    )
+    updated: Mapped[datetime] = mapped_column(
+        DateTime,
+        default=datetime.utcnow,
+        onupdate=datetime.utcnow,
+        server_default=text("CURRENT_TIMESTAMP"),
+    )
+
+    def to_dict(self) -> dict:
+        # The token never leaves the server: only whether one is set.
+        return {
+            "id": self.id,
+            "name": self.name,
+            "url": self.url,
+            "has_token": bool(self.token),
+            "collection_id": self.collection_id,
+            "enabled": self.enabled,
+            "last_synced": self.last_synced.isoformat() if self.last_synced else None,
+            "last_error": self.last_error,
+            "sync_status": self.sync_status,
+            "document_count": self.document_count,
+            "generated_at": self.generated_at,
+            "workspace_id": self.workspace_id,
+            "created": self.created.isoformat() if self.created else None,
+            "updated": self.updated.isoformat() if self.updated else None,
+        }

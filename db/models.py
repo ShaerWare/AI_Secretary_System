@@ -72,6 +72,7 @@ from modules.knowledge.models import (
     GitHubRepoProject,
     KnowledgeCollection,
     KnowledgeDocument,
+    KnowledgeSiteFeed,
     RSSFeed,
     RSSFeedItem,
 )
@@ -143,6 +144,7 @@ __all__ = [
     "FAQEntry",
     "KnowledgeCollection",
     "KnowledgeDocument",
+    "KnowledgeSiteFeed",
     "GitHubRepoProject",
     "RSSFeed",
     "RSSFeedItem",
