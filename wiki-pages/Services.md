@@ -12,10 +12,9 @@
 |--------|----------|------|-----|------------|
 | **vLLM** | Локальный LLM сервер | 11434 | Да | Subprocess / Docker |
 | **Orchestrator** | Основной FastAPI сервер | 8002 | — | Internal (systemd) |
-| **XTTS** | Клонирование голоса | — | Да (CC ≥ 7.0) | Internal |
+| **XTTS** (Anna, Marina) | Клонирование голоса | — | Да (CC ≥ 7.0) | Internal |
 | **OpenVoice** | Альтернативный TTS | — | Да (CC ≥ 6.1) | Internal |
 | **Piper** | Предобученный TTS (CPU) | — | Нет | Internal |
-| **STT** | Распознавание речи | — | Нет | Internal |
 
 **Internal** сервисы запускаются вместе с orchestrator и не могут управляться отдельно.
 
@@ -32,11 +31,11 @@
 
 | Поле | Описание |
 |------|----------|
-| **Состояние** | Running (зелёный) / Stopped (серый) / Error (красный) |
+| **Состояние** | Running (зелёный) / Not running (красный) |
 | **PID** | ID процесса (или container_id для Docker) |
 | **Memory** | Использование RAM (MB) |
-| **Uptime** | Время работы с последнего запуска |
-| **Last Error** | Последняя ошибка (если была) |
+| **Port** | Порт сервиса (если есть) |
+| **Last Error** | Последняя ошибка (для остановленного сервиса) |
 
 ## Управление
 
@@ -86,7 +85,7 @@
 | `VLLM_API_URL` | URL API сервера | `http://localhost:11434` |
 | `VLLM_CONTAINER_NAME` | Имя Docker контейнера | `ai-secretary-vllm` |
 | `VLLM_GPU_ID` | ID GPU для контейнера | `1` |
-| `GPU_MEMORY_UTILIZATION` | Лимит VRAM | `0.5` (50%) |
+| `--gpu-memory-utilization` | Лимит VRAM (флаг контейнера, задан в `service_manager.py`) | `0.5` (50%) |
 
 ## API
 

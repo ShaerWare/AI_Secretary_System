@@ -25,7 +25,7 @@
 | ru_RU-dmitri-medium | Piper | ~60 MB | CPU |
 | ru_RU-irina-medium | Piper | ~60 MB | CPU |
 
-XTTS скачивается автоматически при первом использовании в `~/.cache/tts_models/`. Piper модели лежат в `models/piper/`.
+XTTS скачивается автоматически при первом использовании в `~/.local/share/tts/`. Piper модели лежат в `models/piper/`.
 
 ### STT модели
 
@@ -33,7 +33,7 @@ XTTS скачивается автоматически при первом ис�
 |--------|--------|------|--------|
 | vosk-model-ru-0.42 | Vosk | Русский | ~1.5 GB |
 | vosk-model-small-ru | Vosk | Русский (мини) | ~45 MB |
-| Whisper | OpenAI Whisper | Мульти | Авто |
+| Whisper | faster-whisper | Мульти | Авто |
 
 Vosk модель нужно скачать вручную в `models/vosk/`. Whisper скачивается автоматически.
 
@@ -43,56 +43,55 @@ Vosk модель нужно скачать вручную в `models/vosk/`. Wh
 
 | Адаптер | База | Назначение |
 |---------|------|------------|
-| qwen2.5-7b-anna-lora | Qwen2.5-7B | Персона Анна |
-| qwen2.5-7b-marina-lora | Qwen2.5-7B | Персона Марина |
+| qwen2.5-7b-lydia-lora | Qwen2.5-7B | Адаптер, который подключает `start_gpu.sh` |
 
-Расположение: `models/lora/` или `finetune/output/`.
+Расположение: `finetune/adapters/`.
 
 ## Загрузка модели
 
 ### Через админ-панель
 
-1. Нажмите "Скачать модель"
-2. Введите HuggingFace ID: `Qwen/Qwen2.5-7B-Instruct-AWQ`
+1. В секции "Download from HuggingFace" найдите модель поиском или введите HuggingFace ID: `Qwen/Qwen2.5-7B-Instruct-AWQ`
+2. Нажмите "Download"
 3. Дождитесь загрузки (прогресс-бар, скорость, ETA)
-4. Модель появится в списке
+4. Модель появится в списке "Local Models" (кнопка "Scan Models" пересканирует диск)
 
 ### Через API
 
 ```bash
-POST /admin/llm/models/download
-{"model_id": "Qwen/Qwen2.5-7B-Instruct-AWQ"}
+POST /admin/models/download
+{"repo_id": "Qwen/Qwen2.5-7B-Instruct-AWQ"}
 ```
 
-Прогресс через SSE: `GET /admin/llm/models/download/progress`
+Прогресс: `GET /admin/models/download/status` (опрос)
 
 ## Управление
 
 ### Удаление
 
 1. Выберите модель → иконка корзины
-2. Подтвердите удаление
+2. Подтвердите удаление ("Delete")
 
-Нельзя удалить модель, которая используется активным vLLM.
+Удалять можно только модели из кэша HuggingFace, `models/` и `finetune/`. Проверки, не использует ли модель vLLM, нет — не удаляйте активную модель.
 
 ### Активация LoRA
 
 ```bash
 POST /admin/finetune/adapters/activate
-{"adapter": "qwen2.5-7b-anna-lora"}
+{"adapter": "qwen2.5-7b-lydia-lora"}
 ```
 
-Hot-swap без перезапуска vLLM (если vLLM поддерживает).
+Hot-swap пока не реализован: адаптер только помечается активным, vLLM подключает адаптер из `LORA_PATH` в `start_gpu.sh` — после смены перезапустите vLLM.
 
 ## Пути хранения
 
 | Тип | Путь |
 |-----|------|
 | LLM | `~/.cache/huggingface/` (HF Hub cache) |
-| XTTS | `~/.cache/tts_models/` |
+| XTTS | `~/.local/share/tts/` |
 | Piper | `models/piper/` |
 | Vosk | `models/vosk/` |
-| LoRA | `models/lora/` или `finetune/output/` |
+| LoRA | `finetune/adapters/` |
 
 ## Выбор модели по VRAM
 
@@ -107,10 +106,12 @@ Hot-swap без перезапуска vLLM (если vLLM поддержива�
 
 | Endpoint | Описание |
 |----------|----------|
-| `GET /admin/llm/models` | Список моделей |
-| `POST /admin/llm/models/download` | Начать загрузку |
-| `GET /admin/llm/models/download/progress` | SSE прогресса |
-| `DELETE /admin/llm/models/{model_id}` | Удалить модель |
+| `GET /admin/models/list` | Список моделей |
+| `POST /admin/models/scan` | Пересканировать диск |
+| `GET /admin/models/search?query=` | Поиск на HuggingFace |
+| `POST /admin/models/download` | Начать загрузку |
+| `GET /admin/models/download/status` | Статус загрузки |
+| `DELETE /admin/models/delete?path=` | Удалить модель |
 | `GET /admin/finetune/adapters` | Список LoRA адаптеров |
 | `POST /admin/finetune/adapters/activate` | Активировать LoRA |
 

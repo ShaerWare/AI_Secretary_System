@@ -7,9 +7,9 @@
 ```
 ┌──────────────────────────────────────────────────────────────┐
 │                  Orchestrator (port 8002)                     │
-│  orchestrator.py + app/routers/ (28 роутеров, ~400 endpoints)│
+│  orchestrator.py + modules/*/router*.py (~50 роутеров)       │
 │  ┌────────────────────────────────────────────────────────┐  │
-│  │        Vue 3 Admin Panel (23 views, PWA)                │  │
+│  │        Vue 3 Admin Panel (25 views, PWA)                │  │
 │  │                admin/dist/                              │  │
 │  └────────────────────────────────────────────────────────┘  │
 │  ┌────────────────────────────────────────────────────────┐  │
@@ -35,16 +35,16 @@
 
 | Компонент | Размер | Что содержит |
 |-----------|--------|-------------|
-| `orchestrator.py` | ~320 строк | Чистый wiring: imports, middleware, регистрация 28 роутеров, вызовы доменных init-функций, static files |
-| `db/models.py` | ~200 строк (фасад) | Реэкспорт моделей из `modules/*/models.py` (54 модели) |
+| `orchestrator.py` | ~440 строк | Чистый wiring: imports, middleware, регистрация ~50 роутеров, вызовы доменных init-функций, static files |
+| `db/models.py` | ~200 строк (фасад) | Реэкспорт моделей из `modules/*/models.py` (70 моделей) |
 | `db/integration.py` | ~100 строк (фасад) | Импорт синглтонов и классов из `modules/*/service.py` под старыми именами |
 
 ### Что уже хорошо структурировано
 
 | Компонент | Описание |
 |-----------|----------|
-| `app/routers/` | 28 фасадов-реэкспортов (1–3 строки), логика в `modules/*/router*.py` |
-| `db/repositories/` | 45 файлов, чистая изоляция, `BaseRepository` с generic CRUD |
+| `app/routers/` | 29 фасадов-реэкспортов (1–3 строки), логика в `modules/*/router*.py`; новые роутеры подключаются напрямую из `modules/` |
+| `db/repositories/` | 46 файлов, чистая изоляция, `BaseRepository` с generic CRUD |
 | `telegram_bot/`, `whatsapp_bot/` | Отдельные процессы, общаются через HTTP API |
 | `app/services/` | Доменные сервисы (amoCRM, Wiki RAG, backup и др.) |
 | `app/dependencies.py` | `ServiceContainer` — DI через FastAPI `Depends` |
@@ -61,12 +61,25 @@
 
 ```
 modules/core/
-├── __init__.py      ← реэкспорт EventBus, TaskRegistry, HealthRegistry, UserRoleChanged, SessionRevoked
-├── events.py        ← EventBus + BaseEvent + domain events (ConnectivityStatus, InternetStatusChanged, UserRoleChanged, SessionRevoked)
-├── tasks.py         ← TaskRegistry + TaskInfo
-├── health.py        ← HealthRegistry + HealthStatus
-├── startup.py       ← seed, setup_event_subscriptions(), init_internet_monitor, graceful_shutdown
-└── internet_monitor.py  ← InternetMonitor (imports events from events.py)
+├── __init__.py          ← реэкспорт EventBus, TaskRegistry, HealthRegistry, ConfigChanged, etc.
+├── events.py            ← EventBus + BaseEvent + domain events
+├── tasks.py             ← TaskRegistry + TaskInfo
+├── health.py            ← HealthRegistry + HealthStatus
+├── startup.py           ← seed, setup_event_subscriptions(), init_internet_monitor, graceful_shutdown
+├── internet_monitor.py  ← InternetMonitor
+├── protocols.py         ← AuthService Protocol (target contract)
+└── schemas.py           ← UserInfo, LoginResult, TokenInfo, RoleInfo, WorkspaceInfo, etc.
+```
+
+Аналогичные `protocols.py` и `schemas.py` в каждом домене:
+
+```
+modules/knowledge/protocols.py  ← KnowledgeService Protocol
+modules/knowledge/schemas.py    ← SearchResult, CollectionInfo, DocumentInfo, SyncResult, FAQEntryInfo
+modules/llm/protocols.py        ← LLMService Protocol
+modules/llm/schemas.py          ← LLMConfig, ProviderInfo, StreamChunk, ToolCall, TokenUsage
+modules/chat/protocols.py       ← ChatService Protocol
+modules/chat/schemas.py         ← SessionInfo, MessageInfo, ShareInfo, StreamChunk
 ```
 
 ### Импорт
@@ -128,6 +141,15 @@ await bus.publish(UserCreated(user_id=42, username="alice"))
 | `InternetStatusChanged` | `modules/core/events.py` | `InternetMonitor` | — (GSM, future) |
 | `UserRoleChanged` | `modules/core/events.py` | `WorkspaceService.update_member_role()` | `on_user_role_changed` → cache invalidation + session revocation |
 | `SessionRevoked` | `modules/core/events.py` | `UserService` (password/role/deactivation), `WorkspaceService.remove_member()` | `on_session_revoked` → cache invalidation + session revocation |
+| `DatasetSynced` | `modules/core/events.py` | CRM/ecommerce/kanban роутеры | `setup_knowledge_event_subscriptions()` → создание коллекции + документов + reload RAG |
+| `KnowledgeUpdated` | `modules/knowledge/events.py` | FAQ CRUD в `router_faq.py` | `setup_llm_event_subscriptions()` → reload FAQ cache |
+| `WidgetSessionCreated` | `modules/channels/widget/events.py` | `widget/router_public.py` (первое сообщение) | `setup_crm_event_subscriptions()` → создание лида amoCRM |
+| `WidgetMessageSent` | `modules/channels/widget/events.py` | `widget/router_public.py` (каждый ответ) | `setup_crm_event_subscriptions()` → заметка в лиде amoCRM |
+| `WidgetContactSubmitted` | `modules/channels/widget/events.py` | `widget/router_public.py` (форма контактов) | `setup_crm_event_subscriptions()` → контакт + привязка к лиду amoCRM |
+| `WhatsAppSessionCreated` | `modules/channels/whatsapp/events.py` | `modules/chat/router.py` (первое сообщение WhatsApp-сессии) | `setup_crm_event_subscriptions()` → контакт + лид amoCRM |
+| `WhatsAppMessageSent` | `modules/channels/whatsapp/events.py` | `modules/chat/router.py` (каждый ответ), `modules/outbound/service.py` (одобренный ответ) | `setup_crm_event_subscriptions()` → заметка в лиде amoCRM |
+| `BotProcessDied` | `modules/channels/events.py` | `watch_bot_processes()` (periodic task, 30с) | `setup_channel_event_subscriptions()` → аудит + auto-restart с backoff |
+| `ConfigChanged` | `modules/core/events.py` | `ConfigService.set()`, `set_telegram()`, `set_widget()` | `on_config_changed` → аудит-лог изменения конфига |
 
 ---
 
@@ -271,6 +293,7 @@ modules/
 | Модуль | Файл | Сервисы |
 |--------|------|---------|
 | `modules/core/` | `service.py` | `DatabaseService`, `UserService`, `UserSessionService`, `RoleService`, `WorkspaceService`, `ConfigService`, `UserIdentityService` |
+| `modules/chat/` | `facade.py` | `ChatServiceImpl` (Phase 7.4 facade — wraps CRUD + LLM generation + sharing) |
 | `modules/chat/` | `service.py` | `ChatService`, `ChatShareService` |
 | `modules/knowledge/` | `service.py` | `FAQService`, `KnowledgeDocService`, `KnowledgeCollectionService`, `GitHubRepoProjectService` |
 | `modules/channels/telegram/` | `service.py` | `BotInstanceService`, `TelegramSessionService` |
@@ -739,14 +762,238 @@ class KnowledgeUpdated(BaseEvent):
 - `/reload` и `/test` endpoints по-прежнему читают `container.llm_service` напрямую (view-layer, не coupling)
 - Event generic — в будущем wiki/collection updates могут переиспользовать `KnowledgeUpdated`
 
+### Phase 5.3: DatasetSynced — развязка CRM/ecommerce/kanban от knowledge
+
+> **Статус:** реализовано (PR [#627](https://github.com/ShaerWare/AI_Secretary_System/pull/627), issue [#619](https://github.com/ShaerWare/AI_Secretary_System/issues/619))
+
+Новое событие `DatasetSynced` в `modules/core/events.py` развязывает CRM, ecommerce и kanban от knowledge-домена.
+
+```python
+@dataclass
+class DatasetSynced(BaseEvent):
+    dataset_name: str = ""
+    file_path: str = ""
+    record_count: int = 0
+    source_module: str = ""
+```
+
+| Событие | Издатель | Обработчик |
+|---------|----------|------------|
+| `DatasetSynced` | `modules/crm/router.py`, `modules/ecommerce/router.py`, `modules/ecommerce/sync.py`, `modules/kanban/router.py` | `setup_knowledge_event_subscriptions()` → создание коллекции, документов, reload RAG |
+| `DatasetCleared` (= DatasetSynced с `record_count=0`) | те же роутеры (clear endpoints) | `setup_knowledge_event_subscriptions()` → удаление документов/коллекции, reload RAG |
+
+**Ключевые решения:**
+- Издатели сохраняют файл на диск и публикуют событие — knowledge-обработчик забирает файл
+- `DatasetCleared` — тот же `DatasetSynced` с `record_count=0` и пустым `file_path`
+- Knowledge handler в `modules/knowledge/startup.py` — создаёт коллекцию, парсит файл, создаёт документы
+
+### Phase 5.4: Widget → CRM events (WidgetSessionCreated, WidgetMessageSent, WidgetContactSubmitted)
+
+> **Статус:** реализовано (PR [#629](https://github.com/ShaerWare/AI_Secretary_System/pull/629), issue [#620](https://github.com/ShaerWare/AI_Secretary_System/issues/620))
+
+Вся amoCRM-логика (~150 строк) перенесена из `widget/router_public.py` в CRM-домен. Виджет теперь публикует 3 события; CRM подписывается и реагирует.
+
+**Новый файл:** `modules/channels/widget/events.py`
+
+```python
+@dataclass
+class WidgetSessionCreated(BaseEvent):
+    session_id: str = ""
+    first_message: str = ""
+    visitor_metadata: dict = field(default_factory=dict)
+
+@dataclass
+class WidgetMessageSent(BaseEvent):
+    session_id: str = ""
+    lead_id: int = 0
+    user_message: str = ""
+    assistant_response: str = ""
+
+@dataclass
+class WidgetContactSubmitted(BaseEvent):
+    session_id: str = ""
+    contact_name: str = ""
+    phone: str = ""
+    email: str = ""
+    visitor_metadata: dict = field(default_factory=dict)
+```
+
+**Обработчик:** `setup_crm_event_subscriptions()` в `modules/crm/startup.py`
+
+| Событие | Издатель | Обработчик |
+|---------|----------|------------|
+| `WidgetSessionCreated` | `widget/router_public.py` (первое сообщение, fire-and-forget через `asyncio.create_task`) | Создание лида amoCRM + заметка с metadata (IP, UTM, referrer) |
+| `WidgetMessageSent` | `widget/router_public.py` (после каждого ответа AI, fire-and-forget) | Добавление заметки к лиду (user + AI текст) |
+| `WidgetContactSubmitted` | `widget/router_public.py` (форма контактов, `await`) | Создание контакта amoCRM + привязка к лиду (или создание нового лида) |
+
+**Ключевые решения:**
+- `WidgetSessionCreated` и `WidgetMessageSent` публикуются через `asyncio.create_task()` (fire-and-forget) — не блокируют SSE-стрим
+- `WidgetContactSubmitted` публикуется через `await` — синхронно, но endpoint возвращает `{"ok": True}` без CRM-статуса
+- CRM-обработчики используют lazy import `from app.services import amocrm_service` и оборачивают всё в try/except
+- Удалены: `_save_amocrm_lead_id()`, `_widget_create_amocrm_lead()`, `_widget_add_note_to_lead()` из router_public.py
+
+### Phase 5.5: BotProcessDied — process watcher + auto-restart
+
+> **Статус:** реализовано (PR [#633](https://github.com/ShaerWare/AI_Secretary_System/pull/633), issue [#621](https://github.com/ShaerWare/AI_Secretary_System/issues/621))
+
+Новый функционал — периодический watcher-task обнаруживает завершённые бот-процессы и реагирует через EventBus.
+
+**Новый файл:** `modules/channels/events.py`
+
+```python
+@dataclass
+class BotProcessDied(BaseEvent):
+    channel: str = ""          # "telegram" | "whatsapp"
+    instance_id: str = ""
+    exit_code: int | None = None
+    uptime_seconds: float = 0.0
+```
+
+| Компонент | Описание |
+|-----------|----------|
+| **Watcher** | `watch_bot_processes()` в `modules/channels/startup.py`, TaskRegistry interval=30s |
+| **Аудит** | `_audit_bot_death()` → `AuditService.log(action="process_died")` |
+| **Auto-restart** | `_auto_restart_bot()` — backoff 10/20/30с, max 3 попытки, сброс при uptime > 60с |
+| **Graceful stop** | exit_code=0 → только логирование, перезапуск не запускается |
+
+### Phase 5.6: ConfigChanged — runtime config propagation
+
+> **Статус:** реализовано (PR [#634](https://github.com/ShaerWare/AI_Secretary_System/pull/634), issue [#622](https://github.com/ShaerWare/AI_Secretary_System/issues/622))
+
+При изменении глобального конфига через `ConfigService` публикуется `ConfigChanged`, подписчики применяют настройки без рестарта.
+
+```python
+@dataclass
+class ConfigChanged(BaseEvent):
+    key: str = ""
+    value: Any = None
+    previous_value: Any = None
+    namespace: str = ""  # первый сегмент ключа: "widget", "telegram", "tts"
+```
+
+| Компонент | Описание |
+|-----------|----------|
+| **Publisher** | `ConfigService.set()`, `set_telegram()`, `set_widget()` — после `session.commit()` |
+| **Namespace** | Производный из ключа (`widget.colors.primary` → `widget`) для фильтрации |
+| **Аудит** | `on_config_changed` → `AuditService.log(action="config_changed")` с previous/new value |
+| **Область** | Только глобальная таблица `config`. Инстанс-настройки (telegram_instances, widget_instances) — через доменные API |
+
+---
+
+## Phase 6: Protocol interfaces
+
+> **Статус:** реализовано (PR [#640](https://github.com/ShaerWare/AI_Secretary_System/pull/640), issue [#496](https://github.com/ShaerWare/AI_Secretary_System/issues/496))
+
+Protocol-классы описывают **идеальные** (целевые) контракты сервисов — архитектурный north star. Текущие реализации пока не соответствуют Protocol-ам; приведение к ним — задача Phase 7 (#641).
+
+TypedDict-схемы описывают **идеальные** формы данных (не текущие `to_dict()`). Обратно совместимы с `dict` — существующий код `session["id"]` продолжает работать.
+
+### Protocol-ы
+
+| Protocol | Файл | Ключевые методы |
+|----------|------|-----------------|
+| **KnowledgeService** | `modules/knowledge/protocols.py` | `search()`, `retrieve_context()`, `get_collections()`, `sync_documents()`, `find_faq_answer()` |
+| **LLMService** | `modules/llm/protocols.py` | `generate()`, `stream()`, `resolve_backend()`, `list_providers()` |
+| **ChatService** | `modules/chat/protocols.py` | `create_session()`, `send_message()`, `stream_message()`, `get_history()`, `share_session()` |
+| **AuthService** | `modules/core/protocols.py` | `authenticate()`, `validate_token()`, `get_permissions()`, `has_permission()`, `get_roles()` |
+
+### TypedDict-схемы
+
+| Домен | Файл | Типы |
+|-------|------|------|
+| Knowledge | `modules/knowledge/schemas.py` | `SearchResult`, `CollectionInfo`, `DocumentInfo`, `SyncResult`, `FAQEntryInfo` |
+| LLM | `modules/llm/schemas.py` | `LLMConfig`, `ProviderInfo`, `LLMParams`, `StreamChunk`, `ToolCall`, `TokenUsage` |
+| Chat | `modules/chat/schemas.py` | `SessionInfo`, `SessionSummary`, `MessageInfo`, `StreamChunk`, `ShareInfo` |
+| Core | `modules/core/schemas.py` | `UserInfo`, `TokenInfo`, `LoginResult`, `PermissionMap`, `RoleInfo`, `WorkspaceInfo`, `WorkspaceMemberInfo` |
+
+### Конвенции
+
+- Все Protocol-ы помечены `@runtime_checkable` для поддержки `isinstance()`
+- Импорты schema-типов в Protocol-файлах — через `TYPE_CHECKING` блок (требование ruff TCH)
+- Все методы Protocol-ов — `async`
+- `total=False` на LLMConfig и StreamChunk (все поля опциональны)
+
+### Phase 7: Service facade migration
+
+> **Статус:** ✅ Завершена (7.1–7.4) — parent issue [#641](https://github.com/ShaerWare/AI_Secretary_System/issues/641)
+
+Создание единых фасадов, реализующих Protocols из Phase 6. Паттерн **Strangler Fig**: тонкая обёртка делегирует к существующим функциям/сервисам, конвертирует `dict` → `TypedDict`.
+
+#### Phase 7.1: AuthService facade
+
+> Реализовано: PR [#655](https://github.com/ShaerWare/AI_Secretary_System/pull/655), issue [#642](https://github.com/ShaerWare/AI_Secretary_System/issues/642)
+
+**Файл:** `modules/core/auth_service.py`
+
+Объединяет `auth_manager.py` (authenticate, sessions, permissions) и domain services (`UserService`, `RoleService`, `WorkspaceService`).
+
+- Делегирует к существующим функциям через lazy imports
+- Конвертеры `_user_dict_to_info()`, `_role_dict_to_info()` → TypedDicts из `schemas.py`
+- Singleton: `auth_service = AuthService()`
+- Кеши остаются в `auth_manager` — фасад не дублирует
+
+#### Phase 7.2: KnowledgeService facade
+
+> Реализовано: PR [#656](https://github.com/ShaerWare/AI_Secretary_System/pull/656), issue [#643](https://github.com/ShaerWare/AI_Secretary_System/issues/643)
+
+**Файл:** `modules/knowledge/facade.py`
+
+Объединяет `wiki_rag_service` (BM25 + embeddings search) и 4 domain services (`FAQService`, `KnowledgeCollectionService`, `KnowledgeDocService`, `GitHubRepoProjectService`).
+
+- Lazy-доступ к `wiki_rag_service` через `ServiceContainer` (инициализируется позже при загрузке индексов)
+- Multi-collection search: если `collection_ids` содержит несколько ID → параллельный `search_async` по каждому, merge + dedup по `(source_file, title)`, sort by score
+- `retrieve_context()` маршрутизирует: один collection → `retrieve_async`, несколько → `retrieve_multi_async`
+- Конвертеры `_to_search_result()`, `_to_collection_info()`, `_to_document_info()`, `_to_faq_entry_info()` → TypedDicts из `schemas.py`
+- `sync_documents()` делегирует к `get_document_filenames()` + `wiki_rag.reload_collection()` + Vector Search sync
+- Зарегистрирован в `ServiceContainer.knowledge_service` из `init_wiki_rag()` в `modules/knowledge/startup.py`
+
+Потребители могут мигрировать с `container.wiki_rag_service.retrieve()` на `container.knowledge_service.retrieve_context()`. Старые синглтоны (`faq_service`, `knowledge_collection_service`, etc.) и `container.wiki_rag_service` остаются для backward compat.
+
+#### Phase 7.3: LLMService facade
+
+> Реализовано: PR [#657](https://github.com/ShaerWare/AI_Secretary_System/pull/657), issue [#644](https://github.com/ShaerWare/AI_Secretary_System/issues/644)
+
+**Файл:** `modules/llm/facade.py`
+
+Объединяет `CloudLLMService` / `VLLMLLMService` (генерация) и `CloudProviderService` (CRUD провайдеров).
+
+- Lazy-доступ к `container.llm_service` — корректно обрабатывает переключение backend'ов InternetMonitor'ом
+- `generate(messages, config)` — sync provider call через `asyncio.to_thread` → `str`
+- `stream(messages, config)` — sync generator в thread, нормализует в `StreamChunk` TypedDict (обрабатывает и plain `str`, и `dict` с tool_calls)
+- `resolve_backend(backend_id)` / `list_providers()` делегируют к `CloudProviderService` → `ProviderInfo`
+- Конвертеры `_to_provider_info()`, `_to_stream_chunk()` → TypedDicts из `schemas.py`
+- `_resolve_llm(config)` применяет runtime params (temperature, max_tokens, etc.) из LLMConfig
+- Зарегистрирован в `ServiceContainer.llm_service_facade` из `orchestrator.py`
+
+**Scope**: фасад инкапсулирует вызов провайдера. Prompt assembly, RAG-инъекция, agentic tool loop и token accounting остаются в caller'ах (chat router, widget router) — это presentation/orchestration logic.
+
+#### Phase 7.4: ChatService facade
+
+> Реализовано: PR [#658](https://github.com/ShaerWare/AI_Secretary_System/pull/658), issue [#645](https://github.com/ShaerWare/AI_Secretary_System/issues/645)
+
+**Файл:** `modules/chat/facade.py`
+
+Наиболее масштабный фасад: объединяет `ChatService` (CRUD сессий/сообщений), `ChatShareService` (шаринг) и LLM-генерацию в единый контракт.
+
+- `send_message(session_id, content, *, llm_service, session_data, system_prompt, rag_mode, collection_ids, parent_id)` — non-streaming: prompt assembly → RAG injection → agentic tool loop (до 10 итераций) → save response → `dict`
+- `stream_message(...)` — streaming вариант, возвращает `AsyncIterator[StreamChunk]` с событиями: `user_message`, `chunk`, `tool_start`, `tool_end`, `assistant_message`, `done`, `error`
+- `share_session()` / `unshare_session()` делегируют к `ChatShareService`
+- CRUD-методы (`create_session`, `get_session`, `list_sessions`, `delete_session`, `get_history`, `add_message`) делегируют к `ChatService`
+- Lazy-доступ к `ServiceContainer` для `llm_service`, `wiki_rag_service`, `web_search_service`
+- Зарегистрирован в `ServiceContainer.chat_service_facade` из `orchestrator.py`
+
+**Разделение ответственности** с роутером: роутер сохраняет HTTP-обязанности (auth, rate limiting, LLM backend resolution по override/widget/mobile, image uploads/OCR, RAG config resolution). Фасад владеет core flow: prompt assembly → RAG → context trimming → agentic loop → save.
+
+Рефакторинг удалил ~500 строк inline-кода из 4 endpoint'ов роутера (send, stream, edit, regenerate).
+
 ---
 
 ## Тесты
 
-33 unit-теста для core-инфраструктуры:
+Unit-тесты для core-инфраструктуры и EventBus-событий:
 
 ```bash
-pytest tests/unit/test_event_bus.py tests/unit/test_event_subscriptions.py tests/unit/test_knowledge_events.py tests/unit/test_task_registry.py tests/unit/test_health_registry.py -v
+pytest tests/unit/test_event_bus.py tests/unit/test_event_subscriptions.py tests/unit/test_knowledge_events.py tests/unit/test_dataset_synced.py tests/unit/test_widget_crm_events.py tests/unit/test_bot_process_watcher.py tests/unit/test_config_changed.py tests/unit/test_task_registry.py tests/unit/test_health_registry.py -v
 ```
 
 | Файл | Тестов | Что покрывает |
@@ -754,8 +1001,16 @@ pytest tests/unit/test_event_bus.py tests/unit/test_event_subscriptions.py tests
 | `test_event_bus.py` | 11 | publish/subscribe, error isolation, type filtering, clear, UserRoleChanged, SessionRevoked |
 | `test_event_subscriptions.py` | 3 | setup_event_subscriptions wiring — cache invalidation + session revocation via events |
 | `test_knowledge_events.py` | 3 | KnowledgeUpdated → FAQ reload, non-faq ignored, event fields |
+| `test_dataset_synced.py` | 6 | DatasetSynced → collection + docs, reuse collection, DatasetCleared, event fields |
+| `test_widget_crm_events.py` | 7 | WidgetSessionCreated → lead, skip disabled, skip no config, note, contact+link, contact+new lead, event fields |
+| `test_bot_process_watcher.py` | 13 | BotProcessDied detection, audit, auto-restart, backoff, max retries, graceful skip |
+| `test_config_changed.py` | 9 | ConfigChanged fields, namespace, publish from set(), audit subscriber, idempotency, error isolation |
 | `test_task_registry.py` | 8 | periodic/one-shot, cancel, errors, initial_delay, list |
 | `test_health_registry.py` | 8 | aggregation (ok/degraded/error), timeout, exceptions |
+| `test_protocols.py` | 28 | TypedDict schema construction, Protocol importability, method signature verification |
+| `test_auth_service.py` | 13 | AuthService Protocol compliance, signatures, TypedDict converters, singleton |
+| `test_knowledge_service.py` | 18 | KnowledgeService Protocol compliance, signatures, TypedDict converters, singleton |
+| `test_llm_service.py` | 13 | LLMService Protocol compliance, signatures, ProviderInfo/StreamChunk converters, singleton |
 
 ---
 
@@ -771,8 +1026,9 @@ pytest tests/unit/test_event_bus.py tests/unit/test_event_subscriptions.py tests
 | **2** | Разделение `db/integration.py` → доменные сервисы + фасад | [#492](https://github.com/ShaerWare/AI_Secretary_System/issues/492) | ✅ Завершена (#501, #502, #503) |
 | **3** | Перенос роутеров в доменные модули | [#493](https://github.com/ShaerWare/AI_Secretary_System/issues/493) | ✅ Завершена (#508 ✅, #509 ✅, #510 ✅, #511 ✅, #512 ✅, #513 ✅, #514) |
 | **4** | Декомпозиция `orchestrator.py` | [#494](https://github.com/ShaerWare/AI_Secretary_System/issues/494) | ✅ Завершена (4.1–4.7b) |
-| **5** | Внедрение EventBus-событий | [#495](https://github.com/ShaerWare/AI_Secretary_System/issues/495) | 🔄 5.1 ✅ 5.2 ✅ |
-| **6** | Протокольные интерфейсы | [#496](https://github.com/ShaerWare/AI_Secretary_System/issues/496) | ⏳ |
+| **5** | Внедрение EventBus-событий | [#495](https://github.com/ShaerWare/AI_Secretary_System/issues/495) | ✅ Завершена (5.1–5.6) |
+| **6** | Протокольные интерфейсы (Protocol + TypedDict) | [#496](https://github.com/ShaerWare/AI_Secretary_System/issues/496) | ✅ Завершена |
+| **7** | Service facade migration — приведение к Protocol-ам | [#641](https://github.com/ShaerWare/AI_Secretary_System/issues/641) | ✅ Завершена (7.1–7.4) |
 
 ### Ключевые ограничения
 

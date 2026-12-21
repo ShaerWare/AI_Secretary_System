@@ -51,6 +51,10 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 | GET | `/admin/auth/sessions` | Список активных сессий текущего пользователя |
 | DELETE | `/admin/auth/sessions/{jti}` | Отзыв конкретной сессии |
 | GET | `/admin/auth/permissions` | Эффективные права текущего пользователя |
+| GET | `/admin/auth/signup/config` | Публичный: открыта ли самостоятельная регистрация (`SELF_SIGNUP_ENABLED`) |
+| POST | `/admin/auth/signup/challenge` | Публичный: proof-of-work задача для форм регистрации и восстановления |
+| POST | `/admin/auth/register` | Публичный: регистрация (логин + пароль), возвращает JWT и 12 слов для восстановления |
+| POST | `/admin/auth/recover` | Публичный: новый пароль по 12 словам восстановления, возвращает JWT и логин |
 
 ### Управление сессиями
 
@@ -92,7 +96,7 @@ Authorization: Bearer <token>
 
 #### Смена пароля (обновлённое поведение)
 
-Требует `settings:edit`. Rate-limit: `RATE_LIMIT_AUTH` (по умолчанию `10/minute`).
+Доступна любому вошедшему пользователю, кроме гостевого аккаунта. Rate-limit: `RATE_LIMIT_AUTH` (по умолчанию `10/minute`).
 
 ```bash
 POST /admin/auth/change-password
@@ -141,13 +145,13 @@ Authorization: Bearer <token>
       "id": "anna-secretary-vllm",
       "object": "model",
       "created": 1234567890,
-      "owned_by": "system"
+      "owned_by": "ai-secretary"
     },
     {
       "id": "marina-secretary-gemini",
       "object": "model",
       "created": 1234567890,
-      "owned_by": "system"
+      "owned_by": "ai-secretary"
     }
   ]
 }
@@ -483,6 +487,7 @@ Content-Type: application/json
 |-------|----------|----------|
 | GET | `/privacy-policy?lang=ru` | Страница политики конфиденциальности (HTML) |
 | GET | `/terms?lang=ru` | Страница условий использования (HTML) |
+| GET | `/consent?lang=ru` | Согласие на обработку персональных данных для формы заявки на лендинге (HTML) |
 | GET | `/consent-types` | Список типов согласий |
 | POST | `/legal/consents/grant` | Дать согласие (user_id, user_type, consent_type) |
 | POST | `/legal/consents/grant-bulk` | Дать несколько согласий (consent_types[]) |
@@ -594,7 +599,7 @@ data: [DONE]\n\n
 | `GET /admin/monitor/gpu/stream` | `system:view` | GPU-метрики (SSE) |
 | `GET /admin/logs/stream/{logfile}` | `system:view` | Стриминг логов |
 | `GET /admin/finetune/train/log` | `system:view` | Стриминг лога обучения |
-| `POST /admin/chat/stream` | `chat:edit` | Стриминг чата (отдельный flow) |
+| `POST /admin/chat/sessions/{id}/stream` | `chat:edit` | Стриминг чата (отдельный flow) |
 
 ### Webhooks
 
@@ -606,6 +611,8 @@ data: [DONE]\n\n
 - `/webhooks/amocrm` — amoCRM webhook
 - `/webhooks/yoomoney` — YooMoney payments
 - `/webhooks/github` — GitHub PR events + Issues (kanban sync)
+- `/webhooks/github/release` — GitHub release events (уведомление мобильного приложения о новой версии)
+- `/webhooks/pim` — события КП из PIM (секрет `ARGS_PIM_WEBHOOK_SECRET`)
 
 ## Security Headers
 
@@ -613,7 +620,7 @@ Middleware `SecurityHeadersMiddleware` (`app/security_headers.py`) добавл�
 
 | Заголовок | Значение | Назначение |
 |-----------|----------|------------|
-| `Content-Security-Policy` | `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'` | Блокирует XSS-инъекции скриптов (PR #422) |
+| `Content-Security-Policy` | `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self'; media-src 'self' blob:; frame-ancestors 'none'; object-src 'none'; base-uri 'self'` | Блокирует XSS-инъекции скриптов (PR #422) |
 | `X-Content-Type-Options` | `nosniff` | Блокирует MIME-sniffing |
 | `X-Frame-Options` | `DENY` | Предотвращает clickjacking |
 | `X-XSS-Protection` | `1; mode=block` | Legacy XSS-защита |
@@ -649,10 +656,11 @@ Middleware `SecurityHeadersMiddleware` (`app/security_headers.py`) добавл�
 | **user** | operator (edit) | Read + Write своих ресурсов | Полный доступ к админ-панели |
 | **web** | operator (edit) | Как user, но упрощённый UI | Скрыты: Dashboard, Services, vLLM, Models |
 | **guest** | viewer (view) | Read-only (demo) | Только просмотр, без изменений |
+| **member** | member (`chat:edit`) | Только чат | Самостоятельно зарегистрированные аккаунты |
 
 ### Динамические RBAC роли
 
-Матрица прав: 16 модулей × 3 уровня (view/edit/manage). Legacy роли автоматически маппятся на RBAC через `get_role_for_legacy()`.
+Матрица прав: 16 модулей × 3 уровня (view/edit/manage). Legacy роли автоматически маппятся на RBAC при старте (`seed_default_workspace()` в `modules/core/startup.py`).
 
 Подробнее: [[RBAC]]
 

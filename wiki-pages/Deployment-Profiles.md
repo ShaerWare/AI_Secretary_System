@@ -29,6 +29,8 @@ Deployment Profiles решают это на уровне **инфраструк
 DEPLOYMENT_MODE=cloud    # Для облачного сервера без GPU
 ```
 
+`docker-compose.yml` не передаёт эту переменную в контейнер сам: добавьте в секцию `environment:` сервиса `orchestrator` строку `- DEPLOYMENT_MODE=${DEPLOYMENT_MODE:-full}`.
+
 Затем пересоберите:
 
 ```bash
@@ -57,14 +59,15 @@ curl -s http://localhost:8002/admin/deployment-mode
 
 ## Что отключается в Cloud-режиме
 
-### Backend (orchestrator.py)
+### Backend (orchestrator.py + modules/*/startup.py)
 
 **Роутеры, которые НЕ регистрируются:**
 - `services.router` — управление vLLM (start/stop/restart)
 - `monitor.router` — GPU-метрики, логи
 - `gsm.router` — GSM-телефония (SIM7600E-H)
-- `stt.router` — распознавание речи (Vosk/Whisper)
+- `stt.router` — служебные эндпоинты распознавания речи (статус, модели, тест). Голосовой ввод в чате (`/admin/stt/engines`, `/admin/stt/transcribe`) регистрируется всегда и в cloud-режиме пересылает запись на рабочую станцию через туннель
 - `tts.router` — пресеты голосов (XTTS/Piper)
+- дообучение LLM и TTS, голоса, модели, доступ из интернета (`modules/network`)
 
 **Сервисы, которые НЕ инициализируются:**
 - Piper TTS
@@ -99,10 +102,9 @@ curl -s http://localhost:8002/admin/deployment-mode
 | TTS | Пресеты XTTS/Piper не нужны |
 | Monitoring | GPU/CPU-метрики нерелевантны |
 | Models | HuggingFace модели не загружаются |
-| Finetune | LoRA обучение требует GPU |
 | GSM | Аппаратный модем отсутствует |
 
-При попытке прямого перехода по URL на скрытую вкладку — редирект на `/chat`.
+При попытке прямого перехода по URL на скрытую вкладку — редирект на `/chat`. Вкладка «Обучение» (Finetune) в Cloud-режиме остаётся, но показывает только Cloud AI (база знаний) — LoRA-обучение требует GPU.
 
 ## Deployment Mode vs Роли пользователей
 

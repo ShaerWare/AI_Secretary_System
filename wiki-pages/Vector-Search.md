@@ -41,10 +41,10 @@
 └──────────┘     └──────────┘     └──────────┘
 ```
 
-1. Текст нормализуется и разбивается на чанки (~2000 символов)
+1. Текст разбивается на чанки (по умолчанию 500 символов с перекрытием 50)
 2. Каждый чанк превращается в вектор из 768 чисел
-3. Вектор + метаданные сохраняются в ChromaDB
-4. При повторном upsert с тем же `doc_id` — старые чанки заменяются
+3. Вектор + метаданные сохраняются в ChromaDB (одна коллекция ChromaDB на `group`)
+4. ID записи вычисляется из `doc_id`, номера чанка и текста — повторный upsert того же текста перезаписывает запись
 
 ### Процесс поиска (Search)
 
@@ -62,29 +62,28 @@
 1. Запрос превращается в вектор
 2. ChromaDB находит ближайшие векторы (cosine similarity)
 3. Фильтрация по `min_similarity`, `doc_id`, `group`
-4. Пагинация и возврат результатов
+4. Возврат до `limit` результатов
 
 ### Chunking (разбивка текста)
 
 | Шаг | Описание |
 |-----|----------|
-| **Нормализация** | Убирает лишние пробелы и переносы |
-| **Структурная разбивка** | По заголовкам (`#`), абзацам (`\n\n`), предложениям (`.!?`) |
-| **Сборка чанков** | Накапливает блоки до `chunk_size` символов (по умолчанию 2000) |
-| **Overlap 15%** | Конец предыдущего чанка дублируется в начале следующего |
-| **Word-safe** | Никогда не рвёт слово пополам |
+| **Сборка чанков** | Текст режется на куски по `chunk_size` символов (по умолчанию 500) |
+| **Overlap** | Последние `chunk_overlap` символов (по умолчанию 50) повторяются в начале следующего чанка |
+| **Без разбивки** | Если текст короче `chunk_size` — сохраняется одной записью |
 
 ## API
 
-**Base URL:** `https://ai-sekretar24.ru/vector-search`
-**Swagger UI:** [/vector-search/docs](https://ai-sekretar24.ru/vector-search/docs)
-**Auth:** заголовок `Authorization: Bearer <AUTH_KEY>` (кроме `/health`)
+**Base URL:** `http://localhost:8003` (Docker profile `vector-search`)
+**Swagger UI:** `/docs`
+**Auth:** заголовок `Authorization: Bearer <VECTOR_SEARCH_TOKEN>` (кроме `/health`; если `VECTOR_SEARCH_TOKEN` пустой — авторизация выключена)
 
 ### Загрузка данных
 
 | Метод | Путь | Описание |
 |-------|------|----------|
 | `POST` | `/upsert` | Загрузить текст (авто-chunking + embedding) |
+| `POST` | `/upsert-batch` | Загрузить много коротких текстов за один вызов (без chunking, одна запись на текст) |
 
 **Тело запроса:**
 ```json
@@ -92,15 +91,20 @@
   "text": "Текст документа...",
   "doc_id": "catalog-v2",
   "group": "products",
-  "chunk_size": 2000
+  "chunk_size": 500,
+  "chunk_overlap": 50,
+  "metadata": {}
 }
 ```
 
-- `doc_id` (опционально) — при повторном upsert с тем же ID старые чанки заменяются
-- `group` (опционально) — группировка для фильтрации при поиске
-- `chunk_size` (опционально) — размер чанка в символах (по умолчанию 2000)
+- `doc_id` (опционально) — идентификатор документа, по нему можно фильтровать и удалять
+- `group` (опционально, по умолчанию `default`) — группа; поиск идёт внутри одной группы
+- `chunk_size` (опционально) — размер чанка в символах (по умолчанию 500)
+- `chunk_overlap` (опционально) — перекрытие чанков (по умолчанию 50)
 
-**Ответ:** `{"ids": ["uuid1", "uuid2", ...]}`
+**Ответ:** `{"status": "ok", "record_ids": ["...", "..."], "chunks": 2}`
+
+**Тело `/upsert-batch`:** `{"group": "products", "items": [{"text": "...", "doc_id": "...", "metadata": {}}]}`
 
 ### Поиск
 
@@ -114,29 +118,24 @@
 {
   "text": "поисковый запрос",
   "doc_id": "optional",
-  "group": "optional",
-  "min_similarity": 0.5,
-  "limit": 10,
-  "page": 1
+  "group": "default",
+  "min_similarity": 0.3,
+  "limit": 5
 }
 ```
 
 **Ответ:**
 ```json
 {
-  "items": [
+  "results": [
     {
-      "id": "uuid",
+      "record_id": "...",
       "text": "найденный чанк...",
-      "doc_id": "catalog-v2",
-      "group": "products",
-      "chunk_index": 0,
-      "similarity": 0.87
+      "similarity": 0.87,
+      "metadata": {"doc_id": "catalog-v2", "chunk_index": 0, "chunk_count": 1}
     }
   ],
-  "total": 5,
-  "page": 1,
-  "limit": 10
+  "total": 1
 }
 ```
 
@@ -148,74 +147,52 @@
 }
 ```
 
-**Ответ:** `{"similarity": 0.87}`
+**Ответ:** `{"similarity": 0.87, "record_id": "..."}`
 
 ### Получение данных
 
 | Метод | Путь | Описание |
 |-------|------|----------|
-| `GET` | `/count` | Количество записей (query params: `text?`, `doc_id?`, `group?`, `min_similarity?`) |
+| `GET` | `/count` | Количество записей в группе (query params: `group?`) |
 | `GET` | `/ids` | Список ID записей (query params: `doc_id?`, `group?`) |
-| `GET` | `/records` | Пагинированный список (query params: `doc_id?`, `group?`, `limit?`, `page?`) |
+| `GET` | `/records` | Записи с текстом и метаданными (query params: `doc_id?`, `group?`, `limit?`) |
 
 ### Удаление
 
 | Метод | Путь | Описание |
 |-------|------|----------|
-| `DELETE` | `/record/{id}` | Удалить одну запись |
-| `DELETE` | `/document/{doc_id}` | Удалить все чанки документа |
-| `DELETE` | `/group/{group}` | Удалить все записи группы |
-| `DELETE` | `/clear` | Очистить всё |
+| `POST` | `/delete/record` | Удалить одну запись (`{"record_id": "..."}`) |
+| `POST` | `/delete/document` | Удалить все чанки документа (`{"doc_id": "...", "group": "..."}`) |
+| `POST` | `/delete/group` | Удалить всю группу (`{"group": "..."}`) |
+| `POST` | `/clear` | Очистить всё |
 
 ### Здоровье
 
 | Метод | Путь | Auth | Описание |
 |-------|------|------|----------|
-| `GET` | `/health` | Нет | `{"status": "ok", "model": "paraphrase-multilingual-mpnet-base-v2"}` |
+| `GET` | `/health` | Нет | `{"status": "ok", "model": "paraphrase-multilingual-mpnet-base-v2", "dims": 768, "collections": 3}` |
 
 ## Деплой
 
-**Сервер:** `155.212.231.7` (тот же VPS что AI Secretary)
-**Порт:** 8003 (проксируется nginx как `/vector-search/`)
-**Systemd:** `vector-search.service`
-**Данные:** `/opt/vector-search/data/chroma/`
-**Модель:** `/opt/vector-search/.cache/huggingface/` (~420MB)
+Микросервис входит в репозиторий (`services/vector-search/`, один файл `main.py`) и запускается как Docker profile — см. раздел [Docker Compose](#docker-compose) ниже.
 
-### Управление сервисом
+| Переменная | По умолчанию | Описание |
+|------------|--------------|----------|
+| `VECTOR_SEARCH_TOKEN` | пусто | Bearer-токен; пусто — без авторизации |
+| `VECTOR_SEARCH_MODEL` | `paraphrase-multilingual-mpnet-base-v2` | Модель sentence-transformers |
+| `VECTOR_SEARCH_DATA_DIR` | `./data` | Каталог данных ChromaDB |
 
-```bash
-systemctl status vector-search     # Статус
-systemctl restart vector-search    # Перезапуск
-journalctl -u vector-search -f     # Логи
-```
-
-### Структура на сервере
-
-```
-/opt/vector-search/
-├── app/                    # Исходный код
-│   ├── main.py             # FastAPI + роуты
-│   ├── auth.py             # Bearer token
-│   ├── chunker.py          # Разбивка текста
-│   ├── embedder.py         # sentence-transformers
-│   ├── storage.py          # ChromaDB обёртка
-│   └── config.py           # Настройки (.env)
-├── tests/                  # Тесты (pytest)
-├── data/chroma/            # Данные ChromaDB
-├── .cache/huggingface/     # Кеш модели
-├── venv/                   # Python виртуальное окружение
-└── .env                    # Конфигурация (AUTH_KEY)
-```
+Модель скачивается при сборке образа, поэтому изменения `main.py` требуют пересборки: `docker compose --profile vector-search build vector-search`.
 
 ## Стек
 
 | Компонент | Технология |
 |-----------|-----------|
-| **Язык** | Python 3.12 |
+| **Язык** | Python 3.11 |
 | **Фреймворк** | FastAPI + Uvicorn |
 | **Embeddings** | sentence-transformers (paraphrase-multilingual-mpnet-base-v2, 768d) |
-| **Векторная БД** | ChromaDB 0.6.x (persistent, cosine similarity) |
-| **Конфигурация** | pydantic-settings + .env |
+| **Векторная БД** | ChromaDB (persistent, cosine similarity) |
+| **Конфигурация** | переменные окружения |
 | **Потребление RAM** | ~1.1GB (модель + ChromaDB) |
 
 ## Примеры использования
@@ -224,7 +201,7 @@ journalctl -u vector-search -f     # Логи
 
 ```bash
 AUTH="Authorization: Bearer YOUR_KEY"
-URL="https://ai-sekretar24.ru/vector-search"
+URL="http://localhost:8003"
 
 # Загрузить документ
 curl -X POST $URL/upsert \
@@ -234,16 +211,83 @@ curl -X POST $URL/upsert \
 # Поиск по смыслу
 curl -X POST $URL/search \
   -H "$AUTH" -H "Content-Type: application/json" \
-  -d '{"text": "запрос", "min_similarity": 0.4}'
+  -d '{"text": "запрос", "group": "knowledge", "min_similarity": 0.4}'
 
-# Количество записей
-curl "$URL/count" -H "$AUTH"
+# Количество записей в группе
+curl "$URL/count?group=knowledge" -H "$AUTH"
 
 # Удалить документ
-curl -X DELETE "$URL/document/doc-1" -H "$AUTH"
+curl -X POST $URL/delete/document \
+  -H "$AUTH" -H "Content-Type: application/json" \
+  -d '{"doc_id": "doc-1", "group": "knowledge"}'
 ```
 
 ### Интеграция с AI Secretary (RAG)
+
+Начиная с PR #637, Vector Search **автоматически интегрирован** в WikiRAGService как параллельный движок поиска.
+
+#### Архитектура
+
+```
+WikiRAGService.search_async() / retrieve_async()
+      │
+      ├── BM25 (всегда, sync → asyncio.to_thread)
+      ├── Embeddings (Local/Gemini/OpenAI, sync → asyncio.to_thread; не строятся, если задан VECTOR_SEARCH_URL)
+      └── Vector Search (async HTTP → микросервис)
+      │
+      └── asyncio.gather → Merge + Deduplicate → Top-K results
+```
+
+#### Включение
+
+1. Задать переменные окружения:
+   ```bash
+   VECTOR_SEARCH_URL=http://localhost:8003  # или http://ai-secretary-vector-search:8000 в Docker
+   VECTOR_SEARCH_TOKEN=your_secret_token    # опционально
+   ```
+
+2. Запустить микросервис:
+   ```bash
+   docker compose --profile vector-search up -d
+   ```
+
+3. Перезапустить orchestrator — клиент инициализируется автоматически.
+
+4. Синхронизировать данные:
+   ```bash
+   curl -X POST http://localhost:8002/admin/wiki-rag/vector-search/sync \
+     -H "Authorization: Bearer YOUR_JWT"
+   ```
+
+#### Автоматическая синхронизация
+
+- **При старте** — фоновая задача `vector-search-sync` загружает все секции из WikiRAG
+- **При обновлении** — событие `DatasetSynced` триггерит инкрементальную синхронизацию
+- **При удалении коллекции** — группа в Vector Search удаляется автоматически
+
+#### Admin API
+
+| Метод | Путь | Описание |
+|-------|------|----------|
+| `GET` | `/admin/wiki-rag/vector-search/status` | Health + статистика подключения |
+| `POST` | `/admin/wiki-rag/vector-search/sync` | Ручная полная синхронизация |
+
+#### Health Check
+
+В ответе `/health` появляется секция `vector_search`:
+```json
+{
+  "vector_search": {
+    "status": "ok",
+    "url": "http://localhost:8003",
+    "model": "paraphrase-multilingual-mpnet-base-v2",
+    "dims": 768,
+    "collections": 3
+  }
+}
+```
+
+### Прямое использование API (без интеграции)
 
 ```python
 import httpx
@@ -268,9 +312,21 @@ results = httpx.post(f"{VECTOR_URL}/search", headers=AUTH, json={
 }).json()
 
 # 3. Подставить в промпт LLM
-context = "\n\n".join(r["text"] for r in results["items"])
+context = "\n\n".join(r["text"] for r in results["results"])
 prompt = f"Контекст:\n{context}\n\nВопрос: {user_question}"
 ```
+
+## Docker Compose
+
+Микросервис доступен как Docker profile:
+
+```bash
+docker compose --profile vector-search up -d   # Запуск
+docker compose --profile vector-search logs -f  # Логи
+docker compose --profile vector-search down     # Остановка
+```
+
+Сервис `vector-search` слушает на порте **8003** (маппинг `8003:8000`). Данные ChromaDB хранятся в volume `vector_search_data`.
 
 ---
 

@@ -10,12 +10,13 @@
 |-------|----------|-----|-----|------|
 | **Admin Chat** | `POST /admin/chat/sessions/{id}/stream` | да | да | JWT |
 | **Telegram бот** | → проксирует в Admin Chat через HTTP | да | да | internal token |
-| **Виджет (публичный)** | `POST /widget/chat/session/{id}/stream` | нет | да | нет |
+| **WhatsApp бот** | → проксирует в Admin Chat через HTTP (`source="whatsapp"`) | да | да | internal token |
+| **Виджет (публичный)** | `POST /widget/chat/session/{id}/stream` | да | да | нет |
 | **Виджет (в админке)** | → идёт через Admin Chat с `widget_instance_id` | да | да | JWT |
 
 ## 1. RAG — индексация базы знаний
 
-При старте оркестратора (`orchestrator.py`) создаётся `WikiRAGService`:
+При старте оркестратора (`modules/knowledge/startup.py:init_wiki_rag()`) создаётся `WikiRAGService`:
 
 ```
 WikiRAGService(Path("wiki-pages"))
@@ -44,10 +45,11 @@ WikiRAGService(Path("wiki-pages"))
 ### Поиск: `WikiRAGService.retrieve()`
 
 ```
-retrieve(query, top_k=3, max_chars=2500)
+retrieve(query, top_k=3, max_chars=2500)          # значения по умолчанию; чат вызывает с top_k=7, max_chars=4000
   │
   ├─ 1. Embedding search (cosine similarity > 0.3) — если провайдер доступен
-  ├─ 2. Фолбэк на BM25 Okapi (k1=1.5, b=0.75, min_score=0.5)
+  ├─ 2. Фолбэк на BM25 Okapi (k1=1.5, b=0.75, min_score=0.3)
+  │    (+ Vector Search, если задан VECTOR_SEARCH_URL — см. [[Vector-Search]])
   └─ 3. Форматирование результата:
        "[Документация по теме:]\n\n## Title (source_file)\nbody..."
 ```
@@ -79,7 +81,7 @@ _check_faq(user_message):
 
 ## 3. Admin Chat — полный пайплайн
 
-Эндпоинт: `POST /admin/chat/sessions/{id}/stream` (`app/routers/chat.py`)
+Эндпоинт: `POST /admin/chat/sessions/{id}/stream` (`modules/chat/router.py` → `modules/chat/facade.py`)
 
 ```
 Сообщение пользователя
@@ -91,10 +93,11 @@ _check_faq(user_message):
   │     ChatService.add_message(session_id, "user", content)
   │
   ├─ 3. Системный промпт
-  │     Кастомный (виджет / оверрайд) > llm.get_system_prompt() > _DEFAULT_RAG_PROMPT
+  │     Оверрайд > промпт сессии/инстанса > персона > platform-agent.md (не для клиентских каналов) > llm.get_system_prompt()
   │
   ├─ 4. RAG-инжекция
-  │     wiki_rag.retrieve(query, top_k=3) → дописывается к системному промпту
+  │     wiki_rag.retrieve(query, top_k=7, max_chars=4000) → дописывается к системному промпту
+  │     (если провайдер поддерживает инструменты — модель сама вызывает knowledge_search, см. [[Agentic-RAG]])
   │
   ├─ 5. Сборка сообщений для LLM
   │     get_messages_for_llm(session_id, system_prompt) →
@@ -123,13 +126,15 @@ _check_faq(user_message):
 ```
 ┌─────────────────────────────────────────────────┐
 │ Базовый промпт                                  │
-│   widget.system_prompt                          │
-│   ИЛИ llm_override.system_prompt               │
-│   ИЛИ provider_config.system_prompt (cloud)     │
-│   ИЛИ persona prompt (vLLM: Анна/Марина)       │
-│   ИЛИ _DEFAULT_RAG_PROMPT (фолбэк)             │
+│   llm_override.system_prompt / виджет           │
+│   ИЛИ system_prompt сессии/инстанса             │
+│   ИЛИ persona prompt (привязанная персона)      │
+│   ИЛИ prompts/platform-agent.md                 │
+│       (кроме виджета, Telegram, WhatsApp)       │
+│   ИЛИ llm.get_system_prompt()                   │
 ├─────────────────────────────────────────────────┤
 │ + RAG-контекст (если найден)                    │
+│   --- КОНТЕКСТ ИЗ БАЗЫ ЗНАНИЙ ... ---           │
 │   [Документация по теме:]                       │
 │   ## Заголовок секции (источник.md)             │
 │   Содержимое релевантной секции...              │
@@ -202,7 +207,7 @@ Quiz: тип проекта → описание → бизнес-цель → �
   ├─ LLM из конфига виджет-инстанса (widget.llm_backend)
   ├─ Rate limit per-instance (rate_limit_count / rate_limit_hours)
   ├─ Системный промпт из конфига виджета
-  ├─ ⚠️ БЕЗ RAG — retrieve() не вызывается
+  ├─ RAG по коллекциям виджета (+ web_search) — через общий chat facade, как в Admin Chat
   ├─ FAQ → LLM → SSE стрим
   └─ Сохранение в БД
 ```
@@ -244,7 +249,7 @@ CloudLLMService
   │   └─ Конвертирует: system→system_instruction, assistant→"model" role
   │
   └─ OpenAICompatibleProvider — httpx → /chat/completions
-      └─ Покрывает: OpenAI, Claude, DeepSeek, Kimi, OpenRouter, claude_bridge, Custom
+      └─ Покрывает: OpenAI, Claude, DeepSeek, Kimi, OpenRouter, claude_bridge, llama.cpp, Strata, Custom
       └─ claude_bridge: read timeout 300s, max_tokens 4096 (vs 60s/512 default)
 ```
 
@@ -269,7 +274,7 @@ CloudLLMService
               │                                                           │
               │  /admin/chat/sessions/{id}/stream    /widget/.../stream   │
               │         │                                  │              │
-              │         ├─ RAG: wiki_rag.retrieve()       нет RAG        │
+              │         ├─ RAG: wiki_rag.retrieve()       ├─ RAG        │
               │         ├─ FAQ check                       ├─ FAQ check  │
               │         ├─ LLM call                        ├─ LLM call   │
               │         └─ SSE stream                      └─ SSE stream │

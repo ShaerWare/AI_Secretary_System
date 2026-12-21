@@ -3,6 +3,7 @@
 ### Главная
 * [[Home]]
 * [[Architecture]]
+* [[Landing-Site]]
 
 ### Мониторинг
 * [[Dashboard]]
@@ -23,6 +24,7 @@
 * [[Chat]]
 * [[Chat-Sharing]]
 * [[Telegram]]
+* [[Workroom]]
 * [[WhatsApp]]
 * [[Widget]]
 * [[Mobile-App]]
@@ -34,15 +36,19 @@
 * [[Sales]]
 * [[CRM]]
 * [[WooCommerce]]
+* [[Product-Search]]
 * [[Payments]]
 * [[Kanban]]
+* [[Tasks]]
 
 ### Система
 * [[Users]]
 * [[Settings]]
 * [[Backup]]
 * [[Wiki-RAG]]
+* [[Agentic-RAG]]
 * [[Deployment-Profiles]]
+* [[Internet-Access]]
 
 ### Интеграции
 * [[Cloud-LLM-Providers]]
@@ -51,6 +57,7 @@
 * [[VLESS-Proxy]]
 
 ### Безопасность
+* [[Registration]]
 * [[Data-Privacy]]
 * [[RBAC]]
 
@@ -59,6 +66,7 @@
 * [[Cloud-AI-Training]]
 * [[Response-Pipeline]]
 * [[API-Reference]]
+* [[Database]]
 * [[Troubleshooting]]
 
 ---

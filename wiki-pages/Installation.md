@@ -62,6 +62,8 @@ docker compose up -d          # GPU режим
 docker compose -f docker-compose.yml -f docker-compose.cpu.yml up -d  # CPU режим
 ```
 
+> **CPU-режим (облачная модель, без видеокарты)**: перед запуском впишите в `.env` ключ `GEMINI_API_KEY` — без него compose остановится с подсказкой. Видеокарта NVIDIA в этом режиме не нужна (с декабря 2026 `docker-compose.cpu.yml` снимает резерв GPU через `deploy: !reset`). WhatsApp-мост по QR — отдельный профиль `--profile whatsapp-bridge`, ему нужен `WHATSAPP_BRIDGE_TOKEN`.
+
 ### Проверка
 
 ```bash
@@ -80,6 +82,8 @@ curl http://localhost:8002/health
 - Админ-панель: `http://localhost:8002/admin/`
 - Логин: `admin`
 - Пароль: `admin`
+
+> Пара `admin` / `admin` в админ-панели всегда открывает офлайн-демо с тестовыми данными, а не вашу систему. Перед первым входом задайте администратору другой пароль: `python scripts/manage_users.py set-password admin <новый_пароль>` (в Docker — `docker exec ai-secretary python scripts/manage_users.py set-password admin <новый_пароль>`).
 
 ## Способ 2: Локальная установка
 
@@ -186,27 +190,26 @@ python scripts/manage_users.py list
 
 1. Создайте бота через [@BotFather](https://t.me/BotFather)
 2. Скопируйте токен бота
-3. Админ-панель → Telegram → «Добавить инстанс»
+3. Админ-панель → Telegram → «Создать бота»
 4. Вставьте токен, настройте LLM backend и промпт
 5. Нажмите «Запустить»
 
 ### 4. Настройка веб-виджета
 
-1. Админ-панель → Widget → «Добавить инстанс»
+1. Админ-панель → Чат-виджет → «Создать виджет»
 2. Настройте внешний вид и LLM backend
 3. Скопируйте код встраивания:
 
 ```html
-<script src="http://your-server:8002/widget/ai-chat-widget.js"
-        data-instance-id="1"></script>
+<script src="http://your-server:8002/widget.js?instance=<id виджета>"></script>
 ```
 
 ### 5. Загрузка базы знаний
 
-1. Админ-панель → Fine-tune → Cloud AI (или для web-пользователя: Fine-tune)
-2. Нажмите «Загрузить документ» — поддерживаются `.md` и `.txt` файлы
+1. Админ-панель → Обучение → Cloud AI (или для web-пользователя: Обучение)
+2. Нажмите «Выбрать файл», затем «Загрузить» — поддерживаются `.md` и `.txt` файлы
 3. После загрузки нажмите «Переиндексировать»
-4. Используйте «Тестовый поиск» для проверки
+4. Используйте «Тест поиска» для проверки
 
 Документы хранятся в папке `wiki-pages/` на сервере.
 
@@ -235,7 +238,7 @@ git pull origin main
 cd admin && npm install && npm run build && cd ..
 
 # Выполнить новые миграции (если есть)
-python scripts/migrate_knowledge_base.py  # Пример
+alembic upgrade head
 
 # Перезапустить
 # Docker:

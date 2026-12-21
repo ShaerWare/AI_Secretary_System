@@ -40,15 +40,15 @@ curl http://localhost:11434/v1/models
 
 | Проблема | Решение |
 |----------|---------|
-| Неверный API ключ | Проверьте ключ в Admin Panel → Services → LLM → Cloud Providers |
+| Неверный API ключ | Проверьте ключ в Admin Panel → LLM → Cloud LLM Providers |
 | Провайдер недоступен | Нажмите "Тест" для проверки доступности |
 | Gemini заблокирован | Настройте VLESS прокси (см. [[VLESS-Proxy]]) |
 | Превышен лимит | Переключитесь на другого провайдера или дождитесь сброса квоты |
 
 **Проверка:**
 ```bash
-# Тест Gemini через API
-curl -X POST http://localhost:8002/admin/cloud-llm/test/1 \
+# Тест провайдера через API (ID провайдера из раздела LLM)
+curl -X POST http://localhost:8002/admin/llm/providers/<id>/test \
   -H "Authorization: Bearer <token>"
 ```
 
@@ -82,14 +82,14 @@ curl -X POST http://localhost:8002/admin/cloud-llm/test/1 \
 | GTX 1080 Ti | 6.1 | ❌ (используйте OpenVoice) |
 | GTX 1060 | 6.1 | ❌ (используйте Piper) |
 
-**Решение:** Переключитесь на OpenVoice или Piper в Admin Panel → Services → TTS
+**Решение:** Переключитесь на OpenVoice или Piper в Admin Panel → Голос
 
 ### Нет звука в чате
 
 **Проверка:**
-1. Admin Panel → Services → TTS → выберите TTS engine (XTTS, OpenVoice, Piper)
-2. Admin Panel → Services → TTS → выберите voice preset
-3. Протестируйте голос: введите текст → "Test Voice"
+1. Admin Panel → Голос → выберите голос нужного движка (XTTS, OpenVoice, Piper)
+2. Admin Panel → Голос → выберите пресет XTTS
+3. Протестируйте голос: в секции "Test Synthesis" введите текст → "Synthesize"
 
 **Возможные причины:**
 
@@ -97,7 +97,7 @@ curl -X POST http://localhost:8002/admin/cloud-llm/test/1 \
 |----------|---------|
 | TTS engine не выбран | Выберите XTTS, OpenVoice или Piper |
 | Voice preset отсутствует | Создайте пресет в Admin Panel → TTS |
-| Ошибка синтеза | Проверьте логи orchestrator: `docker logs ai-secretary-orchestrator` |
+| Ошибка синтеза | Проверьте логи orchestrator: `docker logs ai-secretary` |
 
 ### GPU out of memory при TTS
 
@@ -144,17 +144,17 @@ tail -f logs/telegram_bot_1.log
 
 1. **LLM backend не настроен:** Admin Panel → Telegram Bots → [Bot] → AI Settings → выберите LLM backend
 2. **vLLM недоступен:** проверьте `curl http://localhost:11434/v1/models`
-3. **Cloud LLM провайдер выключен:** Admin Panel → Services → LLM → Cloud Providers → включите провайдера
+3. **Cloud LLM провайдер выключен:** Admin Panel → LLM → Cloud LLM Providers → включите провайдера
 4. **Ошибка в промпте:** проверьте системный промпт бота на корректность
 
 **Дебаг:**
 ```bash
 # Проверить статус бота
-curl -X GET http://localhost:8002/admin/telegram/bots/1 \
+curl -X GET http://localhost:8002/admin/telegram/instances/<id>/status \
   -H "Authorization: Bearer <token>"
 
-# Отправить тестовое сообщение
-curl -X POST http://localhost:8002/admin/telegram/bots/1/test \
+# Последние строки лога бота
+curl -X GET http://localhost:8002/admin/telegram/instances/<id>/logs \
   -H "Authorization: Bearer <token>"
 ```
 
@@ -168,7 +168,7 @@ curl -X POST http://localhost:8002/admin/telegram/bots/1/test \
 
 **Telegram Stars:**
 
-1. Убедитесь, что Stars включён в настройках бота (Payment tab)
+1. Убедитесь, что Stars включён в настройках бота (раздел «Платежи» в окне редактирования бота)
 2. Проверьте, что бот имеет права на приём платежей (@BotFather → /mybots → Bot Settings → Payments)
 
 ## Виджеты
@@ -176,21 +176,21 @@ curl -X POST http://localhost:8002/admin/telegram/bots/1/test \
 ### Виджет не отображается на сайте
 
 **Симптомы:**
-- Скрипт `ai-chat-widget.js` загружается, но иконка не появляется
-- Консоль браузера: "Widget instance disabled"
+- Скрипт `widget.js` загружается, но иконка не появляется
+- Ошибок в консоли нет — выключенный виджет просто не отрисовывается
 
 **Причины:**
 
 | Проблема | Решение |
 |----------|---------|
-| Виджет выключен | Admin Panel → Chat Widgets → включите виджет |
+| Виджет выключен | Admin Panel → Чат-виджет → включите виджет |
 | Домен не в whitelist | Добавьте домен в `allowed_domains` (например: `example.com`) |
 | `/widget/status` возвращает `enabled: false` | Проверьте статус виджета через API |
 
 **Проверка статуса (публичный эндпоинт):**
 ```bash
-curl http://localhost:8002/widget/status?instance_id=123
-# Ответ: {"enabled": true, "name": "My Widget"}
+curl http://localhost:8002/widget/status?instance=<id>
+# Ответ: {"enabled": true}
 ```
 
 ### CORS ошибки
@@ -199,11 +199,11 @@ curl http://localhost:8002/widget/status?instance_id=123
 - Браузер блокирует запросы к API
 - Ошибка "Access-Control-Allow-Origin"
 
-**Решение:** `ai-chat-widget.js` автоматически добавляет заголовок `Access-Control-Allow-Origin: *`. Если проблема сохраняется:
+**Решение:** заголовки CORS выставляет сервер. По умолчанию `CORS_ORIGINS=*` разрешает любой домен; если в `CORS_ORIGINS` задан список доменов, разрешены только они и домены из `allowed_domains` виджетов. Если проблема сохраняется:
 
 1. Проверьте, что используете актуальную версию виджета
 2. Убедитесь, что tunnel URL корректен (ngrok, cloudflare, etc.)
-3. Проверьте настройки CORS в orchestrator (должно быть разрешено `*` для widget endpoints)
+3. Проверьте `CORS_ORIGINS` в `.env` и `allowed_domains` виджета
 
 ## amoCRM
 
@@ -220,12 +220,12 @@ curl http://localhost:8002/widget/status?instance_id=123
 |----------|---------|
 | Неверный subdomain | Проверьте: должно быть `yourcompany` (не `yourcompany.amocrm.ru`) |
 | Неверный client_id / secret | Скопируйте из настроек интеграции в amoCRM |
-| Неверный redirect_uri | Должен совпадать с указанным в интеграции (например: `http://localhost:8002/admin/amocrm/callback`) |
+| Неверный redirect_uri | Должен совпадать с указанным в интеграции (например: `http://localhost:8002/admin/crm/oauth-redirect`) |
 
-**Для частных интеграций:**
-1. Получите код авторизации из настроек интеграции в amoCRM
-2. Вставьте в Admin Panel → Services → amoCRM → "Authorization Code"
-3. Нажмите "Сохранить" — система обменяет код на токены
+**Подключение:**
+1. Admin Panel → CRM → вкладка «Настройки»: введите субдомен, Client ID, Client Secret и Redirect URI
+2. Нажмите «Подключить» и подтвердите доступ в amoCRM
+3. После возврата система сама обменяет код на токены
 
 ### Docker не видит amoCRM (VPN на хосте)
 
@@ -254,6 +254,48 @@ docker compose restart orchestrator
 ```
 
 Теперь все запросы к amoCRM будут идти через хост-прокси с доступом к VPN.
+
+## Docker
+
+### ModuleNotFoundError при запуске контейнера
+
+**Симптомы:**
+- Контейнер падает сразу после старта
+- Ошибка: `ModuleNotFoundError: No module named 'modules'` или `No module named 'modules.claude_code.router'`
+
+**Причина:** Директории `modules/` и `whatsapp_bot/` отсутствуют в Docker образе — не прописаны в `COPY` инструкциях Dockerfile.
+
+**Решение:** Убедитесь, что в Dockerfile (в обоих стадиях — GPU и CPU) есть строки:
+
+```dockerfile
+COPY modules/ ./modules/
+COPY whatsapp_bot/ ./whatsapp_bot/
+```
+
+После добавления пересоберите образ:
+
+```bash
+docker compose up -d --build
+```
+
+### CPU build: openai-whisper не собирается
+
+**Симптомы:**
+- `pip install` падает с `ModuleNotFoundError: No module named 'pkg_resources'`
+- Ошибка при сборке Docker образа в CPU stage
+
+**Причина:** Пакет `openai-whisper` несовместим с новыми версиями setuptools в Docker CPU образе.
+
+**Решение:** В CPU стадии Dockerfile замените строку установки requirements:
+
+```dockerfile
+# Вместо:
+&& pip install -r requirements.txt
+# Используйте:
+&& grep -v whisper requirements.txt > /tmp/req-cpu.txt && pip install -r /tmp/req-cpu.txt
+```
+
+Whisper не нужен в CPU режиме — используется Vosk для STT.
 
 ## Общие проблемы
 
@@ -300,12 +342,12 @@ http://172.17.0.1:11434
 | Проблема | Решение |
 |----------|---------|
 | Недостаточно места на диске | Очистите диск: `df -h`, удалите старые логи |
-| Файл БД повреждён | Восстановите из бэкапа: Admin Panel → Settings → Backup |
-| Миграция не применена | Запустите миграции: `python scripts/migrate_*.py` |
+| Файл БД повреждён | Восстановите из бэкапа через API: `GET /admin/backup/list`, затем `POST /admin/backup/restore` (см. [[Backup]]) |
+| Миграция не применена | Запустите миграции: `alembic upgrade head` (и нужные `python scripts/migrate_*.py`) |
 
 **Проверка целостности БД:**
 ```bash
-sqlite3 data.db "PRAGMA integrity_check;"
+sqlite3 data/secretary.db "PRAGMA integrity_check;"
 # Ответ должен быть: ok
 ```
 
@@ -315,10 +357,10 @@ sqlite3 data.db "PRAGMA integrity_check;"
 
 | Сервис | Путь к логам |
 |--------|--------------|
-| Orchestrator | `docker logs ai-secretary-orchestrator` |
+| Orchestrator | `docker logs ai-secretary` (локально: `logs/orchestrator.log`) |
 | vLLM | `docker logs ai-secretary-vllm` |
 | Telegram бот | `logs/telegram_bot_{id}.log` |
-| GSM | `logs/gsm_service.log` |
+| GSM | в логах orchestrator |
 
 ### Полезные команды
 
