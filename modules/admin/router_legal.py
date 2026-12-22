@@ -437,7 +437,7 @@ PRIVACY_POLICY_RU = """
 </head>
 <body>
     <h1>Политика конфиденциальности</h1>
-    <p class="date">Последнее обновление: февраль 2026</p>
+    <p class="date">Последнее обновление: декабрь 2026</p>
 
     <h2>1. Общие положения</h2>
     <p>Настоящая Политика конфиденциальности описывает, как AI Secretary System
@@ -450,7 +450,7 @@ PRIVACY_POLICY_RU = """
         <li><strong>Идентификаторы:</strong> Telegram ID, IP-адрес, User-Agent</li>
         <li><strong>Технические данные:</strong> логи использования сервисов</li>
         <li><strong>Заявки с сайта:</strong> имя и контакт (телефон или Telegram), которые вы указали в форме, — чтобы связаться с вами</li>
-        <li><strong>Аналитика сайта:</strong> на ai-sekretar24.ru работает сервис Яндекс.Метрика (ООО «Яндекс»): он использует cookie и собирает обезличенные данные о посещениях, кликах и действиях на странице, включая запись сессий (Вебвизор). Значения, введённые в форму заявки, Вебвизор не записывает. Также работает Google Analytics через Google Tag Manager (Google LLC, США): он использует cookie и собирает обезличенные данные о посещениях и действиях на сайте; эти данные могут обрабатываться на серверах за пределами Российской Федерации. На сайте также показывается реклама Рекламной сети Яндекса (ООО «Яндекс»), которая использует cookie для подбора объявлений. Все эти сервисы включаются только после того, как вы нажмёте «Принять» в уведомлении о cookie. Отключить сбор можно, нажав «Отказаться» или запретив cookie в браузере</li>
+        <li><strong>Аналитика сайта:</strong> на ai-sekretar24.ru работает сервис Яндекс.Метрика (ООО «Яндекс»): он использует cookie и собирает обезличенные данные о посещениях, кликах и действиях на странице, включая запись сессий (Вебвизор). Значения, введённые в форму заявки, Вебвизор не записывает. Других счётчиков и рекламы на сайте нет: Google Analytics и рекламные сети не используются. Метрика включается только после того, как вы нажмёте «Принять» в уведомлении о cookie. Отключить сбор можно, нажав «Отказаться» или запретив cookie в браузере</li>
     </ul>
 
     <h2>3. Как мы используем данные</h2>
@@ -523,7 +523,7 @@ PRIVACY_POLICY_EN = """
 </head>
 <body>
     <h1>Privacy Policy</h1>
-    <p class="date">Last updated: February 2026</p>
+    <p class="date">Last updated: December 2026</p>
 
     <h2>1. Introduction</h2>
     <p>This Privacy Policy describes how AI Secretary System collects, uses,
@@ -536,7 +536,7 @@ PRIVACY_POLICY_EN = """
         <li><strong>Identifiers:</strong> Telegram ID, IP address, User-Agent</li>
         <li><strong>Technical data:</strong> service usage logs</li>
         <li><strong>Website requests:</strong> the name and contact (phone or Telegram) you enter in the request form, used to get back to you</li>
-        <li><strong>Website analytics:</strong> ai-sekretar24.ru uses Yandex.Metrica (Yandex LLC), which sets cookies and collects anonymised data on visits, clicks and on-page actions, including session replay (Webvisor). Values typed into the request form are not recorded. The site also uses Google Analytics via Google Tag Manager (Google LLC, USA), which sets cookies and collects anonymised data on visits and on-site actions; this data may be processed on servers outside the Russian Federation. The site also shows ads from the Yandex Advertising Network (Yandex LLC), which uses cookies to select ads. All these services start only after you click “Accept” in the cookie notice. You can opt out by clicking “Decline” or by blocking cookies in your browser</li>
+        <li><strong>Website analytics:</strong> ai-sekretar24.ru uses Yandex.Metrica (Yandex LLC), which sets cookies and collects anonymised data on visits, clicks and on-page actions, including session replay (Webvisor). Values typed into the request form are not recorded. There are no other counters and no ads on the site: Google Analytics and ad networks are not used. Metrica starts only after you click “Accept” in the cookie notice. You can opt out by clicking “Decline” or by blocking cookies in your browser</li>
     </ul>
 
     <h2>3. How We Use Data</h2>
@@ -608,7 +608,7 @@ PRIVACY_POLICY_KK = """
 </head>
 <body>
     <h1>Құпиялылық саясаты</h1>
-    <p class="date">Соңғы жаңарту: 2026 жылғы ақпан</p>
+    <p class="date">Соңғы жаңарту: 2026 жылғы желтоқсан</p>
 
     <h2>1. Жалпы ережелер</h2>
     <p>Осы Құпиялылық саясаты Секретарь24 жүйесі пайдаланушылардың ақпаратын қалай жинайтынын,
@@ -621,7 +621,7 @@ PRIVACY_POLICY_KK = """
         <li><strong>Сәйкестендіргіштер:</strong> Telegram ID, IP мекенжайы, User-Agent</li>
         <li><strong>Техникалық деректер:</strong> сервистерді пайдалану логтары</li>
         <li><strong>Сайттағы өтінімдер:</strong> сізбен байланысу үшін формада көрсеткен атыңыз бен байланыс деректеріңіз (телефон немесе Telegram)</li>
-        <li><strong>Сайт аналитикасы:</strong> ai-sekretar24.ru сайтында Яндекс.Метрика сервисі («Яндекс» ЖШҚ) жұмыс істейді: ол cookie файлдарын пайдаланады және кірулер, басулар мен беттегі әрекеттер туралы иесіздендірілген деректерді, соның ішінде сессия жазбасын (Вебвизор) жинайды. Өтінім формасына енгізілген мәндерді Вебвизор жазбайды. Сондай-ақ Google Tag Manager арқылы Google Analytics (Google LLC, АҚШ) жұмыс істейді: ол cookie файлдарын пайдаланады және кірулер мен сайттағы әрекеттер туралы иесіздендірілген деректерді жинайды; бұл деректер Ресей Федерациясынан тыс серверлерде өңделуі мүмкін. Сайтта сондай-ақ Яндекс жарнама желісінің («Яндекс» ЖШҚ) жарнамасы көрсетіледі, ол жарнаманы таңдау үшін cookie файлдарын пайдаланады. Бұл сервистердің барлығы cookie туралы хабарламада «Қабылдау» батырмасын басқаннан кейін ғана қосылады. Деректер жинауды «Бас тарту» батырмасын басу немесе браузерде cookie файлдарына тыйым салу арқылы өшіруге болады</li>
+        <li><strong>Сайт аналитикасы:</strong> ai-sekretar24.ru сайтында Яндекс.Метрика сервисі («Яндекс» ЖШҚ) жұмыс істейді: ол cookie файлдарын пайдаланады және кірулер, басулар мен беттегі әрекеттер туралы иесіздендірілген деректерді, соның ішінде сессия жазбасын (Вебвизор) жинайды. Өтінім формасына енгізілген мәндерді Вебвизор жазбайды. Сайтта басқа санауыштар мен жарнама жоқ: Google Analytics пен жарнама желілері қолданылмайды. Метрика cookie туралы хабарламада «Қабылдау» батырмасын басқаннан кейін ғана қосылады. Деректер жинауды «Бас тарту» батырмасын басу немесе браузерде cookie файлдарына тыйым салу арқылы өшіруге болады</li>
     </ul>
 
     <h2>3. Деректерді қалай пайдаланамыз</h2>

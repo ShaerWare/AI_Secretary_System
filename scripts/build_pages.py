@@ -37,8 +37,12 @@ BASE = "https://ai-sekretar24.ru"
 # page order: the related-pages block and the sitemap follow it
 PAGES = (
     "private-ai",
-    "local-llm",
+    "offline-ai",
     "personal-data",
+    "ai-lawyers",
+    "ai-accounting",
+    "ai-medicine",
+    "local-llm",
     "cloud-vs-local",
     "ai-kp",
     "ai-implementation",

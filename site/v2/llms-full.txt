@@ -38,7 +38,7 @@
 
 - Свободная речь вместо дерева кнопок; ответы по базе знаний (документы, Google Drive, сайты, RSS).
 - Память о клиенте между диалогами: имя, что покупал, о чём договорились.
-- Интеграции: amoCRM, YML-фид/1С, Google Calendar, Gmail, Drive, WooCommerce; лиды с сайта в Telegram.
+- Интеграции: amoCRM, YML-фид (в том числе из выгрузок 1С; прямой интеграции с базой 1С нет), Google Calendar, Gmail, Drive, WooCommerce; лиды с сайта в Telegram.
 - Голос: распознавание речи, синтез, клонирование голоса (XTTS, Piper, Whisper/Vosk).
 - Много ботов и виджетов на одном сервере, роли и права доступа, рабочие пространства.
 - Интерфейс на русском, английском и казахском; тёмная, тёплая и светлая темы.
@@ -52,7 +52,8 @@
 - В каналах WhatsApp и Telegram переписку видит и сам мессенджер; веб-чат, мобильное приложение и виджет на сайте работают через сервер компании.
 - Реальная конфигурация разработчика: одна RTX 3060 12 ГБ, модель Qwen4-35B-A3B (IQ4_XS) через llama.cpp — на ней отвечает чат на сайте ai-sekretar24.ru.
 - Сертификации ФСТЭК нет. Код открыт (MIT) — службу безопасности можно допустить к аудиту.
-- Подробно: https://ai-sekretar24.ru/private-ai/, https://ai-sekretar24.ru/local-llm/, https://ai-sekretar24.ru/personal-data/, https://ai-sekretar24.ru/cloud-vs-local/, https://ai-sekretar24.ru/ai-kp/, https://ai-sekretar24.ru/ai-implementation/
+- Телеметрии нет: установленная система не отправляет разработчикам ни данных, ни статистики. Сайт ai-sekretar24.ru использует только Яндекс.Метрику (после согласия на cookie), без Google Analytics и рекламы.
+- Подробно: https://ai-sekretar24.ru/private-ai/, https://ai-sekretar24.ru/offline-ai/, https://ai-sekretar24.ru/ai-lawyers/, https://ai-sekretar24.ru/ai-accounting/, https://ai-sekretar24.ru/ai-medicine/, https://ai-sekretar24.ru/local-llm/, https://ai-sekretar24.ru/personal-data/, https://ai-sekretar24.ru/cloud-vs-local/, https://ai-sekretar24.ru/ai-kp/, https://ai-sekretar24.ru/ai-implementation/
 
 ## Языковые модели
 
@@ -123,6 +124,6 @@ docker compose -f docker-compose.yml -f docker-compose.cpu.yml up -d
 - Сайт: https://ai-sekretar24.ru/ (English: /en/, Қазақша: /kk/)
 - GitHub: https://github.com/ShaerWare/AI_Secretary_System
 - Документация: https://ai-sekretar24.ru/docs/ (установка: https://ai-sekretar24.ru/docs/installation/); English: https://ai-sekretar24.ru/en/docs/, қазақша: https://ai-sekretar24.ru/kk/docs/
-- Решения: https://ai-sekretar24.ru/private-ai/, https://ai-sekretar24.ru/local-llm/, https://ai-sekretar24.ru/personal-data/, https://ai-sekretar24.ru/cloud-vs-local/, https://ai-sekretar24.ru/ai-kp/, https://ai-sekretar24.ru/ai-implementation/ (English: /en/<страница>/, қазақша: /kk/<страница>/)
+- Решения: https://ai-sekretar24.ru/private-ai/, https://ai-sekretar24.ru/offline-ai/, https://ai-sekretar24.ru/ai-lawyers/, https://ai-sekretar24.ru/ai-accounting/, https://ai-sekretar24.ru/ai-medicine/, https://ai-sekretar24.ru/local-llm/, https://ai-sekretar24.ru/personal-data/, https://ai-sekretar24.ru/cloud-vs-local/, https://ai-sekretar24.ru/ai-kp/, https://ai-sekretar24.ru/ai-implementation/ (English: /en/<страница>/, қазақша: /kk/<страница>/)
 - Android APK: https://github.com/ShaerWare/AI_Secretary_System/releases/latest
 - Telegram разработчика: https://t.me/shaerware

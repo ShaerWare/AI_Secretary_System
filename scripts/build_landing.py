@@ -46,13 +46,13 @@ LANGS: dict[str, dict] = {
     "ru": {
         "path": "/",
         "locale": "ru_RU",
-        "title": "Секретарь24 — бесплатный локальный ИИ-ассистент для бизнеса",
+        "title": "Локальный ИИ-ассистент для бизнеса на своём сервере — Секретарь24",
         "desc": (
-            "ИИ-ассистент с открытым кодом на вашем сервере: данные не уходят в чужое облако. "
-            "WhatsApp, Telegram, сайт, КП по вашему каталогу. Установка — 5 000 ₽."
+            "Локальная нейросеть для компании: ИИ-ассистент на вашем сервере, работает даже без "
+            "интернета — данные не уходят в облако. WhatsApp, Telegram, сайт, КП. Открытый код."
         ),
-        "og_title": "Секретарь24 — ИИ-секретарь, который не врёт про цены",
-        "og_alt": "Секретарь24: КП из WhatsApp по вашему каталогу, одобрение в Telegram",
+        "og_title": "Секретарь24 — ИИ-секретарь, который не выносит данные из компании",
+        "og_alt": "Секретарь24: локальный ИИ-секретарь, данные остаются на вашем сервере",
         "img": "og-image.png",
         "app_desc": (
             "Бесплатный ИИ-ассистент с открытым кодом (MIT) на сервере компании, с локальной "
@@ -61,19 +61,23 @@ LANGS: dict[str, dict] = {
         ),
         "offers": ["Самостоятельная установка", "Установка под ключ", "Кастомизация"],
         "cases": "Кейсы внедрения Секретарь24",
-        "og_head": "ИИ-секретарь, который <em>не врёт про цены</em> и сам готовит КП",
-        "og_chips": ["Бесплатно · MIT", "WhatsApp · Telegram · сайт", "На вашем сервере"],
+        "og_head": "Локальный ИИ-секретарь: <em>данные остаются у вас</em>",
+        "og_chips": [
+            "Без облака · без интернета",
+            "WhatsApp · Telegram · сайт",
+            "Открытый код · MIT",
+        ],
     },
     "en": {
         "path": "/en/",
         "locale": "en_US",
-        "title": "Sekretar24 — free self-hosted AI assistant for business",
+        "title": "Private self-hosted AI assistant for business | Sekretar24",
         "desc": (
-            "Open-source AI assistant on your own server: your data stays in-house. WhatsApp, "
-            "Telegram, website chat, quotes from your catalog. Turnkey setup — 5,000 ₽."
+            "A private AI assistant for your company: runs on your own server, even offline — "
+            "data never goes to someone else's cloud. WhatsApp, Telegram, web, quotes. Open source."
         ),
-        "og_title": "Sekretar24 — the AI secretary that never lies about prices",
-        "og_alt": "Sekretar24: quotes from WhatsApp by your catalog, approved in Telegram",
+        "og_title": "Sekretar24 — the AI secretary that keeps your data in-house",
+        "og_alt": "Sekretar24: a local AI secretary, your data stays on your server",
         "img": "og-image-en.png",
         "app_desc": (
             "Free open-source (MIT) AI assistant on the company's own server, with a local or "
@@ -82,19 +86,19 @@ LANGS: dict[str, dict] = {
         ),
         "offers": ["Self-install", "Turnkey setup", "Customisation"],
         "cases": "Sekretar24 use cases",
-        "og_head": "The AI secretary that <em>never lies about prices</em> and drafts quotes",
-        "og_chips": ["Free · MIT", "WhatsApp · Telegram · web", "On your server"],
+        "og_head": "A local AI secretary: <em>your data stays with you</em>",
+        "og_chips": ["No cloud · works offline", "WhatsApp · Telegram · web", "Open source · MIT"],
     },
     "kk": {
         "path": "/kk/",
         "locale": "kk_KZ",
-        "title": "Секретарь24 — бизнеске арналған тегін жергілікті ЖИ-ассистент",
+        "title": "Бизнеске арналған жергілікті ЖИ-ассистент өз серверіңізде — Секретарь24",
         "desc": (
-            "Өз серверіңіздегі ашық кодты ЖИ-ассистент: деректер бөтен бұлтқа кетпейді. "
-            "WhatsApp, Telegram, сайт, каталог бойынша КҰ. Орнату — 5 000 ₽."
+            "Компанияға арналған жергілікті нейрожелі: ЖИ-ассистент сіздің серверіңізде, "
+            "интернетсіз де жұмыс істейді — деректер бұлтқа кетпейді. WhatsApp, Telegram, КҰ."
         ),
-        "og_title": "Секретарь24 — баға туралы өтірік айтпайтын ЖИ-хатшы",
-        "og_alt": "Секретарь24: каталог бойынша WhatsApp-тан КҰ, Telegram-да мақұлдау",
+        "og_title": "Секретарь24 — деректерді компаниядан шығармайтын ЖИ-хатшы",
+        "og_alt": "Секретарь24: жергілікті ЖИ-хатшы, деректер сіздің серверіңізде",
         "img": "og-image-kk.png",
         "app_desc": (
             "Компания серверіндегі ашық кодты (MIT) тегін ЖИ-ассистент, жергілікті немесе "
@@ -103,8 +107,8 @@ LANGS: dict[str, dict] = {
         ),
         "offers": ["Өзіңіз орнату", "Кілтпен орнату", "Бейімдеу"],
         "cases": "Секретарь24 енгізу кейстері",
-        "og_head": "<em>Баға туралы өтірік айтпайтын</em> ЖИ-хатшы",
-        "og_chips": ["Тегін · MIT", "WhatsApp · Telegram · сайт", "Өз серверіңізде"],
+        "og_head": "Жергілікті ЖИ-хатшы: <em>деректер сізде қалады</em>",
+        "og_chips": ["Бұлтсыз · интернетсіз", "WhatsApp · Telegram · сайт", "Ашық код · MIT"],
     },
 }
 

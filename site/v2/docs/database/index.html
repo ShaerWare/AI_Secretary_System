@@ -92,7 +92,7 @@
 <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <script>try{var s=localStorage.getItem('admin_theme');if(s==='system'||!s)s=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.skin=s}catch(e){}</script>
-<!-- Analytics: Yandex.Metrika + Google Tag Manager + РСЯ ads, only on the production domain, so local previews don't pollute stats -->
+<!-- Analytics: Yandex.Metrika only (no Google, no ad networks), only on the production domain, so local previews don't pollute stats -->
 <script>
 /* starts only after the visitor accepts cookies (banner at the bottom, choice in localStorage.cookie_ok) */
 window.__ymStart=function(){
@@ -106,26 +106,8 @@ if (!window.ym && /(^|\.)ai-sekretar24\.ru$/.test(location.hostname)) {
 
     ym(115152122, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
 }
-window.__gtmStart();
-/* Yandex Autoplacement (РСЯ) 20705611 — ad slots are placed by Yandex itself */
-if (!window.__rsya && /(^|\.)ai-sekretar24\.ru$/.test(location.hostname)) {
-    window.__rsya=1;
-    var c=document.createElement('script');c.async=1;c.src='https://yandex.ru/ads/system/context.js';document.head.appendChild(c);
-    var l=document.createElement('script');l.async=1;l.src='https://yandex.ru/ads/system/ap-loader.js';l.setAttribute('data-page-id','20705611');document.head.appendChild(l);
-}
 };
-/* Google Tag Manager GTM-M7N7XJ5X (GA4 is configured inside the container) */
-window.__gtmStart=function(){
-if (!window.__gtm && /(^|\.)ai-sekretar24\.ru$/.test(location.hostname)) {
-    window.__gtm=1;
-    window.dataLayer=window.dataLayer||[];
-    window.gtag=function(){dataLayer.push(arguments);};
-    gtag('js', new Date());
-    var g=document.createElement('script');g.async=1;g.src='https://www.googletagmanager.com/gtm.js?id=GTM-M7N7XJ5X';document.head.appendChild(g);
-}};
 try{if(localStorage.getItem('cookie_ok')==='1')window.__ymStart()}catch(e){}
-/* Tag Assistant (GTM preview) opens the page with ?gtm_debug=… and waits for the container: start GTM only */
-if(/[?&]gtm_debug=/.test(location.search))window.__gtmStart();
 </script>
 <!-- /Analytics -->
 <style>
@@ -251,6 +233,7 @@ nav.open .mnav{display:block}
 .ic{width:42px;height:42px;border-radius:10px;background:color-mix(in srgb,var(--pri) 15%,transparent);display:grid;place-items:center;color:var(--pri2);flex:none}
 .ic svg{width:22px;height:22px}
 .f p{color:var(--mut);font-size:15px}
+.who a.f{color:inherit;text-decoration:none;transition:border-color .2s}.who a.f:hover{border-color:var(--pri)}.who .f span{margin-top:auto;color:var(--pri2);font-size:14px;font-weight:600}
 .f.big{grid-column:span 2;background:linear-gradient(135deg,var(--hi),var(--bg2))}
 @media(max-width:620px){.f.big{grid-column:auto}}
 
@@ -1186,7 +1169,7 @@ synchronous = 1
   <div class="cols">
     <div><b>Секретарь24</b><p>ИИ-секретарь для бизнеса с открытым кодом. Звонки, чаты и КП — 24/7.</p></div>
     <div><b>Продукт</b><a href="/#features">Возможности</a><a href="/#assistants">Ассистенты</a><a href="/#price">Цены</a><a href="https://github.com/ShaerWare/AI_Secretary_System/releases/latest">Android APK</a></div>
-    <div><b>Решения</b><a href="/private-ai/">ИИ на своём сервере</a><a href="/local-llm/">Сервер и видеокарта</a><a href="/personal-data/">ИИ и персональные данные</a><a href="/cloud-vs-local/">Облако или своя модель</a><a href="/ai-kp/">КП нейросетью</a><a href="/ai-implementation/">Внедрение под ключ</a></div>
+    <div><b>Решения</b><a href="/private-ai/">ИИ на своём сервере</a><a href="/offline-ai/">ИИ без интернета</a><a href="/ai-lawyers/">Для юристов</a><a href="/ai-accounting/">Для бухгалтерии</a><a href="/ai-medicine/">Для клиник</a><a href="/local-llm/">Сервер и видеокарта</a><a href="/personal-data/">ИИ и персональные данные</a><a href="/cloud-vs-local/">Облако или своя модель</a><a href="/ai-kp/">КП нейросетью</a><a href="/ai-implementation/">Внедрение под ключ</a></div>
     <div><b>Ресурсы</b><a href="https://github.com/ShaerWare/AI_Secretary_System">GitHub</a><a href="/docs/">Документация</a><a href="/admin/#/login">Вход в кабинет</a><a href="https://t.me/shaerware">Telegram @shaerware</a><a href="tel:+79045460346">+7 904 546-03-46</a><a href="https://wa.me/79045460346" target="_blank" rel="noopener">WhatsApp</a><a href="https://shaerware.ru">shaerware.ru</a></div>
     <div><b>Правовое</b><a href="/privacy-policy">Политика конфиденциальности</a><a href="/consent">Согласие на обработку данных</a><a href="/terms">Публичная оферта</a><a href="https://github.com/ShaerWare/AI_Secretary_System/blob/main/LICENSE">Лицензия MIT</a></div>
   </div>
@@ -1194,7 +1177,7 @@ synchronous = 1
 </div></footer>
 
 <div class="cookie" id="cookie" role="dialog" aria-live="polite" aria-label="Cookie">
-  <p><span>Мы используем cookie, Яндекс.Метрику, Google Analytics и рекламу Яндекса, чтобы улучшать сайт.</span> <a href="/privacy-policy">Подробнее</a></p>
+  <p><span>На сайте только Яндекс.Метрика: без Google и без рекламы. Она использует cookie, чтобы мы видели, что улучшать.</span> <a href="/privacy-policy">Подробнее</a></p>
   <button class="btn" type="button" id="ck_no">Отказаться</button>
   <button class="btn p" type="button" id="ck_ok">Принять</button>
 </div>
@@ -1219,7 +1202,7 @@ const nav=document.querySelector('nav'),burger=document.getElementById('burger')
 const closeNav=()=>{nav.classList.remove('open');burger.setAttribute('aria-expanded','false')};
 burger.addEventListener('click',()=>{const o=nav.classList.toggle('open');burger.setAttribute('aria-expanded',o)});
 document.getElementById('mnav').addEventListener('click',e=>{if(e.target.closest('a'))closeNav()});
-/* cookies: Metrika and GTM start only after "Принять" */
+/* cookies: Metrika starts only after "Принять" */
 const ck=document.getElementById('cookie');
 let ckv=null;try{ckv=localStorage.getItem('cookie_ok')}catch(e){}
 if(ckv===null&&location.protocol!=='file:')ck.classList.add('on');
@@ -1231,13 +1214,12 @@ if(location.protocol!=='file:'){
  w.src=/(^|\.)ai-sekretar24\.ru$/.test(location.hostname)?'/local/widget.js?instance=ai-sekretar24':'/widget.js?instance=ai-sekretar24&api=self';
  document.head.append(w);document.documentElement.classList.add('has-w');
 }
-/* Цели Метрики (тип «JavaScript-событие», id — как в коде); те же id уходят в dataLayer
-   как {event:id} — в GTM это триггер «Специальное событие»:
+/* Цели Метрики (тип «JavaScript-событие», id — как в коде):
    demo, signup, login, download (GitHub), apk, telegram, whatsapp, phone, lead,
    chat_open / chat_msg (чат-виджет), contact — любой контакт (lead, telegram, whatsapp, phone, chat_msg):
    на неё удобно оптимизировать Директ. chat_* и contact — не чаще раза за просмотр. */
 const YM=115152122,fired={};
-const goal=(g,once)=>{if(once){if(fired[g])return;fired[g]=1}try{window.ym&&ym(YM,'reachGoal',g)}catch(e){}if(window.__gtm)dataLayer.push({event:g})};
+const goal=(g,once)=>{if(once){if(fired[g])return;fired[g]=1}try{window.ym&&ym(YM,'reachGoal',g)}catch(e){}};
 const contactGoal=g=>{goal(g);goal('contact',true)};
 document.addEventListener('click',e=>{
  const a=e.target.closest('a[href]');if(!a)return;const h=a.getAttribute('href');
