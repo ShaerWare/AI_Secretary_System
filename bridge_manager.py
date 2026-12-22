@@ -39,6 +39,25 @@ BASE_DIR = Path(__file__).parent
 IS_DOCKER = os.environ.get("DOCKER_CONTAINER") == "1"
 
 
+def bridge_proxy_env(proxy_url: str) -> dict[str, str]:
+    """Proxy env for the Claude CLI only (BRIDGE_HTTPS_PROXY).
+
+    Anthropic rejects some regions (e.g. Russian clouds) with 403. The bridge
+    gets the proxy on its own, so the orchestrator's other traffic is not
+    affected; localhost stays direct.
+    """
+    proxy_url = proxy_url.strip()
+    if not proxy_url:
+        return {}
+    no_proxy = "127.0.0.1,localhost"
+    return {
+        "HTTPS_PROXY": proxy_url,
+        "https_proxy": proxy_url,
+        "NO_PROXY": no_proxy,
+        "no_proxy": no_proxy,
+    }
+
+
 class BridgeProcessManager:
     """Manages the CLI-OpenAI Bridge process."""
 
@@ -223,6 +242,7 @@ class BridgeProcessManager:
             # should not inherit VLESS/HTTP proxy from GeminiProvider
             for proxy_key in ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy"):
                 env.pop(proxy_key, None)
+            env.update(bridge_proxy_env(os.environ.get("BRIDGE_HTTPS_PROXY", "")))
 
             self._process = subprocess.Popen(
                 cmd,
