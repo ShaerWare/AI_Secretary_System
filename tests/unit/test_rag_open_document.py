@@ -73,3 +73,44 @@ def test_tool_is_offered_and_routed(tmp_path):
     )
     assert found and "СЛОЙ 1 — СЕМЯ" in text
     assert facade._tool_query("knowledge_open_document", {"title": "X"}) == "X"
+
+
+MONEY = (
+    "# 📋 Итоги занятия: Алгоритм «Фейерверк впечатлений» (курс «Деньги»)\n\n"
+    "## Пошаговый алгоритм\n\n1. Нарисовать круг. 2. Добавить лучи-вспышки. 3. Раскрасить яркими цветами.\n\n"
+    "## Работа с фоном\n\nТёмный фон, контраст с яркими фигурами, эффект сияния."
+)
+SUMMARY = "# Большой конспект\n\n" + "\n\n".join(
+    f"## Раздел {i}\n\nРабота с деньгами и доходом, пример номер {i} для клиентки."
+    for i in range(8)
+)
+
+
+def test_document_title_is_searchable(tmp_path):
+    """Steps that never say «деньги» are found through the document title."""
+    rag = _rag(tmp_path, {"money.md": MONEY, "lotus.md": LOTUS, "talk.md": TALK})
+    hits = rag.retrieve("алгоритм про деньги", top_k=5, max_chars=3000, collection_id=7)
+    assert "Пошаговый алгоритм" in hits
+    assert "документ «📋 Итоги занятия: Алгоритм «Фейерверк впечатлений»" in hits
+
+
+def test_one_document_cannot_crowd_out_the_rest(tmp_path):
+    rag = _rag(tmp_path, {"money.md": MONEY, "summary.md": SUMMARY, "lotus.md": LOTUS})
+    hits = rag.retrieve("деньги доход", top_k=5, max_chars=6000, collection_id=7)
+    assert hits.count("документ «Большой конспект»") <= rag.PER_DOC_HITS
+    assert "Фейерверк впечатлений" in hits.split("[Документы по запросу:]")[0]
+    assert "[Документы по запросу:]" in hits
+
+
+def test_long_section_is_chunked(tmp_path):
+    long_tail = "\n\n".join(f"Абзац {i}: " + "слово " * 60 for i in range(20))
+    doc = (
+        "# Конспект семинара\n\n## Принципы\n\nКоротко.\n\n"
+        + long_tail
+        + ("\n\nОригинальный текст: «Тырялки» нужны для проживания эмоциональных состояний.")
+    )
+    rag = _rag(tmp_path, {"talpis.md": doc})
+    idx = rag._collection_indexes[7]
+    assert max(len(s.body) for s in idx.sections) <= 2000
+    hits = rag.retrieve("Тырялки", top_k=3, max_chars=3000, collection_id=7)
+    assert "эмоциональных состояний" in hits

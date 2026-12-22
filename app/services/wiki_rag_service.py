@@ -53,6 +53,10 @@ def _stemmer(lang: str):
 BM25_K1 = 1.5  # term frequency saturation
 BM25_B = 0.75  # document length normalization
 MIN_SCORE = 0.3  # ignore garbage matches (lowered from 0.5 for better recall)
+# Collection sections longer than this are indexed in paragraph chunks: a text
+# pasted under someone else's heading (a 6 000-char original under «Key principles»)
+# otherwise only ever shows its first 3 000 chars, cut by the search's max_chars.
+MAX_SECTION_CHARS = 2000
 
 # Базовые стоп-слова (русские + английские) — фильтруем шум из запросов
 STOP_WORDS = frozenset(
@@ -165,6 +169,43 @@ def _stem(word: str) -> str:
         return word
 
 
+def _chunk_sections(sections: list[tuple[str, str]], limit: int) -> list[tuple[str, str]]:
+    """Split bodies longer than ``limit`` at paragraph (then line) breaks.
+
+    Chunks after the first are titled «<title> (продолжение N)».
+    """
+    out: list[tuple[str, str]] = []
+    for title, body in sections:
+        if len(body) <= limit:
+            out.append((title, body))
+            continue
+        pieces: list[str] = []
+        for para in re.split(r"\n\s*\n", body):
+            if len(para) <= limit:
+                pieces.append(para)
+                continue
+            line_buf = ""
+            for line in para.split("\n"):
+                if line_buf and len(line_buf) + len(line) + 1 > limit:
+                    pieces.append(line_buf)
+                    line_buf = ""
+                line_buf = f"{line_buf}\n{line}" if line_buf else line[:limit]
+            if line_buf:
+                pieces.append(line_buf)
+        chunks: list[str] = []
+        buf = ""
+        for piece in pieces:
+            if buf and len(buf) + len(piece) + 2 > limit:
+                chunks.append(buf)
+                buf = ""
+            buf = f"{buf}\n\n{piece}" if buf else piece
+        if buf:
+            chunks.append(buf)
+        for n, chunk in enumerate(chunks):
+            out.append((title if n == 0 else f"{title} (продолжение {n})", chunk))
+    return out
+
+
 @dataclass
 class WikiSection:
     """One indexed section from a wiki page."""
@@ -173,6 +214,9 @@ class WikiSection:
     body: str
     source_file: str
     tokens: Counter = field(default_factory=Counter)
+    # H1 of the document the section came from (collections only). Indexed with
+    # every section, so the steps of «Фейерверк впечатлений (курс «Деньги»)» match «деньги».
+    doc_title: str = ""
 
 
 @dataclass
@@ -369,14 +413,15 @@ class WikiRAGService:
             raw_sections = self._split_md_by_headers(content)
             files_processed += 1
             h1 = re.search(r"^#\s+(.+)$", content, re.MULTILINE)
-            documents[h1.group(1).strip() if h1 else md_file.stem] = md_file
+            doc_title = h1.group(1).strip() if h1 else md_file.stem
+            documents[doc_title] = md_file
 
-            for title, body in raw_sections:
+            for title, body in _chunk_sections(raw_sections, MAX_SECTION_CHARS):
                 body_stripped = body.strip()
                 if len(body_stripped) < 50:
                     continue
 
-                text = f"{title} {title} {title} {title} {body_stripped}"
+                text = f"{title} {title} {title} {title} {doc_title} {doc_title} {body_stripped}"
                 tokens = Counter(self._tokenize(text))
 
                 section = WikiSection(
@@ -384,6 +429,7 @@ class WikiRAGService:
                     body=body_stripped,
                     source_file=md_file.stem,
                     tokens=tokens,
+                    doc_title=doc_title,
                 )
                 sections.append(section)
 
@@ -725,6 +771,8 @@ class WikiRAGService:
             if not scored:
                 return ""
 
+            if collection_id is not None and collection_id in self._collection_indexes:
+                return self._format_hits(scored, top_k, max_chars)
             scored.sort(key=lambda x: x[0], reverse=True)
             top_sections = scored[:top_k]
 
@@ -787,30 +835,64 @@ class WikiRAGService:
         if not all_scored:
             return ""
 
-        all_scored.sort(key=lambda x: x[0], reverse=True)
-        top_sections = all_scored[:top_k]
+        return self._format_hits(all_scored, top_k, max_chars)
 
-        # Format context (same logic as retrieve)
+    # Sections one search may take from a single document: past that, the next
+    # document gets the slot, so a long summary cannot crowd out the algorithm.
+    PER_DOC_HITS = 2
+    # Best-matching documents listed after the hits, for knowledge_open_document.
+    RELATED_DOCS = 6
+
+    def _format_hits(
+        self, scored: list[tuple[float, WikiSection]], top_k: int, max_chars: int
+    ) -> str:
+        """Format ranked collection sections as the «[Документация по теме:]» block.
+
+        At most PER_DOC_HITS sections per document; each hit names its document; the
+        block ends with the best-matching documents, so a document whose sections
+        did not fit is still visible to the agent.
+        """
+        if not scored:
+            return ""
+        ranked = sorted(scored, key=lambda x: x[0], reverse=True)
+        picked: list[WikiSection] = []
+        taken: Counter = Counter()
+        for _score, section in ranked:
+            if taken[section.source_file] >= self.PER_DOC_HITS:
+                continue
+            picked.append(section)
+            taken[section.source_file] += 1
+            if len(picked) >= top_k:
+                break
+
         parts: list[str] = ["[Документация по теме:]"]
         total_chars = len(parts[0])
-
-        for _score, section in top_sections:
-            header_line = f"\n\n## {section.title} ({section.source_file})"
+        for section in picked:
+            where = f"документ «{section.doc_title}»" if section.doc_title else section.source_file
+            header_line = f"\n\n## {section.title} ({where})"
             body = section.body
             available = max_chars - total_chars - len(header_line) - 4
             if available <= 0:
                 break
             if len(body) > available:
                 body = body[:available] + "..."
-
             part = f"{header_line}\n{body}"
             parts.append(part)
             total_chars += len(part)
-
             if total_chars >= max_chars:
                 break
+        if len(parts) == 1:
+            return ""
 
-        return "".join(parts) if len(parts) > 1 else ""
+        docs: list[str] = []
+        for _score, section in ranked:
+            if section.doc_title and section.doc_title not in docs:
+                docs.append(section.doc_title)
+                if len(docs) >= self.RELATED_DOCS:
+                    break
+        if docs:
+            parts.append("\n\n[Документы по запросу:]\n" + "\n".join(f"- {t}" for t in docs))
+        return "".join(parts)
 
     def reload(self, wiki_dir: Path) -> dict:
         """Re-index wiki from disk. Also rebuilds embeddings if provider is set."""
