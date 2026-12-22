@@ -92,7 +92,10 @@ const title = computed(() =>
       <span :class="['absolute left-0 tabular-nums', usedClass]">
         {{ t("chatView.contextUsed", { n: fmt(used) }) }} ·
         {{ percent.toFixed(percent < 10 ? 1 : 0) }}%
-        <span v-if="usage.trimmed" class="text-orange-400"
+        <span v-if="usage.files_cut" class="text-orange-400"
+          >· {{ t("chatView.contextFilesCut") }}</span
+        >
+        <span v-else-if="usage.trimmed" class="text-orange-400"
           >· {{ t("chatView.contextTrimmed") }}</span
         >
         <span v-else-if="level === 'danger'">· {{ t("chatView.tokenWarning") }}</span>

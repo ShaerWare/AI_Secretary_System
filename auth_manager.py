@@ -392,6 +392,10 @@ async def _validate_session(token_payload: TokenPayload) -> Optional[User]:
 
     db_session = await async_session_manager.get_by_jti(jti)
     if db_session is None:
+        # A signed, unexpired token whose session row is gone: the login's write
+        # was lost (2026-12-22 a member's login at 14:40 left no user_sessions or
+        # audit_log row, lived only in this cache and died with the restart).
+        logger.warning("Session row missing for a valid token: user_id=%s jti=%s", user_id, jti[:8])
         return None
     if db_session.revoked_at is not None:
         return None

@@ -63,6 +63,22 @@ export function getAuthHeaders(): Record<string, string> {
   return {};
 }
 
+/**
+ * A request with a token came back 401: the session expired, was revoked or was
+ * lost on the server. Without this the page kept the dead token and every action
+ * failed silently («he started thinking, then silence»). main.ts listens for the
+ * event, logs out and opens the login page. Fires once per token.
+ */
+export const AUTH_EXPIRED_EVENT = "auth:expired";
+let expiredToken: string | null = null;
+
+export function notifyUnauthorized(): void {
+  const token = localStorage.getItem("admin_token");
+  if (!token || token === expiredToken || demoActive) return;
+  expiredToken = token;
+  window.dispatchEvent(new Event(AUTH_EXPIRED_EVENT));
+}
+
 async function request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   if (demoReady) await demoReady;
   const url = `${BASE_URL}${endpoint}`;
@@ -77,6 +93,9 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
   });
 
   if (!response.ok) {
+    if (response.status === 401 && !endpoint.startsWith("/admin/auth/login")) {
+      notifyUnauthorized();
+    }
     const error = await response.json().catch(() => ({ detail: "Request failed" }));
     // `status` lets vue-query skip retrying 4xx (see main.ts)
     throw Object.assign(new Error(error.detail || `HTTP error ${response.status}`), {

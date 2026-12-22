@@ -5,6 +5,9 @@ import { VueQueryPlugin } from '@tanstack/vue-query'
 import App from './App.vue'
 import router from './router'
 import { i18n } from './plugins/i18n'
+import { AUTH_EXPIRED_EVENT } from './api/client'
+import { useAuthStore } from './stores/auth'
+import { useToastStore } from './stores/toast'
 import './assets/main.css'
 
 const app = createApp(App)
@@ -32,5 +35,20 @@ app.use(VueQueryPlugin, {
 })
 app.use(router)
 app.use(i18n)
+
+// A 401 on any request: the session is gone (expired, revoked, lost on a server
+// restart). Log out and open the login page instead of failing silently; after
+// signing in the user returns to the same page.
+window.addEventListener(AUTH_EXPIRED_EVENT, () => {
+  const auth = useAuthStore(pinia)
+  if (!auth.token) return
+  auth.logout()
+  const t = i18n.global.t
+  useToastStore(pinia).warning(t('auth.sessionExpired'), t('auth.sessionExpiredHint'))
+  const current = router.currentRoute.value
+  if (current.name !== 'login') {
+    router.push({ name: 'login', query: { redirect: current.fullPath } })
+  }
+})
 
 app.mount('#app')

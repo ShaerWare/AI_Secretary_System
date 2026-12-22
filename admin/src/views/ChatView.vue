@@ -175,6 +175,9 @@ function toggleThinkingBlock(idx: number) {
 // State
 const currentSessionId = ref<string | null>(null)
 const inputMessage = ref('')
+// The last answer is still cut off by the output limit (after the server's own
+// continuations) — offer a «Continue» button under the input.
+const answerTruncated = ref(false)
 const isStreaming = ref(false)
 const streamingContent = ref('')
 // Abort handle for the active sendMessage stream — set when streaming starts,
@@ -1832,6 +1835,7 @@ function sendMessage() {
 
   // Show user message immediately (optimistic)
   pendingUserContent.value = content
+  answerTruncated.value = false
   isStreaming.value = true
   streamingContent.value = ''
   scrollToBottom()
@@ -1863,6 +1867,10 @@ function sendMessage() {
       const responseText = fullContent || streamingContent.value
       streamingContent.value = ''
 
+      if (data.type === 'assistant_message') {
+        answerTruncated.value = !!data.token_usage?.truncated
+      }
+
       // Update token_usage from stream event
       if (data.token_usage && currentSessionId.value) {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -1893,6 +1901,11 @@ function sendMessage() {
       searchingQuery.value = null
       streamingContent.value = ''
       console.error('Stream error:', data.content)
+      // A 401 is handled globally (logout + login page); anything else used to
+      // end in silence — say that no answer came.
+      if (data.status !== 401) {
+        toastStore.error(t('chatView.streamFailed'), t('chatView.streamFailedHint'))
+      }
       // Refetch to show user message that was already saved to DB
       refetchSession()
       refetchSessions()
@@ -1901,6 +1914,17 @@ function sendMessage() {
   }, llmOverride, undefined, imageIds.length ? imageIds : undefined)
   streamAbort.value = stream.abort
 }
+
+function continueAnswer() {
+  if (isStreaming.value) return
+  answerTruncated.value = false
+  inputMessage.value = t('chatView.continuePrompt')
+  sendMessage()
+}
+
+watch(currentSessionId, () => {
+  answerTruncated.value = false
+})
 
 function stopStreaming() {
   // Abort the active fetch — the chat router persists the partial response
@@ -4354,6 +4378,20 @@ class="w-4 h-4 rounded border flex items-center justify-center shrink-0"
         <div v-if="isRecording" class="mt-2 flex items-center gap-2 text-sm text-red-500">
           <span class="w-2 h-2 bg-red-500 rounded-full animate-pulse"></span>
           {{ t('chatView.recording') }}
+        </div>
+        <!-- The last answer hit the output limit even after automatic continuations -->
+        <div
+          v-if="answerTruncated && !isStreaming"
+          class="max-w-3xl mx-auto mt-2 flex items-center gap-3 text-xs text-orange-400"
+        >
+          <span>{{ t('chatView.answerTruncated') }}</span>
+          <button
+            type="button"
+            class="px-2 py-0.5 rounded border border-orange-400/50 hover:bg-orange-400/10"
+            @click="continueAnswer"
+          >
+            {{ t('chatView.continueAnswer') }}
+          </button>
         </div>
         <!-- Context window fill (all users, zen mode included) -->
         <ContextMeter v-if="tokenUsage" :usage="tokenUsage" />

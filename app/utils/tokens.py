@@ -246,24 +246,113 @@ def get_context_window(model: str) -> int:
     return DEFAULT_CONTEXT_WINDOW
 
 
+# Attached session files are injected into the system prompt between these markers
+# (modules/chat/facade.py::_inject_context_files) so trimming can shrink them.
+FILES_START = "--- Прикреплённые файлы ---"
+FILES_END = "--- Конец прикреплённых файлов ---"
+FILES_CUT_NOTE = "\n[…остальная часть прикреплённых файлов не поместилась в контекст модели]\n"
+
+# A user message at least this long is treated as a document (a pasted
+# transcript, an article) that the next questions are about.
+DOC_MIN_TOKENS = 1500
+
+
+def input_budget(context_window: int, reserve_output: int = 4096) -> int:
+    """Tokens left for the prompt once room for the answer is reserved."""
+    # Для коротких окон (локальный vLLM с max-model-len 4096) фиксированный
+    # резерв в 4096 съел бы весь бюджет — ограничиваем его четвертью окна.
+    return context_window - min(reserve_output, context_window // 4)
+
+
+def _msg_tokens(msg: dict) -> int:
+    return count_message_tokens([msg])
+
+
+def _split_turns(conversation: list[dict]) -> list[list[dict]]:
+    """Group messages into turns: a user message and the replies that follow it."""
+    turns: list[list[dict]] = []
+    for msg in conversation:
+        if msg.get("role") == "user" or not turns:
+            turns.append([msg])
+        else:
+            turns[-1].append(msg)
+    return turns
+
+
+def _shrink_attached_files(system: dict, excess: int) -> dict | None:
+    """Cut ``excess`` tokens off the tail of the attached-files block.
+
+    Returns the new system message, or None when there is no block to cut.
+    """
+    content = system.get("content")
+    if not isinstance(content, str) or FILES_START not in content:
+        return None
+    head, rest = content.split(FILES_START, 1)
+    files, sep, tail = rest.partition(FILES_END)
+    files_tokens = count_tokens(files)
+    if files_tokens <= 0:
+        return None
+    # Keep the same chars-per-token ratio the counter sees, plus a margin.
+    keep_tokens = max(files_tokens - int(excess * 1.05) - 64, 0)
+    keep_chars = int(len(files) * keep_tokens / files_tokens)
+    cut = files[:keep_chars].rstrip() + FILES_CUT_NOTE if keep_chars else FILES_CUT_NOTE
+    return {**system, "content": head + FILES_START + cut + sep + tail}
+
+
 def trim_messages(
     messages: list[dict], context_window: int, reserve_output: int = 4096
 ) -> tuple[list[dict], bool]:
-    """Trim oldest message pairs to fit context window.
+    """Fit messages into the context window.
+
+    Order of sacrifice, cheapest first:
+
+    1. the oldest turns — except the latest long user message (a document the
+       conversation is about) and the current request;
+    2. the tail of the attached session files in the system prompt;
+    3. the protected document itself, as a last resort.
+
+    Dropping the document first made the model answer the follow-up «I asked for
+    a DETAILED one!» with «I don't have the source text» while 250K characters of
+    attached files stayed in the prompt.
 
     Returns (trimmed_messages, was_trimmed).
     """
-    # Для коротких окон (локальный vLLM с max-model-len 4096) фиксированный
-    # резерв в 4096 съел бы весь бюджет — ограничиваем его четвертью окна.
-    reserve_output = min(reserve_output, context_window // 4)
-    max_input = context_window - reserve_output
+    max_input = input_budget(context_window, reserve_output)
     if count_message_tokens(messages) <= max_input:
         return messages, False
 
     system = [messages[0]] if messages and messages[0]["role"] == "system" else []
-    conversation = messages[len(system) :]
+    turns = _split_turns(messages[len(system) :])
+    if not turns:
+        return messages, False
 
-    while count_message_tokens(system + conversation) > max_input and len(conversation) > 2:
-        conversation = conversation[2:]  # drop oldest user+assistant pair
+    def total() -> int:
+        return count_message_tokens(system + [m for t in turns for m in t])
 
-    return system + conversation, True
+    # The latest long user message before the current request.
+    protected = None
+    for turn in reversed(turns[:-1]):
+        if turn[0].get("role") == "user" and _msg_tokens(turn[0]) >= DOC_MIN_TOKENS:
+            protected = turn
+            break
+
+    # 1. Oldest unprotected turns, never the current request.
+    i = 0
+    while total() > max_input and i < len(turns) - 1:
+        if turns[i] is protected:
+            i += 1
+            continue
+        del turns[i]
+
+    # 2. The attached files block in the system prompt.
+    excess = total() - max_input
+    if excess > 0 and system:
+        shrunk = _shrink_attached_files(system[0], excess)
+        if shrunk is not None:
+            system = [shrunk]
+
+    # 3. The protected document, if it still does not fit.
+    while total() > max_input and len(turns) > 1:
+        del turns[0]
+
+    return system + [m for t in turns for m in t], True
