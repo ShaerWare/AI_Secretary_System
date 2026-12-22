@@ -188,6 +188,9 @@ class CollectionIndex:
     # Collection slug as stored in Vector Search `group`. When set, the
     # retrieve_multi_async path queries VS under this slug (not str(cid)).
     slug: str = ""
+    # Whole documents of the collection: title (first H1, else file stem) → file.
+    # Lets the agent open a full algorithm instead of reading it in search snippets.
+    documents: dict[str, Path] = field(default_factory=dict)
 
 
 class WikiRAGService:
@@ -350,6 +353,7 @@ class WikiRAGService:
         doc_freqs: Counter = Counter()
         total_tokens = 0
         files_processed = 0
+        documents: dict[str, Path] = {}
 
         for fname in filenames:
             md_file = wiki_dir / fname
@@ -364,6 +368,8 @@ class WikiRAGService:
 
             raw_sections = self._split_md_by_headers(content)
             files_processed += 1
+            h1 = re.search(r"^#\s+(.+)$", content, re.MULTILINE)
+            documents[h1.group(1).strip() if h1 else md_file.stem] = md_file
 
             for title, body in raw_sections:
                 body_stripped = body.strip()
@@ -396,6 +402,7 @@ class WikiRAGService:
             total_docs=total_docs,
             files_indexed=files_processed,
             slug=slug or "",
+            documents=documents,
         )
         self._collection_indexes[collection_id] = idx
 
@@ -606,6 +613,63 @@ class WikiRAGService:
     def embeddings_available(self) -> bool:
         """True if we have both a provider and cached embeddings."""
         return bool(self._embedding_provider and self._embeddings)
+
+    @staticmethod
+    def _title_words(text: str) -> set[str]:
+        """Comparable words of a title: lower case, ё→е, no emoji or punctuation."""
+        text = text.lower().replace("ё", "е")
+        return {w for w in re.findall(r"[a-zа-я0-9]+", text) if len(w) > 1}
+
+    def open_document(
+        self, title: str, collection_ids: list[int], max_chars: int = 24000
+    ) -> tuple[str, bool]:
+        """Whole document whose title best matches ``title``, from the given collections.
+
+        Returns (text, found). Without a convincing match, lists the closest titles so
+        the model can retry with an exact one. Longer documents are cut at ``max_chars``.
+        """
+        want = self._title_words(title)
+        if not want:
+            return "Не указано название документа.", False
+        candidates: list[tuple[float, int, str, Path]] = []
+        for cid in collection_ids:
+            idx = self._collection_indexes.get(cid)
+            if not idx:
+                continue
+            for doc_title, path in idx.documents.items():
+                have = self._title_words(doc_title) | self._title_words(path.stem)
+                if not have:
+                    continue
+                score = len(want & have) / len(want)  # how much of the request is in the title
+                if title.strip().lower() == doc_title.strip().lower():
+                    score += 1.0
+                candidates.append((score, len(have - want), doc_title, path))
+        if not candidates:
+            return "В подключённых базах знаний нет документов.", False
+        candidates.sort(key=lambda c: (-c[0], c[1]))
+        best_score, _extra, best_title, best_path = candidates[0]
+        if best_score < 0.6:
+            names = "\n".join(f"- {c[2]}" for c in candidates[:8])
+            return (
+                f"Документ «{title}» не найден. Похожие названия:\n{names}\n"
+                "Вызови снова с точным названием из списка или воспользуйся поиском."
+            ), False
+        try:
+            text = best_path.read_text(encoding="utf-8")
+        except Exception as e:
+            logger.warning("open_document: can't read %s: %s", best_path, e)
+            return f"Не удалось открыть документ «{best_title}».", False
+        if len(text) > max_chars:
+            text = (
+                text[:max_chars]
+                + f"\n\n[…документ обрезан: показаны первые {max_chars} символов из {len(text)}. "
+                "Остальное найди поиском по нужному разделу.]"
+            )
+        others = [c[2] for c in candidates[1:6] if c[0] >= 0.6]
+        if others:
+            text += "\n\n---\nДругие документы с похожим названием (могут быть другие редакции):\n"
+            text += "\n".join(f"- {t}" for t in others)
+        return text, True
 
     def retrieve(
         self,

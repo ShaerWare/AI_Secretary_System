@@ -71,6 +71,9 @@ _AGENTIC_RAG_SUFFIX = (
     "\n\nУ тебя есть инструмент knowledge_search для поиска по базе знаний. "
     "Используй его когда вопрос связан с документацией или требует фактических данных. "
     "Можешь вызвать несколько раз с разными запросами. "
+    "Поиск возвращает фрагменты; когда нужен документ целиком (например, все шаги "
+    "алгоритма или все пункты списка), открой его инструментом knowledge_open_document "
+    "по названию из результатов поиска или из каталога в инструкции. "
     "Не выдумывай — если не нашёл информацию, честно скажи."
 )
 
@@ -264,6 +267,25 @@ KNOWLEDGE_SEARCH_TOOL = {
     },
 }
 
+KNOWLEDGE_OPEN_TOOL = {
+    "type": "function",
+    "function": {
+        "name": "knowledge_open_document",
+        "description": (
+            "Open a whole document from the knowledge base by its title: a full "
+            "algorithm with all steps, a complete summary or list. Use when search "
+            "snippets are not enough. Take the title from search results or the catalog."
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "title": {"type": "string", "description": "Document title (exact or close)."}
+            },
+            "required": ["title"],
+        },
+    },
+}
+
 WEB_SEARCH_TOOL = {
     "type": "function",
     "function": {
@@ -348,6 +370,7 @@ def _build_tools(use_agentic: bool, use_web_search: bool) -> list[dict]:
     tools: list[dict] = []
     if use_agentic:
         tools.append(KNOWLEDGE_SEARCH_TOOL)
+        tools.append(KNOWLEDGE_OPEN_TOOL)
     if use_web_search:
         tools.append(WEB_SEARCH_TOOL)
         tools.append(FETCH_URL_TOOL)
@@ -375,7 +398,11 @@ def _finalize_prompt(
 
 def _tool_query(fn_name: str, args: dict) -> str:
     """What the UI shows while a tool runs."""
-    return args.get("url", "") if fn_name == "fetch_url" else args.get("query", "")
+    if fn_name == "fetch_url":
+        return args.get("url", "")
+    if fn_name == "knowledge_open_document":
+        return args.get("title", "")
+    return args.get("query", "")
 
 
 def _prefetch_web_context(content: str, use_tools: bool) -> tuple[str, list[str]]:
@@ -474,6 +501,12 @@ def _execute_tool_call(
         result = _execute_knowledge_search(wiki_rag, query, collection_ids)
         found = bool(result and result.strip())
         return result or "Ничего не найдено в базе знаний.", found
+    elif fn_name == "knowledge_open_document":
+        title = (args.get("title") or "").strip()
+        if not title:
+            return "Не указано название документа.", False
+        logger.info("tool knowledge_open_document: %r", title)
+        return wiki_rag.open_document(title, collection_ids)
     elif fn_name == "web_search":
         query = args.get("query", "")
         if not query:
