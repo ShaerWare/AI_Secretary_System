@@ -17,6 +17,8 @@ import logging
 import os
 from abc import ABC, abstractmethod
 from datetime import datetime
+from functools import lru_cache
+from pathlib import Path
 from typing import TYPE_CHECKING, Dict, Generator, List, Optional, Union
 
 
@@ -131,6 +133,42 @@ PROVIDER_TYPES = {
 # Provider types that run without an API key (mirror of modules/llm/models.py;
 # this module stays free of DB-model imports).
 KEYLESS_PROVIDER_TYPES = frozenset({"claude_bridge", "llamacpp", "strata"})
+
+# Token bans for local models, by model family (a substring of the model name).
+# Qwen answering in Russian now and then drops a Chinese word mid-sentence
+# («если хочется关系 разорвать» — 6 of 45 answers in a quality run); its CJK
+# tokens are banned via logit_bias. The ids belong to one tokenizer: a model of
+# another family must never get this list. Rebuild: scripts/build_cjk_logit_ban.py.
+_TOKEN_BAN_DIR = Path(__file__).resolve().parent / "modules" / "llm" / "token_bans"
+LOCAL_TOKEN_BANS = {"qwen4": "qwen4_cjk.txt"}
+
+
+@lru_cache(maxsize=4)
+def _load_token_ban(filename: str) -> list:
+    """``[[token_id, False], ...]`` — the pair-list ban form llama.cpp and Strata take."""
+    ids: list = []
+    for line in (_TOKEN_BAN_DIR / filename).read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        start, _, end = line.partition("-")
+        ids.extend(range(int(start), int(end or start) + 1))
+    return [[i, False] for i in ids]
+
+
+def local_token_ban(provider_type: str, model: str) -> Optional[list]:
+    """The ban list for a local llama.cpp/Strata model, or None."""
+    if provider_type not in ("llamacpp", "strata"):
+        return None
+    name = (model or "").lower()
+    for family, filename in LOCAL_TOKEN_BANS.items():
+        if family in name:
+            try:
+                return _load_token_ban(filename)
+            except OSError as e:
+                logger.warning("token ban %s unavailable: %s", filename, e)
+                return None
+    return None
 
 
 def _safe_resp_text(response) -> str:
@@ -658,6 +696,10 @@ class OpenAICompatibleProvider(BaseLLMProvider):
         if tools:
             payload["tools"] = tools
             payload["tool_choice"] = "auto"
+        if not effective.get("allow_cjk"):
+            ban = local_token_ban(self.provider_type, model)
+            if ban:
+                payload["logit_bias"] = ban
         return payload
 
     def _generate_non_stream(
