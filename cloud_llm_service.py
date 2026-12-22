@@ -150,6 +150,29 @@ def _safe_resp_text(response) -> str:
             return ""
 
 
+class ReportingStream:
+    """A provider stream that also tells why generation stopped.
+
+    Iterates exactly like the generator it wraps; once it is exhausted,
+    ``finish_reason`` holds the model's reason (``"length"`` means the answer
+    hit ``max_tokens`` and was cut off). Kept per stream, not on the provider,
+    so parallel chats on one provider never read each other's reason.
+    """
+
+    def __init__(self, gen_factory):
+        self.finish_reason: Optional[str] = None
+        self._gen = gen_factory(self)
+
+    def __iter__(self):
+        return self
+
+    def __next__(self):
+        return next(self._gen)
+
+    def close(self) -> None:
+        self._gen.close()
+
+
 class BaseLLMProvider(ABC):
     """Abstract base class for LLM providers."""
 
@@ -280,8 +303,10 @@ class OpenAICompatibleProvider(BaseLLMProvider):
                 trust_env=False,
                 timeout=httpx.Timeout(connect=10.0, read=600.0, write=30.0, pool=10.0),
             )
-            # Reasoning models spend part of the budget on thinking.
-            self.runtime_params.setdefault("max_tokens", 4096)
+            # Reasoning models spend part of the budget on thinking: with 4096 a
+            # «detailed summary by month» of a long transcript stopped after two
+            # months (finish_reason=length). The 128K window has room for more.
+            self.runtime_params.setdefault("max_tokens", 16384)
         else:
             self.client = httpx.Client(timeout=60.0)
 
@@ -409,9 +434,11 @@ class OpenAICompatibleProvider(BaseLLMProvider):
 
     def generate_response_from_messages(
         self, messages: List[Dict[str, str]], stream: bool = False, params: Optional[Dict] = None
-    ) -> Union[str, Generator[str, None, None]]:
+    ) -> Union[str, Generator[str, None, None], ReportingStream]:
         if stream:
-            return self._generate_stream(messages, params=params)
+            return ReportingStream(
+                lambda report: self._generate_stream(messages, params=params, report=report)
+            )
         return self._generate_non_stream(messages, params=params)
 
     def generate_with_tools(
@@ -420,7 +447,7 @@ class OpenAICompatibleProvider(BaseLLMProvider):
         tools: List[Dict],
         stream: bool = False,
         params: Optional[Dict] = None,
-    ) -> Union[dict, str, Generator]:
+    ) -> Union[dict, str, Generator, ReportingStream]:
         """Generate response with tool-calling support.
 
         Non-stream: returns str (text) or dict with tool_calls.
@@ -428,7 +455,11 @@ class OpenAICompatibleProvider(BaseLLMProvider):
                 {"type": "tool_calls", "tool_calls": [...]}.
         """
         if stream:
-            return self._generate_stream_with_tools(messages, tools, params=params)
+            return ReportingStream(
+                lambda report: self._generate_stream_with_tools(
+                    messages, tools, params=params, report=report
+                )
+            )
         return self._generate_non_stream_with_tools(messages, tools, params=params)
 
     def _generate_non_stream_with_tools(
@@ -482,7 +513,11 @@ class OpenAICompatibleProvider(BaseLLMProvider):
         return last_error_msg
 
     def _generate_stream_with_tools(
-        self, messages: List[Dict], tools: List[Dict], params: Optional[Dict] = None
+        self,
+        messages: List[Dict],
+        tools: List[Dict],
+        params: Optional[Dict] = None,
+        report: Optional[ReportingStream] = None,
     ) -> Generator:
         """Stream generation with tools. Yields typed dicts."""
         for model in self._model_chain:
@@ -546,6 +581,8 @@ class OpenAICompatibleProvider(BaseLLMProvider):
                                 continue
 
                     # Detect truncated response (max_tokens hit)
+                    if report is not None:
+                        report.finish_reason = finish_reason
                     if finish_reason == "length":
                         logger.warning(
                             f"[{self.provider_id}] Response truncated (finish_reason=length) "
@@ -674,7 +711,10 @@ class OpenAICompatibleProvider(BaseLLMProvider):
         return last_error_msg
 
     def _generate_stream(
-        self, messages: List[Dict[str, str]], params: Optional[Dict] = None
+        self,
+        messages: List[Dict[str, str]],
+        params: Optional[Dict] = None,
+        report: Optional[ReportingStream] = None,
     ) -> Generator[str, None, None]:
         for model in self._model_chain:
             try:
@@ -691,6 +731,7 @@ class OpenAICompatibleProvider(BaseLLMProvider):
                         )
                     accumulated: list[str] = []
                     final_usage: Optional[dict] = None
+                    finish_reason: Optional[str] = None
                     for line in response.iter_lines():
                         if line.startswith("data: "):
                             data = line[6:]
@@ -703,6 +744,8 @@ class OpenAICompatibleProvider(BaseLLMProvider):
                                     final_usage = chunk["usage"]
                                 choices = chunk.get("choices") or []
                                 if choices:
+                                    if choices[0].get("finish_reason"):
+                                        finish_reason = choices[0]["finish_reason"]
                                     delta = choices[0].get("delta", {})
                                     content = delta.get("content", "")
                                     if content:
@@ -710,6 +753,13 @@ class OpenAICompatibleProvider(BaseLLMProvider):
                                         yield content
                             except json.JSONDecodeError:
                                 continue
+                    if report is not None:
+                        report.finish_reason = finish_reason
+                    if finish_reason == "length":
+                        logger.warning(
+                            f"[{self.provider_id}] Response truncated (finish_reason=length) "
+                            f"with model '{model}'. Consider increasing max_tokens."
+                        )
                     if final_usage:
                         self._capture_usage(final_usage, model, estimated=False)
                     else:

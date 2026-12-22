@@ -6,7 +6,7 @@ messages, and sharing.
 
 from __future__ import annotations
 
-from typing import TypedDict
+from typing import NotRequired, TypedDict
 
 
 # ---------------------------------------------------------------------------
@@ -92,6 +92,8 @@ class TokenUsage(TypedDict):
     context_window: int
     percent: float
     trimmed: bool
+    files_cut: NotRequired[bool]
+    truncated: NotRequired[bool]
 
 
 # ---------------------------------------------------------------------------

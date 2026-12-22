@@ -1,4 +1,4 @@
-import { api, createSSE, getAuthHeaders } from './client'
+import { api, createSSE, getAuthHeaders, notifyUnauthorized } from './client'
 import type { WorkroomSessionInfo } from './workroom'
 
 export interface ChatImage {
@@ -58,6 +58,10 @@ export interface TokenUsage {
   context_window: number
   percent: number
   trimmed?: boolean
+  /** Attached session files did not fit the model's context and were cut. */
+  files_cut?: boolean
+  /** The answer is still cut off by the output limit after automatic continuations. */
+  truncated?: boolean
 }
 
 /** Persona (LLM preset) attachable to a chat: prompt + generation params. */
@@ -298,7 +302,7 @@ export const chatApi = {
   streamMessage: (
     sessionId: string,
     content: string,
-    onChunk: (data: { type: string; content?: string; message?: ChatMessage; token_usage?: TokenUsage; query?: string; name?: string; found?: boolean }) => void,
+    onChunk: (data: { type: string; content?: string; message?: ChatMessage; token_usage?: TokenUsage; query?: string; name?: string; found?: boolean; status?: number }) => void,
     llmOverride?: { llm_backend?: string; system_prompt?: string },
     widgetInstanceId?: string,
     imageIds?: string[]
@@ -325,7 +329,10 @@ export const chatApi = {
       body: JSON.stringify(body),
       signal: controller.signal,
     }).then(async (response) => {
-      if (!response.ok) throw new Error('Stream failed')
+      if (!response.ok) {
+        if (response.status === 401) notifyUnauthorized()
+        throw Object.assign(new Error(`HTTP ${response.status}`), { status: response.status })
+      }
 
       const reader = response.body?.getReader()
       if (!reader) return
@@ -369,7 +376,7 @@ export const chatApi = {
       }
     }).catch((e) => {
       if (e.name !== 'AbortError') {
-        onChunk({ type: 'error', content: e.message })
+        onChunk({ type: 'error', content: e.message, status: e.status })
       }
     })
 

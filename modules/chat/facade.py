@@ -243,6 +243,50 @@ async def _iterate_in_thread(iterable):
         yield item
 
 
+# An answer cut off by max_tokens (finish_reason=length) is continued in the same
+# message, up to this many extra calls. A request like «a detailed summary by month»
+# of a long transcript needs more than one call's budget, and the user wants the
+# whole result in one message, not a «continue» ping-pong.
+MAX_CONTINUATIONS = 3
+CONTINUE_PROMPT = (
+    "Продолжи ровно с того места, где оборвался твой предыдущий ответ. "
+    "Не повторяй уже написанное, без вступлений и пояснений — только продолжение текста."
+)
+
+
+async def _stream_continuations(llm, base_messages, answer, params, state):
+    """Continue a truncated answer, yielding the new text chunks.
+
+    ``base_messages`` is what produced the answer, ``answer`` its chunks so far
+    (extended in place). ``state["finish_reason"]`` is updated after every call,
+    so the caller can tell whether the answer is still cut off. Stops early when
+    the continuation would not fit ``state["max_input"]`` tokens or the model
+    produced no visible text (a reasoning model that spent the budget thinking).
+    """
+    from app.utils.tokens import count_message_tokens
+
+    for _ in range(MAX_CONTINUATIONS):
+        messages = [
+            *base_messages,
+            {"role": "assistant", "content": "".join(answer)},
+            {"role": "user", "content": CONTINUE_PROMPT},
+        ]
+        if count_message_tokens(messages) > state["max_input"]:
+            return
+        gen = await asyncio.to_thread(_generate, llm, messages, stream=True, params=params)
+        produced = False
+        async for chunk in _iterate_in_thread(gen):
+            if isinstance(chunk, dict):
+                chunk = chunk.get("content") or ""
+            if chunk:
+                produced = True
+                answer.append(chunk)
+                yield chunk
+        state["finish_reason"] = getattr(gen, "finish_reason", None)
+        if state["finish_reason"] != "length" or not produced:
+            return
+
+
 def _join_response(llm, messages, params=None) -> str:
     """Non-streaming call that always returns a string (some LLMs return a generator)."""
     response = _generate(llm, messages, stream=False, params=params)
@@ -418,9 +462,12 @@ def _inject_context_files(prompt: str | None, session: dict) -> str | None:
     context_files = session.get("context_files")
     if not context_files:
         return prompt
+    from app.utils.tokens import FILES_END, FILES_START
+
     files_text = "\n\n".join(f"# {f['name']}\n{f['content']}" for f in context_files)
     base = prompt or _DEFAULT_RAG_PROMPT
-    return f"{base}\n\n--- Прикреплённые файлы ---\n{files_text}"
+    # The markers let trim_messages cut this block first when the context overflows.
+    return f"{base}\n\n{FILES_START}\n{files_text}\n{FILES_END}"
 
 
 async def _inject_client_card(prompt: str | None, session: dict) -> str | None:
@@ -1290,13 +1337,29 @@ class ChatServiceImpl:
         )
 
         # Trim context
-        from app.utils.tokens import count_message_tokens, trim_messages
+        from app.utils.tokens import (
+            FILES_CUT_NOTE,
+            count_message_tokens,
+            input_budget,
+            trim_messages,
+        )
 
         model = _get_model_name(llm)
         context_window = _get_context_window(llm)
         messages, was_trimmed = trim_messages(messages, context_window)
+        files_cut = bool(
+            was_trimmed
+            and messages
+            and messages[0].get("role") == "system"
+            and FILES_CUT_NOTE in (messages[0].get("content") or "")
+        )
         if was_trimmed:
-            logger.info(f"Trimmed context for session {session_id}")
+            logger.info(
+                f"Trimmed context for session {session_id}"
+                + (" (attached files cut)" if files_cut else "")
+            )
+        # Why the last call stopped; "length" = cut off by max_tokens.
+        cont_state: dict = {"finish_reason": None, "max_input": input_budget(context_window)}
         # Token accounting below stays on the text-only list.
         text_messages = messages
         messages = await _attach_images(messages, session_id, (user_msg or {}).get("metadata"), llm)
@@ -1329,6 +1392,13 @@ class ChatServiceImpl:
                             yield StreamChunk(type="chunk", content=event)
 
                     if not tool_calls_result:
+                        cont_state["finish_reason"] = getattr(gen, "finish_reason", None)
+                        if cont_state["finish_reason"] == "length" and content_chunks:
+                            async for piece in _stream_continuations(
+                                llm, loop_messages, content_chunks, params, cont_state
+                            ):
+                                full_response.append(piece)
+                                yield StreamChunk(type="chunk", content=piece)
                         break
 
                     # Execute tool calls
@@ -1364,6 +1434,14 @@ class ChatServiceImpl:
                 async for chunk in _iterate_in_thread(gen):
                     full_response.append(chunk)
                     yield StreamChunk(type="chunk", content=chunk)
+                cont_state["finish_reason"] = getattr(gen, "finish_reason", None)
+                if cont_state["finish_reason"] == "length" and full_response:
+                    answer = list(full_response)
+                    async for piece in _stream_continuations(
+                        llm, messages, answer, params, cont_state
+                    ):
+                        full_response.append(piece)
+                        yield StreamChunk(type="chunk", content=piece)
 
             # Save full response
             response_text = "".join(full_response)
@@ -1386,7 +1464,13 @@ class ChatServiceImpl:
                 "context_window": context_window,
                 "percent": percent,
                 "trimmed": was_trimmed,
+                "files_cut": files_cut,
+                # Still cut off after the automatic continuations: the UI offers
+                # a «Continue» button.
+                "truncated": cont_state["finish_reason"] == "length",
             }
+            if token_usage["truncated"]:
+                logger.warning(f"Answer still truncated after continuations: {session_id}")
 
             yield StreamChunk(
                 type="assistant_message", message=assistant_msg, token_usage=token_usage
