@@ -160,7 +160,7 @@ Always run lint locally before pushing. Protected branches require PR workflow �
 | Outbound approval queue, channel monitoring, КП in PIM ar-gs.ru + timers | [docs/arch/outbound-kp.md](docs/arch/outbound-kp.md) | anything sent to a client, КП |
 | Client card: what the assistant remembers about a client between dialogues (WhatsApp), `client-cards` task, CRM tab «Клиенты» | [docs/arch/client-memory.md](docs/arch/client-memory.md) | client memory, anything added to a client channel's prompt |
 | Workroom: internal Telegram bot as the staff's workspace — projects (shared/private), chats, reply-to-branch, files; StalkerElectric | [docs/arch/workroom.md](docs/arch/workroom.md) | the staff bot, `modules/workroom/`, `telegram_bot/handlers/workroom.py` |
-| Cloud LLM providers, `claude_bridge` tools, platform-agent fallback, personas, role prompts, bridge HOME isolation, per-user Claude token tracking | [docs/arch/llm-prompts.md](docs/arch/llm-prompts.md) | prompt precedence, providers, personas, usage |
+| Cloud LLM providers, `claude_bridge` tools, system-prompt precedence (no built-in prompt in own chats), personas, role prompts, bridge HOME isolation, per-user Claude token tracking | [docs/arch/llm-prompts.md](docs/arch/llm-prompts.md) | prompt precedence, providers, personas, usage |
 | Wiki RAG, Vector Search, agentic RAG, Google Drive sources, RSS, site knowledge feeds (Bizzio/StroyTorgi), dev-architecture collection, scraped legal/SEO collections | [docs/arch/knowledge-rag.md](docs/arch/knowledge-rag.md) | knowledge base, collections (shared vs private — who sees what), Drive/RSS sync |
 | Admin panel: stack, routing, stores (toast/confirm API), API layer, demo mode, lite variant, self-registration + onboarding tour | [docs/arch/frontend-admin.md](docs/arch/frontend-admin.md) | any `admin/` change |
 | Mobile app: roles, instances, default-assistant provisioning, private sessions, file upload, session prompts | [docs/arch/mobile.md](docs/arch/mobile.md) | any `mobile/` change, assistants |
@@ -180,7 +180,7 @@ Interactive architecture map: [docs/architecture/architecture-map.html](docs/arc
 - **Domain `__init__.py` files stay empty** — re-exports cause a circular import through `db/models.py`. → [known-issues](docs/arch/known-issues.md) #10
 - **tiktoken never loads on the request path.** → [known-issues](docs/arch/known-issues.md) #9
 - **httpx to local services passes `trust_env=False`** — `GeminiProvider` sets a process-global `HTTP_PROXY`. → [known-issues](docs/arch/known-issues.md) #4
-- **Client channels (widget/telegram/whatsapp) never get `prompts/platform-agent.md`.** → [llm-prompts](docs/arch/llm-prompts.md)
+- **Our own chats (web/mobile) with no prompt get no system message at all** — the bare model; only client channels (widget/telegram/whatsapp) fall back to the service prompt. `prompts/platform-agent.md` is a preset, never a fallback. → [llm-prompts](docs/arch/llm-prompts.md)
 - **Procurement never invents goods, prices or stock** — `OfferService.search()` returns `[]`; «✅ в наличии» only for confirmed stock; supplier names and purchase prices only for managers. Search changes need a service restart. → [procurement](docs/arch/procurement.md)
 - **The assistant only drafts КП; a human approves every send.** → [outbound-kp](docs/arch/outbound-kp.md)
 - **Prices and stock never come from memory** — the client card drops such lines in code (`clean_card`); prices only from the live catalog search. → [client-memory](docs/arch/client-memory.md)
@@ -242,7 +242,6 @@ VECTOR_SEARCH_TOKEN=                # Bearer token for Vector Search API
 GOOGLE_CLIENT_ID=                   # Google OAuth 2.0 (Drive, Docs, Sheets, Gmail)
 GOOGLE_CLIENT_SECRET=               # Google OAuth 2.0 client secret
 GOOGLE_REDIRECT_URI=                # OAuth callback URL (default: {BASE_URL}/admin/oauth/google/callback)
-PLATFORM_AGENT_PROMPT_FILE=         # Override path to platform-agent fallback prompt (default: /opt/ai-secretary/prompts/platform-agent.md)
 BRIDGE_ISOLATE_HOME=                # "1" to spawn Claude CLI with isolated HOME so host's CLAUDE.md/memory files don't leak into user chats
 BRIDGE_ISOLATED_HOME=               # Override isolated HOME path (default: /var/lib/ai-secretary-bridge)
 BRIDGE_HTTPS_PROXY=                 # Egress proxy for the Claude CLI only, where Anthropic is geo-blocked (e.g. http://127.0.0.1:10809)

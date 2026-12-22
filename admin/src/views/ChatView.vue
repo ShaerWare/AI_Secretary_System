@@ -1107,10 +1107,11 @@ const activePromptContent = computed(() => {
 const promptSource = computed<'session' | 'persona' | 'platform' | 'none'>(() => {
   if (activePromptContent.value) return 'session'
   if (attachedPersona.value?.system_prompt) return 'persona'
-  // Same rule as modules/chat/facade.py:_is_blank_assistant — no fallback prompt.
-  const s = currentSession.value as { source?: string; source_id?: string } | undefined
-  if (s?.source === 'assistant' || (s?.source === 'mobile' && s?.source_id === 'my-assistant')) return 'none'
-  return 'platform'
+  // Same rule as modules/chat/facade.py:_build_prompt — only client channels
+  // fall back to the service prompt; our own chats run the bare model.
+  const s = currentSession.value as { source?: string } | undefined
+  if (s?.source && ['widget', 'telegram', 'whatsapp'].includes(s.source)) return 'platform'
+  return 'none'
 })
 
 const personaParamsLabel = computed(() => {
