@@ -584,7 +584,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
   │     ChatService.add_message(session_id, &quot;user&quot;, content)
   │
   ├─ 3. Жүйелік промпт
-  │     Оверрайд &gt; сессия/инстанс промпты &gt; персона &gt; platform-agent.md (клиенттік арналар үшін емес) &gt; llm.get_system_prompt()
+  │     Оверрайд &gt; сессия/инстанс промпты &gt; персона &gt; llm.get_system_prompt() (тек клиенттік арналар; өз чаттары — промптсыз)
   │
   ├─ 4. RAG-инъекция
   │     wiki_rag.retrieve(query, top_k=7, max_chars=4000) → жүйелік промптқа қосып жазылады
@@ -616,9 +616,9 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 │   llm_override.system_prompt / виджет           │
 │   НЕМЕСЕ сессия/инстанс system_prompt           │
 │   НЕМЕСЕ persona prompt (байланған персона)     │
-│   НЕМЕСЕ prompts/platform-agent.md              │
-│       (виджет, Telegram, WhatsApp-тан басқа)    │
 │   НЕМЕСЕ llm.get_system_prompt()                │
+│       (тек виджет, Telegram, WhatsApp)          │
+│   НЕМЕСЕ ештеңе — промптсыз өз чаттары          │
 ├─────────────────────────────────────────────────┤
 │ + RAG-контекст (табылса)                        │
 │   --- КОНТЕКСТ ИЗ БАЗЫ ЗНАНИЙ ... ---           │

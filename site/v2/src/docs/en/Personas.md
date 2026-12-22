@@ -1,5 +1,5 @@
 <!--
-source: c5efa587afc3
+source: 3e4a7776c349
 name: Assistant Personas
 description: A persona is an LLM preset: a system prompt plus generation parameters that you bind to a chat, widget, mobile assistant or Telegram bot.
 -->
@@ -25,10 +25,9 @@ The presets themselves live in the `llm_presets` table; the resolver is `modules
 1. Explicit override from the request (`llm_override.system_prompt`)
 2. The chat's or instance's own prompt
 3. **The persona prompt**
-4. `prompts/platform-agent.md` (path via `PLATFORM_AGENT_PROMPT_FILE`) — except for client channels (widget, Telegram, WhatsApp) and "clean" assistants (the user's own assistants and «My assistant»: without their own prompt they have no system prompt at all)
-5. The LLM service prompt
+4. The LLM service prompt — client channels only (widget, Telegram, WhatsApp); admin-panel and mobile chats without a prompt go to the model with no system prompt at all
 
-The persona sits below the own prompt — local settings always win; and above platform-agent — so binding a persona really changes the answers.
+The persona sits below the own prompt — local settings always win; and above "nothing" — so binding a persona really changes the answers.
 
 ## Generation parameters
 

@@ -478,10 +478,9 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <li>Сұраныстағы айқын оверрайд (<code>llm_override.system_prompt</code>)</li>
 <li>Чаттың немесе инстанстың өз промпты</li>
 <li><strong>Персона промпты</strong></li>
-<li><code>prompts/platform-agent.md</code> (жолы <code>PLATFORM_AGENT_PROMPT_FILE</code> арқылы) — клиенттік арналардан (виджет, Telegram, WhatsApp) және «таза» ассистенттерден басқа (пайдаланушының өз ассистенттері мен «Менің ассистентім»: өз промпты болмаса, оларда жүйелік промпт мүлде жоқ)</li>
-<li>LLM-сервис промпты</li>
+<li>LLM-сервис промпты — тек клиенттік арналар үшін (виджет, Telegram, WhatsApp); веб-панель мен мобильді қосымша чаттары промптсыз болса, модельге жүйелік промптсыз жіберіледі</li>
 </ol>
-<p>Персона өз промптынан төмен тұрады — жергілікті баптау әрқашан басым; ал platform-agent-тен жоғары — сондықтан персонаны байлау жауаптарды шынымен өзгертеді.</p>
+<p>Персона өз промптынан төмен тұрады — жергілікті баптау әрқашан басым; ал «бостықтан» жоғары — сондықтан персонаны байлау жауаптарды шынымен өзгертеді.</p>
 <h2 id="генерация-параметрлері">Генерация параметрлері</h2>
 <p>Персона байланған болса, одан <code>temperature</code>, <code>max_tokens</code>, <code>top_p</code>, <code>repetition_penalty</code> алынады. Инстанстың айқын <code>llm_params</code> мәндері персона мәндерін басып тастайды.</p>
 <p>Параметрлер сервиске жазылмайды, <strong>әр шақыруға</strong> беріледі (<code>generate_response_from_messages(..., params=...)</code>): LLM-сервис — барлық параллель чаттарға ортақ синглтон, оған бір чаттың параметрлерін жазу қалғандарын бұзар еді. <code>VLLMLLMService</code>, <code>CloudLLMService</code>, <code>OpenAICompatibleProvider</code> және <code>GeminiProvider</code> ішінде қолдау бар (Gemini-де параметрлер <code>generation_config</code>-ке кетеді; <code>repetition_penalty</code> алынып тасталады — API-да баламасы жоқ).</p>

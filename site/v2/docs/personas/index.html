@@ -478,10 +478,9 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <li>Явный оверрайд из запроса (<code>llm_override.system_prompt</code>)</li>
 <li>Собственный промпт чата или инстанса</li>
 <li><strong>Промпт персоны</strong></li>
-<li><code>prompts/platform-agent.md</code> (путь через <code>PLATFORM_AGENT_PROMPT_FILE</code>) — кроме клиентских каналов (виджет, Telegram, WhatsApp) и «чистых» ассистентов (свои ассистенты пользователя и «Мой ассистент»: у них без собственного промпта системного промпта нет вовсе)</li>
-<li>Промпт LLM-сервиса</li>
+<li>Промпт LLM-сервиса — только для клиентских каналов (виджет, Telegram, WhatsApp); чаты веб-панели и мобильного приложения без промпта идут в модель без системного промпта вовсе</li>
 </ol>
-<p>Персона стоит ниже собственного промпта — локальная настройка всегда побеждает; и выше platform-agent — поэтому привязка персоны реально меняет ответы.</p>
+<p>Персона стоит ниже собственного промпта — локальная настройка всегда побеждает; и выше «пустоты» — поэтому привязка персоны реально меняет ответы.</p>
 <h2 id="параметры-генерации">Параметры генерации</h2>
 <p>Если персона привязана, из неё берутся <code>temperature</code>, <code>max_tokens</code>, <code>top_p</code>, <code>repetition_penalty</code>. Явные <code>llm_params</code> инстанса перекрывают значения персоны.</p>
 <p>Параметры передаются <strong>на каждый вызов</strong> (<code>generate_response_from_messages(..., params=...)</code>), а не пишутся в сервис: LLM-сервис — синглтон, общий для всех параллельных чатов, и запись в него параметров одного чата испортила бы остальные. Поддержано в <code>VLLMLLMService</code>, <code>CloudLLMService</code>, <code>OpenAICompatibleProvider</code> и <code>GeminiProvider</code> (у Gemini параметры уезжают в <code>generation_config</code>; <code>repetition_penalty</code> отбрасывается — эквивалента в API нет).</p>

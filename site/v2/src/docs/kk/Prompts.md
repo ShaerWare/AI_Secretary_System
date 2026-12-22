@@ -1,5 +1,5 @@
 <!--
-source: 329ba3cb1f3b
+source: 47cb524853cf
 name: Жүйелік промпттар
 description: Жүйелік промпттардың толық картасы: олар қайда сақталады, басымдығы қалай анықталады және әкімші панелінде қайда өңделеді.
 -->
@@ -16,12 +16,10 @@ LLM-ге әр сұрау кезінде түпкілікті system prompt бі�
         ↓ (бос болса)
 2. Байланыстырылған персона промпты            ← ДҚ-дан (llm_presets кестесі), [[Personas]] қараңыз
         ↓ (бос болса)
-3. prompts/platform-agent.md                   ← клиенттік арналар (виджет/Telegram/WhatsApp) үшін емес
-                                                 және пайдаланушының «таза» ассистенттері үшін емес
+3. LLM-сервис промпты                          ← тек клиенттік арналар (виджет/Telegram/WhatsApp):
+                                                 сервистің белсенді персонасы (SECRETARY_PERSONAS)
         ↓ (бос болса)
-4. LLM-сервис промпты                          ← сервистің белсенді персонасы (SECRETARY_PERSONAS)
-        ↓ (бос болса)
-5. _DEFAULT_RAG_PROMPT                         ← кодтағы fallback
+4. Жүйелік промптсыз                           ← веб-панель мен мобильді чаттар: таза модель
         ↓
 6. + Wiki RAG контексті                        ← one-shot; агенттік режимде — knowledge_search құралы арқылы
         ↓
@@ -146,13 +144,12 @@ POST /admin/llm/prompt/{persona}/reset  # Әдепкіге қалпына кел
 prompt = explicit or session.get("system_prompt")   # ← виджет/бот/сессия промпты
 if not prompt and persona:
     prompt = persona.system_prompt                  # ← әйтпесе персона промпты
-if not prompt and _is_blank_assistant(session):
-    return None                                     # ← «таза» ассистент: промптсыз
-if not prompt and session.get("source") not in _CLIENT_CHANNELS:
-    prompt = _load_platform_agent_prompt()          # ← platform-agent.md
-if not prompt and hasattr(llm, "get_system_prompt"):
-    prompt = llm.get_system_prompt()                # ← LLM-сервис промпты
+if not prompt and session.get("source") in _CLIENT_CHANNELS:
+    prompt = llm.get_system_prompt()                # ← LLM-сервис промпты (виджет/бот)
+return prompt or None                               # ← өз чаттары: жүйелік промптсыз
 ```
+
+`prompts/platform-agent.md` (ассистентті баптау көмекшісі) енді автоматты түрде қосылмайды — ол тек пресет ретінде қолжетімді.
 
 Егер виджеттің/боттың `system_prompt` өрісі **бос** болса — персона промпты қолданылады. Егер **толтырылған** болса — персона еленбейді.
 
@@ -175,7 +172,7 @@ if not prompt and hasattr(llm, "get_system_prompt"):
 ```python
 # modules/chat/facade.py: _inject_rag_context()
 wiki_context = wiki_rag.retrieve_multi(user_content, collection_ids, top_k=7, max_chars=4000)
-base = base_prompt or _DEFAULT_RAG_PROMPT
+base = base_prompt or ""                          # промптсыз — тек контекст блогы
 if wiki_context:
     return f"{base}{rag_instruction}\n{wiki_context}"   # «КОНТЕКСТ ИЗ БАЗЫ ЗНАНИЙ…» (білім базасынан контекст)
 return f"{base}{no_context_instruction}"               # «не найдено… НЕ выдумывай» (табылмады, ойдан шығарма)
@@ -326,9 +323,8 @@ self.system_prompt = provider_config.get("system_prompt", "")
 │                                                  │
 │ 2. Бос болса → байланыстырылған персона промпты  │
 │    → llm_presets.system_prompt (ДҚ-дан)          │
-│ 3. Бос болса → platform-agent.md (клиенттік      │
-│    арналар үшін емес), содан кейін LLM-сервис    │
-│    промпты                                       │
+│ 3. Бос болса → LLM-сервис промпты (тек клиенттік │
+│    арналар); өз чаттары — промптсыз              │
 │                                                  │
 │ 4. Wiki RAG → соңына (one-shot режим)            │
 │    → retrieve(хабарлама, top_k=7, max_chars=4000)│
