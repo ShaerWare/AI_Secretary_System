@@ -44,6 +44,7 @@ const queryClient = useQueryClient()
 
 const searchQuery = ref('')
 const selectedUserId = ref<number | null>(null)
+const userListOpen = ref(false)
 const selectedPermission = ref<'view' | 'edit'>('view')
 
 const queryKey = computed(() => ['resource-shares', props.resourceType, props.resourceId])
@@ -125,6 +126,7 @@ function togglePermission(share: ResourceShare) {
 function selectUser(user: ShareableUser) {
   selectedUserId.value = user.id
   searchQuery.value = user.display_name || user.username
+  userListOpen.value = false
 }
 
 function handleKeydown(e: KeyboardEvent) {
@@ -138,6 +140,7 @@ watch(() => props.open, (isOpen) => {
   if (!isOpen) {
     searchQuery.value = ''
     selectedUserId.value = null
+    userListOpen.value = false
     selectedPermission.value = 'view'
   }
 })
@@ -189,23 +192,10 @@ watch(() => props.open, (isOpen) => {
                     type="text"
                     :placeholder="t('resourceShare.searchUsers')"
                     class="block w-full rounded-md border-0 bg-zinc-800 px-3 py-2 text-white text-sm shadow-sm ring-1 ring-inset ring-zinc-700 placeholder:text-gray-500 focus:ring-2 focus:ring-inset focus:ring-blue-500"
-                    @input="selectedUserId = null"
+                    @focus="userListOpen = true"
+                    @click="userListOpen = true"
+                    @input="selectedUserId = null; userListOpen = true"
                   />
-                  <!-- Dropdown -->
-                  <div
-                    v-if="searchQuery && !selectedUserId && filteredUsers.length > 0"
-                    class="absolute z-10 mt-1 w-full max-h-40 overflow-y-auto rounded-md bg-zinc-800 shadow-lg ring-1 ring-zinc-700"
-                  >
-                    <button
-                      v-for="u in filteredUsers"
-                      :key="u.id"
-                      class="w-full text-left px-3 py-2 text-sm text-white hover:bg-zinc-700"
-                      @click="selectUser(u)"
-                    >
-                      <span class="font-medium">{{ u.display_name || u.username }}</span>
-                      <span v-if="u.display_name" class="text-gray-400 ml-1">@{{ u.username }}</span>
-                    </button>
-                  </div>
                 </div>
 
                 <select
@@ -225,10 +215,28 @@ watch(() => props.open, (isOpen) => {
                   <UserPlus v-else class="w-4 h-4" />
                 </button>
               </div>
+              <!-- User list: in the dialog's flow (an absolute dropdown was clipped by overflow-hidden) -->
+              <div
+                v-if="userListOpen && !selectedUserId"
+                class="mt-1 max-h-60 overflow-y-auto overscroll-contain rounded-md bg-zinc-800 ring-1 ring-zinc-700"
+              >
+                <button
+                  v-for="u in filteredUsers"
+                  :key="u.id"
+                  class="w-full text-left px-3 py-2 text-sm text-white hover:bg-zinc-700"
+                  @click="selectUser(u)"
+                >
+                  <span class="font-medium">{{ u.display_name || u.username }}</span>
+                  <span v-if="u.display_name" class="text-gray-400 ml-1">@{{ u.username }}</span>
+                </button>
+                <div v-if="!filteredUsers.length" class="px-3 py-2 text-sm text-gray-500">
+                  {{ t('resourceShare.noUsersFound') }}
+                </div>
+              </div>
             </div>
 
             <!-- Current shares list -->
-            <div class="space-y-2">
+            <div class="space-y-2 max-h-[40vh] overflow-y-auto overscroll-contain">
               <div v-if="sharesLoading" class="flex justify-center py-4">
                 <Loader2 class="w-5 h-5 animate-spin text-gray-400" />
               </div>
