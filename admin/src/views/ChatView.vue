@@ -3071,7 +3071,7 @@ watch(() => cc.isProcessing.value, (processing, wasProcesing) => {
             <div v-if="!shareableUsersData?.users?.length" class="px-3 py-2 text-sm text-muted-foreground">
               {{ t('chatView.noUsersToShare') }}
             </div>
-            <template v-else>
+            <div v-else class="max-h-[calc(100vh-16rem)] overflow-y-auto overscroll-contain">
               <button
                 v-for="u in shareableUsersData?.users"
                 :key="u.id"
@@ -3088,7 +3088,7 @@ class="w-4 h-4 rounded border flex items-center justify-center shrink-0"
                 <span class="flex-1 truncate">{{ u.display_name || u.username }}</span>
                 <span class="text-[10px] text-muted-foreground">{{ u.role }}</span>
               </button>
-            </template>
+            </div>
           </div>
         </div>
 
@@ -3704,7 +3704,7 @@ class="w-4 h-4 rounded border flex items-center justify-center shrink-0"
               <div v-if="!shareableUsersData?.users?.length" class="px-3 py-2 text-sm text-muted-foreground">
                 Нет пользователей
               </div>
-              <template v-else>
+              <div v-else class="max-h-[calc(100vh-12rem)] overflow-y-auto overscroll-contain">
                 <button
                   v-for="u in shareableUsersData?.users"
                   :key="u.id"
@@ -3721,7 +3721,7 @@ class="w-4 h-4 rounded border flex items-center justify-center shrink-0"
                   <span class="flex-1 truncate">{{ u.display_name || u.username }}</span>
                   <span class="text-[10px] text-muted-foreground">{{ u.role }}</span>
                 </button>
-              </template>
+              </div>
             </div>
           </div>
 
