@@ -16,6 +16,7 @@ import json
 import logging
 import math
 import re
+import threading
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -32,8 +33,21 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 # Stemmers — singleton per language
-_ru_stemmer = snowballstemmer.stemmer("russian")
-_en_stemmer = snowballstemmer.stemmer("english")
+# snowballstemmer objects keep the word being stemmed in instance state, so one
+# shared stemmer used from two threads corrupts both words (AssertionError /
+# IndexError deep in slice_from/find_among_b). Collections are indexed in worker
+# threads (asyncio.to_thread) while RSS/site-feed reloads run elsewhere: one
+# stemmer pair per thread.
+_stemmers = threading.local()
+
+
+def _stemmer(lang: str):
+    st = getattr(_stemmers, lang, None)
+    if st is None:
+        st = snowballstemmer.stemmer(lang)
+        setattr(_stemmers, lang, st)
+    return st
+
 
 # BM25 Okapi parameters
 BM25_K1 = 1.5  # term frequency saturation
@@ -141,17 +155,13 @@ def _is_cyrillic(word: str) -> bool:
 def _stem(word: str) -> str:
     """Stem a single word using the appropriate language stemmer.
 
-    snowballstemmer has a long-standing bug where certain token shapes trigger
-    `IndexError: string index out of range` inside `find_among_b`. We've hit
-    this on real-world forum/CMS content (mixed case/digit tokens). Falling
-    back to the raw word keeps indexing deterministic instead of crashing the
-    whole collection load.
+    The IndexError we used to see inside `find_among_b` on forum/CMS content was
+    most likely the cross-thread race above; the fallback stays as a safety net
+    (the raw word keeps indexing deterministic instead of crashing the load).
     """
     try:
-        if _is_cyrillic(word):
-            return _ru_stemmer.stemWord(word)
-        return _en_stemmer.stemWord(word)
-    except IndexError:
+        return _stemmer("russian" if _is_cyrillic(word) else "english").stemWord(word)
+    except (IndexError, AssertionError):
         return word
 
 
