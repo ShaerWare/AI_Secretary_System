@@ -1,5 +1,5 @@
 <!--
-source: 7e6b98aca7d3
+source: 8912e1fef6f3
 name: Chats with Assistants
 title: AI Assistant Chat: Voice, Files, Conversation Branches — Sekretar24
 description: A full-featured AI assistant chat: streaming, voice input and output, conversation branching, context files, choice of LLM and knowledge base collections.
@@ -315,10 +315,11 @@ The session prompt is chosen by priority (`modules/chat/facade.py:_build_prompt`
 1. Explicit override from the request (`llm_override.system_prompt`, the widget/mobile instance prompt)
 2. The session's custom prompt (settings panel, "Session Prompt" tab)
 3. The bound persona's prompt — see [[Personas]]
-4. `prompts/platform-agent.md` (the path is overridden via `PLATFORM_AGENT_PROMPT_FILE`); not applied to client channels (widget, Telegram, WhatsApp) or to "clean" assistants (the user's own assistants and "My assistant") — without their own prompt they have no system prompt at all
-5. The LLM service prompt, then the code fallback `_DEFAULT_RAG_PROMPT`
+4. Client channels only (widget, Telegram, WhatsApp) — the LLM service prompt
 
-The persona sits **below** the chat prompt (a local edit always wins) and **above** platform-agent — so binding a persona really changes the assistant's behavior. When a persona is set, the generation parameters (`temperature`, `max_tokens`, `top_p`, `repetition_penalty`) are taken from it and passed to the model on every call.
+If none of these is set, a chat in the admin panel or the mobile app (a plain "New chat", "My assistant", your own assistants) goes to the model **with no system prompt at all** — the bare model out of the box; if you want a character or rules, write your own prompt. Context files, the knowledge base and web search still work. `prompts/platform-agent.md` (the setup helper) is no longer applied automatically — it can be picked as an ordinary preset. The ready-made assistants (lawyer, accountant, marketer, programmer) carry their own prompt in the session and work as before.
+
+The persona sits **below** the chat prompt (a local edit always wins) — binding a persona really changes the assistant's behavior. When a persona is set, the generation parameters (`temperature`, `max_tokens`, `top_p`, `repetition_penalty`) are taken from it and passed to the model on every call.
 
 On top of that, Wiki RAG context is added automatically (if Wiki RAG is initialized).
 

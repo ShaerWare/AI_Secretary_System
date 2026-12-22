@@ -478,10 +478,9 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <li>Explicit override from the request (<code>llm_override.system_prompt</code>)</li>
 <li>The chat's or instance's own prompt</li>
 <li><strong>The persona prompt</strong></li>
-<li><code>prompts/platform-agent.md</code> (path via <code>PLATFORM_AGENT_PROMPT_FILE</code>) — except for client channels (widget, Telegram, WhatsApp) and "clean" assistants (the user's own assistants and «My assistant»: without their own prompt they have no system prompt at all)</li>
-<li>The LLM service prompt</li>
+<li>The LLM service prompt — client channels only (widget, Telegram, WhatsApp); admin-panel and mobile chats without a prompt go to the model with no system prompt at all</li>
 </ol>
-<p>The persona sits below the own prompt — local settings always win; and above platform-agent — so binding a persona really changes the answers.</p>
+<p>The persona sits below the own prompt — local settings always win; and above "nothing" — so binding a persona really changes the answers.</p>
 <h2 id="generation-parameters">Generation parameters</h2>
 <p>If a persona is bound, <code>temperature</code>, <code>max_tokens</code>, <code>top_p</code>, <code>repetition_penalty</code> are taken from it. Explicit <code>llm_params</code> of the instance override the persona's values.</p>
 <p>Parameters are passed <strong>on every call</strong> (<code>generate_response_from_messages(..., params=...)</code>) rather than written into the service: the LLM service is a singleton shared by all parallel chats, and writing one chat's parameters into it would spoil the others. This is supported in <code>VLLMLLMService</code>, <code>CloudLLMService</code>, <code>OpenAICompatibleProvider</code> and <code>GeminiProvider</code> (for Gemini the parameters go into <code>generation_config</code>; <code>repetition_penalty</code> is dropped — the API has no equivalent).</p>

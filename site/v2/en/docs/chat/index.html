@@ -947,10 +947,10 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <li>Explicit override from the request (<code>llm_override.system_prompt</code>, the widget/mobile instance prompt)</li>
 <li>The session's custom prompt (settings panel, "Session Prompt" tab)</li>
 <li>The bound persona's prompt — see <a href="/en/docs/personas/">Assistant Personas</a></li>
-<li><code>prompts/platform-agent.md</code> (the path is overridden via <code>PLATFORM_AGENT_PROMPT_FILE</code>); not applied to client channels (widget, Telegram, WhatsApp) or to "clean" assistants (the user's own assistants and "My assistant") — without their own prompt they have no system prompt at all</li>
-<li>The LLM service prompt, then the code fallback <code>_DEFAULT_RAG_PROMPT</code></li>
+<li>Client channels only (widget, Telegram, WhatsApp) — the LLM service prompt</li>
 </ol>
-<p>The persona sits <strong>below</strong> the chat prompt (a local edit always wins) and <strong>above</strong> platform-agent — so binding a persona really changes the assistant's behavior. When a persona is set, the generation parameters (<code>temperature</code>, <code>max_tokens</code>, <code>top_p</code>, <code>repetition_penalty</code>) are taken from it and passed to the model on every call.</p>
+<p>If none of these is set, a chat in the admin panel or the mobile app (a plain "New chat", "My assistant", your own assistants) goes to the model <strong>with no system prompt at all</strong> — the bare model out of the box; if you want a character or rules, write your own prompt. Context files, the knowledge base and web search still work. <code>prompts/platform-agent.md</code> (the setup helper) is no longer applied automatically — it can be picked as an ordinary preset. The ready-made assistants (lawyer, accountant, marketer, programmer) carry their own prompt in the session and work as before.</p>
+<p>The persona sits <strong>below</strong> the chat prompt (a local edit always wins) — binding a persona really changes the assistant's behavior. When a persona is set, the generation parameters (<code>temperature</code>, <code>max_tokens</code>, <code>top_p</code>, <code>repetition_penalty</code>) are taken from it and passed to the model on every call.</p>
 <p>On top of that, Wiki RAG context is added automatically (if Wiki RAG is initialized).</p>
 <h3 id="generation-architecture-chatservice-facade">Generation architecture (ChatService facade)</h3>
 <p>The LLM generation logic lives in <code>ChatServiceImpl</code> (<code>modules/chat/facade.py</code>), which implements the <code>ChatService</code> Protocol:</p>

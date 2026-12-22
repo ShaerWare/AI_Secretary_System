@@ -11,12 +11,10 @@
         ↓ (если пустой)
 2. Промпт привязанной персоны                 ← из БД (таблица llm_presets), см. [[Personas]]
         ↓ (если пустой)
-3. prompts/platform-agent.md                   ← не для клиентских каналов (виджет/Telegram/WhatsApp)
-                                                 и не для «чистых» ассистентов пользователя
+3. Промпт LLM-сервиса                          ← только клиентские каналы (виджет/Telegram/WhatsApp):
+                                                 активная персона сервиса (SECRETARY_PERSONAS)
         ↓ (если пустой)
-4. Промпт LLM-сервиса                          ← активная персона сервиса (SECRETARY_PERSONAS)
-        ↓ (если пустой)
-5. _DEFAULT_RAG_PROMPT                         ← код-fallback
+4. Без системного промпта                      ← чаты веб-панели и мобилки: «голая» модель
         ↓
 6. + Wiki RAG контекст                         ← one-shot; в агентном режиме — через инструмент knowledge_search
         ↓
@@ -141,13 +139,12 @@ POST /admin/llm/prompt/{persona}/reset  # Сбросить к дефолтном
 prompt = explicit or session.get("system_prompt")   # ← промпт виджета/бота/сессии
 if not prompt and persona:
     prompt = persona.system_prompt                  # ← иначе промпт персоны
-if not prompt and _is_blank_assistant(session):
-    return None                                     # ← «чистый» ассистент: без промпта
-if not prompt and session.get("source") not in _CLIENT_CHANNELS:
-    prompt = _load_platform_agent_prompt()          # ← platform-agent.md
-if not prompt and hasattr(llm, "get_system_prompt"):
-    prompt = llm.get_system_prompt()                # ← промпт LLM-сервиса
+if not prompt and session.get("source") in _CLIENT_CHANNELS:
+    prompt = llm.get_system_prompt()                # ← промпт LLM-сервиса (виджет/бот)
+return prompt or None                               # ← свои чаты: без системного промпта
 ```
+
+`prompts/platform-agent.md` (помощник по настройке ассистента) больше не подставляется автоматически — он доступен только как пресет.
 
 Если поле `system_prompt` у виджета/бота **пустое** — используется промпт персоны. Если **заполнено** — персона игнорируется.
 
@@ -170,7 +167,7 @@ if not prompt and hasattr(llm, "get_system_prompt"):
 ```python
 # modules/chat/facade.py: _inject_rag_context()
 wiki_context = wiki_rag.retrieve_multi(user_content, collection_ids, top_k=7, max_chars=4000)
-base = base_prompt or _DEFAULT_RAG_PROMPT
+base = base_prompt or ""                          # без промпта — только блок контекста
 if wiki_context:
     return f"{base}{rag_instruction}\n{wiki_context}"   # «КОНТЕКСТ ИЗ БАЗЫ ЗНАНИЙ…»
 return f"{base}{no_context_instruction}"               # «не найдено… НЕ выдумывай»
@@ -321,8 +318,8 @@ self.system_prompt = provider_config.get("system_prompt", "")
 │                                                  │
 │ 2. Если пустой → промпт привязанной персоны      │
 │    → llm_presets.system_prompt (из БД)           │
-│ 3. Если пустой → platform-agent.md (не для       │
-│    клиентских каналов), затем промпт LLM-сервиса │
+│ 3. Если пустой → промпт LLM-сервиса (только      │
+│    клиентские каналы); свои чаты — без промпта   │
 │                                                  │
 │ 4. Wiki RAG → в конец (one-shot режим)           │
 │    → retrieve(сообщение, top_k=7, max_chars=4000)│

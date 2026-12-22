@@ -454,12 +454,10 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
         ↓ (if empty)
 2. Prompt of the linked persona                ← from the DB (llm_presets table), see [Assistant Personas](/en/docs/personas/)
         ↓ (if empty)
-3. prompts/platform-agent.md                   ← not for client channels (widget/Telegram/WhatsApp)
-                                                 and not for the user's &quot;blank&quot; assistants
+3. LLM service prompt                          ← client channels only (widget/Telegram/WhatsApp):
+                                                 the service's active persona (SECRETARY_PERSONAS)
         ↓ (if empty)
-4. LLM service prompt                          ← the service's active persona (SECRETARY_PERSONAS)
-        ↓ (if empty)
-5. _DEFAULT_RAG_PROMPT                         ← code fallback
+4. No system prompt                            ← admin-panel and mobile chats: the bare model
         ↓
 6. + Wiki RAG context                          ← one-shot; in agentic mode — via the knowledge_search tool
         ↓
@@ -641,13 +639,11 @@ EXAMPLES:
 prompt = explicit or session.get(&quot;system_prompt&quot;)   # ← widget/bot/session prompt
 if not prompt and persona:
     prompt = persona.system_prompt                  # ← otherwise the persona prompt
-if not prompt and _is_blank_assistant(session):
-    return None                                     # ← &quot;blank&quot; assistant: no prompt
-if not prompt and session.get(&quot;source&quot;) not in _CLIENT_CHANNELS:
-    prompt = _load_platform_agent_prompt()          # ← platform-agent.md
-if not prompt and hasattr(llm, &quot;get_system_prompt&quot;):
-    prompt = llm.get_system_prompt()                # ← LLM service prompt
+if not prompt and session.get(&quot;source&quot;) in _CLIENT_CHANNELS:
+    prompt = llm.get_system_prompt()                # ← LLM service prompt (widget/bot)
+return prompt or None                               # ← own chats: no system prompt
 </code></pre>
+<p><code>prompts/platform-agent.md</code> (the assistant setup helper) is no longer applied automatically — it is available only as a preset.</p>
 <p>If the widget/bot <code>system_prompt</code> field is <strong>empty</strong>, the persona prompt is used. If it is <strong>filled in</strong>, the persona is ignored.</p>
 <h3 id="example-custom-prompt-for-a-widget">Example custom prompt for a widget</h3>
 <pre><code>You are a consultant for the online store &quot;Flowers24&quot;. Help customers
@@ -660,7 +656,7 @@ Be polite and suggest related products (cards, vases).
 <h3 id="how-it-works">How it works</h3>
 <pre><code class="language-python"># modules/chat/facade.py: _inject_rag_context()
 wiki_context = wiki_rag.retrieve_multi(user_content, collection_ids, top_k=7, max_chars=4000)
-base = base_prompt or _DEFAULT_RAG_PROMPT
+base = base_prompt or &quot;&quot;                          # no prompt — only the context block
 if wiki_context:
     return f&quot;{base}{rag_instruction}\n{wiki_context}&quot;   # &quot;КОНТЕКСТ ИЗ БАЗЫ ЗНАНИЙ…&quot; (knowledge base context)
 return f&quot;{base}{no_context_instruction}&quot;               # &quot;не найдено… НЕ выдумывай&quot; (nothing found, do not make things up)
@@ -862,8 +858,8 @@ self.system_prompt = provider_config.get(&quot;system_prompt&quot;, &quot;&quot;
 │                                                  │
 │ 2. If empty → linked persona prompt              │
 │    → llm_presets.system_prompt (from the DB)     │
-│ 3. If empty → platform-agent.md (not for         │
-│    client channels), then the LLM service prompt │
+│ 3. If empty → the LLM service prompt (client     │
+│    channels only); own chats — no prompt         │
 │                                                  │
 │ 4. Wiki RAG → at the end (one-shot mode)         │
 │    → retrieve(message, top_k=7, max_chars=4000)  │

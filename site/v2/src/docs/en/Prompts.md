@@ -1,5 +1,5 @@
 <!--
-source: 329ba3cb1f3b
+source: 47cb524853cf
 name: System Prompts
 description: A full map of Sekretar24 system prompts: where they are stored, how they are prioritized, and where to edit them for personas, widgets, bots and sales funnels.
 -->
@@ -16,12 +16,10 @@ For every LLM request, the final system prompt is assembled from several levels:
         ↓ (if empty)
 2. Prompt of the linked persona                ← from the DB (llm_presets table), see [[Personas]]
         ↓ (if empty)
-3. prompts/platform-agent.md                   ← not for client channels (widget/Telegram/WhatsApp)
-                                                 and not for the user's "blank" assistants
+3. LLM service prompt                          ← client channels only (widget/Telegram/WhatsApp):
+                                                 the service's active persona (SECRETARY_PERSONAS)
         ↓ (if empty)
-4. LLM service prompt                          ← the service's active persona (SECRETARY_PERSONAS)
-        ↓ (if empty)
-5. _DEFAULT_RAG_PROMPT                         ← code fallback
+4. No system prompt                            ← admin-panel and mobile chats: the bare model
         ↓
 6. + Wiki RAG context                          ← one-shot; in agentic mode — via the knowledge_search tool
         ↓
@@ -146,13 +144,12 @@ Each widget, Telegram bot, WhatsApp bot and mobile app assistant can have **its 
 prompt = explicit or session.get("system_prompt")   # ← widget/bot/session prompt
 if not prompt and persona:
     prompt = persona.system_prompt                  # ← otherwise the persona prompt
-if not prompt and _is_blank_assistant(session):
-    return None                                     # ← "blank" assistant: no prompt
-if not prompt and session.get("source") not in _CLIENT_CHANNELS:
-    prompt = _load_platform_agent_prompt()          # ← platform-agent.md
-if not prompt and hasattr(llm, "get_system_prompt"):
-    prompt = llm.get_system_prompt()                # ← LLM service prompt
+if not prompt and session.get("source") in _CLIENT_CHANNELS:
+    prompt = llm.get_system_prompt()                # ← LLM service prompt (widget/bot)
+return prompt or None                               # ← own chats: no system prompt
 ```
+
+`prompts/platform-agent.md` (the assistant setup helper) is no longer applied automatically — it is available only as a preset.
 
 If the widget/bot `system_prompt` field is **empty**, the persona prompt is used. If it is **filled in**, the persona is ignored.
 
@@ -175,7 +172,7 @@ Appended **to the end** of the system prompt automatically if collections are se
 ```python
 # modules/chat/facade.py: _inject_rag_context()
 wiki_context = wiki_rag.retrieve_multi(user_content, collection_ids, top_k=7, max_chars=4000)
-base = base_prompt or _DEFAULT_RAG_PROMPT
+base = base_prompt or ""                          # no prompt — only the context block
 if wiki_context:
     return f"{base}{rag_instruction}\n{wiki_context}"   # "КОНТЕКСТ ИЗ БАЗЫ ЗНАНИЙ…" (knowledge base context)
 return f"{base}{no_context_instruction}"               # "не найдено… НЕ выдумывай" (nothing found, do not make things up)
@@ -326,8 +323,8 @@ This prompt is used when `CloudLLMService` is called directly (the OpenAI-compat
 │                                                  │
 │ 2. If empty → linked persona prompt              │
 │    → llm_presets.system_prompt (from the DB)     │
-│ 3. If empty → platform-agent.md (not for         │
-│    client channels), then the LLM service prompt │
+│ 3. If empty → the LLM service prompt (client     │
+│    channels only); own chats — no prompt         │
 │                                                  │
 │ 4. Wiki RAG → at the end (one-shot mode)         │
 │    → retrieve(message, top_k=7, max_chars=4000)  │

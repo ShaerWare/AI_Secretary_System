@@ -1,5 +1,5 @@
 <!--
-source: 833491a8fae4
+source: d84c688da3cd
 name: How the assistant builds an answer
 description: The full message pipeline in Sekretar24: knowledge base indexing (RAG), FAQ check, prompt assembly and the LLM call in the chat, widget and Telegram.
 -->
@@ -98,7 +98,7 @@ User message
   │     ChatService.add_message(session_id, "user", content)
   │
   ├─ 3. System prompt
-  │     Override > session/instance prompt > persona > platform-agent.md (not for client channels) > llm.get_system_prompt()
+  │     Override > session/instance prompt > persona > llm.get_system_prompt() (client channels only; own chats — no prompt)
   │
   ├─ 4. RAG injection
   │     wiki_rag.retrieve(query, top_k=7, max_chars=4000) → appended to the system prompt
@@ -134,9 +134,9 @@ The final system prompt the LLM sees is built in layers:
 │   llm_override.system_prompt / widget           │
 │   OR session/instance system_prompt             │
 │   OR persona prompt (bound persona)             │
-│   OR prompts/platform-agent.md                  │
-│       (except widget, Telegram, WhatsApp)       │
 │   OR llm.get_system_prompt()                    │
+│       (widget, Telegram, WhatsApp only)         │
+│   OR nothing — own chats without a prompt       │
 ├─────────────────────────────────────────────────┤
 │ + RAG context (if found)                        │
 │   --- КОНТЕКСТ ИЗ БАЗЫ ЗНАНИЙ ... ---           │
