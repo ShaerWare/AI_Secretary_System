@@ -16,20 +16,21 @@
 
 Все три метода работают параллельно — можно настроить один или несколько для каждого бота.
 
+Настройка — на странице **Telegram** в карточке бота, блок **«Платежи»**: переключатель «Включить платежи», затем способы оплаты и список «Товары/услуги».
+
 ## Telegram Stars (XTR)
 
 ### Настройка
 
 | Параметр | Описание |
 |----------|----------|
-| **Включён** | Переключатель активации |
-| **Star Rate** | Курс конвертации 1 XTR = N рублей (для расчёта цен) |
+| **Включён** | Переключатель «Приём платежей в Telegram Stars (XTR)» |
 
 ### Как работает
 
 ```
-1. Бот получает команду /buy или inline-кнопку оплаты
-2. Создаёт Telegram Invoice с ценой в stars (XTR)
+1. Бот получает команду /pay
+2. Создаёт Telegram Invoice с ценой в stars (XTR) — поле «Цена (Stars)» товара
 3. Пользователь оплачивает stars через Telegram
 4. Telegram отправляет PreCheckoutQuery → бот подтверждает
 5. После успешной оплаты → SuccessfulPayment update
@@ -48,15 +49,14 @@
 
 | Параметр | Описание |
 |----------|----------|
-| **Включён** | Переключатель активации |
-| **Provider Token** | Токен магазина YooKassa для Telegram Payments |
+| **Токен YooKassa** | Provider token YooKassa для Telegram Payments (если задан — способ включён) |
 
 ### Получение Provider Token
 
 1. Зарегистрируйтесь в [YooKassa](https://yookassa.ru/)
 2. Создайте магазин
-3. Откройте настройки → Telegram Payments API
-4. Скопируйте `provider_token`
+3. В [@BotFather](https://t.me/BotFather): выберите бота → Payments → YooKassa
+4. Скопируйте выданный `provider_token`
 
 ### Как работает
 
@@ -95,16 +95,16 @@ YooMoney интегрируется через **OAuth2 + Quickpay URL**:
 
 | Параметр | Описание |
 |----------|----------|
-| **Включён** | Переключатель активации |
-| **Client ID** | ID приложения из YooMoney |
-| **Client Secret** | Секретный ключ приложения |
-| **Wallet ID** | Номер кошелька ЮMoney (410...) |
-| **Notification Secret** | Секретная строка для проверки подписи вебхуков |
+| **client_id** | ID приложения из YooMoney |
+| **client_secret** | Секретный ключ приложения; по нему же проверяется подпись вебхуков |
+| **redirect_uri** | URL обратного вызова, должен быть доступен извне |
+
+Номер кошелька отдельно не вводится — он определяется при авторизации и показывается в строке «Кошелёк».
 
 #### Шаг 3: Авторизация
 
-1. Нажмите **"Получить ссылку авторизации"**
-2. Перейдите по ссылке и подтвердите доступ к кошельку
+1. Нажмите **«Авторизовать YooMoney»** (кнопка видна, когда заполнен client_id)
+2. В открывшемся окне подтвердите доступ к кошельку
 3. После редиректа система автоматически обменяет `code` на `access_token`
 4. Токен сохраняется в БД
 
@@ -129,11 +129,11 @@ YooMoney интегрируется через **OAuth2 + Quickpay URL**:
 Бот генерирует персональные ссылки для оплаты:
 
 ```
-https://yoomoney.ru/quickpay/confirm?
+https://yoomoney.ru/quickpay/confirm.xml?
   receiver={wallet_id}&
-  quickpay-form=shop&
+  quickpay-form=button&
   targets={description}&
-  paymentType=PC&
+  paymentType=AC&
   sum={amount}&
   label={bot_id}_{product_id}_{user_id}&
   successURL={success_url}
@@ -156,7 +156,7 @@ YooMoney отправляет уведомления о платежах на `P
 1. Откройте настройки кошелька → Уведомления
 2. Укажите URL: `https://your-server.com/webhooks/yoomoney`
 3. Включите HTTP-уведомления
-4. Укажите `notification_secret` (та же строка, что в админке)
+4. Укажите секрет уведомлений — ту же строку, что в поле `client_secret` в админке
 
 #### Формат уведомления
 
@@ -191,9 +191,8 @@ notification_type&operation_id&amount&currency&datetime&sender&codepro&notificat
 1. Webhook получает уведомление
 2. Проверяет sha1_hash
 3. Парсит label → извлекает bot_id, product_id, user_id
-4. Сохраняет платёж в БД (PaymentRepository)
-5. Записывает JSON-файл в data/payment_notifications/{operation_id}.json
-6. Бот читает файл и выдаёт продукт пользователю
+4. Сохраняет платёж в БД (PaymentRepository), сумма — в копейках
+5. Записывает JSON-файл в data/payment_notifications/{bot_id}_{operation_id}.json
 ```
 
 ### Проверка статуса
@@ -202,9 +201,11 @@ API: `GET /admin/telegram/instances/{id}/yoomoney/status`
 
 ```json
 {
-  "configured": true,
   "connected": true,
-  "wallet_id": "410011234567890"
+  "wallet_id": "410011234567890",
+  "balance": 1500.0,
+  "currency": "RUB",
+  "account_type": "personal"
 }
 ```
 
@@ -220,12 +221,12 @@ API: `POST /admin/telegram/instances/{id}/yoomoney/disconnect`
 
 | Поле | Описание |
 |------|----------|
-| **Title** | Название продукта |
-| **Description** | Описание (до 255 символов) |
-| **Price (RUB)** | Цена в рублях (для YooKassa и YooMoney) |
-| **Price (Stars)** | Цена в XTR (для Telegram Stars) |
+| **Название** | Название продукта |
+| **Описание** | Описание (до 255 символов) |
+| **Цена (коп.)** | Цена в копейках (для YooKassa и YooMoney) |
+| **Цена (Stars)** | Цена в XTR (для Telegram Stars) |
 
-Продукты настраиваются в разделе **Sales** (см. [[Sales]]).
+Продукты настраиваются в блоке **«Платежи» → «Товары/услуги»** в настройках бота; там же — «Сообщение после оплаты».
 
 ## Статистика платежей
 
@@ -240,14 +241,17 @@ API: `GET /admin/telegram/instances/{id}/payments`
   "payments": [
     {
       "id": 1,
-      "bot_instance_id": "sales-bot",
+      "bot_id": "sales-bot",
       "user_id": 12345,
-      "product_id": 1,
-      "amount": 100.00,
+      "username": "410011234567890",
+      "payment_type": "yoomoney",
+      "product_id": "product_1",
+      "amount": 10000,
       "currency": "RUB",
-      "payment_method": "yoomoney",
+      "telegram_payment_id": "",
+      "provider_payment_id": "123456789",
       "status": "completed",
-      "created_at": "2026-02-11T12:00:00Z"
+      "created": "2026-02-11T12:00:00"
     }
   ]
 }
@@ -259,16 +263,12 @@ API: `GET /admin/telegram/instances/{id}/payments/stats`
 
 ```json
 {
-  "total_revenue": 15000.00,
-  "total_payments": 150,
-  "by_method": {
-    "telegram_stars": 80,
-    "yookassa": 50,
-    "yoomoney": 20
-  },
-  "by_product": {
-    "product_1": 12000.00,
-    "product_2": 3000.00
+  "stats": {
+    "total_count": 150,
+    "by_currency": {
+      "RUB": {"count": 70, "total_amount": 1500000},
+      "XTR": {"count": 80, "total_amount": 8000}
+    }
   }
 }
 ```
@@ -309,7 +309,7 @@ API: `GET /admin/telegram/instances/{id}/payments/stats`
 |----------|----------|
 | **SHA-1 проверка** | YooMoney webhook проверяет подпись `sha1_hash` |
 | **Label format** | Метка `bot_id_product_id_user_id` однозначно идентифицирует платёж |
-| **Notification secret** | Хранится в БД, не передаётся в API responses |
+| **client_secret** | Он же секрет уведомлений; хранится в БД, не передаётся в API responses |
 | **OAuth2 tokens** | `access_token` хранится зашифрованным в БД (если настроено) |
 
 ## Типичные проблемы
@@ -318,7 +318,7 @@ API: `GET /admin/telegram/instances/{id}/payments/stats`
 
 **Решение:**
 1. Проверьте, что в настройках кошелька ЮMoney включены HTTP-уведомления
-2. Убедитесь, что `notification_secret` совпадает в админке и в настройках кошелька
+2. Убедитесь, что секрет уведомлений в настройках кошелька совпадает с `client_secret` в админке
 3. Проверьте логи: `data/payment_notifications/` — записываются ли файлы?
 
 ### Telegram Stars недоступны

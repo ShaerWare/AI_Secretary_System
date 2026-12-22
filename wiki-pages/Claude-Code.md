@@ -17,12 +17,14 @@ Claude Code Web UI — это браузерный интерфейс к Claude 
 
 Процесс:
 1. Пользователь вводит промпт в интерфейсе
-2. Orchestrator запускает Claude CLI как subprocess с флагами `--output-format stream-json --verbose`
+2. Orchestrator запускает Claude CLI как subprocess с флагами `--output-format stream-json --verbose --permission-mode acceptEdits`
 3. CLI выводит NDJSON-поток событий в stdout
 4. Orchestrator парсит каждую строку и ретранслирует события через WebSocket
 5. Frontend отображает текст, мышление и инструменты в реальном времени
 
-Рабочая директория CLI ограничена списком разрешённых путей (`_ALLOWED_CWDS`). По умолчанию: `/root`.
+Рабочая директория CLI ограничена списком разрешённых путей (`_ALLOWED_CWDS`). По умолчанию — каталог проекта: `/opt/ai-secretary` (в Docker — `/app`).
+
+**Проекты.** Кроме встроенных директорий можно сохранить свои проекты: локальный (путь на этом сервере) или SSH (хост, пользователь, порт, ключ) — тогда команда `claude` выполняется на удалённой машине через SSH. Проект выбирается при старте сессии (`project_id`).
 
 ## Подключение
 
@@ -43,9 +45,10 @@ Claude Code Web UI — это браузерный интерфейс к Claude 
 
 | Действие | Поля | Описание |
 |----------|------|----------|
-| `start` | `prompt`, `cwd?`, `context_files?` | Новая сессия. Создаёт запись в БД, запускает CLI |
+| `start` | `prompt`, `cwd?`, `context_files?`, `project_id?`, `chat_session_id?`, `kanban_task_id?` | Новая сессия. Создаёт запись в БД, запускает CLI; может быть привязана к чату и задаче канбана |
 | `message` | `prompt`, `session_id?`, `cli_session_id?` | Продолжение сессии (resume). Требует `session_id` или `cli_session_id` |
 | `abort` | — | Принудительное завершение процесса (`kill`) |
+| `save_transcript` | `session_id`, `transcript` | Сохранить транскрипт сессии в БД |
 
 **Контекстные файлы** (`context_files`) — массив объектов `{name, content}`. Записываются во временную директорию, путь передаётся в CLI через `--add-dir`. Содержимое файлов добавляется в начало промпта.
 
@@ -139,6 +142,9 @@ Orchestrator транслирует NDJSON-события CLI в WebSocket-со�
 | `currentModel` | `string?` | Модель Claude (напр. `claude-opus-4-6`) |
 | `error` | `string?` | Текст ошибки |
 | `workingDir` | `string` | Рабочая директория CLI |
+| `projectId` | `number?` | Выбранный проект |
+| `chatSessionId` | `string?` | Привязанный чат |
+| `kanbanTaskId` | `number?` | Привязанная задача канбана |
 | `pendingContextFiles` | `CcContextFile[]` | Файлы для первого запроса |
 
 **Функции:**
@@ -161,9 +167,9 @@ Orchestrator транслирует NDJSON-события CLI в WebSocket-со�
 | Ограничение | Описание |
 |-------------|----------|
 | **Один WebSocket на пользователя** | При повторном подключении старый WebSocket закрывается (код `4001`) |
-| **Только admin** | REST-эндпоинты защищены `require_admin`. WebSocket проверяет `_ALLOWED_USERS` |
+| **Только admin** | REST-эндпоинты требуют право `claude_code:manage`. WebSocket проверяет `_ALLOWED_USERS` |
 | **Белый список пользователей** | `_ALLOWED_USERS` — жёстко заданный набор имён для WebSocket-доступа |
-| **Ограниченные директории** | CLI работает только в `_ALLOWED_CWDS`: `/root`, `/opt/ai-secretary`, `/tmp` |
+| **Ограниченные директории** | CLI работает только в `_ALLOWED_CWDS`: `/opt/ai-secretary`, `/app`, `/root`, `/tmp` (и в путях сохранённых проектов) |
 | **Таймаут тишины** | 5 минут без вывода от CLI → ошибка таймаута |
 | **Максимум turn'ов** | `--max-turns 50` — лимит на количество итераций CLI |
 | **Один процесс на пользователя** | Повторный `start`/`message` при активном процессе вернёт ошибку |
@@ -181,9 +187,15 @@ Orchestrator транслирует NDJSON-события CLI в WebSocket-со�
 | Endpoint | Метод | Описание |
 |----------|-------|----------|
 | `/admin/claude-code/sessions` | `GET` | Список сессий текущего пользователя |
+| `/admin/claude-code/sessions/by-chat/{chat_session_id}` | `GET` | Сессии, привязанные к чату |
 | `/admin/claude-code/sessions/{id}` | `GET` | Детали конкретной сессии |
+| `/admin/claude-code/sessions/{id}/transcript` | `GET` | Сессия с полным транскриптом |
+| `/admin/claude-code/sessions/{id}` | `PATCH` | Изменить `title`, `kanban_task_id`, `chat_session_id` |
 | `/admin/claude-code/sessions/{id}` | `DELETE` | Удалить сессию |
 | `/admin/claude-code/directories` | `GET` | Список разрешённых рабочих директорий и директория по умолчанию |
+| `/admin/claude-code/projects` | `GET` | Проекты: встроенные директории + сохранённые |
+| `/admin/claude-code/projects` | `POST` | Создать проект (`name`, `path`, `type`: `local` или `ssh`, для SSH — `ssh_host`, `ssh_user`, `ssh_port`, `ssh_key_path`) |
+| `/admin/claude-code/projects/{id}` | `DELETE` | Удалить проект |
 
 ### Формат ответов
 
@@ -199,8 +211,8 @@ Orchestrator транслирует NDJSON-события CLI в WebSocket-со�
 **GET /directories:**
 ```json
 {
-  "directories": ["/root", "/opt/ai-secretary", "/tmp"],
-  "default": "/root"
+  "directories": ["/opt/ai-secretary", "/app", "/root", "/tmp"],
+  "default": "/opt/ai-secretary"
 }
 ```
 
@@ -213,6 +225,7 @@ Orchestrator транслирует NDJSON-события CLI в WebSocket-со�
 | Детали сессии | admin |
 | Удаление сессии | admin |
 | Список директорий | admin |
+| Проекты (список, создание, удаление) | admin |
 
 Гости, пользователи с ролями `user`, `web`, `guest` не имеют доступа к Claude Code.
 

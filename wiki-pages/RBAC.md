@@ -16,7 +16,7 @@
 
 С PR #366 разрешение прав идёт через `workspace_members`: JWT содержит `workspace_id`, `MemberRoleCache` кеширует `(user_id, workspace_id) → role_name`, `PermissionsCache` кеширует `role_name → permissions`. Функция `get_role_for_legacy()` **удалена**.
 
-Legacy роли (`users.role`) сохраняются для обратной совместимости. При первом запуске `_seed_default_workspace()` создаёт workspace id=1 и маппит всех существующих пользователей:
+Legacy роли (`users.role`) сохраняются для обратной совместимости. При первом запуске `seed_default_workspace()` создаёт workspace id=1 и маппит всех существующих пользователей:
 
 | Legacy роль | RBAC роль в workspace |
 |-------------|-----------|
@@ -24,6 +24,7 @@ Legacy роли (`users.role`) сохраняются для обратной с
 | `user` | operator |
 | `web` | operator |
 | `guest` | viewer |
+| `member` | member |
 
 ### Уровни доступа
 
@@ -60,7 +61,7 @@ Legacy роли (`users.role`) сохраняются для обратной с
 
 ## Системные роли
 
-При первом запуске система создаёт 4 системных роли (идемпотентно):
+При первом запуске система создаёт 4 системных роли (идемпотентно) и роль `member` для самостоятельной регистрации:
 
 ### Owner (Владелец)
 
@@ -86,6 +87,14 @@ Legacy роли (`users.role`) сохраняются для обратной с
 | dashboard, chat, llm, faq, wiki, kanban, audit | `view` |
 
 Только чтение ключевых модулей. Для демо-доступа и мониторинга.
+
+### Member (Самостоятельная регистрация)
+
+| Модули | Уровень |
+|--------|---------|
+| chat | `edit` |
+
+Роль аккаунтов, зарегистрированных со страницы входа (см. [[Registration]]): только собственные чаты. Создаётся при запуске, если её нет; права сбрасываются к `{"chat": "edit"}` при каждом запуске, поэтому расширить их через API ролей нельзя.
 
 ## Пользовательские роли
 
@@ -119,7 +128,7 @@ Authorization: Bearer <token>
 }
 ```
 
-В облачном режиме модули `speech`, `gsm`, `system` не включаются в ответ.
+В облачном режиме модули `speech` и `gsm` не включаются в ответ.
 
 ### Управление ролями (только admin)
 
@@ -524,7 +533,7 @@ Inline-скрипт Service Worker вынесен из `admin/index.html` в `ad
 |-------|---------------|----------|-------------|
 | Telegram | `TelegramSessionService.set_session()` в `modules/channels/telegram/service.py` | `telegram` | chat_id |
 | WhatsApp | `handle_text_message()` в `whatsapp_bot/handlers/messages.py` | `whatsapp` | phone (E.164) |
-| Widget | `widget_create_session()` в `orchestrator.py` | `widget` | session_id |
+| Widget | `widget_create_session()` в `modules/channels/widget/router_public.py` | `widget` | session_id |
 
 **Таблица `user_identities`:**
 
@@ -727,13 +736,14 @@ WebSocket `/ws/claude-code` использует собственный `_ws_aut
 
 ### auth.py — инфраструктурный роутер
 
-9 эндпоинтов. С PR #366:
+13 эндпоинтов (включая самостоятельную регистрацию). С PR #366:
 - `POST /login` — передаёт `workspace_id=1` в `create_session()`
 - `GET /me` — возвращает `workspace_id` в ответе
-- `PUT /profile` — использует `require_permission("settings", "edit")` Depends
-- `POST /change-password` — использует `require_permission("settings", "edit")` Depends, передаёт `workspace_id` в новый токен, rate-limit `RATE_LIMIT_AUTH` (PR #418)
+- `PUT /profile` — использует `require_own_account_edit` Depends: свой аккаунт может менять любой пользователь, кроме `guest`
+- `POST /change-password` — использует `require_own_account_edit` Depends, передаёт `workspace_id` в новый токен, rate-limit `RATE_LIMIT_AUTH` (PR #418)
 - `DELETE /sessions/{jti}` — inline `level_gte(user.permissions.get("users", ""), "manage")`
 - Остальные (`GET /sessions`, `GET /permissions`, `GET /status`, `GET /profile`) — `get_current_user` без RBAC-gate
+- `GET /signup/config`, `POST /signup/challenge`, `POST /register`, `POST /recover` — публичные, с rate-limit (самостоятельная регистрация и восстановление по 12 словам)
 
 ### Матрица прав roles (roles.py)
 
@@ -773,8 +783,10 @@ Route meta использует `module` и `minLevel` вместо `minRole`/`e
 ```
 
 Navigation guard проверяет:
-1. `localOnly` + `isCloudMode` → redirect на `/chat`
-2. `module` → `permissions[module]` ≥ `minLevel` (по умолчанию `view`)
+1. Режим «только чат» (`isChatOnlyUser`: нет права `users: manage`, т.е. не администратор) → redirect на `/chat` с любой страницы
+2. `localOnly` + `isCloudMode` → redirect на `/chat`
+3. Вариант сборки `lite` — разрешены только пути из белого списка
+4. `module` → `permissions[module]` ≥ `minLevel` (по умолчанию `view`)
 
 ### Навигация (`AccordionNav.vue`)
 
@@ -824,7 +836,7 @@ function isVisible(item: { module?: string; minLevel?: string; localOnly?: boole
 - **Кеши**: `PermissionsCache` (role_name → permissions), `MemberRoleCache` ((user_id, workspace_id) → role_name) в `auth_manager.py`
 - **JWT**: `TokenPayload.workspace_id` (default 1), `User.workspace_id` — передаётся в `create_access_token()` и `create_session()`
 - **Роутер**: `app/routers/roles.py` (5 CRUD-эндпоинтов, все `require_permission("users", "manage")`)
-- **Сидирование**: `_seed_system_roles()` + `_seed_default_workspace()` в `orchestrator.py` (идемпотентно, при старте)
+- **Сидирование**: `seed_system_roles()` + `seed_default_workspace()` в `modules/core/startup.py` (идемпотентно, при старте)
 - **Миграции**: `20260222_0003_create_roles_permissions.py` (roles), `20260223_0005_add_workspaces.py` (workspaces, workspace_members, workspace_invites, user_sessions.workspace_id), `20260223_0006_add_workspace_id_to_resources.py` (workspace_id на 13 ресурсных таблицах), `20260223_0007_add_user_identities.py` (user_identities, users.username/password_hash nullable, users.email)
 
 ### Проверка прав

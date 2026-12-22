@@ -85,6 +85,7 @@ from modules.core.router_health import landing_http_exception_handler  # noqa: E
 from modules.core.router_health import router as health_router  # noqa: E402
 from modules.knowledge.router_google_drive import router as google_drive_rag_router  # noqa: E402
 from modules.knowledge.router_rss import router as rss_router  # noqa: E402
+from modules.knowledge.router_site_feeds import router as site_feeds_router  # noqa: E402
 from modules.kp.router import router as kp_router  # noqa: E402
 from modules.kp.router import webhook_router as kp_webhook_router  # noqa: E402
 from modules.monitoring.router_logs import router as logs_router  # noqa: E402
@@ -127,6 +128,7 @@ app.include_router(google.callback_router)  # Must be before static mount
 app.include_router(google.router)
 app.include_router(google_drive_rag_router)
 app.include_router(rss_router)
+app.include_router(site_feeds_router)
 app.include_router(health_router)
 # Dead links from a browser get the landing's 404 page when LANDING_DIR is set (local preview)
 app.add_exception_handler(StarletteHTTPException, landing_http_exception_handler)
@@ -316,6 +318,11 @@ async def startup_event():
         task_registry.register("procurement-supplier-sync", procurement_supplier_sync)
         task_registry.register("procurement-feed-sync", procurement_feed_sync)
         task_registry.register("rss-sync", rss_sync_all, interval=60 * 60, initial_delay=120)
+        from modules.knowledge.site_feed_service import sync_all_site_feeds
+
+        task_registry.register(
+            "site-feed-sync", sync_all_site_feeds, interval=60 * 60, initial_delay=180
+        )
         from modules.knowledge.drive_sources import drive_rag_daily_sync
 
         task_registry.register("google-drive-sync", drive_rag_daily_sync)

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useQuery, useMutation, useQueryClient } from '@tanstack/vue-query'
-import { chatApi, finetuneApi, ttsFinetune, wikiRagApi, githubReposApi, rssFeedsApi, type TrainingConfig, type DatasetConfig, type VoiceSample, type WikiSearchResult, type KnowledgeCollection, type GitHubRepoProject, type GitHubProjectCreateData, type RSSFeed, type RSSFeedCreate } from '@/api'
+import { chatApi, finetuneApi, ttsFinetune, wikiRagApi, githubReposApi, rssFeedsApi, siteFeedsApi, type TrainingConfig, type DatasetConfig, type VoiceSample, type WikiSearchResult, type KnowledgeCollection, type GitHubRepoProject, type GitHubProjectCreateData, type RSSFeed, type RSSFeedCreate, type SiteFeed, type SiteFeedCreate } from '@/api'
 import {
   Sparkles,
   Upload,
@@ -37,6 +37,8 @@ import {
   Plus,
   FolderClosed,
   Rss,
+  Globe,
+  KeyRound,
   RefreshCcw,
   Lock,
 } from 'lucide-vue-next'
@@ -499,6 +501,69 @@ async function confirmDeleteRssFeed(feed: RSSFeed) {
 function submitCreateRssFeed() {
   if (!rssFeedFormData.value.name.trim() || !rssFeedFormData.value.url.trim() || !rssFeedFormData.value.collection_id) return
   createRssFeedMutation.mutate({ ...rssFeedFormData.value })
+}
+
+// ============== Site knowledge feeds ==============
+const showSiteFeedForm = ref(false)
+const emptySiteFeed = (): SiteFeedCreate => ({ name: '', url: '', token: '', collection_id: 0, enabled: true })
+const siteFeedFormData = ref<SiteFeedCreate>(emptySiteFeed())
+
+const { data: siteFeedsData, refetch: refetchSiteFeeds } = useQuery({
+  queryKey: ['site-feeds'],
+  queryFn: () => siteFeedsApi.list(),
+})
+const siteFeeds = computed<SiteFeed[]>(() => siteFeedsData.value?.feeds || [])
+
+const createSiteFeedMutation = useMutation({
+  mutationFn: (data: SiteFeedCreate) => siteFeedsApi.create(data),
+  onSuccess: (feed) => {
+    refetchSiteFeeds()
+    showSiteFeedForm.value = false
+    siteFeedFormData.value = emptySiteFeed()
+    toast.success(t('siteFeeds.createSuccess'))
+    syncSiteFeedMutation.mutate(feed.id)
+  },
+  onError: (error: Error) => toast.error(error.message || t('siteFeeds.createFail')),
+})
+
+const syncSiteFeedMutation = useMutation({
+  mutationFn: (id: number) => siteFeedsApi.sync(id),
+  onSuccess: (r) => {
+    if (r.error) toast.error(`${t('siteFeeds.syncFail')}: ${r.error}`)
+    else toast.success(t('siteFeeds.syncDone', { created: r.created, updated: r.updated, deleted: r.deleted }))
+    refetchSiteFeeds()
+    refetchCollections()
+  },
+  onError: () => toast.error(t('siteFeeds.syncFail')),
+})
+
+const toggleSiteFeedMutation = useMutation({
+  mutationFn: ({ id, enabled }: { id: number; enabled: boolean }) => siteFeedsApi.update(id, { enabled }),
+  onSuccess: () => refetchSiteFeeds(),
+})
+
+const deleteSiteFeedMutation = useMutation({
+  mutationFn: (id: number) => siteFeedsApi.remove(id),
+  onSuccess: () => {
+    refetchSiteFeeds()
+    toast.success(t('siteFeeds.deleteSuccess'))
+  },
+})
+
+async function confirmDeleteSiteFeed(feed: SiteFeed) {
+  const ok = await confirmStore.confirm({
+    title: t('siteFeeds.deleteConfirmTitle'),
+    message: t('siteFeeds.deleteConfirmMessage', { name: feed.name }),
+    confirmText: t('common.delete'),
+    type: 'danger',
+  })
+  if (ok) deleteSiteFeedMutation.mutate(feed.id)
+}
+
+function submitCreateSiteFeed() {
+  const f = siteFeedFormData.value
+  if (!f.name.trim() || !f.url.trim() || !f.collection_id) return
+  createSiteFeedMutation.mutate({ ...f, token: f.token?.trim() || undefined })
 }
 
 // ============== TTS Mutations ==============
@@ -1564,6 +1629,164 @@ v-if="!adapter.active" :disabled="deleteAdapterMutation.isPending.value" class="
                       @change="toggleRssFeedMutation.mutate({ id: feed.id, enabled: ($event.target as HTMLInputElement).checked })"
                     />
                     {{ t('rss.enabled') }}
+                  </label>
+                </div>
+                <div v-if="feed.last_error" class="text-xs text-red-500 truncate" :title="feed.last_error">
+                  {{ feed.last_error }}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Site knowledge feeds -->
+        <div class="bg-card rounded-lg border border-border">
+          <div class="p-4 border-b border-border flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <h2 class="text-lg font-semibold flex items-center gap-2">
+                <Globe class="w-5 h-5" />
+                {{ t('siteFeeds.title') }}
+              </h2>
+              <p class="text-sm text-muted-foreground mt-1">{{ t('siteFeeds.description') }}</p>
+            </div>
+            <button
+              class="flex items-center gap-2 px-3 py-1.5 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors text-sm"
+              @click="showSiteFeedForm = !showSiteFeedForm"
+            >
+              <Plus class="w-4 h-4" />
+              {{ t('siteFeeds.add') }}
+            </button>
+          </div>
+
+          <div class="p-4 space-y-3">
+            <div v-if="showSiteFeedForm" class="p-3 bg-secondary/50 rounded-lg border border-border space-y-3">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                  <label class="text-xs text-muted-foreground mb-1 block">{{ t('siteFeeds.name') }}</label>
+                  <input
+                    v-model="siteFeedFormData.name"
+                    type="text"
+                    :placeholder="t('siteFeeds.namePlaceholder')"
+                    class="w-full px-3 py-1.5 bg-background rounded-lg text-sm border border-border"
+                  />
+                </div>
+                <div>
+                  <label class="text-xs text-muted-foreground mb-1 block">{{ t('siteFeeds.url') }}</label>
+                  <input
+                    v-model="siteFeedFormData.url"
+                    type="text"
+                    placeholder="https://example.com/api/knowledge-feed/public"
+                    class="w-full px-3 py-1.5 bg-background rounded-lg text-sm border border-border"
+                  />
+                </div>
+                <div>
+                  <label class="text-xs text-muted-foreground mb-1 block">{{ t('siteFeeds.token') }}</label>
+                  <input
+                    v-model="siteFeedFormData.token"
+                    type="password"
+                    autocomplete="off"
+                    class="w-full px-3 py-1.5 bg-background rounded-lg text-sm border border-border"
+                  />
+                </div>
+                <div>
+                  <label class="text-xs text-muted-foreground mb-1 block">{{ t('siteFeeds.collection') }}</label>
+                  <select
+                    v-model="siteFeedFormData.collection_id"
+                    class="w-full px-3 py-1.5 bg-background rounded-lg text-sm border border-border"
+                  >
+                    <option :value="0">{{ t('siteFeeds.collectionPlaceholder') }}</option>
+                    <option v-for="c in collections" :key="c.id" :value="c.id">{{ c.name }}</option>
+                  </select>
+                </div>
+              </div>
+              <div class="flex justify-end gap-2">
+                <button
+                  class="px-3 py-1.5 bg-secondary rounded-lg hover:bg-secondary/80 transition-colors text-sm"
+                  @click="showSiteFeedForm = false"
+                >
+                  {{ t('common.cancel') }}
+                </button>
+                <button
+                  :disabled="!siteFeedFormData.name.trim() || !siteFeedFormData.url.trim() || !siteFeedFormData.collection_id || createSiteFeedMutation.isPending.value"
+                  class="px-3 py-1.5 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:opacity-50 transition-colors text-sm flex items-center gap-1"
+                  @click="submitCreateSiteFeed"
+                >
+                  <Loader2 v-if="createSiteFeedMutation.isPending.value" class="w-3.5 h-3.5 animate-spin" />
+                  {{ t('common.create') }}
+                </button>
+              </div>
+            </div>
+
+            <div v-if="siteFeeds.length === 0" class="text-sm text-muted-foreground text-center py-6">
+              {{ t('siteFeeds.empty') }}
+            </div>
+
+            <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div
+                v-for="feed in siteFeeds"
+                :key="feed.id"
+                class="p-3 bg-secondary/30 rounded-lg border border-border space-y-2"
+              >
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span class="font-medium text-sm truncate">{{ feed.name }}</span>
+                      <span
+                        v-if="feed.sync_status === 'syncing'"
+                        class="text-xs px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-500"
+                      >{{ t('siteFeeds.statusSyncing') }}</span>
+                      <span
+                        v-else-if="feed.sync_status === 'error'"
+                        class="text-xs px-1.5 py-0.5 rounded bg-red-500/15 text-red-500"
+                      >{{ t('siteFeeds.statusError') }}</span>
+                      <span
+                        v-else
+                        class="text-xs px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500"
+                      >{{ t('siteFeeds.statusIdle') }}</span>
+                    </div>
+                    <div class="text-xs text-muted-foreground truncate">{{ feed.url }}</div>
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button
+                      class="p-1 rounded hover:bg-secondary transition-colors"
+                      :title="t('siteFeeds.sync')"
+                      :disabled="syncSiteFeedMutation.isPending.value"
+                      @click="syncSiteFeedMutation.mutate(feed.id)"
+                    >
+                      <Loader2
+                        v-if="syncSiteFeedMutation.isPending.value && syncSiteFeedMutation.variables.value === feed.id"
+                        class="w-4 h-4 animate-spin"
+                      />
+                      <RefreshCcw v-else class="w-4 h-4" />
+                    </button>
+                    <button
+                      class="p-1 rounded hover:bg-red-500/10 hover:text-red-500 transition-colors"
+                      :title="t('common.delete')"
+                      @click="confirmDeleteSiteFeed(feed)"
+                    >
+                      <Trash2 class="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+                <div class="flex items-center gap-3 text-xs text-muted-foreground flex-wrap">
+                  <span class="flex items-center gap-1">
+                    <FolderClosed class="w-3 h-3" />
+                    {{ feed.collection_id ? collectionNameById[feed.collection_id] || `#${feed.collection_id}` : '—' }}
+                  </span>
+                  <span>{{ t('siteFeeds.docsCount', { n: feed.document_count }) }}</span>
+                  <span v-if="feed.has_token" class="flex items-center gap-1">
+                    <KeyRound class="w-3 h-3" />
+                    {{ t('siteFeeds.tokenSet') }}
+                  </span>
+                  <span v-if="feed.last_synced">{{ t('siteFeeds.lastSync') }}: {{ new Date(feed.last_synced + 'Z').toLocaleString() }}</span>
+                  <span v-else>{{ t('siteFeeds.neverSynced') }}</span>
+                  <label class="flex items-center gap-1 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      :checked="feed.enabled"
+                      @change="toggleSiteFeedMutation.mutate({ id: feed.id, enabled: ($event.target as HTMLInputElement).checked })"
+                    />
+                    {{ t('siteFeeds.enabled') }}
                   </label>
                 </div>
                 <div v-if="feed.last_error" class="text-xs text-red-500 truncate" :title="feed.last_error">

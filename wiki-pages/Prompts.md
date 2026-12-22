@@ -7,26 +7,31 @@
 При каждом запросе к LLM финальный system prompt собирается из нескольких уровней:
 
 ```
-1. Кастомный промпт виджета/бота/сессии      ← если задан, используется он
+1. Явный оверрайд из запроса / кастомный промпт виджета/бота/сессии  ← если задан, используется он
         ↓ (если пустой)
-2. Промпт персоны (Анна/Марина)               ← из БД (таблица llm_presets)
+2. Промпт привязанной персоны                 ← из БД (таблица llm_presets), см. [[Personas]]
         ↓ (если пустой)
-3. Промпт из SECRETARY_PERSONAS                ← захардкожен в Python
+3. prompts/platform-agent.md                   ← не для клиентских каналов (виджет/Telegram/WhatsApp)
+                                                 и не для «чистых» ассистентов пользователя
         ↓ (если пустой)
-4. _DEFAULT_RAG_PROMPT                         ← код-fallback
+4. Промпт LLM-сервиса                          ← активная персона сервиса (SECRETARY_PERSONAS)
+        ↓ (если пустой)
+5. _DEFAULT_RAG_PROMPT                         ← код-fallback
         ↓
-5. + Wiki RAG контекст                         ← добавляется если найден
+6. + Wiki RAG контекст                         ← one-shot; в агентном режиме — через инструмент knowledge_search
         ↓
-6. + _NO_TOOLS_SUFFIX                          ← ВСЕГДА через _finalize_prompt()
+7. + файлы контекста сессии, результаты веб-поиска
+        ↓
+8. + суффикс через _finalize_prompt()          ← _NO_TOOLS_SUFFIX, если инструментов нет
         ↓
 Итоговый system prompt → LLM
 ```
 
-Код сборки: `app/routers/chat.py` — функция `_finalize_prompt()` применяется ко всем 4 эндпоинтам чата.
+Код сборки: `modules/chat/facade.py` — функции `_build_prompt()` и `_finalize_prompt()`, общие для всех эндпоинтов чата.
 
 ### Защита от tool-call галлюцинаций
 
-`_finalize_prompt()` автоматически добавляет `_NO_TOOLS_SUFFIX` к каждому промпту:
+`_finalize_prompt()` добавляет `_NO_TOOLS_SUFFIX` к промпту, если модели не переданы инструменты (агентный RAG или веб-поиск — тогда вместо него добавляется описание инструментов, см. [[Agentic-RAG]]):
 
 ```
 ВАЖНО: Ты — чат-бот без доступа к инструментам, файлам и командам.
@@ -47,9 +52,9 @@ filesystem, code execution или любые блоки вида `command { ... 
 
 | Место | Файл | Приоритет |
 |-------|------|-----------|
-| **БД** (таблица `llm_presets`) | `db/models.py` → `LLMPreset` | Первый (основной) |
-| **Python-код** (fallback) | `vllm_llm_service.py:160-210` → `SECRETARY_PERSONAS` | Второй (если в БД пусто) |
-| **Python-код** (seed) | `db/models.py:1110-1169` → `DEFAULT_LLM_PRESETS` | Начальные данные при миграции |
+| **БД** (таблица `llm_presets`) | `modules/llm/models.py` → `LLMPreset` | Первый (основной) |
+| **Python-код** (fallback) | `vllm_llm_service.py` → `SECRETARY_PERSONAS` | Второй (если в БД пусто) |
+| **Python-код** (seed) | `modules/llm/models.py` → `DEFAULT_LLM_PRESETS` | Начальные данные при миграции |
 
 Промпт из БД всегда главнее. При первом запуске данные из `DEFAULT_LLM_PRESETS` копируются в таблицу `llm_presets`.
 
@@ -62,7 +67,7 @@ filesystem, code execution или любые блоки вида `command { ... 
 
 ### Где редактировать в админке
 
-**Админ-панель → LLM → Персоны (Personas)**
+**Админ-панель → LLM → Персоны секретарей**
 
 1. Выберите персону (Анна или Марина)
 2. Отредактируйте **System Prompt**
@@ -108,7 +113,7 @@ POST /admin/llm/prompt/{persona}/reset  # Сбросить к дефолтном
 
 ## 2. Промпты каналов (per-instance)
 
-Каждый виджет, Telegram-бот и WhatsApp-бот может иметь **свой system prompt**, который перекрывает промпт персоны.
+Каждый виджет, Telegram-бот, WhatsApp-бот и ассистент мобильного приложения может иметь **свой system prompt**, который перекрывает промпт персоны.
 
 ### Где хранятся
 
@@ -117,6 +122,7 @@ POST /admin/llm/prompt/{persona}/reset  # Сбросить к дефолтном
 | Виджет | `widget_instances` | `system_prompt` |
 | Telegram бот | `bot_instances` | `system_prompt` |
 | WhatsApp бот | `whatsapp_instances` | `system_prompt` |
+| Мобильный ассистент | `mobile_app_instances` | `system_prompt` |
 | Чат-сессия | `chat_sessions` | `system_prompt` |
 
 ### Где редактировать в админке
@@ -126,17 +132,21 @@ POST /admin/llm/prompt/{persona}/reset  # Сбросить к дефолтном
 | **Виджет** | Widget → выбрать инстанс → Редактировать → вкладка AI → System Prompt |
 | **Telegram бот** | Telegram → выбрать инстанс → Редактировать → System Prompt |
 | **WhatsApp бот** | WhatsApp → выбрать инстанс → Редактировать → System Prompt |
-| **Чат-сессия** | Chat → открыть сессию → кнопка Settings2 (⚙) → выдвижная панель → Session Prompt. Можно прикрепить .txt/.md файлы |
+| **Чат-сессия** | Ассистенты → открыть сессию → кнопка Settings2 (⚙) → выдвижная панель → вкладка «Промпт сессии». Файлы .txt/.md прикрепляются во вкладке «Файлы контекста» |
 
 ### Логика приоритетов в коде
 
 ```python
-# app/routers/chat.py:309-311
-custom_prompt = widget.get("system_prompt")    # ← промпт виджета/бота
-
-default_prompt = custom_prompt                  # ← используем если есть
-if not default_prompt:
-    default_prompt = active_llm.get_system_prompt()  # ← иначе промпт персоны
+# modules/chat/facade.py: _build_prompt()
+prompt = explicit or session.get("system_prompt")   # ← промпт виджета/бота/сессии
+if not prompt and persona:
+    prompt = persona.system_prompt                  # ← иначе промпт персоны
+if not prompt and _is_blank_assistant(session):
+    return None                                     # ← «чистый» ассистент: без промпта
+if not prompt and session.get("source") not in _CLIENT_CHANNELS:
+    prompt = _load_platform_agent_prompt()          # ← platform-agent.md
+if not prompt and hasattr(llm, "get_system_prompt"):
+    prompt = llm.get_system_prompt()                # ← промпт LLM-сервиса
 ```
 
 Если поле `system_prompt` у виджета/бота **пустое** — используется промпт персоны. Если **заполнено** — персона игнорируется.
@@ -153,17 +163,17 @@ if not default_prompt:
 
 ## 3. Wiki RAG контекст (автоматический)
 
-Добавляется **в конец** любого system prompt автоматически. Не требует настройки.
+Добавляется **в конец** system prompt автоматически, если у чата/канала выбраны коллекции (`rag_mode` не `none`). Если модель поддерживает инструменты, вместо этого она сама ищет через `knowledge_search` — см. [[Agentic-RAG]].
 
 ### Как работает
 
 ```python
-# app/routers/chat.py:314-318
-wiki_rag = container.wiki_rag_service
-if wiki_rag and default_prompt and msg_request.content:
-    wiki_context = wiki_rag.retrieve(msg_request.content, top_k=3)
-    if wiki_context:
-        default_prompt = f"{default_prompt}\n\n{wiki_context}"
+# modules/chat/facade.py: _inject_rag_context()
+wiki_context = wiki_rag.retrieve_multi(user_content, collection_ids, top_k=7, max_chars=4000)
+base = base_prompt or _DEFAULT_RAG_PROMPT
+if wiki_context:
+    return f"{base}{rag_instruction}\n{wiki_context}"   # «КОНТЕКСТ ИЗ БАЗЫ ЗНАНИЙ…»
+return f"{base}{no_context_instruction}"               # «не найдено… НЕ выдумывай»
 ```
 
 ### Формат инжектируемого контекста
@@ -194,8 +204,8 @@ Telegram-боты с воронкой продаж используют отде
 
 | Место | Файл |
 |-------|------|
-| **БД** (таблица `bot_agent_prompts`) | `db/models.py` → `BotAgentPrompt` |
-| **Python-код** (seed) | `db/models.py:2139-2341` → `DEFAULT_AGENT_PROMPTS` |
+| **БД** (таблица `bot_agent_prompts`) | `modules/channels/telegram/models.py` → `BotAgentPrompt` |
+| **Python-код** (seed) | `modules/channels/telegram/models.py` → `DEFAULT_AGENT_PROMPTS` |
 
 ### Ключи промптов
 
@@ -222,7 +232,7 @@ Telegram-боты с воронкой продаж используют отде
 
 ### Где редактировать в админке
 
-**Админ-панель → Telegram → выбрать бот → вкладка Sales → Agent Prompts**
+**Админ-панель → Telegram → выбрать бот → вкладка «Воронка» → «Промты агента»**
 
 Для каждого промпта можно изменить:
 - Текст system prompt
@@ -232,10 +242,10 @@ Telegram-боты с воронкой продаж используют отде
 ### API
 
 ```
-GET    /admin/bots/{bot_id}/sales/prompts              # Список промптов бота
-POST   /admin/bots/{bot_id}/sales/prompts              # Создать промпт
-PUT    /admin/bots/{bot_id}/sales/prompts/{prompt_id}  # Обновить
-DELETE /admin/bots/{bot_id}/sales/prompts/{prompt_id}  # Удалить
+GET    /admin/telegram/instances/{instance_id}/prompts              # Список промптов бота
+POST   /admin/telegram/instances/{instance_id}/prompts              # Создать промпт
+PUT    /admin/telegram/instances/{instance_id}/prompts/{prompt_id}  # Обновить
+DELETE /admin/telegram/instances/{instance_id}/prompts/{prompt_id}  # Удалить
 ```
 
 ---
@@ -246,20 +256,20 @@ DELETE /admin/bots/{bot_id}/sales/prompts/{prompt_id}  # Удалить
 
 ### Где хранятся
 
-Конфигурация `action_buttons` хранится в JSON-поле настроек бота (`BotInstance.config`). Дефолтные кнопки: `db/models.py:916-1045` → `DEFAULT_ACTION_BUTTONS`.
+Конфигурация `action_buttons` хранится в JSON-поле настроек бота (`BotInstance.config`). Дефолтные кнопки: `modules/channels/telegram/models.py` → `DEFAULT_ACTION_BUTTONS`.
 
 ### Кнопки со своими промптами
 
 | Кнопка | Промпт |
 |--------|--------|
 | **❓ Задать вопрос** | AI-ассистент проекта, отвечает на вопросы об установке, настройке, функционале |
-| **📋 Составить ТЗ** | Специалист по составлению технических заданий |
+| **📋 Рассчитать заказ** | Специалист по составлению технических заданий |
 
-Остальные кнопки (📦 Установить, 💳 Оплата, 🛠 Техподдержка, 📚 Wiki, 🤝 Партнёрство) имеют `system_prompt: null` — используют промпт по умолчанию или выполняют действие без LLM.
+Остальные кнопки (📦 Установить самостоятельно, 💳 Оплата, 🛠 Техподдержка, 📚 Wiki, 📰 Новости, 🚀 Старт) имеют `system_prompt: null` — используют промпт по умолчанию или выполняют действие без LLM.
 
 ### Где редактировать в админке
 
-**Админ-панель → Telegram → выбрать бот → вкладка Action Buttons**
+**Админ-панель → Telegram → выбрать бот → вкладка «Кнопки»**
 
 Для каждой кнопки можно задать:
 - LLM Backend (отдельный от основного)
@@ -277,7 +287,7 @@ DELETE /admin/bots/{bot_id}/sales/prompts/{prompt_id}  # Удалить
 Поле `config` (JSON) таблицы `cloud_llm_providers` → ключ `system_prompt`.
 
 ```python
-# cloud_llm_service.py:598
+# cloud_llm_service.py (CloudLLMService.__init__)
 self.system_prompt = provider_config.get("system_prompt", "")
 ```
 
@@ -306,15 +316,17 @@ self.system_prompt = provider_config.get("system_prompt", "")
 │    → widget_instances.system_prompt              │
 │    → bot_instances.system_prompt                 │
 │    → whatsapp_instances.system_prompt            │
+│    → mobile_app_instances.system_prompt          │
 │    → chat_sessions.system_prompt                 │
 │                                                  │
-│ 2. Если пустой → промпт персоны                 │
+│ 2. Если пустой → промпт привязанной персоны      │
 │    → llm_presets.system_prompt (из БД)           │
-│    → SECRETARY_PERSONAS (fallback из кода)       │
+│ 3. Если пустой → platform-agent.md (не для       │
+│    клиентских каналов), затем промпт LLM-сервиса │
 │                                                  │
-│ 3. Wiki RAG → ВСЕГДА в конец                     │
-│    → wiki_rag.retrieve(сообщение, top_k=3)       │
-│    → "\n\n[Документация по теме:]\n..."          │
+│ 4. Wiki RAG → в конец (one-shot режим)           │
+│    → retrieve(сообщение, top_k=7, max_chars=4000)│
+│    → "[Документация по теме:]\n..."              │
 └──────────────────────────────────────────────────┘
 ```
 
@@ -341,7 +353,7 @@ URL: http://localhost:8002/admin/
 
 ## Рекомендации
 
-1. **Начните с персоны** — отредактируйте промпт Анны/Марины под свой бизнес (LLM → Персоны)
+1. **Начните с персоны** — отредактируйте промпт Анны/Марины под свой бизнес (LLM → Персоны секретарей)
 2. **Для разных каналов** — задайте кастомный промпт в настройках виджета/бота, если нужен другой стиль
 3. **Загрузите документацию** — Wiki RAG автоматически дополнит любой промпт контекстом из ваших `.md` файлов
 4. **Тестируйте** — используйте чат в админке или тест-виджет для проверки поведения
