@@ -25,7 +25,7 @@
 <meta property="og:locale" content="ru_RU">
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:locale:alternate" content="kk_KZ">
-<meta property="article:published_time" content="2026-12-19">
+<meta property="article:published_time" content="2026-01-30">
 <meta property="article:modified_time" content="2026-12-19">
 <meta property="article:section" content="Интеграции">
 <meta name="twitter:card" content="summary_large_image">
@@ -45,7 +45,7 @@
    "inLanguage": "ru",
    "url": "https://ai-sekretar24.ru/docs/cloud-llm-providers/",
    "mainEntityOfPage": "https://ai-sekretar24.ru/docs/cloud-llm-providers/",
-   "datePublished": "2026-12-19",
+   "datePublished": "2026-01-30",
    "dateModified": "2026-12-19",
    "image": "https://ai-sekretar24.ru/img/docs/llm.webp",
    "author": {
@@ -718,6 +718,10 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </blockquote>
 <h3 id="альтернатива-claude-bridge-без-api-key">Альтернатива: Claude Bridge (без API key)</h3>
 <p>Тип провайдера <code>claude_bridge</code> — использует локально установленный Claude Code CLI (через subprocess) вместо API Anthropic. Не требует API key, работает на учётке Claude CLI пользователя. Подробнее: <a href="/docs/claude-code/">Claude Code в админке</a>.</p>
+<p><strong>Сервер в России.</strong> Anthropic не обслуживает российские IP: из Яндекс Облака и других российских облаков Claude CLI получает ошибку 403 («unsupported region»). Впишите в <code>.env</code> адрес своего HTTP-прокси с зарубежным выходом:</p>
+<pre><code class="language-bash">BRIDGE_HTTPS_PROXY=http://127.0.0.1:10809
+</code></pre>
+<p>Прокси получают только bridge и Claude CLI. Остальной трафик секретаря идёт напрямую, обращения к <code>localhost</code> тоже.</p>
 <h3 id="настройка_2">Настройка</h3>
 <ol>
 <li>Получите API ключ на <a href="https://console.anthropic.com" target="_blank" rel="noopener">console.anthropic.com</a></li>

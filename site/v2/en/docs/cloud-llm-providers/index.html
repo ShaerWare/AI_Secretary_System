@@ -25,7 +25,7 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="ru_RU">
 <meta property="og:locale:alternate" content="kk_KZ">
-<meta property="article:published_time" content="2026-12-19">
+<meta property="article:published_time" content="2026-01-30">
 <meta property="article:modified_time" content="2026-12-19">
 <meta property="article:section" content="Integrations">
 <meta name="twitter:card" content="summary_large_image">
@@ -45,7 +45,7 @@
    "inLanguage": "en",
    "url": "https://ai-sekretar24.ru/en/docs/cloud-llm-providers/",
    "mainEntityOfPage": "https://ai-sekretar24.ru/en/docs/cloud-llm-providers/",
-   "datePublished": "2026-12-19",
+   "datePublished": "2026-01-30",
    "dateModified": "2026-12-19",
    "image": "https://ai-sekretar24.ru/img/docs/llm.webp",
    "author": {
@@ -718,6 +718,10 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </blockquote>
 <h3 id="alternative-claude-bridge-no-api-key">Alternative: Claude Bridge (no API key)</h3>
 <p>The <code>claude_bridge</code> provider type uses a locally installed Claude Code CLI (via subprocess) instead of the Anthropic API. It needs no API key and runs on the user's Claude CLI account. More details: <a href="/en/docs/claude-code/">Claude Code in the admin panel</a>.</p>
+<p><strong>Server in Russia.</strong> Anthropic does not serve Russian IP addresses: from Yandex Cloud and other Russian clouds the Claude CLI gets a 403 error ("unsupported region"). Put the address of your own HTTP proxy with an exit abroad into <code>.env</code>:</p>
+<pre><code class="language-bash">BRIDGE_HTTPS_PROXY=http://127.0.0.1:10809
+</code></pre>
+<p>Only the bridge and the Claude CLI use the proxy. The rest of the secretary's traffic goes direct, and so do requests to <code>localhost</code>.</p>
 <h3 id="setup_2">Setup</h3>
 <ol>
 <li>Get an API key at <a href="https://console.anthropic.com" target="_blank" rel="noopener">console.anthropic.com</a></li>

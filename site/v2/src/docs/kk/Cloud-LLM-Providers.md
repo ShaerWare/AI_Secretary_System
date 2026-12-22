@@ -1,5 +1,5 @@
 <!--
-source: 9d8ff6bbf946
+source: 2048eccddcc0
 name: Бұлттық тілдік модельдер
 title: Бұлттық LLM: OpenRouter, Claude, Gemini, GPT, DeepSeek — Секретарь24
 description: ЖИ-хатшыға арналған бұлттық модельдер: тегін модельдері бар OpenRouter, Claude, Gemini, OpenAI, DeepSeek, Kimi. Қосу, модельдер және автоматты fallback.
@@ -147,6 +147,14 @@ Google API-ге қолжетімділігі шектелген өңірлер �
 ### Балама: Claude Bridge (API key-сіз)
 
 `claude_bridge` провайдер түрі Anthropic API орнына жергілікті орнатылған Claude Code CLI-ды (subprocess арқылы) пайдаланады. API key қажет емес, пайдаланушының Claude CLI есептік жазбасында жұмыс істейді. Толығырақ: [[Claude-Code]].
+
+**Ресейдегі сервер.** Anthropic ресейлік IP мекенжайларына қызмет көрсетпейді: Яндекс Облакынан және басқа ресейлік бұлттардан Claude CLI 403 қатесін алады («unsupported region»). `.env` файлына шетелге шығатын өз HTTP проксиіңіздің мекенжайын жазыңыз:
+
+```bash
+BRIDGE_HTTPS_PROXY=http://127.0.0.1:10809
+```
+
+Проксиді тек bridge пен Claude CLI пайдаланады. Хатшының қалған трафигі, сондай-ақ `localhost` сұраулары тікелей жүреді.
 
 ### Баптау
 

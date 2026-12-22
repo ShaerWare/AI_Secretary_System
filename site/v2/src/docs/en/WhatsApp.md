@@ -1,5 +1,5 @@
 <!--
-source: 4e32f1c2eced
+source: f83910fcf058
 name: WhatsApp Bots
 title: AI WhatsApp Bot: Cloud API or a Phone via QR — Sekretar24
 description: An AI WhatsApp bot for business: connect via Meta Cloud API or a regular phone by QR code, custom answer settings, quotes from the catalog approved by a manager.
@@ -61,6 +61,14 @@ WHATSAPP_BRIDGE_TOKEN=<the same token>     # shared secret; webhooks are signed 
 WHATSAPP_BRIDGE_URL=http://127.0.0.1:8005  # where the bridge lives
 WHATSAPP_BRIDGE_CALLBACK_HOST=127.0.0.1    # where the bridge calls back with incoming messages
 ```
+
+**Server in Russia.** WhatsApp servers can't be reached from Russian clouds (Yandex Cloud, for example): media doesn't download, and the connection gets through only some of the time. Give the bridge an HTTP proxy with an exit abroad in its environment (for systemd that is `/etc/ai-secretary-whatsapp-bridge.env`):
+
+```bash
+WHATSAPP_PROXY_URL=http://127.0.0.1:10809
+```
+
+The WhatsApp connection and media go through the proxy. Incoming messages still reach the bot directly. Keep the exit country fixed: if the session keeps switching countries, WhatsApp may unlink the phone.
 
 ### Linking the phone
 

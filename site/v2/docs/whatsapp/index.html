@@ -25,7 +25,7 @@
 <meta property="og:locale" content="ru_RU">
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:locale:alternate" content="kk_KZ">
-<meta property="article:published_time" content="2026-12-19">
+<meta property="article:published_time" content="2026-02-12">
 <meta property="article:modified_time" content="2026-12-19">
 <meta property="article:section" content="Каналы">
 <meta name="twitter:card" content="summary_large_image">
@@ -45,7 +45,7 @@
    "inLanguage": "ru",
    "url": "https://ai-sekretar24.ru/docs/whatsapp/",
    "mainEntityOfPage": "https://ai-sekretar24.ru/docs/whatsapp/",
-   "datePublished": "2026-12-19",
+   "datePublished": "2026-02-12",
    "dateModified": "2026-12-19",
    "image": "https://ai-sekretar24.ru/img/docs/whatsapp.webp",
    "author": {
@@ -506,6 +506,10 @@ WHATSAPP_BRIDGE_TOKEN=$(openssl rand -hex 24) npm start
 WHATSAPP_BRIDGE_URL=http://127.0.0.1:8005  # где живёт мост
 WHATSAPP_BRIDGE_CALLBACK_HOST=127.0.0.1    # куда мост стучится за входящими
 </code></pre>
+<p><strong>Сервер в России.</strong> Из российских облаков (например, Яндекс Облака) серверы WhatsApp недоступны: медиа не скачиваются, а соединение то проходит, то нет. Укажите мосту HTTP-прокси с зарубежным выходом в его окружении (для systemd это <code>/etc/ai-secretary-whatsapp-bridge.env</code>):</p>
+<pre><code class="language-bash">WHATSAPP_PROXY_URL=http://127.0.0.1:10809
+</code></pre>
+<p>Через прокси пойдут соединение с WhatsApp и медиа. Входящие к боту по-прежнему идут напрямую. Держите страну выхода постоянной: если сессия будет прыгать между странами, WhatsApp может отвязать телефон.</p>
 <h3 id="привязка-телефона">Привязка телефона</h3>
 <ol>
 <li>Создайте инстанс, в поле <strong>«Способ подключения»</strong> выберите <strong>«Свой провайдер (телефон по QR)»</strong></li>
