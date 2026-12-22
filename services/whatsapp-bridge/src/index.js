@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url'
 import express from 'express'
 import pino from 'pino'
 
-import { SessionManager } from './sessions.js'
+import { PROXY_URL, SessionManager } from './sessions.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -216,7 +216,10 @@ app.use((err, req, res, next) => {
 await mkdir(DATA_DIR, { recursive: true })
 
 const server = app.listen(PORT, HOST, () => {
-  logger.info({ port: PORT, host: HOST, dataDir: DATA_DIR }, 'whatsapp bridge listening')
+  logger.info(
+    { port: PORT, host: HOST, dataDir: DATA_DIR, proxy: PROXY_URL || null },
+    'whatsapp bridge listening',
+  )
 })
 
 async function shutdown(signal) {

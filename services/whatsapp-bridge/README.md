@@ -57,6 +57,7 @@ demands a fresh QR scan.**
 | `WHATSAPP_BRIDGE_PORT` | `8005` | Listen port. |
 | `WHATSAPP_BRIDGE_HOST` | `127.0.0.1` | Bind address (`0.0.0.0` in Docker). |
 | `WHATSAPP_BRIDGE_DATA` | `./data` | Credentials directory, one subdir per session. |
+| `WHATSAPP_PROXY_URL` | — | Outbound HTTP proxy (`http://host:port`) for the WhatsApp socket and media, for networks where WhatsApp is blocked. The webhook stays direct. |
 | `LOG_LEVEL` | `info` | pino level. |
 
 ## Linking a phone

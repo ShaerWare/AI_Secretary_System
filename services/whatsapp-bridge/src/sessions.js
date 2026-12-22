@@ -20,9 +20,22 @@ import makeWASocket, {
   makeCacheableSignalKeyStore,
   useMultiFileAuthState,
 } from 'baileys'
+import { HttpsProxyAgent } from 'https-proxy-agent'
 import QRCode from 'qrcode'
+import { ProxyAgent } from 'undici'
 
 import { deliver } from './webhook.js'
+
+/**
+ * Optional outbound proxy (WHATSAPP_PROXY_URL=http://host:port). Some networks,
+ * e.g. Russian clouds, cannot reach WhatsApp at all. The socket and media
+ * uploads take a Node http.Agent; media downloads go through fetch, which takes
+ * an undici dispatcher. The webhook to the bot stays direct.
+ */
+export const PROXY_URL = process.env.WHATSAPP_PROXY_URL || ''
+const proxy = PROXY_URL
+  ? { agent: new HttpsProxyAgent(PROXY_URL), dispatcher: new ProxyAgent(PROXY_URL) }
+  : null
 
 const RECONNECT_BASE_DELAY_MS = 2000
 const RECONNECT_MAX_DELAY_MS = 60000
@@ -395,6 +408,7 @@ export class Session {
         browser: Browsers?.ubuntu?.('Chrome') ?? ['AI Secretary', 'Chrome', '1.0.0'],
         generateHighQualityLinkPreview: false,
         qrTimeout: LINK_WINDOW_MS,
+        ...(proxy ? { agent: proxy.agent, fetchAgent: proxy.agent } : {}),
       })
 
       this.sock = sock
@@ -685,7 +699,7 @@ export class Session {
     const buffer = await downloadMediaMessage(
       raw,
       'buffer',
-      {},
+      proxy ? { options: { dispatcher: proxy.dispatcher } } : {},
       { logger: this.logger, reuploadRequest: this.sock.updateMediaMessage },
     )
     const normalized = normalize(raw)
