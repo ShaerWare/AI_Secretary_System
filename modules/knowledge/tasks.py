@@ -38,9 +38,15 @@ async def load_collection_indexes(wiki_rag) -> None:
         if filenames:
             base_dir = Path(col.get("base_dir", "wiki-pages"))
             slug = col.get("slug") or None
-            # Run sync load_collection in a thread to avoid blocking the event loop
-            await asyncio.to_thread(wiki_rag.load_collection, col["id"], filenames, base_dir, slug)
-            loaded += 1
+            # Run sync load_collection in a thread to avoid blocking the event loop.
+            # One broken collection must not leave every collection after it unindexed.
+            try:
+                await asyncio.to_thread(
+                    wiki_rag.load_collection, col["id"], filenames, base_dir, slug
+                )
+                loaded += 1
+            except Exception:
+                logger.exception("Wiki RAG: collection %s (%s) failed to load", col["id"], slug)
     if loaded:
         logger.info(f"📚 Wiki RAG: загружено {loaded} коллекционных индексов")
 
