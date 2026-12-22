@@ -46,17 +46,18 @@ LANGS: dict[str, dict] = {
     "ru": {
         "path": "/",
         "locale": "ru_RU",
-        "title": "Секретарь24 — бесплатный ИИ-секретарь для бизнеса",
+        "title": "Секретарь24 — бесплатный локальный ИИ-ассистент для бизнеса",
         "desc": (
-            "ИИ-секретарь с открытым кодом: отвечает клиентам в WhatsApp, Telegram и на сайте, "
-            "сам готовит КП по вашему каталогу. Бесплатно, на вашем сервере. Установка — 5 000 ₽."
+            "ИИ-ассистент с открытым кодом на вашем сервере: данные не уходят в чужое облако. "
+            "WhatsApp, Telegram, сайт, КП по вашему каталогу. Установка — 5 000 ₽."
         ),
         "og_title": "Секретарь24 — ИИ-секретарь, который не врёт про цены",
         "og_alt": "Секретарь24: КП из WhatsApp по вашему каталогу, одобрение в Telegram",
         "img": "og-image.png",
         "app_desc": (
-            "Бесплатный ИИ-секретарь с открытым кодом (MIT): WhatsApp, Telegram, виджет на сайт, "
-            "телефония, база знаний, КП по живому каталогу с одобрением менеджером."
+            "Бесплатный ИИ-ассистент с открытым кодом (MIT) на сервере компании, с локальной "
+            "моделью или облачной: WhatsApp, Telegram, виджет на сайт, телефония, база знаний, "
+            "КП по живому каталогу с одобрением менеджером."
         ),
         "offers": ["Самостоятельная установка", "Установка под ключ", "Кастомизация"],
         "cases": "Кейсы внедрения Секретарь24",
@@ -66,17 +67,18 @@ LANGS: dict[str, dict] = {
     "en": {
         "path": "/en/",
         "locale": "en_US",
-        "title": "Sekretar24 — free open-source AI secretary for business",
+        "title": "Sekretar24 — free self-hosted AI assistant for business",
         "desc": (
-            "Open-source AI secretary: answers clients on WhatsApp, Telegram and your website and "
-            "drafts quotes from your live catalog. Free and self-hosted. Turnkey setup — 5,000 ₽."
+            "Open-source AI assistant on your own server: your data stays in-house. WhatsApp, "
+            "Telegram, website chat, quotes from your catalog. Turnkey setup — 5,000 ₽."
         ),
         "og_title": "Sekretar24 — the AI secretary that never lies about prices",
         "og_alt": "Sekretar24: quotes from WhatsApp by your catalog, approved in Telegram",
         "img": "og-image-en.png",
         "app_desc": (
-            "Free open-source (MIT) AI secretary: WhatsApp, Telegram, website widget, telephony, "
-            "knowledge base, quotes from a live catalog approved by a manager."
+            "Free open-source (MIT) AI assistant on the company's own server, with a local or "
+            "cloud model: WhatsApp, Telegram, website widget, telephony, knowledge base, quotes "
+            "from a live catalog approved by a manager."
         ),
         "offers": ["Self-install", "Turnkey setup", "Customisation"],
         "cases": "Sekretar24 use cases",
@@ -86,17 +88,18 @@ LANGS: dict[str, dict] = {
     "kk": {
         "path": "/kk/",
         "locale": "kk_KZ",
-        "title": "Секретарь24 — бизнеске арналған тегін ЖИ-хатшы",
+        "title": "Секретарь24 — бизнеске арналған тегін жергілікті ЖИ-ассистент",
         "desc": (
-            "Ашық кодты ЖИ-хатшы: клиенттерге WhatsApp, Telegram және сайтта жауап береді, "
-            "каталог бойынша КҰ дайындайды. Тегін, өз серверіңізде. Орнату — 5 000 ₽."
+            "Өз серверіңіздегі ашық кодты ЖИ-ассистент: деректер бөтен бұлтқа кетпейді. "
+            "WhatsApp, Telegram, сайт, каталог бойынша КҰ. Орнату — 5 000 ₽."
         ),
         "og_title": "Секретарь24 — баға туралы өтірік айтпайтын ЖИ-хатшы",
         "og_alt": "Секретарь24: каталог бойынша WhatsApp-тан КҰ, Telegram-да мақұлдау",
         "img": "og-image-kk.png",
         "app_desc": (
-            "Ашық кодты (MIT) тегін ЖИ-хатшы: WhatsApp, Telegram, сайт виджеті, телефония, "
-            "білім базасы, менеджер мақұлдайтын каталог бойынша КҰ."
+            "Компания серверіндегі ашық кодты (MIT) тегін ЖИ-ассистент, жергілікті немесе "
+            "бұлттық модельмен: WhatsApp, Telegram, сайт виджеті, телефония, білім базасы, "
+            "менеджер мақұлдайтын каталог бойынша КҰ."
         ),
         "offers": ["Өзіңіз орнату", "Кілтпен орнату", "Бейімдеу"],
         "cases": "Секретарь24 енгізу кейстері",

@@ -45,6 +45,15 @@
 - Android-приложение (APK v2.2), PWA для iPhone.
 - Дообучение LoRA на данных компании.
 
+## Приватность и закрытый контур
+
+- С локальной моделью (Qwen, DeepSeek, Llama через llama.cpp, vLLM или Strata) языковая модель, база знаний (локальный векторный и полнотекстовый поиск), документы, история диалогов, карточки клиентов, распознавание (Whisper/Vosk) и синтез речи (Piper/XTTS) работают на сервере компании; секретарь работает без интернета.
+- Облачные провайдеры по умолчанию не подключены; если их подключить, текст запроса уходит провайдеру.
+- В каналах WhatsApp и Telegram переписку видит и сам мессенджер; веб-чат, мобильное приложение и виджет на сайте работают через сервер компании.
+- Реальная конфигурация разработчика: одна RTX 3060 12 ГБ, модель Qwen4-35B-A3B (IQ4_XS) через llama.cpp — на ней отвечает чат на сайте ai-sekretar24.ru.
+- Сертификации ФСТЭК нет. Код открыт (MIT) — службу безопасности можно допустить к аудиту.
+- Подробно: https://ai-sekretar24.ru/private-ai/, https://ai-sekretar24.ru/local-llm/, https://ai-sekretar24.ru/personal-data/, https://ai-sekretar24.ru/cloud-vs-local/, https://ai-sekretar24.ru/ai-kp/, https://ai-sekretar24.ru/ai-implementation/
+
 ## Языковые модели
 
 - Claude через встроенный мост Claude Code CLI: используется подписка Claude с фиксированной месячной платой вместо оплаты API за каждый токен; расход учитывается по каждому пользователю.
@@ -114,5 +123,6 @@ docker compose -f docker-compose.yml -f docker-compose.cpu.yml up -d
 - Сайт: https://ai-sekretar24.ru/ (English: /en/, Қазақша: /kk/)
 - GitHub: https://github.com/ShaerWare/AI_Secretary_System
 - Документация: https://ai-sekretar24.ru/docs/ (установка: https://ai-sekretar24.ru/docs/installation/); English: https://ai-sekretar24.ru/en/docs/, қазақша: https://ai-sekretar24.ru/kk/docs/
+- Решения: https://ai-sekretar24.ru/private-ai/, https://ai-sekretar24.ru/local-llm/, https://ai-sekretar24.ru/personal-data/, https://ai-sekretar24.ru/cloud-vs-local/, https://ai-sekretar24.ru/ai-kp/, https://ai-sekretar24.ru/ai-implementation/ (English: /en/<страница>/, қазақша: /kk/<страница>/)
 - Android APK: https://github.com/ShaerWare/AI_Secretary_System/releases/latest
 - Telegram разработчика: https://t.me/shaerware
