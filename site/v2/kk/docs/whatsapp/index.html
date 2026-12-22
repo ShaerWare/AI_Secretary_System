@@ -25,7 +25,7 @@
 <meta property="og:locale" content="kk_KZ">
 <meta property="og:locale:alternate" content="ru_RU">
 <meta property="og:locale:alternate" content="en_US">
-<meta property="article:published_time" content="2026-12-19">
+<meta property="article:published_time" content="2026-02-12">
 <meta property="article:modified_time" content="2026-12-19">
 <meta property="article:section" content="Арналар">
 <meta name="twitter:card" content="summary_large_image">
@@ -45,7 +45,7 @@
    "inLanguage": "kk",
    "url": "https://ai-sekretar24.ru/kk/docs/whatsapp/",
    "mainEntityOfPage": "https://ai-sekretar24.ru/kk/docs/whatsapp/",
-   "datePublished": "2026-12-19",
+   "datePublished": "2026-02-12",
    "dateModified": "2026-12-19",
    "image": "https://ai-sekretar24.ru/img/docs/whatsapp.webp",
    "author": {
@@ -506,6 +506,10 @@ WHATSAPP_BRIDGE_TOKEN=$(openssl rand -hex 24) npm start
 WHATSAPP_BRIDGE_URL=http://127.0.0.1:8005  # көпір қайда орналасқан
 WHATSAPP_BRIDGE_CALLBACK_HOST=127.0.0.1    # көпір кіріс хабарламалар үшін қайда жүгінеді
 </code></pre>
+<p><strong>Ресейдегі сервер.</strong> Ресейлік бұлттардан (мысалы, Яндекс Облакынан) WhatsApp серверлеріне қол жетпейді: медиа жүктелмейді, ал қосылым бірде өтеді, бірде өтпейді. Көпірге оның ортасында шетелге шығатын HTTP проксиді көрсетіңіз (systemd үшін бұл <code>/etc/ai-secretary-whatsapp-bridge.env</code>):</p>
+<pre><code class="language-bash">WHATSAPP_PROXY_URL=http://127.0.0.1:10809
+</code></pre>
+<p>WhatsApp қосылымы мен медиа прокси арқылы жүреді. Кіріс хабарламалар ботқа бұрынғыдай тікелей келеді. Шығу елін тұрақты ұстаңыз: сессия елден елге ауыса берсе, WhatsApp телефонды ажыратып жіберуі мүмкін.</p>
 <h3 id="телефонды-байланыстыру">Телефонды байланыстыру</h3>
 <ol>
 <li>Инстанс жасаңыз, <strong>«Қосылу тәсілі»</strong> өрісінде <strong>«Өз провайдері (QR арқылы телефон)»</strong> таңдаңыз</li>

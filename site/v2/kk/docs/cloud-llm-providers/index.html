@@ -25,7 +25,7 @@
 <meta property="og:locale" content="kk_KZ">
 <meta property="og:locale:alternate" content="ru_RU">
 <meta property="og:locale:alternate" content="en_US">
-<meta property="article:published_time" content="2026-12-19">
+<meta property="article:published_time" content="2026-01-30">
 <meta property="article:modified_time" content="2026-12-19">
 <meta property="article:section" content="Интеграциялар">
 <meta name="twitter:card" content="summary_large_image">
@@ -45,7 +45,7 @@
    "inLanguage": "kk",
    "url": "https://ai-sekretar24.ru/kk/docs/cloud-llm-providers/",
    "mainEntityOfPage": "https://ai-sekretar24.ru/kk/docs/cloud-llm-providers/",
-   "datePublished": "2026-12-19",
+   "datePublished": "2026-01-30",
    "dateModified": "2026-12-19",
    "image": "https://ai-sekretar24.ru/img/docs/llm.webp",
    "author": {
@@ -718,6 +718,10 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </blockquote>
 <h3 id="балама-claude-bridge-api-key-сіз">Балама: Claude Bridge (API key-сіз)</h3>
 <p><code>claude_bridge</code> провайдер түрі Anthropic API орнына жергілікті орнатылған Claude Code CLI-ды (subprocess арқылы) пайдаланады. API key қажет емес, пайдаланушының Claude CLI есептік жазбасында жұмыс істейді. Толығырақ: <a href="/kk/docs/claude-code/">Әкімші панеліндегі Claude Code</a>.</p>
+<p><strong>Ресейдегі сервер.</strong> Anthropic ресейлік IP мекенжайларына қызмет көрсетпейді: Яндекс Облакынан және басқа ресейлік бұлттардан Claude CLI 403 қатесін алады («unsupported region»). <code>.env</code> файлына шетелге шығатын өз HTTP проксиіңіздің мекенжайын жазыңыз:</p>
+<pre><code class="language-bash">BRIDGE_HTTPS_PROXY=http://127.0.0.1:10809
+</code></pre>
+<p>Проксиді тек bridge пен Claude CLI пайдаланады. Хатшының қалған трафигі, сондай-ақ <code>localhost</code> сұраулары тікелей жүреді.</p>
 <h3 id="баптау_2">Баптау</h3>
 <ol>
 <li><a href="https://console.anthropic.com" target="_blank" rel="noopener">console.anthropic.com</a> сайтында API кілтін алыңыз</li>

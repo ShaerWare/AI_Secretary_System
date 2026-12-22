@@ -1,5 +1,5 @@
 <!--
-source: 9d8ff6bbf946
+source: 2048eccddcc0
 name: Cloud language models
 title: Cloud LLMs: OpenRouter, Claude, Gemini, GPT, DeepSeek — Sekretar24
 description: Cloud models for the AI secretary: OpenRouter with free models, Claude, Gemini, OpenAI, DeepSeek, Kimi. Connection, models and automatic fallback.
@@ -147,6 +147,14 @@ More details: [[VLESS-Proxy]]
 ### Alternative: Claude Bridge (no API key)
 
 The `claude_bridge` provider type uses a locally installed Claude Code CLI (via subprocess) instead of the Anthropic API. It needs no API key and runs on the user's Claude CLI account. More details: [[Claude-Code]].
+
+**Server in Russia.** Anthropic does not serve Russian IP addresses: from Yandex Cloud and other Russian clouds the Claude CLI gets a 403 error ("unsupported region"). Put the address of your own HTTP proxy with an exit abroad into `.env`:
+
+```bash
+BRIDGE_HTTPS_PROXY=http://127.0.0.1:10809
+```
+
+Only the bridge and the Claude CLI use the proxy. The rest of the secretary's traffic goes direct, and so do requests to `localhost`.
 
 ### Setup
 

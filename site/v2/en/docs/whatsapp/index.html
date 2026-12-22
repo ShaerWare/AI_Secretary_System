@@ -25,7 +25,7 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="ru_RU">
 <meta property="og:locale:alternate" content="kk_KZ">
-<meta property="article:published_time" content="2026-12-19">
+<meta property="article:published_time" content="2026-02-12">
 <meta property="article:modified_time" content="2026-12-19">
 <meta property="article:section" content="Channels">
 <meta name="twitter:card" content="summary_large_image">
@@ -45,7 +45,7 @@
    "inLanguage": "en",
    "url": "https://ai-sekretar24.ru/en/docs/whatsapp/",
    "mainEntityOfPage": "https://ai-sekretar24.ru/en/docs/whatsapp/",
-   "datePublished": "2026-12-19",
+   "datePublished": "2026-02-12",
    "dateModified": "2026-12-19",
    "image": "https://ai-sekretar24.ru/img/docs/whatsapp.webp",
    "author": {
@@ -506,6 +506,10 @@ WHATSAPP_BRIDGE_TOKEN=$(openssl rand -hex 24) npm start
 WHATSAPP_BRIDGE_URL=http://127.0.0.1:8005  # where the bridge lives
 WHATSAPP_BRIDGE_CALLBACK_HOST=127.0.0.1    # where the bridge calls back with incoming messages
 </code></pre>
+<p><strong>Server in Russia.</strong> WhatsApp servers can't be reached from Russian clouds (Yandex Cloud, for example): media doesn't download, and the connection gets through only some of the time. Give the bridge an HTTP proxy with an exit abroad in its environment (for systemd that is <code>/etc/ai-secretary-whatsapp-bridge.env</code>):</p>
+<pre><code class="language-bash">WHATSAPP_PROXY_URL=http://127.0.0.1:10809
+</code></pre>
+<p>The WhatsApp connection and media go through the proxy. Incoming messages still reach the bot directly. Keep the exit country fixed: if the session keeps switching countries, WhatsApp may unlink the phone.</p>
 <h3 id="linking-the-phone">Linking the phone</h3>
 <ol>
 <li>Create an instance and in the <strong>"Connection method"</strong> field select <strong>"Self-hosted (phone via QR)"</strong></li>
