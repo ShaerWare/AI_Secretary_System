@@ -3164,7 +3164,7 @@ class="w-4 h-4 rounded border flex items-center justify-center shrink-0"
           </button>
           <div
             v-if="showRagMenu"
-            class="absolute left-full ml-2 top-0 zen-glass zen-dropdown rounded-xl shadow-2xl py-2 z-50 min-w-[200px] animate-scale-in"
+            class="absolute left-full ml-2 top-0 zen-glass zen-dropdown rounded-xl shadow-2xl py-2 z-50 min-w-[200px] animate-scale-in max-h-[calc(100vh-14rem)] overflow-y-auto overscroll-contain"
             @click.stop
           >
             <label
@@ -3172,7 +3172,7 @@ class="w-4 h-4 rounded border flex items-center justify-center shrink-0"
               :key="col.id"
               class="flex items-center gap-2 px-3 py-1.5 text-sm hover:bg-secondary/30 transition-colors cursor-pointer"
             >
-              <input v-model="selectedCollectionIds" type="checkbox" :value="col.id" class="rounded border-border w-3.5 h-3.5" />
+              <input v-model="selectedCollectionIds" type="checkbox" :value="col.id" class="rounded border-border w-3.5 h-3.5 shrink-0" />
               <span>{{ col.name }}</span>
             </label>
           </div>
@@ -3768,7 +3768,7 @@ class="w-4 h-4 rounded border flex items-center justify-center shrink-0"
             </button>
             <div
               v-if="showRagMenu"
-              class="absolute right-0 top-full mt-1 bg-card border border-border rounded-lg shadow-lg py-1 z-50 min-w-[200px]"
+              class="absolute right-0 top-full mt-1 bg-card border border-border rounded-lg shadow-lg py-1 z-50 min-w-[200px] max-h-[calc(100vh-10rem)] overflow-y-auto overscroll-contain"
             >
               <label
                 v-for="col in knowledgeCollections"
