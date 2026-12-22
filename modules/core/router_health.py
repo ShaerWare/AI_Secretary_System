@@ -63,6 +63,7 @@ _LANDING_FILES = {
     "robots.txt": "text/plain; charset=utf-8",
     "sitemap.xml": "application/xml",
     "sitemap-docs.xml": "application/xml",
+    "sitemap-pages.xml": "application/xml",
     "llms.txt": "text/plain; charset=utf-8",
     "llms-full.txt": "text/plain; charset=utf-8",
 }
@@ -142,6 +143,36 @@ async def landing_docs_kk():
 async def landing_docs_page_kk(slug: str):
     page = _landing_page(f"kk/docs/{slug}") if _DOCS_SLUG.match(slug) else None
     return page or _not_found()
+
+
+# Solution pages (scripts/build_pages.py → site/v2/<slug>/, en/<slug>/, kk/<slug>/).
+# One explicit route per page: a "/{slug}/" pattern would shadow /admin/ and the API.
+# Keep in step with PAGES in scripts/build_pages.py.
+SOLUTION_PAGES = (
+    "private-ai",
+    "local-llm",
+    "personal-data",
+    "cloud-vs-local",
+    "ai-kp",
+    "ai-implementation",
+)
+
+
+def _make_solution_route(rel: str):
+    async def serve():
+        return _landing_page(rel) or _not_found()
+
+    return serve
+
+
+for _slug in SOLUTION_PAGES:
+    for _prefix in ("", "en/", "kk/"):
+        router.add_api_route(
+            f"/{_prefix}{_slug}/",
+            _make_solution_route(f"{_prefix}{_slug}"),
+            methods=["GET"],
+            include_in_schema=False,
+        )
 
 
 def _make_landing_file_route(name: str, media_type: str):

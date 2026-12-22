@@ -172,3 +172,4 @@ mobile/android/app/google-services.json
 
 # Supplier price lists (StalkerElectric) — dealer/purchase prices, never commit
 docs/файлысталкера/
+.wordstat/
