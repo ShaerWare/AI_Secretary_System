@@ -181,7 +181,7 @@ def seo_block(lang: str, base: str, faq: list[list[str]], cases: list[list[str]]
         "url": f"{base}/",
         "logo": f"{base}/apple-touch-icon.png",
         "founder": {"@type": "Person", "name": "ShaerWare", "url": TELEGRAM},
-        "sameAs": [GITHUB, TELEGRAM, "https://shaerware.ru"],
+        "sameAs": [GITHUB, TELEGRAM, "https://shaerware.ru", "https://kwork.ru/user/deployed"],
         "telephone": PHONE,
         "taxID": "6685218052",
         "identifier": {"@type": "PropertyValue", "propertyID": "ОГРН", "value": "1246600014770"},
