@@ -18,7 +18,6 @@ import asyncio
 import json
 import logging
 import os
-from pathlib import Path
 from typing import TYPE_CHECKING, Optional
 
 from modules.chat.schemas import ShareInfo, StreamChunk
@@ -60,12 +59,6 @@ def _is_procurement_session(collection_ids: list[int], rag_mode: str | None = No
         _PROCUREMENT_CATALOG_COLLECTIONS.intersection(collection_ids)
     )
 
-
-# Default RAG system prompt
-_DEFAULT_RAG_PROMPT = (
-    "Ты — ИИ-секретарь. Отвечай на вопросы пользователя кратко и по делу, "
-    "используя предоставленную документацию. Отвечай на языке пользователя."
-)
 
 _NO_TOOLS_SUFFIX = (
     "\n\nВАЖНО: Ты — чат-бот без доступа к инструментам, файлам и командам. "
@@ -111,29 +104,6 @@ _WEB_RESULTS_HEADER = (
 MAX_PREFETCH_URLS = 2
 PREFETCH_MAX_CHARS = 10000
 
-# Fallback persona for sessions without an explicit system_prompt — platform
-# agent that helps users configure their own assistants. Loaded once from
-# /opt/ai-secretary/prompts/platform-agent.md (overridable via env var).
-_PLATFORM_AGENT_PROMPT: str | None = None
-_PLATFORM_AGENT_LOADED = False
-
-
-def _load_platform_agent_prompt() -> str | None:
-    global _PLATFORM_AGENT_PROMPT, _PLATFORM_AGENT_LOADED
-    if _PLATFORM_AGENT_LOADED:
-        return _PLATFORM_AGENT_PROMPT
-    path = Path(
-        os.getenv("PLATFORM_AGENT_PROMPT_FILE", "/opt/ai-secretary/prompts/platform-agent.md")
-    )
-    try:
-        text = path.read_text(encoding="utf-8").strip()
-        _PLATFORM_AGENT_PROMPT = text or None
-    except OSError as exc:
-        logger.warning("Platform-agent prompt file not loaded (%s): %s", path, exc)
-        _PLATFORM_AGENT_PROMPT = None
-    _PLATFORM_AGENT_LOADED = True
-    return _PLATFORM_AGENT_PROMPT
-
 
 async def _resolve_session_persona(session: dict, persona_id: str | None):
     """Resolve the persona backing a session.
@@ -150,25 +120,10 @@ async def _resolve_session_persona(session: dict, persona_id: str | None):
     return await resolve_persona(session.get("llm_persona"))
 
 
-# Channels that belong to a client, not to our platform. The platform-agent
-# persona introduces itself as «AI-Секретарь24» and explains how to configure
-# an assistant — true for our own web/mobile chat, flatly wrong for a visitor
-# on a client's site or a customer messaging a client's WhatsApp number.
+# Channels that belong to a client, not to our platform. An unconfigured widget
+# or bot still answers with the LLM service's own prompt; our own web/mobile
+# chats get no built-in prompt at all — the model "out of the box".
 _CLIENT_CHANNELS = {"widget", "telegram", "whatsapp"}
-
-
-# Assistants that start with no system prompt: the user's own ones (sessions
-# with source="assistant", created from the assistant switcher) and the blank
-# «Мой ассистент» of self-registration (modules/channels/mobile/provisioning.py).
-USER_ASSISTANT_SOURCE = "assistant"
-BLANK_ASSISTANT_INSTANCE = "my-assistant"
-
-
-def _is_blank_assistant(session: dict) -> bool:
-    source = session.get("source")
-    return source == USER_ASSISTANT_SOURCE or (
-        source == "mobile" and session.get("source_id") == BLANK_ASSISTANT_INSTANCE
-    )
 
 
 def _build_prompt(
@@ -177,28 +132,24 @@ def _build_prompt(
     persona,
     llm,
 ) -> str | None:
-    """System prompt precedence: explicit → session → persona → platform agent → service.
+    """System prompt precedence: explicit → session → persona → (client channels) service.
 
     The persona sits below the session's own prompt so a per-chat override
-    always wins, and above ``platform-agent.md`` so attaching a persona
-    actually changes the assistant.
-
-    Client channels skip the platform agent entirely: an unconfigured widget or
-    WhatsApp instance used to greet the client's own customers as our product's
-    setup assistant.
+    always wins. A chat of our own (web, mobile, the user's assistants) with
+    nothing set goes to the model with no system prompt: the person adds one
+    themselves if they want. ``prompts/platform-agent.md`` is no longer a
+    silent fallback — it is an ordinary preset now (``modules/chat/presets.py``).
     """
     prompt = explicit or session.get("system_prompt")
     if not prompt and persona:
         prompt = persona.system_prompt
-    if not prompt and _is_blank_assistant(session):
-        # The person writes this assistant's prompt themselves; until they do,
-        # the model gets no system prompt at all (context files still go in).
-        return None
-    if not prompt and session.get("source") not in _CLIENT_CHANNELS:
-        prompt = _load_platform_agent_prompt()
-    if not prompt and hasattr(llm, "get_system_prompt"):
+    if (
+        not prompt
+        and session.get("source") in _CLIENT_CHANNELS
+        and hasattr(llm, "get_system_prompt")
+    ):
         prompt = llm.get_system_prompt()
-    return prompt
+    return prompt or None
 
 
 def _llm_accepts_params(llm) -> bool:
@@ -406,16 +357,20 @@ def _build_tools(use_agentic: bool, use_web_search: bool) -> list[dict]:
 def _finalize_prompt(
     prompt: str | None, agentic_rag: bool = False, web_search: bool = False
 ) -> str:
-    """Add suffix to system prompt."""
-    base = prompt or _DEFAULT_RAG_PROMPT
+    """Add suffix to system prompt.
+
+    No prompt and no tools → "" (no system message: the bare model). With tools
+    on, only the tool instructions go in.
+    """
+    base = prompt or ""
     if not agentic_rag and not web_search:
-        return base + _NO_TOOLS_SUFFIX
+        return base + _NO_TOOLS_SUFFIX if base else ""
     result = base
     if agentic_rag:
         result += _AGENTIC_RAG_SUFFIX
     if web_search:
         result += _WEB_SEARCH_SUFFIX
-    return result
+    return result.strip()
 
 
 def _tool_query(fn_name: str, args: dict) -> str:
@@ -452,9 +407,10 @@ def _prefetch_web_context(content: str, use_tools: bool) -> tuple[str, list[str]
 
 
 def _append_block(prompt: str | None, block: str) -> str | None:
+    """Add a context block; with no prompt the block stands alone (no stand-in persona)."""
     if not block:
         return prompt
-    return f"{prompt or _DEFAULT_RAG_PROMPT}\n\n{block}"
+    return f"{prompt}\n\n{block}" if prompt else block
 
 
 def _inject_context_files(prompt: str | None, session: dict) -> str | None:
@@ -465,9 +421,8 @@ def _inject_context_files(prompt: str | None, session: dict) -> str | None:
     from app.utils.tokens import FILES_END, FILES_START
 
     files_text = "\n\n".join(f"# {f['name']}\n{f['content']}" for f in context_files)
-    base = prompt or _DEFAULT_RAG_PROMPT
     # The markers let trim_messages cut this block first when the context overflows.
-    return f"{base}\n\n{FILES_START}\n{files_text}\n{FILES_END}"
+    return _append_block(prompt, f"{FILES_START}\n{files_text}\n{FILES_END}")
 
 
 async def _inject_client_card(prompt: str | None, session: dict) -> str | None:
@@ -483,9 +438,7 @@ async def _inject_client_card(prompt: str | None, session: dict) -> str | None:
     except Exception:
         logger.exception("client card lookup failed for session %s", session.get("id"))
         return prompt
-    if not block:
-        return prompt
-    return f"{prompt or _DEFAULT_RAG_PROMPT}\n\n{block}"
+    return _append_block(prompt, block)
 
 
 def _execute_knowledge_search(wiki_rag, query: str, collection_ids: list[int]) -> str:
@@ -563,7 +516,7 @@ def _inject_rag_context(
             user_content, collection_ids, top_k=7, max_chars=4000
         )
 
-    base = base_prompt or _DEFAULT_RAG_PROMPT
+    base = base_prompt or ""
     if wiki_context:
         rag_instruction = (
             "\n\n--- КОНТЕКСТ ИЗ БАЗЫ ЗНАНИЙ (обязательно к использованию) ---\n"
@@ -572,7 +525,7 @@ def _inject_rag_context(
             "Если информация ниже отвечает на вопрос пользователя — ответь на основе неё. "
             "НЕ выдумывай информацию, которой нет в контексте ниже.\n"
         )
-        return f"{base}{rag_instruction}\n{wiki_context}"
+        return f"{base}{rag_instruction}\n{wiki_context}".lstrip()
 
     no_context_instruction = (
         "\n\n--- ВАЖНО ---\n"
@@ -581,7 +534,7 @@ def _inject_rag_context(
         "честно скажи, что не нашёл данных в базе знаний, и предложи "
         "обратиться к менеджеру или уточнить вопрос.\n"
     )
-    return f"{base}{no_context_instruction}"
+    return f"{base}{no_context_instruction}".lstrip()
 
 
 async def _inject_rag_context_async(
@@ -609,7 +562,7 @@ async def _inject_rag_context_async(
             user_content, collection_ids, top_k=7, max_chars=4000
         )
 
-    base = base_prompt or _DEFAULT_RAG_PROMPT
+    base = base_prompt or ""
     if wiki_context:
         rag_instruction = (
             "\n\n--- КОНТЕКСТ ИЗ БАЗЫ ЗНАНИЙ (обязательно к использованию) ---\n"
@@ -618,7 +571,7 @@ async def _inject_rag_context_async(
             "Если информация ниже отвечает на вопрос пользователя — ответь на основе неё. "
             "НЕ выдумывай информацию, которой нет в контексте ниже.\n"
         )
-        return f"{base}{rag_instruction}\n{wiki_context}"
+        return f"{base}{rag_instruction}\n{wiki_context}".lstrip()
 
     no_context_instruction = (
         "\n\n--- ВАЖНО ---\n"
@@ -627,7 +580,7 @@ async def _inject_rag_context_async(
         "честно скажи, что не нашёл данных в базе знаний, и предложи "
         "обратиться к менеджеру или уточнить вопрос.\n"
     )
-    return f"{base}{no_context_instruction}"
+    return f"{base}{no_context_instruction}".lstrip()
 
 
 def _supply_label(supply: dict | None, manager_ctx: bool) -> str:

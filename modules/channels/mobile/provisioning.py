@@ -257,6 +257,7 @@ async def provision_for_username(username: str) -> int:
         if not user:
             logger.warning("provision_for_username: user %s not found", username)
             return 0
+        await provision_blank_assistant(session, user.id, None)
         count = await provision_default_assistants(session, user.id, getattr(user, "country", "ru"))
         await session.commit()
         return count
@@ -265,12 +266,13 @@ async def provision_for_username(username: str) -> int:
 # ---------------------------------------------------------------------------
 # Blank assistant for self-registered accounts
 # ---------------------------------------------------------------------------
-# Self-registration (modules/core/signup.py) shares this one first, so it opens
-# first in the assistant switcher. No prompt and no collections: the person
-# writes their own prompt (the chat's onboarding tour shows where). Until they
-# do, the chat falls back to prompts/platform-agent.md, which explains how to
-# set an assistant up. The LLM is pinned to the local model in the chat router
-# anyway; llm_backend here only keeps the instance card honest.
+# Every new user gets this one first (self-registration in modules/core/signup.py,
+# invite registration, scripts/manage_users.py create), so it opens first in the
+# assistant switcher. No prompt and no collections: the bare model "out of the
+# box"; the person writes their own prompt if they want one (the chat's
+# onboarding tour shows where). The default assistants (lawyer, accountant, …)
+# keep their prompts. For self-signups the LLM is pinned to the local model in
+# the chat router anyway; llm_backend here only keeps the instance card honest.
 BLANK_ASSISTANT_ID = "my-assistant"
 BLANK_ASSISTANT_NAME = "Мой ассистент"
 

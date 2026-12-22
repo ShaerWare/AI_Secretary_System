@@ -89,34 +89,34 @@ def test_persona_fills_the_slot_when_session_prompt_is_empty():
     assert prompt == "persona prompt"
 
 
-def test_service_prompt_is_the_last_resort_without_a_persona(monkeypatch):
-    monkeypatch.setattr("modules.chat.facade._load_platform_agent_prompt", lambda: None)
-    prompt = _build_prompt(None, {}, None, _LLM())
-    assert prompt == "service prompt"
+def test_own_chats_get_no_built_in_prompt():
+    """A web/mobile chat with nothing set is the bare model: no platform agent,
+    no service prompt."""
+    for source in (None, "admin", "mobile", "assistant"):
+        assert _build_prompt(None, {"source": source}, None, _LLM()) is None
+    assert _build_prompt(None, {"source": "mobile"}, _persona(), _LLM()) == "persona prompt"
 
 
-def test_platform_agent_sits_between_persona_and_service(monkeypatch):
-    monkeypatch.setattr("modules.chat.facade._load_platform_agent_prompt", lambda: "platform")
-    assert _build_prompt(None, {}, None, _LLM()) == "platform"
-    assert _build_prompt(None, {}, _persona(), _LLM()) == "persona prompt"
-
-
-def test_client_channels_never_get_the_platform_agent(monkeypatch):
-    """An unconfigured widget/bot must not greet the client's own customers
-    as the setup assistant of our platform."""
-    monkeypatch.setattr("modules.chat.facade._load_platform_agent_prompt", lambda: "platform")
+def test_unconfigured_client_channels_fall_back_to_the_service_prompt():
     for source in ("widget", "telegram", "whatsapp"):
         assert _build_prompt(None, {"source": source}, None, _LLM()) == "service prompt"
-    # The platform's own surfaces still get it.
-    for source in (None, "admin", "mobile"):
-        assert _build_prompt(None, {"source": source}, None, _LLM()) == "platform"
 
 
-def test_client_channel_prompt_still_wins_over_everything(monkeypatch):
-    monkeypatch.setattr("modules.chat.facade._load_platform_agent_prompt", lambda: "platform")
+def test_client_channel_prompt_still_wins_over_everything():
     session = {"source": "widget", "system_prompt": "Ты продавец электротехники"}
     assert _build_prompt(None, session, None, _LLM()) == "Ты продавец электротехники"
     assert _build_prompt(None, {"source": "widget"}, _persona(), _LLM()) == "persona prompt"
+
+
+def test_no_prompt_means_no_system_message():
+    from modules.chat.facade import _append_block, _finalize_prompt
+
+    assert _finalize_prompt(None) == ""
+    assert "web_search" in _finalize_prompt(None, web_search=True)
+    assert not _finalize_prompt(None, web_search=True).startswith("Ты")
+    assert _finalize_prompt("Ты юрист").startswith("Ты юрист")
+    assert _append_block(None, "BLOCK") == "BLOCK"
+    assert _append_block("P", "BLOCK") == "P\n\nBLOCK"
 
 
 # --- per-call params --------------------------------------------------------

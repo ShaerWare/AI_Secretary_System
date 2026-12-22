@@ -510,11 +510,16 @@ class WorkspaceService:
                     role_name=invite.role_name,
                 )
             )
-            # Provision the default assistant set (best-effort — never block
-            # registration on it). New users default to country="ru".
+            # Provision the assistants (best-effort — never block registration
+            # on it): the blank «Мой ассистент» first (the bare model, no
+            # prompt), then the default set. New users default to country="ru".
             try:
-                from modules.channels.mobile.provisioning import provision_default_assistants
+                from modules.channels.mobile.provisioning import (
+                    provision_blank_assistant,
+                    provision_default_assistants,
+                )
 
+                await provision_blank_assistant(session, user.id, None)
                 await provision_default_assistants(session, user.id, user.country)
             except Exception:
                 logger.exception("Default-assistant provisioning failed for %s", username)

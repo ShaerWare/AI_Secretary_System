@@ -239,8 +239,10 @@ def test_blank_assistants_get_no_fallback_prompt(session):
     assert _build_prompt(None, {**session, "system_prompt": "Ты юрист"}, None, _Llm()) == "Ты юрист"
 
 
-def test_other_sessions_keep_fallback_prompt():
+def test_only_client_channels_keep_a_fallback_prompt():
     from modules.chat.facade import _build_prompt
 
-    prompt = _build_prompt(None, {"source": "mobile", "source_id": "lawyer-ru"}, None, _Llm())
-    assert prompt  # platform-agent.md or the service default, never empty
+    # Our own chats without a prompt are the bare model; the default assistants
+    # (lawyer, accountant, …) carry their prompt in the session itself.
+    assert _build_prompt(None, {"source": "admin"}, None, _Llm()) is None
+    assert _build_prompt(None, {"source": "widget"}, None, _Llm())
