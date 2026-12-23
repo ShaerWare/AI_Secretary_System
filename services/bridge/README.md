@@ -13,6 +13,10 @@ A versatile bridge that exposes CLI versions of AI models (Claude Code, Gemini C
 
 It powers the Claude Code backend of [AI Secretary System](https://github.com/ShaerWare/AI_Secretary_System), an open-source self-hosted AI sales assistant, and works just as well on its own.
 
+> **Need an AI assistant, not a bridge?** [Sekretar24](https://ai-sekretar24.ru/en/?utm_source=github&utm_medium=readme&utm_campaign=cli-openai-bridge#price) installs AI Secretary System on your server or computer in one working day (5 000 ₽ one-time) or adapts it to your sales process: Telegram, WhatsApp, website chat and phone, a local or cloud LLM, your CRM.
+>
+> 🇷🇺 Нужен готовый AI-ассистент для бизнеса? Установим на ваш сервер за один день или доработаем под ваши процессы — [ai-sekretar24.ru](https://ai-sekretar24.ru/?utm_source=github&utm_medium=readme&utm_campaign=cli-openai-bridge#price)
+
 > **Mirror notice.** This repository is an automatic, read-only mirror of [`services/bridge`](https://github.com/ShaerWare/AI_Secretary_System/tree/main/services/bridge) in AI Secretary System. Stars are welcome here; please open issues and pull requests [in the main repository](https://github.com/ShaerWare/AI_Secretary_System/issues).
 
 ---

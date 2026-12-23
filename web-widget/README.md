@@ -10,6 +10,10 @@ An embeddable chat for any website: one `<script>` tag, no build step, no depend
 
 The widget is the website front end of [AI Secretary System](https://github.com/ShaerWare/AI_Secretary_System), an open-source self-hosted AI sales assistant. **It needs an AI Secretary backend**: that is where the model, prompt, knowledge base (RAG), FAQ, rate limits and CRM live, all configured per widget instance in the admin panel.
 
+> **No backend yet?** [Sekretar24](https://ai-sekretar24.ru/en/?utm_source=github&utm_medium=readme&utm_campaign=ai-chat-widget#price) installs AI Secretary System on your server in one working day (5 000 ₽ one-time), with this widget, a knowledge base and leads flowing to your CRM.
+>
+> 🇷🇺 Нужен AI-чат на сайт с базой знаний и заявками в CRM? Установим под ключ за один день — [ai-sekretar24.ru](https://ai-sekretar24.ru/?utm_source=github&utm_medium=readme&utm_campaign=ai-chat-widget#price)
+
 > **Mirror notice.** This repository is an automatic, read-only mirror of [`web-widget`](https://github.com/ShaerWare/AI_Secretary_System/tree/main/web-widget) in AI Secretary System. Stars are welcome here; please open issues and pull requests [in the main repository](https://github.com/ShaerWare/AI_Secretary_System/issues).
 
 ## Features

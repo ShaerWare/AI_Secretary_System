@@ -9,7 +9,7 @@
 [![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)](#quick-start)
 [![Stars](https://img.shields.io/github/stars/ShaerWare/AI_Secretary_System?style=social)](https://github.com/ShaerWare/AI_Secretary_System/stargazers)
 
-[**Live demo**](https://ai-sekretar24.ru/) · [Quick start](#quick-start) · [Wiki](https://github.com/ShaerWare/AI_Secretary_System/wiki) · [Telegram assistant](https://t.me/ai_sekretar24bot) · [Android APK](https://github.com/ShaerWare/AI_Secretary_System/releases/latest) · [**Русский**](README.ru.md)
+[**Live demo**](https://ai-sekretar24.ru/) · [**Turnkey setup**](https://ai-sekretar24.ru/en/?utm_source=github&utm_medium=readme&utm_campaign=ai-secretary-system#price) · [Quick start](#quick-start) · [Wiki](https://github.com/ShaerWare/AI_Secretary_System/wiki) · [Telegram assistant](https://t.me/ai_sekretar24bot) · [Android APK](https://github.com/ShaerWare/AI_Secretary_System/releases/latest) · [**Русский**](README.ru.md)
 
 <img src="docs/assets/kp-flow.en.svg" alt="A client asks for an offer in WhatsApp; the manager gets a ready draft in Telegram with Send / Edit / Cancel buttons" width="100%">
 

@@ -18,6 +18,10 @@ Chromium, no Puppeteer). It is the WhatsApp transport of
 open-source self-hosted AI sales assistant, and works with any bot that can
 receive a webhook.
 
+> **Want the bot too, not just the transport?** [Sekretar24](https://ai-sekretar24.ru/en/?utm_source=github&utm_medium=readme&utm_campaign=whatsapp-qr-bridge#price) installs AI Secretary System for you in one working day (5 000 ₽ one-time): an assistant that answers WhatsApp clients from your catalog and knowledge base and drafts commercial offers for a manager to approve.
+>
+> 🇷🇺 Нужен AI-бот для WhatsApp, который отвечает клиентам и готовит КП? Установим под ключ за один день — [ai-sekretar24.ru](https://ai-sekretar24.ru/?utm_source=github&utm_medium=readme&utm_campaign=whatsapp-qr-bridge#price)
+
 > **Mirror notice.** This repository is an automatic, read-only mirror of
 > [`services/whatsapp-bridge`](https://github.com/ShaerWare/AI_Secretary_System/tree/main/services/whatsapp-bridge)
 > in AI Secretary System. Stars are welcome here; please open issues and pull
