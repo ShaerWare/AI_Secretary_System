@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useQuery, useMutation, useQueryClient } from '@tanstack/vue-query'
-import { gsmApi, type GSMConfig, type GSMStatus, type CallInfo, type SMSMessage, type VoiceCallConfig, type VoiceCallStatus } from '@/api/gsm'
+import { gsmApi, type GSMConfig, type GSMStatus, type SMSMessage, type VoiceCallConfig, type VoiceCallStatus } from '@/api/gsm'
 import { wikiRagApi, type KnowledgeCollection } from '@/api/wikiRag'
 import { llmApi, type CloudProvider } from '@/api/llm'
 import {
@@ -27,9 +27,13 @@ import {
   Save,
   Usb,
   Download,
+  FileText,
+  Sparkles,
+  Mic,
 } from 'lucide-vue-next'
 import { ref, computed, watch } from 'vue'
 import { useToastStore } from '@/stores/toast'
+import CallDetailsModal from '@/components/gsm/CallDetailsModal.vue'
 
 const queryClient = useQueryClient()
 const toast = useToastStore()
@@ -42,6 +46,18 @@ const atResponse = ref<string[]>([])
 const smsNumber = ref('')
 const smsText = ref('')
 const dialNumber = ref('')
+const openedCall = ref<{ id: string; tab?: 'dialog' | 'summary' | 'kp' } | null>(null)
+
+function openCall(id: string, tab?: 'dialog' | 'summary' | 'kp') {
+  openedCall.value = { id, tab }
+}
+
+const ANALYSIS_LABEL: Record<string, string> = {
+  pending: 'В очереди',
+  transcribing: 'Расшифровка…',
+  summarizing: 'Саммари…',
+  failed: 'Ошибка разбора',
+}
 
 // ============== Queries ==============
 
@@ -616,7 +632,8 @@ v-for="i in 4" :key="i" :class="[
             <div
               v-for="call in callsData.calls"
               :key="call.id"
-              class="p-4 flex items-center gap-4 hover:bg-secondary/50"
+              class="p-4 flex items-center gap-4 hover:bg-secondary/50 cursor-pointer"
+              @click="openCall(call.id)"
             >
               <div
 :class="[
@@ -627,9 +644,60 @@ v-for="i in 4" :key="i" :class="[
                 <PhoneOutgoing v-else class="w-5 h-5 text-green-500" />
               </div>
 
-              <div class="flex-1">
-                <div class="font-medium font-mono">{{ call.caller_number }}</div>
+              <div class="flex-1 min-w-0">
+                <div class="font-medium font-mono flex items-center gap-2 flex-wrap">
+                  {{ call.caller_number }}
+                  <Mic v-if="call.has_recording" class="w-3.5 h-3.5 text-muted-foreground" title="Есть запись" />
+                  <span
+                    v-if="call.analysis && ANALYSIS_LABEL[call.analysis.status]"
+                    :class="[
+                      'px-1.5 py-0.5 rounded text-xs font-sans flex items-center gap-1',
+                      call.analysis.status === 'failed' ? 'bg-red-500/20 text-red-500' : 'bg-yellow-500/20 text-yellow-600',
+                    ]"
+                  >
+                    <Loader2 v-if="call.analysis.status !== 'failed'" class="w-3 h-3 animate-spin" />
+                    {{ ANALYSIS_LABEL[call.analysis.status] }}
+                  </span>
+                  <span
+                    v-if="call.analysis?.kp_quote_id"
+                    class="px-1.5 py-0.5 rounded text-xs font-sans bg-green-500/20 text-green-600"
+                  >КП создано</span>
+                  <span
+                    v-else-if="call.analysis?.kp_needed"
+                    class="px-1.5 py-0.5 rounded text-xs font-sans bg-orange-500/20 text-orange-600"
+                  >Нужно КП</span>
+                </div>
                 <div class="text-sm text-muted-foreground">{{ formatTime(call.started_at) }}</div>
+                <div v-if="call.transcript_preview" class="text-xs text-muted-foreground truncate mt-0.5">
+                  {{ call.transcript_preview }}
+                </div>
+              </div>
+
+              <div v-if="call.has_recording || call.analysis" class="flex gap-1" @click.stop>
+                <button
+                  class="p-2 hover:bg-secondary rounded"
+                  title="Посмотреть текст диалога"
+                  @click="openCall(call.id, 'dialog')"
+                >
+                  <MessageSquare class="w-4 h-4" />
+                </button>
+                <button
+                  class="p-2 hover:bg-secondary rounded"
+                  title="Саммари разговора"
+                  @click="openCall(call.id, 'summary')"
+                >
+                  <Sparkles class="w-4 h-4" />
+                </button>
+                <button
+                  :class="[
+                    'p-2 hover:bg-secondary rounded',
+                    call.analysis?.kp_needed || call.analysis?.kp_quote_id ? 'text-orange-500' : '',
+                  ]"
+                  title="КП по итогам звонка: посмотреть, отредактировать, отправить"
+                  @click="openCall(call.id, 'kp')"
+                >
+                  <FileText class="w-4 h-4" />
+                </button>
               </div>
 
               <div class="text-right">
@@ -1040,6 +1108,48 @@ v-for="i in 4" :key="i" :class="[
             </div>
           </div>
         </div>
+
+        <!-- Recording & analysis -->
+        <div class="bg-card rounded-lg border border-border p-6 space-y-4 mt-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-semibold">Запись и разбор разговоров</h2>
+            <button
+              class="px-4 py-2 bg-primary text-primary-foreground rounded hover:bg-primary/90 flex items-center gap-2"
+              :disabled="updateConfigMutation.isPending.value"
+              @click="saveConfig"
+            >
+              <Loader2 v-if="updateConfigMutation.isPending.value" class="w-4 h-4 animate-spin" />
+              <Save v-else class="w-4 h-4" />
+              Сохранить
+            </button>
+          </div>
+          <label class="flex items-start gap-3">
+            <input v-model="localConfig.record_calls" type="checkbox" class="mt-1" />
+            <span>
+              <span class="block">Записывать все разговоры — входящие и исходящие</span>
+              <span class="text-xs text-muted-foreground">
+                Стерео WAV в data/gsm_recordings: слева клиент, справа мы. Для звонков без ассистента
+                звук модема переключается на USB (AT+CPCMREG=1) на время разговора.
+              </span>
+            </span>
+          </label>
+          <label class="flex items-start gap-3">
+            <input v-model="localConfig.analyze_calls" type="checkbox" class="mt-1" />
+            <span>
+              <span class="block">Расшифровывать сразу после того, как положили трубку, и делать саммари</span>
+              <span class="text-xs text-muted-foreground">Whisper на CPU, затем LLM по умолчанию</span>
+            </span>
+          </label>
+          <label class="flex items-start gap-3">
+            <input v-model="localConfig.kp_auto_draft_calls" type="checkbox" class="mt-1" />
+            <span>
+              <span class="block">Если клиент намекнул на КП — сразу готовить черновик</span>
+              <span class="text-xs text-muted-foreground">
+                Позиции только из каталога с ценой; черновик в PIM ждёт менеджера — сам клиенту не уходит
+              </span>
+            </span>
+          </label>
+        </div>
       </template>
 
       <!-- Debug Tab -->
@@ -1135,5 +1245,13 @@ v-for="i in 4" :key="i" :class="[
         </div>
       </template>
     </div>
+
+    <CallDetailsModal
+      v-if="openedCall"
+      :key="openedCall.id + (openedCall.tab ?? '')"
+      :call-id="openedCall.id"
+      :initial-tab="openedCall.tab"
+      @close="openedCall = null"
+    />
   </div>
 </template>

@@ -88,7 +88,7 @@ from modules.outbound.models import OutboundMessage
 from modules.procurement.models import ProductOffer
 from modules.sales.models import PaymentLog
 from modules.speech.models import TTSPreset
-from modules.telephony.models import GSMCallLog, GSMSMSLog
+from modules.telephony.models import GSMCallAnalysis, GSMCallLog, GSMSMSLog
 from modules.workroom.models import (
     WorkMessageLink,
     WorkProject,
@@ -174,6 +174,7 @@ __all__ = [
     "KpEvent",
     "ProductOffer",
     # telephony
+    "GSMCallAnalysis",
     "GSMCallLog",
     "GSMSMSLog",
     # workroom

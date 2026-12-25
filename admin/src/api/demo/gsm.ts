@@ -6,7 +6,8 @@ const demoCalls = [
     id: 'call-1', direction: 'incoming', state: 'completed', caller_number: '+77011234567',
     started_at: minutesAgo(42), answered_at: minutesAgo(42), ended_at: minutesAgo(39), duration_seconds: 184,
     transcript_preview: 'Клиент спросил про автомат ABB на 630А, ассистент предложил подготовить КП и выслать в WhatsApp',
-    sms_sent: true,
+    sms_sent: true, has_recording: false,
+    analysis: { status: 'done', kp_needed: true, kp_quote_id: null, has_summary: true },
   },
   {
     id: 'call-2', direction: 'incoming', state: 'missed', caller_number: '+77027654321',
@@ -154,7 +155,24 @@ export const gsmRoutes: DemoRoute[] = [
   {
     method: 'GET',
     pattern: /^\/admin\/gsm\/calls\/([^/]+)$/,
-    handler: ({ matches }) => demoCalls.find(c => c.id === matches[1]) ?? null,
+    handler: ({ matches }) => {
+      const call = demoCalls.find(c => c.id === matches[1])
+      if (!call) return null
+      const analysis = call.id === 'call-1'
+        ? {
+            call_id: call.id, status: 'done', stt_engine: 'whisper', error: null, updated_at: minutesAgo(38),
+            transcript: [
+              { speaker: 'client', start: 0, end: 4, text: 'Добрый день, нужен автомат ABB на 630 ампер, два штуки.' },
+              { speaker: 'us', start: 4.5, end: 8, text: 'Здравствуйте! Подготовим коммерческое предложение и пришлём в WhatsApp.' },
+              { speaker: 'client', start: 8.5, end: 10, text: 'Да, отлично, жду.' },
+            ],
+            summary: '• Клиент запросил автомат ABB 630 А, 2 шт.\n• Договорились прислать КП в WhatsApp.',
+            kp_needed: true, kp_reason: 'Клиент просит цену на конкретную позицию и количество',
+            kp_request: null, kp_quote_id: null,
+          }
+        : null
+      return { call, analysis, quote: null, pim_configured: false, queue: { running: null, queued: 0 } }
+    },
   },
   {
     method: 'GET',

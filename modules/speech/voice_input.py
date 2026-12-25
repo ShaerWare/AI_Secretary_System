@@ -167,3 +167,38 @@ def transcribe(content: bytes, engine: str, language: str = "ru") -> dict[str, A
             with _whisper_lock:
                 result = _get_whisper().transcribe(wav, language)
     return {"text": (result.get("text") or "").strip(), "engine": engine}
+
+
+def transcribe_file_segments(
+    path: str, engine: Optional[str] = None, language: str = "ru"
+) -> tuple[list[dict[str, Any]], str]:
+    """A recording on disk → timed segments ``[{start, end, text}]`` and the engine used.
+
+    Blocking: call it via ``asyncio.to_thread``. Whisper (CPU) when available —
+    it gives timings; Vosk gives one untimed segment. Used for phone-call
+    recordings (modules/telephony/call_analysis.py).
+    """
+    status = engines_status()
+    if engine is None:
+        engine = "whisper" if status["whisper"]["available"] else "vosk"
+    if not status[engine]["available"]:
+        raise ValueError(f"распознавание {engine} недоступно: {status[engine]['error']}")
+    with tempfile.TemporaryDirectory(prefix="stt-") as tmp:
+        wav = str(Path(tmp) / "in.wav")
+        to_wav16k(path, wav)
+        if engine == "vosk":
+            with _vosk_lock:
+                result = _get_vosk().transcribe(wav, language)
+            text = (result.get("text") or "").strip()
+            return ([{"start": 0.0, "end": 0.0, "text": text}] if text else []), engine
+        with _whisper_lock:
+            result = _get_whisper().transcribe(wav, language)
+    segments = [
+        {
+            "start": float(s.get("start") or 0.0),
+            "end": float(s.get("end") or 0.0),
+            "text": str(s.get("text") or "").strip(),
+        }
+        for s in result.get("segments") or []
+    ]
+    return [s for s in segments if s["text"]], engine
