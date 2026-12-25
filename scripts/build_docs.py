@@ -61,7 +61,12 @@ GITHUB_WIKI = "https://github.com/ShaerWare/AI_Secretary_System/wiki"
 # Wiki files that are not pages
 SKIP = {"README", "_Sidebar", "_Footer"}
 # Hosts that must not be published (old production servers)
-SCRUB = {"155.212.231.7": "your-server", "178.208.81.231": "your-server"}
+SCRUB = {
+    "155.212.231.7": "your-server",
+    "178.208.81.231": "your-server",
+    "91.188.238.39": "your-server",
+    "89.169.155.130": "your-server",
+}
 
 # Admin panel screenshots for the pages (site/v2/img/docs/<file>.webp, served at /img/docs/…).
 # Taken from the offline demo (#/demo, mock data only — never production) in the light theme,

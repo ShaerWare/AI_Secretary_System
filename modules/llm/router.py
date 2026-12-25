@@ -86,6 +86,7 @@ class AdminLLMParamsRequest(BaseModel):
     temperature: Optional[float] = None
     max_tokens: Optional[int] = None
     top_p: Optional[float] = None
+    top_k: Optional[int] = None
     repetition_penalty: Optional[float] = None
 
 
@@ -1013,7 +1014,11 @@ async def admin_get_llm_params(user: User = Depends(require_permission("llm", "v
     container = get_container()
     llm_service = container.llm_service
     if llm_service and hasattr(llm_service, "runtime_params"):
-        return {"params": llm_service.runtime_params}
+        # provider_id: the cloud/local provider these values are saved to
+        return {
+            "params": llm_service.runtime_params,
+            "provider_id": getattr(llm_service, "provider_id", None),
+        }
 
     # Возвращаем значения по умолчанию
     return {
@@ -1031,6 +1036,14 @@ async def admin_set_llm_params(
     if llm_service and hasattr(llm_service, "set_params"):
         params = {k: v for k, v in request.model_dump().items() if v is not None}
         llm_service.set_params(**params)
+        # A cloud/local provider keeps them in its DB config: they survive a
+        # restart and reach every chat/channel that runs on this provider.
+        provider_id = getattr(llm_service, "provider_id", None)
+        if provider_id and hasattr(llm_service, "provider"):
+            stored = await cloud_provider_service.get_provider(provider_id)
+            if stored is not None:
+                config = {**(stored.get("config") or {}), **params}
+                await cloud_provider_service.update_provider(provider_id, config=config)
         return {"status": "ok", "params": llm_service.runtime_params}
 
     # Для vLLM сервиса без set_params - сохраняем в атрибуте

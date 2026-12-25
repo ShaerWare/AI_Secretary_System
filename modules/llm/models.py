@@ -162,12 +162,16 @@ PROVIDER_TYPES = {
         "name": "llama.cpp (Local)",
         "default_base_url": "http://127.0.0.1:8090/v1",
         "default_models": ["qwen4"],
+        # mirror of cloud_llm_service.LOCAL_GENERATION_DEFAULTS
+        "generation_defaults": {"temperature": 0.3, "top_p": 0.8, "top_k": 20},
         "requires_base_url": True,  # shown in the form, prefilled; llama-server port varies
     },
     "strata": {
         "name": "Strata (Local)",
         "default_base_url": "http://127.0.0.1:8090/v1",
         "default_models": ["qwen4-35b-a3b-ud-iq4_xs"],
+        # mirror of cloud_llm_service.LOCAL_GENERATION_DEFAULTS
+        "generation_defaults": {"temperature": 0.3, "top_p": 0.8, "top_k": 20},
         "requires_base_url": True,
     },
 }

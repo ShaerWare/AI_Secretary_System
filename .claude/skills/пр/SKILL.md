@@ -11,7 +11,14 @@ description: PR + merge + deploy + wiki + close issues — всё одной к�
 
 Репо: `ShaerWare/AI_Secretary_System`
 Ветка main защищена (branch protection, 3 CI checks).
-Деплой: `/opt/ai-secretary/deploy.sh` (production), `/root/deploy-demo.sh` (demo).
+Прод (с 2026-12-24): ВМ Яндекс Облака `yc-user@89.169.155.130` (`ssh prod`), root через `sudo`, код в `/opt/ai-secretary`.
+Деплой: `sudo bash /opt/ai-secretary/deploy.sh` на ВМ. Скилл запускается с локалки — всё серверное идёт через ssh.
+SSH только через физический аплинк (через VPN happ-xray ssh виснет на banner exchange):
+```
+IF=$(ip route show default | grep -v -e 'dev happ-xray' -e 'dev tailscale' | awk '{print $5; exit}')
+PROD="ssh -B $IF yc-user@89.169.155.130"
+```
+Проверяй код возврата самого ssh, а не пайпа с `| tail` — таймаут ssh выглядит как тихий успех.
 Wiki: `ShaerWare/AI_Secretary_System.wiki` (git-based, push напрямую).
 
 ## Шаги
@@ -36,7 +43,7 @@ gh issue list --state open --limit 30
 
 Прочитай текущие изменения (`git diff`, `git diff --cached`, `git log`) и обнови документацию **до коммита**, чтобы docs шли в том же PR.
 
-**`/opt/ai-secretary/CLAUDE.md`** — главный файл документации проекта. Обнови если:
+**`CLAUDE.md`** (в корне репо) — карта проекта; детали — в `docs/arch/*.md`, по файлу на тему. Обнови если:
 - Добавлены новые роуты, страницы, views
 - Добавлены новые API-эндпоинты, сервисы, модули
 - Изменена структура БД (новые таблицы, колонки)
@@ -45,9 +52,9 @@ gh issue list --state open --limit 30
 - Добавлены новые stores, composables, плагины
 - Изменена конфигурация сборки, деплоя, CI
 
-**`/root/CLAUDE.md`** — серверный файл. Обнови если:
-- Изменились пути деплоя, скрипты, systemd-сервисы
-- Добавлены новые серверные утилиты или конфиги
+**`docs/arch/deployment.md`** — устройство прода. Обнови если:
+- Изменились пути деплоя, скрипты, systemd-сервисы, nginx
+- Добавлены новые серверные утилиты или конфиги, новый внешний API (если он заблокирован из РФ — домен надо добавить в egress-прокси на ВМ, см. deployment.md «Geo-blocking»)
 
 **Что обновлять:**
 - Добавь новые сущности в соответствующие секции (роуты, stores, API и т.д.)
@@ -83,7 +90,7 @@ feat/fix: краткое описание
 Что нового, какая польза для пользователя.
 Используй эмодзи для привлечения внимания.
 
-Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 EOF
 )"
 ```
@@ -137,13 +144,19 @@ git push origin --delete <ветка>
 ### 7. Deploy production
 
 ```
-cd /opt/ai-secretary/admin && npm ci && npm run build
+$PROD "sudo bash /opt/ai-secretary/deploy.sh"; echo "ssh exit: $?"
 ```
 
-Если build упал — починить и пересобрать.
+`deploy.sh` (flock, лог `/var/log/ai-secretary-deploy.log`): `git reset --hard origin/main` → pip → сборка админки с пустым `VITE_DEMO_MODE` и проверкой base path → копия лендинга `site/v2/` в `/var/www/landing-ai-sekretar24/` → `systemctl restart ai-secretary` → ждёт `/health`. Падение до рестарта оставляет работающую версию. Только бэкенд: `sudo DEPLOY_SKIP_ADMIN=1 bash /opt/ai-secretary/deploy.sh`. Админку nginx не раздаёт — её отдаёт сам оркестратор из `admin/dist/`.
 
+Если изменения включают миграции Alembic:
 ```
-grep -o 'src="[^"]*index-[^"]*\.js"' /opt/ai-secretary/admin/dist/index.html
+$PROD "cd /opt/ai-secretary && sudo venv/bin/alembic upgrade head && sudo systemctl restart ai-secretary"
+```
+
+Проверка, что собран прод, а не демо:
+```
+$PROD "grep -o 'src=\"[^\"]*index-[^\"]*\.js\"' /opt/ai-secretary/admin/dist/index.html"
 ```
 Должно быть `/admin/assets/...`. Если `/full/` или `/cloud/` — СТОП, это демо-билд.
 
@@ -155,16 +168,11 @@ grep -o 'src="[^"]*index-[^"]*\.js"' /opt/ai-secretary/admin/dist/index.html
 ([admin/src/api/client.ts](admin/src/api/client.ts)); в прод-бандле рядом с
 динамическим импортом стоит `demoReady = null`.
 
+**После рестарта не опрашивай `/health`** — ВМ медленная (старт ~2 мин), а `/health` гоняет `PRAGMA integrity_check` с таймаутом 5 с; его отмена ломает общее соединение с БД, и фоновые задачи падают с «Cannot operate on a closed database». Проверь журнал, когда старт закончится:
 ```
-rsync -av --delete /opt/ai-secretary/admin/dist/ /var/www/admin-ai-sekretar24/
-sed -i "s/ai-admin-v[0-9]*/ai-admin-v$(date +%s)/" /var/www/admin-ai-sekretar24/sw.js
-systemctl restart ai-secretary
+$PROD "sudo journalctl -u ai-secretary --since '-5 min' | grep -iE 'closed database|Traceback|startup complete' | tail -20"
 ```
-
-Подожди 10 сек, проверь health:
-```
-curl -s http://localhost:8002/health
-```
+Если есть «closed database» — `sudo systemctl restart ai-secretary` ещё раз и больше не трогать `/health`, пока не стартует. Внешняя проверка: `curl -s -o /dev/null -w '%{http_code}' https://admin.ai-sekretar24.ru/admin/` → 200.
 
 ### 7.5. Мобильное приложение: сборка APK + GitHub Release + пуши (только если затронут `mobile/**`)
 
@@ -210,12 +218,12 @@ EOF
 
 ```bash
 # на проде:
-ssh root@155.212.231.7 "
-  sed -i 's/^MOBILE_LATEST_VERSION_NAME=.*/MOBILE_LATEST_VERSION_NAME=<NEW_VERSION>/;
+$PROD "
+  sudo sed -i 's/^MOBILE_LATEST_VERSION_NAME=.*/MOBILE_LATEST_VERSION_NAME=<NEW_VERSION>/;
           s/^MOBILE_LATEST_VERSION_CODE=.*/MOBILE_LATEST_VERSION_CODE=<NEW_VERSION_CODE>/;
           s|^MOBILE_LATEST_APK_URL=.*|MOBILE_LATEST_APK_URL=https://github.com/ShaerWare/AI_Secretary_System/releases/download/mobile-v<NEW_VERSION>/ai-secretary-<NEW_VERSION>.apk|' \
     /opt/ai-secretary/.env
-  systemctl restart ai-secretary
+  sudo systemctl restart ai-secretary
 "
 ```
 
@@ -228,29 +236,27 @@ ssh root@155.212.231.7 "
 Проверь, что пуши ушли:
 
 ```bash
-ssh root@155.212.231.7 "journalctl -u ai-secretary -n 200 | grep -i 'fcm\\|push' | tail -30"
-# или вручную:
-curl -s http://155.212.231.7:8002/admin/mobile/push/status -H "Authorization: Bearer $TOKEN"
+$PROD "sudo journalctl -u ai-secretary -n 200 | grep -i 'fcm\\|push' | tail -30"
+# или вручную (порт 8002 наружу закрыт — через публичный домен):
+curl -s https://admin.ai-sekretar24.ru/admin/mobile/push/status -H "Authorization: Bearer $TOKEN"
 # fcm_enabled должно быть true, total_tokens — число подписанных устройств
 ```
+
+**На ВМ FCM пока не работает**: `firebase-service-account.json` не перенесён (с переезда 2026-08 его нет). Пока файл не положат, этот шаг — только ручная проверка.
 
 Если `fcm_enabled=false` или пушей не было — проверь `/opt/ai-secretary/firebase-service-account.json` и row в `bot_github_configs` (см. `project_mobile_push.md`, шаги 1–3).
 
 **e) Дополнительно (если автоматика подвела) — ручной broadcast:**
 
 ```bash
-curl -X POST http://155.212.231.7:8002/admin/mobile/push/test \
+curl -X POST https://admin.ai-sekretar24.ru/admin/mobile/push/test \
   -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -d '{"to_all":true,"title":"Доступно обновление AI-Секретаря","body":"Новая версия <NEW_VERSION>. Скачай и установи: https://github.com/ShaerWare/AI_Secretary_System/releases/latest/download/ai-secretary-<NEW_VERSION>.apk"}'
 ```
 
 ### 8. Deploy demo
 
-```
-bash /root/deploy-demo.sh
-```
-
-(или запусти в фоне если не хочешь ждать)
+Офлайн-демо `demo.ai-sekretar24.ru` (`/var/www/demo-ai-sekretar24/{full,cloud}` на ВМ) скрипта деплоя не имеет — пересобирай только если менялись демо-моки (`admin/src/api/demo/**`) или заметно поменялся UI. Порядок (на ВМ, в `/opt/ai-secretary/admin`): `VITE_BASE_PATH=/full/ npm run build -- --mode demo` → `sudo rsync -a --delete dist/ /var/www/demo-ai-sekretar24/full/`, то же с `/cloud/` и `--mode demo-web`, затем **обязательно** пересобрать прод-админку (`VITE_DEMO_MODE= npm run build`) — демо-сборка перезаписывает `admin/dist`. Иначе пропусти и отметь в отчёте.
 
 ### 9. Обнови Wiki (если нужно)
 

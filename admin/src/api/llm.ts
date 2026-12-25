@@ -31,6 +31,8 @@ export interface ProviderType {
   default_base_url: string | null
   default_models: string[]
   requires_base_url: boolean
+  // sampling a local engine gets when its config sets none
+  generation_defaults?: { temperature?: number; top_p?: number; top_k?: number }
 }
 
 export interface Persona {
@@ -58,6 +60,7 @@ export interface LlmParams {
   temperature: number
   max_tokens: number
   top_p: number
+  top_k?: number
   repetition_penalty: number
 }
 
@@ -216,7 +219,7 @@ export const llmApi = {
     api.post<{ status: string; persona: string }>('/admin/llm/persona', { persona }),
 
   getParams: () =>
-    api.get<{ params: LlmParams }>('/admin/llm/params'),
+    api.get<{ params: LlmParams; provider_id?: string | null }>('/admin/llm/params'),
 
   setParams: (params: Partial<LlmParams>) =>
     api.post<{ status: string; params: LlmParams }>('/admin/llm/params', params),

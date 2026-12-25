@@ -278,7 +278,7 @@ LEGAL_OPERATOR_SITE=
 
 ## Deployment
 
-Production: `ssh root@91.188.238.39 "bash /opt/ai-secretary/deploy.sh"`, then apply pending migrations by hand. Nginx serves the admin panel from `/var/www/admin-ai-sekretar24/`, not from `admin/dist/`. Full procedure, checklist and demo sites: [docs/arch/deployment.md](docs/arch/deployment.md).
+Production (since 2026-12-24): Yandex Cloud VM `yc-user@89.169.155.130` (Russia, root via `sudo`). From the workstation: `ssh -B <uplink> yc-user@89.169.155.130 "sudo bash /opt/ai-secretary/deploy.sh"` (through the happ-xray VPN ssh hangs), then apply pending migrations by hand. The orchestrator serves the admin panel from `admin/dist/` itself (nginx proxies). Anthropic/OpenAI/Gemini/WhatsApp are geo-blocked from the VM and go through the local egress proxy `127.0.0.1:10809`; never poll `/health` during startup. Full procedure, checklist and demo sites: [docs/arch/deployment.md](docs/arch/deployment.md).
 
 ## Debugging Principles
 
@@ -294,7 +294,7 @@ Check in this order — **infrastructure first**, application logic last:
 
 This project is developed from two machines:
 - **local** — dev workstation with GPU (RTX 3060), full stack
-- **server** — production VPS (`root@91.188.238.39`, alias `ssh prod`; before 2026-12 it was `178.208.81.231`, the old `155.212.231.7` is down), systemd service, cloud LLM only
+- **server** — production: Yandex Cloud VM `yc-user@89.169.155.130` (alias `ssh prod`, sudo; since 2026-12-24 — before that `root@91.188.238.39`, which now only proxies to the VM), systemd services, cloud LLM only
 
 Each machine identifies itself via `~/.claude/projects/.../memory/MEMORY.md` (`## Machine Role` section). **Check your machine role before git operations.**
 
