@@ -191,6 +191,7 @@ export const outboundRoutes: DemoRoute[] = [
             bridge_connected_at: minutesAgo(180),
           },
         ],
+        email: [],
         channels: [
           {
             key: "telegram",

@@ -47,4 +47,13 @@ async def deliver(channel: str, instance_id: str, target: str, text: str) -> Non
     if channel == "whatsapp":
         await send_whatsapp(instance_id, target, text)
         return
+    if channel == "email":
+        from modules.channels.email.channel import DeliveryError as EmailDeliveryError
+        from modules.channels.email.channel import send_reply
+
+        try:
+            await send_reply(instance_id, target, text)
+        except EmailDeliveryError as e:
+            raise DeliveryError(str(e)) from e
+        return
     raise DeliveryError(f"Канал {channel} не поддерживает отправку из очереди")

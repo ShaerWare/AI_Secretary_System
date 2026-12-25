@@ -13,6 +13,7 @@ import ModelsView from "./views/ModelsView.vue";
 import WidgetView from "./views/WidgetView.vue";
 import TelegramView from "./views/TelegramView.vue";
 import WhatsAppView from "./views/WhatsAppView.vue";
+import EmailView from "./views/EmailView.vue";
 import MobileAppView from "./views/MobileAppView.vue";
 import GSMView from "./views/GSMView.vue";
 import AuditView from "./views/AuditView.vue";
@@ -131,6 +132,12 @@ const router = createRouter({
       name: "whatsapp",
       component: WhatsAppView,
       meta: { title: "WhatsApp", icon: "MessageCircle", module: "channels" },
+    },
+    {
+      path: "/email",
+      name: "email",
+      component: EmailView,
+      meta: { title: "Email", icon: "Mail", module: "channels" },
     },
     {
       path: "/mobile-app",

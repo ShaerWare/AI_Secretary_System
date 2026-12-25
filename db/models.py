@@ -9,6 +9,7 @@ from db.database import Base
 
 # Domain models
 from modules.admin.models import CONSENT_TYPES, UserConsent
+from modules.channels.email.models import EmailInstance, EmailMessage
 from modules.channels.mobile.models import MobileAppInstance
 from modules.channels.telegram.models import (
     DEFAULT_ACTION_BUTTONS,
@@ -121,6 +122,8 @@ __all__ = [
     "MobileAppInstance",
     "WidgetInstance",
     "WhatsAppInstance",
+    "EmailInstance",
+    "EmailMessage",
     # telegram sales
     "BotAgentPrompt",
     "BotQuizQuestion",

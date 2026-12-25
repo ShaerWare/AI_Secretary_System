@@ -78,6 +78,7 @@ from app.routers import (  # noqa: E402
     workspace,
     yoomoney_webhook,
 )
+from modules.channels.email.router import router as email_router  # noqa: E402
 from modules.channels.widget.router_public import router as widget_public_router  # noqa: E402
 from modules.clients.router import router as clients_router  # noqa: E402
 from modules.compat.router import router as compat_router  # noqa: E402
@@ -136,6 +137,7 @@ app.include_router(compat_router)
 app.include_router(logs_router)
 app.include_router(procurement_router)
 app.include_router(outbound_router)
+app.include_router(email_router)
 app.include_router(kp_router)
 app.include_router(clients_router)
 app.include_router(workroom_router)
@@ -329,6 +331,9 @@ async def startup_event():
         task_registry.register(
             "bot-process-watcher", watch_bot_processes, interval=30, initial_delay=15
         )
+        from modules.channels.email.startup import register_email_tasks
+
+        register_email_tasks(task_registry)  # email-poll: IMAP mailboxes → assistant → SMTP
         task_registry.register(
             "network-access-watchdog", network_access_watchdog, interval=30, initial_delay=30
         )

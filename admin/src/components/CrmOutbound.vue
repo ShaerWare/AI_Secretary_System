@@ -11,6 +11,7 @@ import {
   Save,
   ShieldCheck,
   MessageCircle,
+  Mail,
   AlertTriangle,
   Check,
 } from "lucide-vue-next";
@@ -20,6 +21,7 @@ import type {
   OutboundMode,
   OutboundStatus,
   WhatsAppChannelSummary,
+  EmailChannelSummary,
 } from "@/api/outbound";
 import { useToastStore } from "@/stores/toast";
 import { useConfirmStore } from "@/stores/confirm";
@@ -148,7 +150,10 @@ const { data: monitorData } = useQuery({
   refetchInterval: 30000,
 });
 
-const instances = computed<WhatsAppChannelSummary[]>(() => monitorData.value?.whatsapp ?? []);
+const instances = computed<(WhatsAppChannelSummary | EmailChannelSummary)[]>(() => [
+  ...(monitorData.value?.whatsapp ?? []),
+  ...(monitorData.value?.email ?? []),
+]);
 const modeForm = ref<Record<string, { mode: OutboundMode; ack_text: string }>>({});
 const savingModes = ref(false);
 
@@ -229,7 +234,8 @@ function statusClass(status: string): string {
         <div v-if="modeForm[inst.key]" class="flex flex-col md:flex-row md:items-start gap-4">
           <div class="md:w-56 shrink-0">
             <div class="flex items-center gap-2 font-medium">
-              <MessageCircle class="w-4 h-4 text-green-500" />
+              <Mail v-if="inst.key.startsWith('email:')" class="w-4 h-4 text-blue-500" />
+              <MessageCircle v-else class="w-4 h-4 text-green-500" />
               {{ inst.name }}
             </div>
             <div class="text-xs text-muted-foreground mt-0.5">{{ inst.instance_id }}</div>
@@ -308,7 +314,8 @@ function statusClass(status: string): string {
         >
           <!-- Header -->
           <div class="flex flex-wrap items-center gap-2 px-4 py-2 bg-secondary/50 text-sm">
-            <MessageCircle class="w-4 h-4 text-green-500" />
+            <Mail v-if="m.channel === 'email'" class="w-4 h-4 text-blue-500" />
+            <MessageCircle v-else class="w-4 h-4 text-green-500" />
             <span class="font-medium">{{ m.target }}</span>
             <span class="text-muted-foreground">· {{ m.instance_id }}</span>
             <span :class="['px-2 py-0.5 rounded-full text-xs font-medium', statusClass(m.status)]">

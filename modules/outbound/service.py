@@ -58,6 +58,7 @@ CHANNEL_SOURCES: dict[str, tuple[str, ...]] = {
     "whatsapp": ("whatsapp",),
     "telegram": ("telegram", "telegram_bot"),
     "widget": ("widget",),
+    "email": ("email",),
 }
 
 
@@ -508,6 +509,7 @@ class OutboundService:
         queue = await self._queue_stats(now)
         activity = await self._conversation_activity(now)
         whatsapp = await self._whatsapp_channels(settings, activity, now, unanswered_after)
+        email = await self._email_channels(settings, activity, now, unanswered_after)
         crm = await self._crm_status()
 
         other_channels = []
@@ -531,7 +533,10 @@ class OutboundService:
                         "text": f"WhatsApp {ch['name']}: телефон не на связи ({detail})",
                     }
                 )
-        for ch in [*whatsapp, *other_channels]:
+        for ch in email:
+            if ch["enabled"] and ch["last_error"]:
+                alerts.append({"level": "error", "text": f"Почта {ch['name']}: {ch['last_error']}"})
+        for ch in [*whatsapp, *email, *other_channels]:
             if ch["unanswered_count"]:
                 alerts.append(
                     {
@@ -562,6 +567,7 @@ class OutboundService:
             "alerts": alerts,
             "queue": queue,
             "whatsapp": whatsapp,
+            "email": email,
             "channels": other_channels,
             "crm": crm,
             "settings": {
@@ -776,6 +782,48 @@ class OutboundService:
                     "bridge_status": bridge_status,
                     "bridge_error": bridge_error,
                     "bridge_connected_at": connected_at,
+                }
+            )
+            result.append(summary)
+        return result
+
+    async def _email_channels(
+        self,
+        settings: dict[str, Any],
+        activity: list[dict[str, Any]],
+        now: datetime,
+        unanswered_after: timedelta,
+    ) -> list[dict[str, Any]]:
+        from modules.channels.email.service import email_instance_service
+
+        result = []
+        for inst in await email_instance_service.list_instances():
+            instance_id = inst["id"]
+            cfg = settings["instances"].get(_instance_key("email", instance_id)) or {}
+            mode = cfg.get("mode", MODE_AUTO)
+            convs = [
+                c
+                for c in activity
+                if c["channel"] == "email" and c["source_id"].startswith(f"{instance_id}:")
+            ]
+            summary = self._channel_summary(
+                f"email:{instance_id}",
+                inst.get("name") or instance_id,
+                convs,
+                now,
+                unanswered_after,
+                approval=mode == MODE_APPROVAL,
+            )
+            summary.update(
+                {
+                    "channel": "email",
+                    "instance_id": instance_id,
+                    "enabled": bool(inst.get("enabled")),
+                    "email_address": inst.get("email_address"),
+                    "mode": mode,
+                    "ack_text": cfg.get("ack_text", ""),
+                    "last_poll_at": inst.get("last_poll_at"),
+                    "last_error": inst.get("last_error"),
                 }
             )
             result.append(summary)
