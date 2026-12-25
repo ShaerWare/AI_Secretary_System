@@ -16,7 +16,7 @@ Most "AI" is a website that sends your question to the provider's data centre. W
 | Files and photos in a conversation | yes | processed on the server |
 | Voice input and spoken answers | yes | Whisper or Vosk, Piper or XTTS |
 | Roles, permissions, audit log | yes | the admin panel on your server |
-| WhatsApp, Telegram, widget on a public website | no | these are external services and need internet |
+| WhatsApp, Telegram, email, widget on a public website | no | these are external services and need internet |
 | Cloud models (Gemini, Claude, OpenAI) | no | not connected by default |
 
 ## How an air-gapped setup works
