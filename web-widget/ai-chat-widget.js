@@ -105,6 +105,8 @@
       font-size: 14px;
       line-height: 1.5;
       z-index: 999999;
+      /* виджет всегда светлый: на сайте с color-scheme: dark поля ввода иначе темнеют */
+      color-scheme: light;
     }
 
     .ai-chat-button {
@@ -312,6 +314,7 @@
       outline: none;
       font-size: 14px;
       color: #1f2937;
+      background: white;
       resize: none;
       max-height: 100px;
       font-family: inherit;
@@ -367,6 +370,11 @@
       text-align: center;
     }
 
+    .ai-chat-error.ai-chat-busy {
+      background: #fffbeb;
+      color: #92400e;
+    }
+
     .ai-chat-powered {
       text-align: center;
       padding: 4px;
@@ -404,8 +412,11 @@
       margin-bottom: 8px;
       border: 1px solid #d1d5db;
       border-radius: 8px;
+      min-height: 0;
       font-size: 13px;
       font-family: inherit;
+      color: #1f2937;
+      background: white;
       outline: none;
       box-sizing: border-box;
     }
@@ -748,12 +759,15 @@
         const createUrl = jwt
           ? `${settings.apiUrl}/admin/chat/sessions`
           : `${settings.apiUrl}/widget/chat/session`;
-        const sessionRes = await fetch(createUrl, {
+        const sessionRes = await fetchOrBusy(createUrl, {
           method: 'POST',
           headers: hdrs,
           body: JSON.stringify(body)
         });
-        const sessionData = await sessionRes.json();
+        checkStatus(sessionRes);
+        // Прокси при упавшем бэкенде отдаёт HTML-страницу ошибки, а не JSON
+        const sessionData = await sessionRes.json().catch(() => null);
+        if (!sessionData || !sessionData.session) throw new Error('BUSY');
         sessionId = sessionData.session.id;
         setCookie(settings.sessionKey, sessionId, SESSION_TTL_DAYS);
         localStorage.setItem(settings.sessionKey, sessionId);
@@ -768,18 +782,12 @@
       const streamUrl = jwt
         ? `${settings.apiUrl}/admin/chat/sessions/${sessionId}/stream`
         : `${settings.apiUrl}/widget/chat/session/${sessionId}/stream`;
-      const response = await fetch(streamUrl, {
+      const response = await fetchOrBusy(streamUrl, {
         method: 'POST',
         headers: hdrs,
         body: JSON.stringify(streamBody)
       });
-
-      if (!response.ok) {
-        if (response.status === 429) {
-          throw new Error('RATE_LIMIT');
-        }
-        throw new Error(`HTTP ${response.status}`);
-      }
+      checkStatus(response);
 
       removeTyping();
 
@@ -797,35 +805,40 @@
 
         for (const line of lines) {
           if (line.startsWith('data: ')) {
+            let data;
             try {
-              const data = JSON.parse(line.slice(6));
-
-              if (data.type === 'chunk' && data.content) {
-                assistantContent += data.content;
-
-                if (!messageEl) {
-                  messageEl = addMessage('assistant', assistantContent);
-                  messages.pop(); // Remove empty message added by addMessage
-                } else {
-                  messageEl.textContent = assistantContent;
-                }
-                messagesEl.scrollTop = messagesEl.scrollHeight;
-              } else if (data.type === 'done' || data.type === 'assistant_message') {
-                if (assistantContent) {
-                  messages.push({ role: 'assistant', content: assistantContent });
-                  aiResponseCount++;
-                  // Show contact form after 2nd AI response
-                  showContactForm();
-                }
-              } else if (data.type === 'error') {
-                throw new Error(data.content || 'Stream error');
-              }
+              data = JSON.parse(line.slice(6));
             } catch (e) {
-              // Ignore parse errors for incomplete chunks
+              continue; // неполный чанк
+            }
+            // Ошибка модели посреди потока: раньше её глотал catch разбора JSON,
+            // и посетитель оставался без ответа и без объяснения
+            if (data.type === 'error') throw new Error('BUSY');
+
+            if (data.type === 'chunk' && data.content) {
+              assistantContent += data.content;
+
+              if (!messageEl) {
+                messageEl = addMessage('assistant', assistantContent);
+                messages.pop(); // Remove empty message added by addMessage
+              } else {
+                messageEl.textContent = assistantContent;
+              }
+              messagesEl.scrollTop = messagesEl.scrollHeight;
+            } else if (data.type === 'done' || data.type === 'assistant_message') {
+              if (assistantContent) {
+                messages.push({ role: 'assistant', content: assistantContent });
+                aiResponseCount++;
+                // Show contact form after 2nd AI response
+                showContactForm();
+              }
             }
           }
         }
       }
+
+      // Поток закрылся, не дав ни слова, — модель не ответила
+      if (!assistantContent) throw new Error('BUSY');
 
     } catch (error) {
       console.error('AI Chat error:', error);
@@ -833,15 +846,24 @@
 
       const errorEl = document.createElement('div');
       errorEl.className = 'ai-chat-error';
+      const busy = error.message === 'BUSY';
       if (error.message === 'RATE_LIMIT') {
         errorEl.textContent = 'Превышен лимит сообщений. Пожалуйста, попробуйте позже.';
+      } else if (busy) {
+        errorEl.className = 'ai-chat-error ai-chat-busy';
+        errorEl.textContent =
+          'Ассистент сейчас перегружен запросами — все мощности заняты. ' +
+          'Подождите минуту и отправьте сообщение ещё раз.';
       } else {
         errorEl.textContent = 'Не удалось отправить сообщение. Попробуйте позже.';
       }
       messagesEl.appendChild(errorEl);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
 
-      // Remove error after 5s
-      setTimeout(() => errorEl.remove(), 5000);
+      // Вернуть текст в поле, чтобы не набирать заново
+      if (!input.value) input.value = content;
+
+      setTimeout(() => errorEl.remove(), busy ? 10000 : 5000);
 
       // Clear invalid session on auth/not-found errors
       if (error.message.includes('404') || error.message.includes('401') || error.message.includes('Session')) {
@@ -853,6 +875,23 @@
       isStreaming = false;
       sendBtn.disabled = false;
     }
+  }
+
+  // Сеть упала или прокси не достучался до бэкенда (туннель лёг) —
+  // для посетителя это «ассистент занят», как очередь на бесплатных тарифах
+  async function fetchOrBusy(url, opts) {
+    try {
+      return await fetch(url, opts);
+    } catch (e) {
+      throw new Error('BUSY');
+    }
+  }
+
+  function checkStatus(res) {
+    if (res.ok) return;
+    if (res.status === 429) throw new Error('RATE_LIMIT');
+    if (res.status >= 500) throw new Error('BUSY');
+    throw new Error(`HTTP ${res.status}`);
   }
 
   // Helpers
