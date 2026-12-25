@@ -542,6 +542,12 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <td>0.9</td>
 </tr>
 <tr>
+<td><strong>Top K</strong></td>
+<td>Pick from the K most likely tokens (local models only)</td>
+<td>1 - 100</td>
+<td>20</td>
+</tr>
+<tr>
 <td><strong>Repetition Penalty</strong></td>
 <td>Penalty for repetition</td>
 <td>1.0 - 2.0</td>
@@ -549,6 +555,8 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </tr>
 </tbody>
 </table></div>
+<p>The sliders apply to the <strong>active</strong> model and are saved in its settings — the values stay after a restart.</p>
+<p><strong>Local Qwen (llama.cpp / Strata)</strong> runs in every profile with Temperature <strong>0.3</strong>, Top P <strong>0.8</strong>, Top K <strong>20</strong> by default: at higher values the model now and then spliced English into Russian words. To change them for one provider, open its card → «Generation parameters» (an empty field means the default). If a local model's reply still contains a word mixing Latin and Cyrillic letters, the reply is regenerated once automatically.</p>
 <h2 id="cloud-providers">Cloud providers</h2>
 <blockquote>
 <p><strong>Workspace filtering:</strong> Providers are isolated by <code>workspace_id</code>. Users see only the providers of their own workspace. More: <a href="/en/docs/cloud-llm-providers/">Cloud language models</a>.</p>
