@@ -30,7 +30,13 @@ if DEPLOYMENT_MODE not in ("full", "cloud", "local"):
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-app = FastAPI(title="AI Secretary Orchestrator", version="1.0.0")
+# Swagger lives under /api/: /docs/ is the site documentation (landing, LANDING_DIR or nginx)
+app = FastAPI(
+    title="AI Secretary Orchestrator",
+    version="1.0.0",
+    docs_url="/api/docs",
+    redoc_url="/api/redoc",
+)
 
 # Rate limiting
 app.state.limiter = limiter
