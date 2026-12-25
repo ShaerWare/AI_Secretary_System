@@ -39,8 +39,11 @@ case "$(uname -m)" in
     *) echo "unsupported arch: $(uname -m)" >&2; exit 1 ;;
 esac
 
-TAG=$(curl -fsSL https://api.github.com/repos/fatedier/frp/releases/latest \
-    | grep -m1 '"tag_name"' | cut -d'"' -f4)
+# Read the whole response first: `curl | grep -m1` under pipefail fails with
+# curl error 23 once grep exits early.
+RELEASE=$(curl -fsSL https://api.github.com/repos/fatedier/frp/releases/latest)
+TAG=$(printf '%s\n' "$RELEASE" | grep -o '"tag_name": *"[^"]*"' | head -n1 | cut -d'"' -f4)
+[[ -n "$TAG" ]] || { echo "could not read the latest frp release tag" >&2; exit 1; }
 VER=${TAG#v}
 NAME="frp_${VER}_linux_${ARCH}"
 TMP=$(mktemp -d)
