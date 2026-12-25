@@ -73,12 +73,12 @@ def _parse_json(raw: str) -> Optional[dict]:
     return data if isinstance(data, dict) else None
 
 
-def _dialogue(messages: list[dict]) -> str:
+def _dialogue(messages: list[dict], max_turns: int = MAX_TURNS) -> str:
     turns = [
         m
         for m in messages or []
         if m.get("role") in ("user", "assistant") and (m.get("content") or "").strip()
-    ][-MAX_TURNS:]
+    ][-max_turns:]
     return "\n".join(
         f"{'Клиент' if m['role'] == 'user' else 'Ассистент'}: {m['content'][:MAX_CHARS_PER_TURN]}"
         for m in turns
@@ -94,9 +94,13 @@ def _qty(value: Any) -> int:
     return max(1, math.ceil(q)) if q > 0 else 1
 
 
-async def extract_request(llm, messages: list[dict]) -> Optional[dict]:
-    """LLM pass over the dialogue. None when the model gave nothing usable."""
-    text = _dialogue(messages)
+async def extract_request(llm, messages: list[dict], max_turns: int = MAX_TURNS) -> Optional[dict]:
+    """LLM pass over the dialogue. None when the model gave nothing usable.
+
+    ``max_turns`` — how many last turns the model sees (a phone call is longer
+    than a chat exchange).
+    """
+    text = _dialogue(messages, max_turns)
     if not text or not llm:
         return None
     prompt = [

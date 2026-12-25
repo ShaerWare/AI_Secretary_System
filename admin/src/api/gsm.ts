@@ -1,4 +1,5 @@
-import { api } from './client'
+import { api, getAuthHeaders } from './client'
+import type { KpQuote } from './kp'
 
 // ============== Types ==============
 
@@ -65,6 +66,67 @@ export interface GSMConfig {
   // TTS
   tts_voice: string
   tts_preset: string
+
+  // Recording & analysis
+  record_calls?: boolean
+  analyze_calls?: boolean
+  kp_auto_draft_calls?: boolean
+}
+
+export type CallAnalysisStatus = 'pending' | 'transcribing' | 'summarizing' | 'done' | 'failed'
+
+export interface CallAnalysisBrief {
+  status: CallAnalysisStatus
+  kp_needed: boolean
+  kp_quote_id: number | null
+  has_summary: boolean
+}
+
+export interface TranscriptSegment {
+  speaker: 'client' | 'us'
+  start: number
+  end: number
+  text: string
+}
+
+export interface CallKpItem {
+  sku: string
+  name: string
+  price: number
+  count: number
+  delivery?: string
+  query?: string
+}
+
+export interface CallKpProposal {
+  customer: { name?: string; contact?: string; bin?: string; email?: string }
+  requested: Array<{ query: string; qty: number }>
+  items: CallKpItem[]
+  flags: string[]
+  request_number: string
+  summary: string
+}
+
+export interface CallAnalysis {
+  call_id: string
+  status: CallAnalysisStatus
+  transcript: TranscriptSegment[]
+  stt_engine: string | null
+  summary: string | null
+  kp_needed: boolean
+  kp_reason: string | null
+  kp_request: CallKpProposal | null
+  kp_quote_id: number | null
+  error: string | null
+  updated_at: string | null
+}
+
+export interface CallDetails {
+  call: CallInfo
+  analysis: CallAnalysis | null
+  quote: KpQuote | null
+  pim_configured: boolean
+  queue: { running: string | null; queued: number }
 }
 
 export interface CallInfo {
@@ -78,6 +140,8 @@ export interface CallInfo {
   duration_seconds?: number | null
   transcript_preview?: string | null
   sms_sent: boolean
+  has_recording?: boolean
+  analysis?: CallAnalysisBrief | null
 }
 
 export interface ActiveCall {
@@ -187,7 +251,42 @@ export const gsmApi = {
 
   getActiveCall: () => api.get<ActiveCall | null>('/admin/gsm/calls/active'),
 
-  getCall: (callId: string) => api.get<CallInfo>(`/admin/gsm/calls/${callId}`),
+  getCall: (callId: string) => api.get<CallDetails>(`/admin/gsm/calls/${encodeURIComponent(callId)}`),
+
+  /** WAV needs the auth header, so it is fetched as a blob for <audio>. */
+  fetchRecording: async (callId: string): Promise<Blob> => {
+    const resp = await fetch(`/admin/gsm/calls/${encodeURIComponent(callId)}/recording`, {
+      headers: getAuthHeaders(),
+    })
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({ detail: `HTTP ${resp.status}` }))
+      throw new Error(err.detail || `HTTP ${resp.status}`)
+    }
+    return resp.blob()
+  },
+
+  transcribeCall: (callId: string) =>
+    api.post<{ queued: boolean }>(`/admin/gsm/calls/${encodeURIComponent(callId)}/transcribe`),
+
+  summarizeCall: (callId: string) =>
+    api.post<{ analysis: CallAnalysis }>(`/admin/gsm/calls/${encodeURIComponent(callId)}/summary`),
+
+  prepareCallKp: (callId: string) =>
+    api.post<{ proposal: CallKpProposal }>(
+      `/admin/gsm/calls/${encodeURIComponent(callId)}/kp/prepare`
+    ),
+
+  createCallKp: (
+    callId: string,
+    data: {
+      items?: CallKpItem[]
+      customer?: Record<string, string>
+      delivery?: string
+      channel_instance_id?: string
+      target?: string
+      email?: string
+    } = {}
+  ) => api.post<{ quote: KpQuote }>(`/admin/gsm/calls/${encodeURIComponent(callId)}/kp`, data),
 
   answerCall: () =>
     api.post<{ status: string; message: string }>('/admin/gsm/calls/answer'),

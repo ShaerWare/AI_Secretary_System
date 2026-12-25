@@ -12,6 +12,13 @@ SIM7600E-H USB PCM audio:
 
 Uses internal chat API for LLM responses (supports RAG, knowledge collections,
 system prompts — same as admin panel chat).
+
+Recording: one reader ("audio pump") owns the PCM port for the whole call. It
+feeds the call recorder (client track) and, while the assistant is not
+speaking, the listen queue. Frames we write go to the recorder's second track.
+Calls the assistant does not handle (outgoing, answered by hand) are recorded
+too: PCM is switched on when the call becomes active. On hang-up the stereo WAV
+is saved and handed to ``on_recording_ready`` — transcription starts there.
 """
 
 from __future__ import annotations
@@ -20,13 +27,17 @@ import asyncio
 import json
 import logging
 import time
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING, Awaitable, Callable, Optional
 
 import httpx
 import numpy as np
 
+from app.services.gsm_call_recorder import CallRecorder
+
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
     from app.services.gsm_service import GSMService
 
 logger = logging.getLogger(__name__)
@@ -44,6 +55,7 @@ SILENCE_THRESHOLD = 300  # RMS below this = silence (non-zero frames only)
 ZERO_FRAME_THRESHOLD = 1.0  # RMS below this = empty UART frame (skip entirely)
 SILENCE_DURATION_S = 2.0  # Seconds of silence (by wall clock) = end of utterance
 MIN_SPEECH_DURATION_S = 0.3  # Minimum speech to consider valid
+LISTEN_QUEUE_FRAMES = 500  # 10 s of audio waiting for the listener; oldest dropped
 
 # Defaults
 DEFAULT_GREETING = "Здравствуйте! Вы позвонили виртуальному секретарю. Чем могу помочь?"
@@ -121,6 +133,15 @@ class GSMVoiceCallService:
         self._jwt_token: Optional[str] = None
         self._sms_sessions: dict[str, str] = {}  # number -> session_id
 
+        # Recording (see module docstring)
+        self.record_calls = True
+        self.on_recording_ready: Optional[Callable[[str, Path, float], Awaitable[None]]] = None
+        self._recorder: Optional[CallRecorder] = None
+        self._pump_task: Optional[asyncio.Task] = None
+        self._listen_q: asyncio.Queue[bytes] = asyncio.Queue(maxsize=LISTEN_QUEUE_FRAMES)
+        self._speaking = False
+        self._record_only = False
+
     async def start(self) -> None:
         """Start voice call + SMS auto-reply — chain onto existing GSM callbacks.
 
@@ -130,6 +151,7 @@ class GSMVoiceCallService:
         prev_incoming = self.gsm.on_incoming_call
         prev_ended = self.gsm.on_call_ended
         prev_sms = self.gsm.on_sms_received
+        prev_updated = self.gsm.on_call_updated
 
         async def chained_incoming(call_info) -> None:
             await _maybe_call(prev_incoming, call_info, "on_incoming_call")
@@ -143,6 +165,17 @@ class GSMVoiceCallService:
             await _maybe_call(prev_sms, sms, "on_sms_received")
             self._on_sms_received(sms)
 
+        async def chained_updated(call_id, call_info) -> None:
+            if prev_updated is not None:
+                try:
+                    result = prev_updated(call_id, call_info)
+                    if asyncio.iscoroutine(result):
+                        await result
+                except Exception as e:
+                    logger.error(f"on_call_updated callback error: {e}")
+            await self._on_call_answered(call_info)
+
+        self.gsm.on_call_updated = chained_updated
         self.gsm.on_incoming_call = chained_incoming
         self.gsm.on_call_ended = chained_ended
         self.gsm.on_sms_received = chained_sms
@@ -162,6 +195,7 @@ class GSMVoiceCallService:
                 await self._call_task
             except asyncio.CancelledError:
                 pass
+        self._stop_pump()
         self._close_audio_port()
         logger.info("GSM Voice Call service stopped")
 
@@ -214,8 +248,33 @@ class GSMVoiceCallService:
         self._is_active = False
         if self._call_task and not self._call_task.done():
             self._call_task.cancel()
+        self._stop_pump()
         self._close_audio_port()
         self._session_id = None
+        recorder, self._recorder = self._recorder, None
+        record_only, self._record_only = self._record_only, False
+        if recorder is not None:
+            asyncio.ensure_future(self._finish_recording(recorder, disable_pcm=record_only))
+
+    async def _on_call_answered(self, call_info) -> None:
+        """A call became active. Record it if the assistant is not handling it.
+
+        Fires for an outgoing call the remote side picked up and for an incoming
+        call answered from the admin panel. The assistant's own answer fires it
+        too — then its call task is running and owns the audio already.
+        """
+        if not self.record_calls or getattr(call_info, "state", "") != "active":
+            return
+        if self._call_task and not self._call_task.done():
+            return
+        if self._recorder is not None or self._pump_task is not None:
+            return
+        if not await self._enable_pcm_audio():
+            logger.warning(f"Recording: PCM audio unavailable for call {call_info.id}")
+            return
+        self._record_only = True
+        self._start_audio(call_info.id)
+        logger.info(f"🎙️ Recording call {call_info.id} ({call_info.direction}, no assistant)")
 
     async def _handle_call(self, call_info) -> None:
         """Main call handler — answer, greet, conversation loop."""
@@ -235,6 +294,7 @@ class GSMVoiceCallService:
                 logger.error("Failed to enable PCM audio")
                 await self.gsm.hangup()
                 return
+            self._start_audio(call_info.id)
 
             await asyncio.sleep(0.3)
 
@@ -390,6 +450,66 @@ class GSMVoiceCallService:
                 pass
             self._audio_serial = None
 
+    # ================================================================
+    # Audio pump + recording
+    # ================================================================
+
+    def _start_audio(self, call_id: str) -> None:
+        """Start the single PCM reader for this call (and the recorder)."""
+        self._listen_q = asyncio.Queue(maxsize=LISTEN_QUEUE_FRAMES)
+        self._recorder = CallRecorder(call_id) if self.record_calls else None
+        self._pump_task = asyncio.ensure_future(self._pump_audio())
+
+    def _stop_pump(self) -> None:
+        if self._pump_task and not self._pump_task.done():
+            self._pump_task.cancel()
+        self._pump_task = None
+
+    async def _pump_audio(self) -> None:
+        """Read every PCM frame: client track of the recording + listen queue."""
+        loop = asyncio.get_event_loop()
+        try:
+            while self._audio_serial is not None and self._audio_serial.is_open:
+                frame = await loop.run_in_executor(None, self._read_audio_frame)
+                if frame is None:
+                    await asyncio.sleep(0.005)
+                    continue
+                recorder = self._recorder
+                if recorder is not None:
+                    recorder.add_client(frame)
+                # While the assistant speaks the caller is not listened to (as before:
+                # the port was not read during playback).
+                if self._is_active and not self._speaking:
+                    if self._listen_q.full():
+                        try:
+                            self._listen_q.get_nowait()
+                        except asyncio.QueueEmpty:
+                            pass
+                    self._listen_q.put_nowait(frame)
+        except asyncio.CancelledError:
+            pass
+        except Exception as e:
+            logger.warning(f"Audio pump stopped: {e}")
+
+    async def _finish_recording(self, recorder: CallRecorder, disable_pcm: bool) -> None:
+        """Hang-up: save the WAV and hand it over for transcription."""
+        if disable_pcm:
+            await self._disable_pcm_audio()
+        try:
+            path = await asyncio.to_thread(recorder.save)
+        except Exception as e:
+            logger.error(f"Recording save failed for {recorder.call_id}: {e}")
+            return
+        if path is None:
+            logger.info(f"Recording {recorder.call_id}: no audio captured, nothing saved")
+            return
+        logger.info(f"💾 Call recorded: {path} ({recorder.duration_s:.0f}s)")
+        if self.on_recording_ready is not None:
+            try:
+                await self.on_recording_ready(recorder.call_id, path, recorder.duration_s)
+            except Exception as e:
+                logger.error(f"on_recording_ready failed for {recorder.call_id}: {e}")
+
     def _read_audio_frame(self) -> Optional[bytes]:
         """Read one PCM frame (320 bytes = 20ms). Blocking."""
         if not self._audio_serial or not self._audio_serial.is_open:
@@ -453,9 +573,9 @@ class GSMVoiceCallService:
         speech_start: Optional[float] = None
 
         while self._is_active:
-            frame = await loop.run_in_executor(None, self._read_audio_frame)
-            if frame is None:
-                await asyncio.sleep(0.01)
+            try:
+                frame = await asyncio.wait_for(self._listen_q.get(), timeout=0.5)
+            except asyncio.TimeoutError:
                 continue
 
             samples = np.frombuffer(frame, dtype=np.int16)
@@ -526,6 +646,7 @@ class GSMVoiceCallService:
         """Synthesize text and play through modem PCM port."""
         loop = asyncio.get_event_loop()
 
+        self._speaking = True
         try:
             if self.tts_voice == "xtts" and self.tts_xtts:
                 logger.info(f"TTS: using XTTS for '{text[:50]}...'")
@@ -539,6 +660,8 @@ class GSMVoiceCallService:
                 )
         except Exception as e:
             logger.error(f"TTS playback error: {e}", exc_info=True)
+        finally:
+            self._speaking = False
 
     async def _speak_xtts(self, text: str, loop: asyncio.AbstractEventLoop) -> None:
         """Stream XTTS audio to modem."""
@@ -592,6 +715,8 @@ class GSMVoiceCallService:
             if not ok:
                 logger.warning(f"PCM write failed at frame {frames_written}/{total_frames}")
                 return
+            if self._recorder is not None:
+                self._recorder.add_us(frame)
             frames_written += 1
             # Pace to real-time
             await asyncio.sleep(PCM_FRAME_MS / 1000.0 * 0.9)
@@ -765,6 +890,8 @@ class GSMVoiceCallService:
             "audio_port": self.audio_port,
             "pcm_connected": bool(self._audio_serial and self._audio_serial.is_open),
             "session_id": self._session_id,
+            "record_calls": self.record_calls,
+            "recording": self._recorder is not None,
         }
 
     def get_config(self) -> dict:

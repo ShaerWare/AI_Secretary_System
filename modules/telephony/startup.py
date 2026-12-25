@@ -152,10 +152,36 @@ def _register_sync_task(gsm, task_registry) -> None:
         logger.warning(f"GSM: gsm-sms-sync not registered: {e}")
 
 
+def apply_recording_config(cfg: dict, voice_call=None) -> None:
+    """gsm_config flags → recorder and analysis (startup and every config save)."""
+    from modules.telephony.call_analysis import call_analysis_service
+
+    call_analysis_service.enabled = bool(cfg.get("analyze_calls", True))
+    call_analysis_service.kp_auto_draft = bool(cfg.get("kp_auto_draft_calls", True))
+    if voice_call is not None:
+        voice_call.record_calls = bool(cfg.get("record_calls", True))
+
+
+def _register_analysis_task(task_registry) -> None:
+    """One long-running worker: recordings → transcript → summary → КП."""
+    if task_registry is None:
+        return
+    from modules.telephony.call_analysis import call_analysis_service
+
+    try:
+        task_registry.register("gsm-call-analysis", call_analysis_service.worker)
+        logger.info("📼 Задача gsm-call-analysis зарегистрирована (очередь расшифровки звонков)")
+    except ValueError as e:
+        logger.warning(f"GSM: gsm-call-analysis not registered: {e}")
+
+
 async def init_gsm_services(container, deployment_mode: str, task_registry=None) -> None:
     """Initialize GSM telephony: service, DB persistence, voice calls, SIM sync."""
     if deployment_mode == "cloud":
         return
+
+    # Old recordings can be re-analysed from the panel even when the modem is absent.
+    _register_analysis_task(task_registry)
 
     try:
         from app.services.gsm_service import GSMService
@@ -190,6 +216,10 @@ async def init_gsm_services(container, deployment_mode: str, task_registry=None)
                 piper_voice="irina",  # irina / dmitri
                 rag_mode="all",  # use all knowledge collections
             )
+            from modules.telephony.call_analysis import call_analysis_service
+
+            apply_recording_config(cfg, voice_call)
+            voice_call.on_recording_ready = call_analysis_service.on_recording
             await voice_call.start()
             container.gsm_voice_call = voice_call
             logger.info("✅ GSM Voice Call service started (auto-answer)")

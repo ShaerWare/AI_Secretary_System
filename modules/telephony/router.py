@@ -4,14 +4,16 @@ import logging
 from datetime import datetime
 from enum import Enum
 from pathlib import Path
-from typing import List, Optional
+from typing import Any, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from app.dependencies import get_gsm_service
 from auth_manager import User, require_permission
 from modules.core.service import config_service
+from modules.telephony.call_analysis import CallAnalysisError, call_analysis_service
 from modules.telephony.service import gsm_service
 
 
@@ -106,6 +108,11 @@ class GSMConfig(BaseModel):
     # TTS
     tts_voice: str = "anna"
     tts_preset: str = "natural"
+
+    # Запись и разбор разговоров
+    record_calls: bool = True  # писать все разговоры (входящие и исходящие)
+    analyze_calls: bool = True  # после звонка: расшифровка + саммари + проверка на КП
+    kp_auto_draft_calls: bool = True  # намёк на КП → черновик в PIM (отправляет человек)
 
 
 class CallInfo(BaseModel):
@@ -288,6 +295,10 @@ async def update_gsm_config(
 ) -> GSMConfig:
     """Обновить конфигурацию GSM."""
     await config_service.set("gsm_config", config.model_dump())
+    from app.dependencies import get_container
+    from modules.telephony.startup import apply_recording_config
+
+    apply_recording_config(config.model_dump(), getattr(get_container(), "gsm_voice_call", None))
     logger.info(f"GSM config updated by {user.username}")
     return config
 
@@ -306,6 +317,9 @@ async def list_calls(
     state_val = state.value if state else None
     calls = await gsm_service.get_recent_calls(limit=limit, offset=offset, state=state_val)
     total = await gsm_service.count_calls(state=state_val)
+    briefs = await call_analysis_service.briefs([c["id"] for c in calls])
+    for call in calls:
+        call["analysis"] = briefs.get(call["id"])
 
     return {
         "calls": calls,
@@ -325,14 +339,99 @@ async def get_active_call(
     return gsm_svc.get_active_call()
 
 
+def _analysis_http(e: CallAnalysisError) -> HTTPException:
+    return HTTPException(status_code=e.status_code, detail=str(e))
+
+
 @router.get("/calls/{call_id}")
 async def get_call(call_id: str, user: User = Depends(require_permission("gsm", "view"))) -> dict:
-    """Детали звонка из БД."""
-    calls = await gsm_service.get_recent_calls(limit=200)
-    for call in calls:
-        if call["id"] == call_id:
-            return call
-    raise HTTPException(status_code=404, detail="Звонок не найден")
+    """Карточка звонка: звонок, расшифровка, саммари, КП."""
+    try:
+        return await call_analysis_service.details(call_id)
+    except CallAnalysisError as e:
+        raise _analysis_http(e) from e
+
+
+@router.get("/calls/{call_id}/recording")
+async def get_call_recording(
+    call_id: str, user: User = Depends(require_permission("gsm", "view"))
+) -> FileResponse:
+    """Запись разговора (WAV стерео: слева клиент, справа мы)."""
+    try:
+        path = await call_analysis_service.recording_path(call_id)
+    except CallAnalysisError as e:
+        raise _analysis_http(e) from e
+    return FileResponse(path, media_type="audio/wav", filename=f"{call_id}.wav")
+
+
+@router.post("/calls/{call_id}/transcribe")
+async def transcribe_call(
+    call_id: str, user: User = Depends(require_permission("gsm", "edit"))
+) -> dict:
+    """Заново расшифровать запись (и пересобрать саммари) — в очереди."""
+    try:
+        await call_analysis_service.recording_path(call_id)
+    except CallAnalysisError as e:
+        raise _analysis_http(e) from e
+    from modules.telephony.models import ANALYSIS_PENDING
+
+    await call_analysis_service._save(call_id, status=ANALYSIS_PENDING, error=None)
+    queued = call_analysis_service.enqueue(call_id)
+    return {"queued": queued, "queue": call_analysis_service.queue_state()}
+
+
+@router.post("/calls/{call_id}/summary")
+async def summarize_call(
+    call_id: str, user: User = Depends(require_permission("gsm", "edit"))
+) -> dict:
+    """Сгенерировать саммари заново по готовой расшифровке."""
+    try:
+        analysis = await call_analysis_service.summarize(call_id, auto_kp=False)
+    except CallAnalysisError as e:
+        raise _analysis_http(e) from e
+    return {"analysis": analysis}
+
+
+@router.post("/calls/{call_id}/kp/prepare")
+async def prepare_call_kp(
+    call_id: str, user: User = Depends(require_permission("sales", "edit"))
+) -> dict:
+    """Подобрать позиции для КП из разговора по каталогу (без создания в PIM)."""
+    try:
+        proposal = await call_analysis_service.prepare_kp(call_id)
+    except CallAnalysisError as e:
+        raise _analysis_http(e) from e
+    return {"proposal": proposal}
+
+
+class CallKpRequest(BaseModel):
+    """Правки менеджера перед созданием черновика КП."""
+
+    items: Optional[List[dict[str, Any]]] = None
+    customer: Optional[dict[str, Any]] = None
+    delivery: Optional[str] = None
+    channel_instance_id: Optional[str] = None
+    target: Optional[str] = None
+    email: Optional[str] = None
+
+
+@router.post("/calls/{call_id}/kp")
+async def create_call_kp(
+    call_id: str,
+    request: CallKpRequest,
+    user: User = Depends(require_permission("sales", "edit")),
+) -> dict:
+    """Черновик КП в PIM по итогам звонка. Отправка — отдельным подтверждением."""
+    try:
+        quote = await call_analysis_service.create_kp(
+            call_id,
+            created_by=user.username,
+            origin="manual",
+            overrides=request.model_dump(exclude_none=True),
+        )
+    except CallAnalysisError as e:
+        raise _analysis_http(e) from e
+    return {"quote": quote}
 
 
 @router.post("/calls/answer")
