@@ -9,7 +9,7 @@
 [![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)](#быстрый-старт)
 [![Stars](https://img.shields.io/github/stars/ShaerWare/AI_Secretary_System?style=social)](https://github.com/ShaerWare/AI_Secretary_System/stargazers)
 
-[**Демо**](https://ai-sekretar24.ru/) · [Быстрый старт](#быстрый-старт) · [Wiki](https://github.com/ShaerWare/AI_Secretary_System/wiki) · [Ассистент в Telegram](https://t.me/ai_sekretar24bot) · [Android APK](https://github.com/ShaerWare/AI_Secretary_System/releases/latest) · [**English**](README.md)
+[**Демо**](https://ai-sekretar24.ru/) · [**Установка под ключ**](https://ai-sekretar24.ru/?utm_source=github&utm_medium=readme&utm_campaign=ai-secretary-system#price) · [Быстрый старт](#быстрый-старт) · [Wiki](https://github.com/ShaerWare/AI_Secretary_System/wiki) · [Ассистент в Telegram](https://t.me/ai_sekretar24bot) · [Android APK](https://github.com/ShaerWare/AI_Secretary_System/releases/latest) · [**English**](README.md)
 
 <img src="docs/assets/kp-flow.ru.svg" alt="Клиент просит КП в WhatsApp, менеджер получает готовый черновик в Telegram с кнопками «Отправить / Изменить / Отменить»" width="100%">
 
