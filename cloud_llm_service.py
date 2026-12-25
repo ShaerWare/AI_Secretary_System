@@ -15,6 +15,7 @@ Supports:
 import json
 import logging
 import os
+import re
 from abc import ABC, abstractmethod
 from datetime import datetime
 from functools import lru_cache
@@ -56,7 +57,15 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 
-# Provider type configuration (also defined in db/models.py)
+# Sampling defaults for the local Qwen (llama.cpp / Strata), every profile: with
+# multimodal or text-only weights, with or without MTP. At 0.7 / top_p 0.9 (and
+# the server's own 1.0 / 0.95) 6 of 90 Russian sales replies spliced English into
+# words («поэтомуcalculate», «seriю», Latin «M» in «Мурманск»); at 0.3 / 0.8 /
+# top_k 20 — none, with КП extraction no worse (bench of 90 StalkerElectric КП,
+# 2026-12-25). Values saved in the provider's `config` win over these.
+LOCAL_GENERATION_DEFAULTS = {"temperature": 0.3, "top_p": 0.8, "top_k": 20}
+
+# Provider type configuration (mirror of modules/llm/models.py)
 PROVIDER_TYPES = {
     "gemini": {
         "name": "Google Gemini",
@@ -120,12 +129,14 @@ PROVIDER_TYPES = {
         "name": "llama.cpp (Local)",
         "default_base_url": "http://127.0.0.1:8090/v1",
         "default_models": ["qwen4"],
+        "generation_defaults": LOCAL_GENERATION_DEFAULTS,
         "requires_base_url": True,  # shown in the form, prefilled; llama-server port varies
     },
     "strata": {
         "name": "Strata (Local)",
         "default_base_url": "http://127.0.0.1:8090/v1",
         "default_models": ["qwen4-35b-a3b-ud-iq4_xs"],
+        "generation_defaults": LOCAL_GENERATION_DEFAULTS,
         "requires_base_url": True,
     },
 }
@@ -133,6 +144,8 @@ PROVIDER_TYPES = {
 # Provider types that run without an API key (mirror of modules/llm/models.py;
 # this module stays free of DB-model imports).
 KEYLESS_PROVIDER_TYPES = frozenset({"claude_bridge", "llamacpp", "strata"})
+# Local llama.cpp / Strata engines.
+KEYLESS_LOCAL_TYPES = frozenset({"llamacpp", "strata"})
 
 # Token bans for local models, by model family (a substring of the model name).
 # Qwen answering in Russian now and then drops a Chinese word mid-sentence
@@ -169,6 +182,40 @@ def local_token_ban(provider_type: str, model: str) -> Optional[list]:
                 logger.warning("token ban %s unavailable: %s", filename, e)
                 return None
     return None
+
+
+# Latin letters that look exactly like Cyrillic ones: a Latin «M» in «Мурманск»
+# is invisible to the reader but breaks search and copy-paste.
+_HOMOGLYPHS = str.maketrans("AaBCcEeHKMOoPpTXxy", "АаВСсЕеНКМОоРрТХху")
+_WORD = re.compile(r"[A-Za-zА-Яа-яЁё]+")
+_CYR = re.compile(r"[А-Яа-яЁё]")
+_LAT = re.compile(r"[A-Za-z]")
+
+
+def fix_homoglyphs(text: str) -> str:
+    """Swap look-alike Latin letters inside Cyrillic words for Cyrillic ones."""
+
+    def fix(m: "re.Match[str]") -> str:
+        word = m.group(0)
+        if not (_CYR.search(word) and _LAT.search(word)):
+            return word
+        swapped = word.translate(_HOMOGLYPHS)
+        return word if _LAT.search(swapped) else swapped
+
+    return _WORD.sub(fix, text)
+
+
+def script_mix_words(text: str) -> list:
+    """Words that splice Latin into Cyrillic («поэтомуcalculate», «seriю»).
+
+    All-caps runs are left alone: markings such as «IIВ» (explosion protection)
+    are copied from the client's own message.
+    """
+    return [
+        w
+        for w in _WORD.findall(text or "")
+        if _CYR.search(w) and _LAT.search(w) and not w.isupper()
+    ]
 
 
 def _safe_resp_text(response) -> str:
@@ -345,6 +392,8 @@ class OpenAICompatibleProvider(BaseLLMProvider):
             # «detailed summary by month» of a long transcript stopped after two
             # months (finish_reason=length). The 128K window has room for more.
             self.runtime_params.setdefault("max_tokens", 16384)
+            for key, value in LOCAL_GENERATION_DEFAULTS.items():
+                self.runtime_params.setdefault(key, value)
         else:
             self.client = httpx.Client(timeout=60.0)
 
@@ -477,7 +526,28 @@ class OpenAICompatibleProvider(BaseLLMProvider):
             return ReportingStream(
                 lambda report: self._generate_stream(messages, params=params, report=report)
             )
-        return self._generate_non_stream(messages, params=params)
+        content = self._generate_non_stream(messages, params=params)
+        if self.provider_type in KEYLESS_LOCAL_TYPES:
+            content = self._guard_script_mix(messages, content, params)
+        return content
+
+    def _guard_script_mix(
+        self, messages: List[Dict[str, str]], content: str, params: Optional[Dict]
+    ) -> str:
+        """A local model's reply that splices English into Russian words is regenerated once.
+
+        Look-alike letters are fixed in place; a real splice («seriю») gets one
+        more try at a lower temperature, and the cleaner of the two is kept.
+        """
+        content = fix_homoglyphs(content)
+        bad = script_mix_words(content)
+        if not bad:
+            return content
+        logger.warning(f"[{self.provider_id}] mixed-script reply {bad[:3]}, regenerating")
+        retry = fix_homoglyphs(
+            self._generate_non_stream(messages, params={**(params or {}), "temperature": 0.1})
+        )
+        return retry if len(script_mix_words(retry)) < len(bad) else content
 
     def generate_with_tools(
         self,
@@ -693,6 +763,9 @@ class OpenAICompatibleProvider(BaseLLMProvider):
             "top_p": effective.get("top_p", 0.9),
             "stream": stream,
         }
+        # top_k is a llama.cpp/Strata extension; OpenAI-style APIs reject it
+        if self.provider_type in KEYLESS_LOCAL_TYPES and effective.get("top_k") is not None:
+            payload["top_k"] = int(effective["top_k"])
         if tools:
             payload["tools"] = tools
             payload["tool_choice"] = "auto"

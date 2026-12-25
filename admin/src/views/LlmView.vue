@@ -71,6 +71,10 @@ const useCustomModel = ref(false)
 const customModelName = ref('')
 // Local engine profile of a llamacpp / strata provider (config.local_profile)
 const localProfile = ref('')
+// Sampling saved in a local provider's config; empty — the type's defaults
+const SAMPLING_KEYS = ['temperature', 'top_p', 'top_k'] as const
+type SamplingKey = (typeof SAMPLING_KEYS)[number]
+const providerSampling = ref<Record<SamplingKey, number | ''>>({ temperature: '', top_p: '', top_k: '' })
 
 // VLESS proxy state (supports multiple URLs, one per line)
 const vlessUrlsText = ref('')
@@ -253,6 +257,9 @@ const isBridgeProvider = computed(() => providerForm.value.provider_type === 'cl
 // Providers that work without an API key (local CLI bridge, local llama-server)
 const isKeylessProvider = computed(() =>
   ['claude_bridge', 'llamacpp', 'strata'].includes(providerForm.value.provider_type),
+)
+const samplingDefaults = computed<Partial<Record<SamplingKey, number>>>(
+  () => providersData.value?.provider_types?.[providerForm.value.provider_type]?.generation_defaults || {},
 )
 const isLocalEngineForm = computed(() => LOCAL_ENGINE_TYPES.includes(providerForm.value.provider_type))
 
@@ -616,6 +623,7 @@ function openCreateProviderModal() {
   bridgePort.value = 8787
   bridgePermission.value = 'chat'
   localProfile.value = ''
+  providerSampling.value = { temperature: '', top_p: '', top_k: '' }
   showProviderModal.value = true
 }
 
@@ -654,6 +662,11 @@ function openEditProviderModal(provider: CloudProvider) {
   bridgePort.value = (provider.config?.bridge_port as number) || 8787
   bridgePermission.value = (provider.config?.permission_level as string) || 'chat'
   localProfile.value = isLocalEngine(provider) ? profileIdOf(provider) : ''
+  providerSampling.value = { temperature: '', top_p: '', top_k: '' }
+  for (const key of SAMPLING_KEYS) {
+    const v = provider.config?.[key]
+    if (typeof v === 'number') providerSampling.value[key] = v
+  }
 
   showProviderModal.value = true
 }
@@ -706,6 +719,11 @@ function saveProvider() {
     data.config = {
       ...(editingProvider.value?.config || {}),
       local_profile: localProfile.value,
+    }
+    for (const key of SAMPLING_KEYS) {
+      const v = providerSampling.value[key]
+      if (v === '' || v === null || Number.isNaN(Number(v))) delete data.config[key]
+      else data.config[key] = Number(v)
     }
   }
 
@@ -1217,7 +1235,7 @@ function switchToCloudProvider(providerId: string) {
             {{ t('llm.parameters') }}
           </h2>
           <p class="text-sm text-muted-foreground">
-            Parameters for current preset (vLLM only)
+            {{ paramsData?.provider_id ? t('llm.sampling.activeHint', { provider: paramsData.provider_id }) : t('llm.sampling.activeHintVllm') }}
           </p>
         </div>
         <button
@@ -1280,6 +1298,23 @@ function switchToCloudProvider(providerId: string) {
             class="w-full"
           />
           <p class="text-xs text-muted-foreground mt-1">Nucleus sampling threshold</p>
+        </div>
+
+        <!-- Top K (local llama.cpp / Strata engines) -->
+        <div v-if="localParams.top_k !== undefined">
+          <label class="flex items-center justify-between text-sm mb-2">
+            <span>Top K</span>
+            <span class="text-muted-foreground">{{ localParams.top_k }}</span>
+          </label>
+          <input
+            v-model.number="localParams.top_k"
+            type="range"
+            min="1"
+            max="100"
+            step="1"
+            class="w-full"
+          />
+          <p class="text-xs text-muted-foreground mt-1">{{ t('llm.sampling.topKHint') }}</p>
         </div>
 
         <!-- Repetition Penalty -->
@@ -1550,6 +1585,24 @@ function switchToCloudProvider(providerId: string) {
               <option v-for="p in formProfiles" :key="p.id" :value="p.id">{{ p.title }}</option>
             </select>
             <p class="text-xs text-muted-foreground mt-1">{{ t('llm.localEngine.profileHint') }}</p>
+          </div>
+
+          <div v-if="isLocalEngineForm">
+            <label class="block text-sm font-medium mb-1">{{ t('llm.sampling.title') }}</label>
+            <div class="grid grid-cols-3 gap-2">
+              <div v-for="key in SAMPLING_KEYS" :key="key">
+                <span class="block text-xs text-muted-foreground mb-1">{{ key }}</span>
+                <input
+                  v-model="providerSampling[key]"
+                  type="number"
+                  :step="key === 'top_k' ? 1 : 0.05"
+                  min="0"
+                  :placeholder="String(samplingDefaults[key] ?? '')"
+                  class="w-full px-3 py-2 bg-secondary rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                />
+              </div>
+            </div>
+            <p class="text-xs text-muted-foreground mt-1">{{ t('llm.sampling.hint') }}</p>
           </div>
 
           <div v-if="!isKeylessProvider">
