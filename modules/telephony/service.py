@@ -1,11 +1,12 @@
 """Telephony services."""
 
 import logging
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import List, Optional
 
 from db.database import AsyncSessionLocal
 from db.repositories import GSMCallLogRepository, GSMSMSLogRepository
+from db.retry import retry_on_busy
 
 
 logger = logging.getLogger(__name__)
@@ -42,6 +43,32 @@ class GSMService:
             await session.commit()
             return call.to_dict() if call else None
 
+    @retry_on_busy()
+    async def create_call_once(
+        self,
+        direction: str,
+        state: str,
+        caller_number: str,
+        call_id: str,
+    ) -> bool:
+        """Create a call log row only if `call_id` is not present yet (idempotent import)."""
+        async with AsyncSessionLocal() as session:
+            repo = GSMCallLogRepository(session)
+            if await repo.get_by_id(call_id):
+                return False
+            await repo.create_call(direction, state, caller_number, call_id)
+            await session.commit()
+            return True
+
+    @retry_on_busy()
+    async def update_call_number(self, call_id: str, caller_number: str) -> bool:
+        """Update caller number once CLIP delivers it."""
+        async with AsyncSessionLocal() as session:
+            repo = GSMCallLogRepository(session)
+            call = await repo.update_call_number(call_id, caller_number)
+            await session.commit()
+            return call is not None
+
     async def get_recent_calls(
         self,
         limit: int = 50,
@@ -73,6 +100,29 @@ class GSMService:
             sms = await repo.create_sms(direction, number, text, status)
             await session.commit()
             return sms.to_dict()
+
+    @retry_on_busy()
+    async def create_sms_dedup(
+        self,
+        direction: str,
+        number: str,
+        text: str,
+        status: str,
+        dedup_days: int = 7,
+    ) -> bool:
+        """Save SMS unless an identical number+text was stored within `dedup_days`.
+
+        Returns True if the message was saved, False if it was a duplicate.
+        """
+        async with AsyncSessionLocal() as session:
+            repo = GSMSMSLogRepository(session)
+            since = datetime.utcnow() - timedelta(days=dedup_days)
+            if await repo.find_duplicate(number, text, since):
+                logger.debug(f"SMS duplicate skipped: {number}")
+                return False
+            await repo.create_sms(direction, number, text, status)
+            await session.commit()
+            return True
 
     async def get_recent_sms(self, limit: int = 50, offset: int = 0) -> List[dict]:
         """Get recent SMS messages."""

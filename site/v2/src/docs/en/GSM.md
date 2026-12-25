@@ -1,5 +1,5 @@
 <!--
-source: b60ce3609c51
+source: 78e1eb24ccbc
 name: GSM Telephony
 title: AI Secretary on the Phone: Calls and SMS via a GSM Modem — Sekretar24
 description: Telephony for the AI secretary via the SIM7600E-H GSM module: answering calls, an AI answering machine and SMS. Connecting and configuring the module.
@@ -105,9 +105,12 @@ The module parameters below are not shown in the interface — they are set via 
 
 | Parameter | Description | Default |
 |----------|----------|--------------|
-| **AT port** | Port for AT commands | `/dev/ttyUSB2` |
-| **Audio port** | Port for PCM audio | `/dev/ttyUSB4` |
+| **AT port** | Port for AT commands | empty — detected automatically (`/dev/serial/by-id/…-if02-port0`) |
+| **Audio port** | Port for PCM audio | empty — detected automatically (`/dev/serial/by-id/…-if04-port0`) |
 | **Baud rate** | Port speed | 115200 |
+| **Network mode** (`network_mode_cnmp`) | `AT+CNMP`: 2 — auto (LTE + GSM), 13 — GSM only, 14 — 3G only | 2 |
+
+The `/dev/ttyUSB*` numbers can shift after the modem reconnects, so the ports are found through the stable `/dev/serial/by-id/` links. Don't set «3G only» if the operator has no 3G network (Motiv, for example): the modem stays without a network, and neither SMS nor calls go through.
 
 #### Auto-answer
 
@@ -165,7 +168,7 @@ List of detected serial ports:
 
 ## Voice calls — PCM audio
 
-Audio between the modem and the system is transferred as PCM (Pulse Code Modulation) over the UART port `/dev/ttyUSB4`.
+Audio between the modem and the system is transferred as PCM (Pulse Code Modulation) over the modem's audio port (USB interface 4, usually `/dev/ttyUSB4`).
 
 ### PCM parameters
 
@@ -228,13 +231,15 @@ It prints the RMS level of each frame, statistics of empty/non-zero frames, and 
 SIM7600E-H          Computer
     USB  ─────────── USB port
 
-After connecting, these ports appear:
-/dev/ttyUSB0 - Diagnostic
-/dev/ttyUSB1 - GPS NMEA
-/dev/ttyUSB2 - AT Commands  ← Used
-/dev/ttyUSB3 - Modem
-/dev/ttyUSB4 - Audio PCM    ← Used
+After connecting, these ports appear (by USB interface):
+if00 /dev/ttyUSB0 - Diagnostic
+if01 /dev/ttyUSB1 - GPS NMEA
+if02 /dev/ttyUSB2 - AT Commands  ← Used
+if03 /dev/ttyUSB3 - Modem (PPP)
+if04 /dev/ttyUSB4 - Audio PCM    ← Used
 ```
+
+The ttyUSB number can shift (the AT port may end up on ttyUSB3, for example) — the system finds the ports by interface number on its own.
 
 ### Requirements
 

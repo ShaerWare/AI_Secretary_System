@@ -213,9 +213,7 @@ export const gsmApi = {
     api.post<{ status: string; message: string }>('/admin/gsm/sms', { number, text }),
 
   readModemSMS: () =>
-    api.post<{ status: string; count: number; messages: SMSMessage[] }>(
-      '/admin/gsm/sms/read-modem',
-    ),
+    api.post<{ status: string; count: number }>('/admin/gsm/sms/read-modem'),
 
   clearModemSMS: () =>
     api.post<{ status: string; message: string }>('/admin/gsm/sms/clear-modem'),

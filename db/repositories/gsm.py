@@ -63,6 +63,20 @@ class GSMCallLogRepository(BaseRepository[GSMCallLog]):
         await self.session.flush()
         return call
 
+    async def update_call_number(
+        self,
+        call_id: str,
+        caller_number: str,
+    ) -> Optional[GSMCallLog]:
+        """Update caller number (CLIP may deliver the number after the row was created)."""
+        call = await self.get_by_id(call_id)
+        if not call:
+            return None
+
+        call.caller_number = caller_number
+        await self.session.flush()
+        return call
+
     async def get_recent_calls(
         self,
         limit: int = 50,
@@ -126,6 +140,24 @@ class GSMSMSLogRepository(BaseRepository[GSMSMSLog]):
             sent_at=datetime.utcnow(),
         )
         return await self.create(sms)
+
+    async def find_duplicate(
+        self,
+        number: str,
+        text: str,
+        since: datetime,
+    ) -> Optional[GSMSMSLog]:
+        """Find an SMS with the same number and text stored after `since` (dedup guard)."""
+        result = await self.session.execute(
+            select(GSMSMSLog)
+            .where(
+                GSMSMSLog.number == number,
+                GSMSMSLog.text == text,
+                GSMSMSLog.sent_at >= since,
+            )
+            .limit(1)
+        )
+        return result.scalar_one_or_none()
 
     async def get_recent_sms(
         self,

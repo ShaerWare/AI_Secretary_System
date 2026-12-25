@@ -61,6 +61,18 @@ except ImportError:
     PYSERIAL_AVAILABLE = False
 
 
+async def _maybe_call(cb, arg, name: str = "callback") -> None:
+    """Invoke an optional callback; await it if it returns a coroutine."""
+    if cb is None:
+        return
+    try:
+        result = cb(arg)
+        if asyncio.iscoroutine(result) or asyncio.isfuture(result):
+            await result
+    except Exception as e:
+        logger.error(f"{name} callback error: {e}")
+
+
 class GSMVoiceCallService:
     """Voice call pipeline: PCM audio <-> STT <-> Chat API (RAG+LLM) <-> TTS."""
 
@@ -110,10 +122,30 @@ class GSMVoiceCallService:
         self._sms_sessions: dict[str, str] = {}  # number -> session_id
 
     async def start(self) -> None:
-        """Start voice call + SMS auto-reply — wire into GSM callbacks."""
-        self.gsm.on_incoming_call = self._on_incoming_call
-        self.gsm.on_call_ended = self._on_call_ended
-        self.gsm.on_sms_received = self._on_sms_received
+        """Start voice call + SMS auto-reply — chain onto existing GSM callbacks.
+
+        GSMService may already carry DB-persistence callbacks (see
+        modules/telephony/startup.py); we wrap them so both run in order.
+        """
+        prev_incoming = self.gsm.on_incoming_call
+        prev_ended = self.gsm.on_call_ended
+        prev_sms = self.gsm.on_sms_received
+
+        async def chained_incoming(call_info) -> None:
+            await _maybe_call(prev_incoming, call_info, "on_incoming_call")
+            self._on_incoming_call(call_info)
+
+        async def chained_ended(call_info) -> None:
+            await _maybe_call(prev_ended, call_info, "on_call_ended")
+            self._on_call_ended(call_info)
+
+        async def chained_sms(sms) -> None:
+            await _maybe_call(prev_sms, sms, "on_sms_received")
+            self._on_sms_received(sms)
+
+        self.gsm.on_incoming_call = chained_incoming
+        self.gsm.on_call_ended = chained_ended
+        self.gsm.on_sms_received = chained_sms
         # Get auth token for internal API
         await self._get_auth_token()
         logger.info(
@@ -579,6 +611,12 @@ class GSMVoiceCallService:
         number = sms.get("number", "")
         text = sms.get("text", "")
         if not number or not text.strip():
+            return
+        from app.services.gsm_service import is_phone_number
+
+        if not is_phone_number(number):
+            # Alphanumeric sender (bank, operator) — there is no one to reply to
+            logger.info(f"SMS auto-reply skipped: sender {number!r} is not a phone number")
             return
         logger.info(f"SMS auto-reply triggered for {number}: {text[:50]}...")
         asyncio.ensure_future(self._handle_sms_reply(number, text))

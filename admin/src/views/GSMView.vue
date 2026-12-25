@@ -59,11 +59,13 @@ const { data: configData, refetch: refetchConfig } = useQuery({
 const { data: callsData, refetch: refetchCalls } = useQuery({
   queryKey: ['gsm-calls'],
   queryFn: () => gsmApi.listCalls({ limit: 20 }),
+  refetchInterval: 5000, // онлайн: новые/изменившиеся звонки
 })
 
 const { data: smsData, refetch: refetchSMS } = useQuery({
   queryKey: ['gsm-sms'],
   queryFn: () => gsmApi.listSMS({ limit: 20 }),
+  refetchInterval: 5000, // онлайн: новые входящие/исходящие SMS
 })
 
 const { data: portsData } = useQuery({
@@ -83,12 +85,14 @@ const selectedNumber = ref<string | null>(null)
 const { data: conversationsData, refetch: refetchConversations } = useQuery({
   queryKey: ['gsm-conversations'],
   queryFn: () => gsmApi.listConversations({ limit: 50 }),
+  refetchInterval: 5000, // онлайн: переписки обновляются сами
 })
 
 const { data: conversationDetail, refetch: refetchConversationDetail } = useQuery({
   queryKey: computed(() => ['gsm-conversation', selectedNumber.value]),
   queryFn: () => gsmApi.getConversation(selectedNumber.value!),
   enabled: computed(() => !!selectedNumber.value),
+  refetchInterval: 5000, // онлайн: сообщения открытой переписки
 })
 
 // Voice call queries

@@ -260,7 +260,7 @@ async def startup_event():
         # GSM telephony (GPU/full mode only)
         from modules.telephony.startup import init_gsm_services
 
-        await init_gsm_services(container, DEPLOYMENT_MODE)
+        await init_gsm_services(container, DEPLOYMENT_MODE, task_registry)
 
         # Internet Monitor + LLM auto-switching
         from modules.core.startup import init_internet_monitor
