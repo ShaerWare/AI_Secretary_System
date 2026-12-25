@@ -659,20 +659,26 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <tr>
 <td><strong>AT порт</strong></td>
 <td>Порт для AT команд</td>
-<td><code>/dev/ttyUSB2</code></td>
+<td>пусто — определяется сам (<code>/dev/serial/by-id/…-if02-port0</code>)</td>
 </tr>
 <tr>
 <td><strong>Аудио порт</strong></td>
 <td>Порт для PCM аудио</td>
-<td><code>/dev/ttyUSB4</code></td>
+<td>пусто — определяется сам (<code>/dev/serial/by-id/…-if04-port0</code>)</td>
 </tr>
 <tr>
 <td><strong>Baud rate</strong></td>
 <td>Скорость порта</td>
 <td>115200</td>
 </tr>
+<tr>
+<td><strong>Режим сети</strong> (<code>network_mode_cnmp</code>)</td>
+<td><code>AT+CNMP</code>: 2 — авто (LTE + GSM), 13 — только GSM, 14 — только 3G</td>
+<td>2</td>
+</tr>
 </tbody>
 </table></div>
+<p>Номера <code>/dev/ttyUSB*</code> после переподключения модема могут сдвинуться, поэтому порты ищутся по стабильным ссылкам <code>/dev/serial/by-id/</code>. Режим «только 3G» не ставьте, если у оператора нет 3G-сети (например, Мотив): модем останется без сети, и не пройдут ни SMS, ни звонки.</p>
 <h4 id="автоответ">Автоответ</h4>
 <div class="tw"><table>
 <thead>
@@ -816,7 +822,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <li><code>/dev/ttyACM*</code> — ACM модемы</li>
 </ul>
 <h2 id="голосовые-звонки--pcm-аудио">Голосовые звонки — PCM аудио</h2>
-<p>Аудио между модемом и системой передаётся через PCM (Pulse Code Modulation) по UART порту <code>/dev/ttyUSB4</code>.</p>
+<p>Аудио между модемом и системой передаётся через PCM (Pulse Code Modulation) по аудио-порту модема (USB-интерфейс 4, обычно <code>/dev/ttyUSB4</code>).</p>
 <h3 id="параметры-pcm">Параметры PCM</h3>
 <div class="tw"><table>
 <thead>
@@ -923,13 +929,14 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <pre><code>SIM7600E-H          Компьютер
     USB  ─────────── USB порт
 
-После подключения появятся порты:
-/dev/ttyUSB0 - Diagnostic
-/dev/ttyUSB1 - GPS NMEA
-/dev/ttyUSB2 - AT Commands  ← Используем
-/dev/ttyUSB3 - Modem
-/dev/ttyUSB4 - Audio PCM    ← Используем
+После подключения появятся порты (по USB-интерфейсам):
+if00 /dev/ttyUSB0 - Diagnostic
+if01 /dev/ttyUSB1 - GPS NMEA
+if02 /dev/ttyUSB2 - AT Commands  ← Используем
+if03 /dev/ttyUSB3 - Modem (PPP)
+if04 /dev/ttyUSB4 - Audio PCM    ← Используем
 </code></pre>
+<p>Номер ttyUSB может сдвинуться (например, AT окажется на ttyUSB3) — система находит порты по номеру интерфейса, сама.</p>
 <h3 id="требования">Требования</h3>
 <ul>
 <li>USB кабель</li>

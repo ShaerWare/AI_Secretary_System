@@ -70,9 +70,11 @@ class GSMConfig(BaseModel):
     """Конфигурация GSM модуля."""
 
     # Порты
-    at_port: str = "/dev/ttyUSB2"
-    audio_port: str = "/dev/ttyUSB4"
+    at_port: str = ""  # пусто — автоопределение (by-id if02)
+    audio_port: str = ""  # пусто — автоопределение (by-id if04)
     baud_rate: int = 115200
+    # AT+CNMP: 2 авто (LTE + GSM), 13 только GSM, 14 только 3G (без 3G у оператора — нет сети)
+    network_mode_cnmp: int = 2
 
     # Автоответ
     auto_answer: bool = True
@@ -273,7 +275,7 @@ async def initialize_module(
 @router.get("/config")
 async def get_gsm_config(user: User = Depends(require_permission("gsm", "view"))) -> GSMConfig:
     """Получить конфигурацию GSM."""
-    conf = await config_service.get_config("gsm_config")
+    conf = await config_service.get("gsm_config", None)
     if conf:
         return GSMConfig(**conf)
     return GSMConfig()
@@ -285,7 +287,7 @@ async def update_gsm_config(
     user: User = Depends(require_permission("gsm", "edit")),
 ) -> GSMConfig:
     """Обновить конфигурацию GSM."""
-    await config_service.set_config("gsm_config", config.model_dump())
+    await config_service.set("gsm_config", config.model_dump())
     logger.info(f"GSM config updated by {user.username}")
     return config
 
@@ -471,25 +473,28 @@ async def read_modem_sms(
     gsm = _require_gsm(gsm_svc)
 
     messages = await gsm.read_all_sms()
-    # Save to DB and delete from SIM
-    saved = []
+    # Save to DB (with dedup) and clean SIM storage (only ~30 slots)
+    saved = 0
     for msg in messages:
-        sms = await gsm_service.create_sms(
-            direction="incoming",
+        status = (msg.get("status") or "").upper()
+        direction = "outgoing" if status.startswith("STO") else "incoming"
+        sms_status = "sent" if direction == "outgoing" else "received"
+        created = await gsm_service.create_sms_dedup(
+            direction=direction,
             number=msg.get("number", "unknown"),
             text=msg.get("text", ""),
-            status="received",
+            status=sms_status,
         )
-        saved.append(sms)
+        if created:
+            saved += 1
 
-    # Clean SIM storage to prevent overflow (only 15 slots)
+    # Clean SIM storage to prevent overflow
     if messages:
         await gsm.delete_all_sms()
 
     return {
         "status": "ok",
-        "count": len(saved),
-        "messages": saved,
+        "count": saved,
     }
 
 

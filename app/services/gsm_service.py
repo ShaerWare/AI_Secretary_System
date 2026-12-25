@@ -8,13 +8,16 @@ AT port: /dev/ttyUSB2 (115200 baud)
 Audio port: /dev/ttyUSB4 (future PR)
 
 Hardware notes (SIM7600E-H):
-- SMS and voice only work on 2G/3G (AT+CNMP=14), NOT LTE
+- Network mode is AT+CNMP=<network_mode> (gsm_config.network_mode, default 2 = auto).
+  14 is WCDMA-only: on an operator without 3G (e.g. Motiv) it leaves the modem
+  unregistered (+CPSI: NO SERVICE). 13 = GSM-only.
 - ATH does NOT hangup answered incoming calls — use AT+CHUP
 - AT+CSCS="UTF-8" not supported — use PDU mode for Cyrillic SMS
 - ModemManager must be disabled: systemctl disable ModemManager
 """
 
 import asyncio
+import collections
 import logging
 import re
 import time as _time
@@ -174,6 +177,137 @@ def _decode_ucs2_hex(hex_str: str) -> str:
         return hex_str
 
 
+def _normalize_sms_number(raw: str) -> str:
+    """Normalize a sender number read from SMS (text mode + CSCS="UCS2").
+
+    The modem returns the number as UCS2 hex (e.g. 003700370039...); decode it
+    and ensure an E.164-style '+' prefix for plain digit numbers.
+    """
+    s = (raw or "").strip()
+    if not s:
+        return "unknown"
+    # UCS2 hex (CSCS="UCS2"): only Latin/Cyrillic code points, so a short
+    # service number like "0500" is not mistaken for hex
+    if re.fullmatch(r"(?:0[04][0-9A-Fa-f]{2})+", s):
+        decoded = _decode_ucs2_hex(s)
+        if decoded != s and decoded.isprintable():
+            s = decoded.strip()
+    if s.startswith("+") or not s.isdigit():
+        return s
+    # Alphanumeric senders ("MOTIV", "T-Bank") arrive as concatenated decimal
+    # character codes: "7779847386" = 77 79 84 73 86 = "MOTIV". Never turn
+    # those into a phone number — an auto-reply would go to a stranger.
+    alpha = _decode_decimal_ascii(s)
+    if alpha:
+        return alpha
+    if len(s) == 11 and s.startswith("8"):
+        return "+7" + s[1:]  # Russian national format 8XXXXXXXXXX
+    if 7 <= len(s) <= 15:
+        return "+" + s
+    return s
+
+
+def _decode_decimal_ascii(digits: str) -> Optional[str]:
+    """Decode "7779847386" → "MOTIV" (concatenated decimal codes 32..126).
+
+    Returns None unless the whole string splits into printable codes and the
+    result has a letter. Real national numbers fail: "89045..." → 89, then 04x.
+    """
+    n = len(digits)
+    # best[i] = decoded text for digits[:i]
+    best: List[Optional[str]] = [None] * (n + 1)
+    best[0] = ""
+    for i in range(n):
+        if best[i] is None or digits[i] == "0":
+            continue
+        for width in (2, 3):
+            j = i + width
+            if j > n:
+                break
+            code = int(digits[i:j])
+            if 32 <= code <= 126 and best[j] is None:
+                best[j] = best[i] + chr(code)
+    text = best[n]
+    if text and any(c.isalpha() for c in text) and len(text) >= 2:
+        return text
+    return None
+
+
+def is_phone_number(number: str) -> bool:
+    """True for a dialable phone number (not an alphanumeric sender like "MOTIV")."""
+    return bool(re.fullmatch(r"\+?\d{7,15}", (number or "").strip()))
+
+
+def _probe_at_port(path: str) -> bool:
+    """Open a serial port briefly and check whether a modem answers AT."""
+    if not PYSERIAL_AVAILABLE:
+        return False
+    try:
+        with serial.Serial(path, 115200, timeout=1.0) as ser:
+            ser.reset_input_buffer()
+            ser.write(b"AT\r\n")
+            deadline = _time.time() + 2.0
+            while _time.time() < deadline:
+                line = ser.readline().decode("utf-8", errors="ignore").strip()
+                if line == "OK":
+                    return True
+                if line.startswith("ERROR") or line.startswith("+CME"):
+                    return False
+    except Exception:
+        return False
+    return False
+
+
+def detect_at_port() -> Optional[str]:
+    """Find the modem AT port.
+
+    Tries stable by-id symlinks first (SIM7600 AT interface is if02-port0),
+    then probes /dev/ttyUSB* and /dev/ttyACM* devices with "AT".
+    """
+    by_id = Path("/dev/serial/by-id")
+    if by_id.is_dir():
+        for link in sorted(by_id.glob("usb-*if02-port0")):
+            if _probe_at_port(str(link)):
+                return str(link)
+    candidates = sorted(Path("/dev").glob("ttyUSB[0-9]*")) + sorted(
+        Path("/dev").glob("ttyACM[0-9]*")
+    )
+    for dev in candidates:
+        if _probe_at_port(str(dev)):
+            return str(dev)
+    return None
+
+
+def detect_audio_port() -> Optional[str]:
+    """Find the modem audio port (SIM7600 audio interface is if04-port0).
+
+    USB interfaces of SIM7600: 0 DIAG, 1 NMEA, 2 AT, 3 modem (PPP), 4 audio (PCM).
+    Falls back to the ttyUSBn+2 device next to the detected AT port.
+    """
+    by_id = Path("/dev/serial/by-id")
+    if by_id.is_dir():
+        for link in sorted(by_id.glob("usb-*if04-port0")):
+            if link.exists():
+                return str(link)
+    at_port = detect_at_port()
+    if at_port:
+        real = Path(at_port).resolve()
+        m = re.search(r"tty(?:USB|ACM)(\d+)$", real.name)
+        if m:
+            candidate = Path(f"/dev/ttyUSB{int(m.group(1)) + 2}")
+            if candidate.exists():
+                return str(candidate)
+    return None
+
+
+_URC_PREFIXES = ("RING", "+CRING", "+CLIP:", "+CMTI:", "NO CARRIER", "BUSY", "VOICE CALL:")
+
+
+def _is_urc(line: str) -> bool:
+    """Unsolicited result codes the monitor loop handles."""
+    return line.startswith(_URC_PREFIXES)
+
+
 # ============== Main Service ==============
 
 
@@ -196,14 +330,23 @@ class GSMService:
         port: str = "/dev/ttyUSB2",
         baud_rate: int = 115200,
         mock_mode: bool = False,
+        network_mode: int = 2,
     ):
         self.port = port
+        # AT+CNMP value: 2 auto (LTE + CSFB to GSM), 13 GSM only, 14 WCDMA only, 38 LTE only
+        self.network_mode = network_mode
         self.baud_rate = baud_rate
         self._force_mock = mock_mode
 
         # Serial connection (sync pyserial, wrapped in executor for async)
         self._serial: Optional["serial.Serial"] = None
+        # Every read/write of the port goes through this lock — two threads
+        # reading one tty at once make pyserial fail with "device reports
+        # readiness to read but returned no data (multiple access on port?)".
         self._serial_lock = asyncio.Lock()
+        # Unsolicited lines (RING, +CMTI, ...) seen while an AT command was
+        # running; the monitor loop dispatches them. deque.append is thread-safe.
+        self._pending_urcs: "collections.deque[str]" = collections.deque()
 
         # State
         self.state: str = "disconnected"
@@ -218,6 +361,14 @@ class GSMService:
         self.on_incoming_call: Optional[Callable] = None
         self.on_call_ended: Optional[Callable] = None
         self.on_sms_received: Optional[Callable] = None
+        self.on_caller_id: Optional[Callable] = None  # (call_id, number) after +CLIP
+        self.on_call_updated: Optional[Callable] = None  # (call_id, call_info) when answered
+
+        # Outgoing-call CLCC polling throttle
+        self._last_clcc_check: float = 0.0
+
+        # Serial reconnect cooldown (monotonic timestamp; 0 = allowed now)
+        self._reconnect_blocked_until: float = 0.0
 
         logger.info(f"📞 GSMService created: port={port}, baud={baud_rate}")
 
@@ -225,6 +376,30 @@ class GSMService:
     def mock_mode(self) -> bool:
         """True when running without real hardware."""
         return self._force_mock or not PYSERIAL_AVAILABLE or self._serial is None
+
+    # ================================================================
+    # Callback dispatch
+    # ================================================================
+
+    async def _fire_callback(
+        self,
+        cb: Optional[Callable],
+        *args,
+        name: str = "callback",
+    ) -> None:
+        """Invoke a callback; await it when it returns a coroutine.
+
+        Sync callbacks (e.g. GSMVoiceCallService) run inline; async ones
+        (DB persistence) are awaited so event order matches callback order.
+        """
+        if cb is None:
+            return
+        try:
+            result = cb(*args)
+            if asyncio.iscoroutine(result) or asyncio.isfuture(result):
+                await result
+        except Exception as e:
+            logger.error(f"{name} callback error: {e}")
 
     # ================================================================
     # Lifecycle
@@ -273,8 +448,8 @@ class GSMService:
             # Enable verbose error reporting
             await self.execute_at("AT+CMEE=2")
 
-            # Force 2G/3G — SMS and voice don't work on LTE without VoLTE
-            await self.execute_at("AT+CNMP=14")
+            # Network mode (see class docstring); 3G-only (14) breaks on operators without 3G
+            await self.execute_at(f"AT+CNMP={self.network_mode}")
             await asyncio.sleep(3)  # Wait for network re-registration
 
             # Enable caller ID display
@@ -289,8 +464,8 @@ class GSMService:
             # Enable new SMS notification via URC
             await self.execute_at("AT+CNMI=2,1,0,0,0")
 
-            # Clean old SMS from SIM to prevent overflow
-            await self.execute_at("AT+CMGD=1,4", timeout=10.0)
+            # NOTE: old SMS on the SIM are imported to the DB by the
+            # gsm-sms-sync task (modules/telephony/startup.py), never wiped blindly.
 
             self.state = "ready"
             logger.info("✅ GSM modem initialized (hardware mode)")
@@ -343,37 +518,146 @@ class GSMService:
 
         async with self._serial_lock:
             try:
-                loop = asyncio.get_event_loop()
-                lines = await asyncio.wait_for(
-                    loop.run_in_executor(None, self._serial_send, command),
-                    timeout=timeout,
-                )
-                success = any("OK" in ln for ln in lines)
-                has_error = any(
-                    ln.startswith("ERROR")
-                    or ln.startswith("+CME ERROR")
-                    or ln.startswith("+CMS ERROR")
-                    for ln in lines
-                )
-
-                if has_error:
-                    success = False
-
-                logger.debug(f"AT [{command}] → {lines}")
-                return success, lines
-
+                return await self._execute_at_locked(command, timeout)
             except asyncio.TimeoutError:
                 logger.warning(f"AT timeout: {command}")
                 return False, [f"TIMEOUT after {timeout}s"]
             except Exception as e:
+                # Device-level failure (USB re-enumeration, disconnected modem):
+                # reopen the port once and retry the command.
                 logger.error(f"AT error: {e}")
+                if _time.time() >= self._reconnect_blocked_until:
+                    if await self._reconnect_locked():
+                        try:
+                            return await self._execute_at_locked(command, timeout)
+                        except Exception as e2:
+                            logger.error(f"AT error after reconnect: {e2}")
+                            return False, [f"ERROR: {e2}"]
+                    self._reconnect_blocked_until = _time.time() + 15.0
                 return False, [f"ERROR: {e}"]
+
+    async def _execute_at_locked(self, command: str, timeout: float) -> Tuple[bool, List[str]]:
+        """Raw AT send+receive. Caller must hold _serial_lock. Raises on device errors."""
+        loop = asyncio.get_event_loop()
+        lines = await asyncio.wait_for(
+            loop.run_in_executor(None, self._serial_send, command),
+            timeout=timeout,
+        )
+        success = any("OK" in ln for ln in lines)
+        has_error = any(
+            ln.startswith("ERROR") or ln.startswith("+CME ERROR") or ln.startswith("+CMS ERROR")
+            for ln in lines
+        )
+
+        if has_error:
+            success = False
+
+        logger.debug(f"AT [{command}] → {lines}")
+        return success, lines
+
+    async def _reconnect_locked(self) -> bool:
+        """Reopen the serial port after a device-level failure.
+
+        Caller must hold _serial_lock. The modem loses its AT settings on USB
+        re-enumeration, so the init sequence is re-applied. Any call interrupted
+        by the reset is finalized (missed/failed) either way.
+        """
+        ok = False
+        try:
+            if not PYSERIAL_AVAILABLE:
+                raise RuntimeError("pyserial not available")
+            if self._serial is not None:
+                try:
+                    self._serial.close()
+                except Exception:
+                    pass
+                # Keep the closed object (not None) so mock_mode stays False
+                # when the reopen attempt fails.
+
+            if not Path(self.port).exists():
+                raise RuntimeError(f"serial port {self.port} does not exist")
+
+            loop = asyncio.get_event_loop()
+            self._serial = await loop.run_in_executor(
+                None,
+                lambda: serial.Serial(
+                    port=self.port,
+                    baudrate=self.baud_rate,
+                    timeout=2,
+                    write_timeout=3,
+                ),
+            )
+            await asyncio.sleep(0.5)
+
+            ok, _ = await self._execute_at_locked("AT", timeout=3.0)
+            if not ok:
+                raise RuntimeError("modem does not answer AT after reopen")
+
+            # Re-apply the init sequence (settings are lost after a modem reset)
+            await self._execute_at_locked("AT+CMEE=2", timeout=3.0)
+            await self._execute_at_locked(f"AT+CNMP={self.network_mode}", timeout=3.0)
+            await asyncio.sleep(3.0)  # network re-registration
+            await self._execute_at_locked("AT+CLIP=1", timeout=3.0)
+            await self._execute_at_locked("AT+CRC=1", timeout=3.0)
+            await self._execute_at_locked("AT+CMGF=0", timeout=3.0)
+            await self._execute_at_locked("AT+CNMI=2,1,0,0,0", timeout=3.0)
+
+            self.last_error = None
+            if self.state not in ("in_call", "incoming_call"):
+                self.state = "ready"
+            ok = True
+            logger.info("🔄 GSM modem reconnected (serial reopened, settings re-applied)")
+
+        except Exception as e:
+            logger.error(f"❌ GSM reconnect failed: {e}")
+            self.last_error = str(e)
+            ok = False
+
+        # A modem reset kills any in-flight call; finalize it so the admin UI
+        # and the DB don't keep a phantom "active" call.
+        if self.active_call:
+            ended = self.active_call
+            ended.state = "missed" if ended.direction == "incoming" else "failed"
+            ended.ended_at = datetime.utcnow()
+            self.active_call = None
+            if self.state in ("in_call", "incoming_call"):
+                self.state = "ready"
+            logger.warning(f"📞 Звонок {ended.id} прерван переподключением модема ({ended.state})")
+            await self._fire_callback(self.on_call_ended, ended, name="on_call_ended")
+
+        return ok
+
+    async def _try_reconnect(self) -> bool:
+        """Cooldown-guarded reconnect for the monitor loop."""
+        if _time.time() < self._reconnect_blocked_until:
+            return False
+        async with self._serial_lock:
+            if _time.time() < self._reconnect_blocked_until:
+                return False
+            ok = await self._reconnect_locked()
+            if not ok:
+                self._reconnect_blocked_until = _time.time() + 15.0
+            return ok
+
+    def _drain_input(self) -> None:
+        """Read whatever the modem already sent into _pending_urcs (blocking, executor).
+
+        Caller must hold _serial_lock.
+        """
+        assert self._serial is not None
+        while self._serial.in_waiting > 0:
+            raw = self._serial.readline()
+            if not raw:
+                break
+            line = raw.decode("utf-8", errors="ignore").strip()
+            if line:
+                self._pending_urcs.append(line)
 
     def _serial_send(self, command: str) -> List[str]:
         """Blocking serial send+receive (runs in executor)."""
         assert self._serial is not None
-        # Flush input buffer
-        self._serial.reset_input_buffer()
+        # Keep pending URCs instead of flushing them away
+        self._drain_input()
 
         # Send command
         self._serial.write((command + "\r\n").encode("utf-8"))
@@ -390,6 +674,8 @@ class GSMService:
                 continue
 
             lines.append(line)
+            if _is_urc(line):
+                self._pending_urcs.append(line)
 
             if (
                 line in ("OK", "ERROR")
@@ -508,6 +794,11 @@ class GSMService:
         if self.active_call:
             return False, "Уже есть активный звонок"
 
+        # The modem rejects spaces/dashes/brackets in ATD ("+7 904 ..." → ERROR)
+        number = re.sub(r"[^\d+*#]", "", number or "")
+        if not number:
+            return False, "Пустой номер"
+
         logger.info(f"📞 Набираем {number}...")
         ok, lines = await self.execute_at(f"ATD{number};", timeout=30.0)
 
@@ -541,6 +832,12 @@ class GSMService:
             self.active_call.answered_at = datetime.utcnow()
             self.state = "in_call"
             logger.info("✅ Звонок принят")
+            await self._fire_callback(
+                self.on_call_updated,
+                self.active_call.id,
+                self.active_call,
+                name="on_call_updated",
+            )
             return True
 
         return False
@@ -556,11 +853,7 @@ class GSMService:
             self.state = "ready"
             logger.info("✅ Звонок завершён")
 
-            if self.on_call_ended:
-                try:
-                    self.on_call_ended(ended_call)
-                except Exception as e:
-                    logger.error(f"on_call_ended callback error: {e}")
+            await self._fire_callback(self.on_call_ended, ended_call, name="on_call_ended")
             return True
 
         return ok
@@ -615,6 +908,10 @@ class GSMService:
             logger.info("✅ SMS отправлено (mock)")
             return True, None
 
+        number = re.sub(r"[^\d+]", "", number or "")
+        if not number:
+            return False, "Пустой номер"
+
         # Use PDU mode for all messages (reliable for both Latin and Cyrillic)
         return await self._send_sms_pdu(number, text)
 
@@ -626,26 +923,32 @@ class GSMService:
         pdu, tpdu_len = _build_sms_pdu(number, text)
 
         async with self._serial_lock:
-            try:
-                loop = asyncio.get_event_loop()
-                result = await asyncio.wait_for(
-                    loop.run_in_executor(None, self._serial_send_sms_pdu, pdu, tpdu_len),
-                    timeout=30.0,
-                )
-                if result:
-                    logger.info("✅ SMS отправлено (PDU)")
-                    return True, None
-                else:
+            for attempt in (1, 2):
+                try:
+                    loop = asyncio.get_event_loop()
+                    result = await asyncio.wait_for(
+                        loop.run_in_executor(None, self._serial_send_sms_pdu, pdu, tpdu_len),
+                        timeout=30.0,
+                    )
+                    if result:
+                        logger.info("✅ SMS отправлено (PDU)")
+                        return True, None
                     return False, "SMS отправка не удалась"
-            except asyncio.TimeoutError:
-                return False, "Таймаут отправки SMS"
-            except Exception as e:
-                return False, str(e)
+                except asyncio.TimeoutError:
+                    return False, "Таймаут отправки SMS"
+                except Exception as e:
+                    # Device-level failure: reopen the port and retry once
+                    logger.error(f"SMS PDU device error: {e}")
+                    if attempt == 1 and _time.time() >= self._reconnect_blocked_until:
+                        if await self._reconnect_locked():
+                            continue
+                        self._reconnect_blocked_until = _time.time() + 15.0
+                    return False, str(e)
 
     def _serial_send_sms_pdu(self, pdu: str, tpdu_len: int) -> bool:
         """Blocking PDU SMS send (runs in executor)."""
         assert self._serial is not None
-        self._serial.reset_input_buffer()
+        self._drain_input()
 
         # Send CMGS with TPDU length
         self._serial.write(f"AT+CMGS={tpdu_len}\r\n".encode("utf-8"))
@@ -677,7 +980,9 @@ class GSMService:
 
     async def read_sms(self, index: int) -> Optional[Dict]:
         """Read a single SMS from SIM by index. Decodes UCS2 if needed."""
-        # Switch to text mode for reading (easier parsing)
+        # Text mode for reading; CSCS=UCS2 makes the modem return the number
+        # and body as UCS2 hex deterministically (CSCS is a volatile setting).
+        await self.execute_at('AT+CSCS="UCS2"')
         await self.execute_at("AT+CMGF=1")
         ok, lines = await self.execute_at(f"AT+CMGR={index}", timeout=5.0)
         # Switch back to PDU mode
@@ -697,13 +1002,13 @@ class GSMService:
         if not header:
             return None
 
-        # Extract number from header
+        # Extract number from header: +CMGR: "<stat>","<number>"[,<alpha>][,<scts>]
         number_match = re.search(r'"([^"]*)",\s*"([^"]*)"', header)
         number = "unknown"
         status_str = "unknown"
         if number_match:
             status_str = number_match.group(1)
-            number = number_match.group(2)
+            number = _normalize_sms_number(number_match.group(2))
 
         # Try to decode UCS2 hex content
         text = ""
@@ -722,7 +1027,9 @@ class GSMService:
         }
 
     async def read_all_sms(self) -> List[Dict]:
-        """Read all SMS from SIM."""
+        """Read all SMS from SIM (per-message status, decoded numbers)."""
+        # CSCS=UCS2 makes the modem return numbers/bodies as UCS2 hex.
+        await self.execute_at('AT+CSCS="UCS2"')
         await self.execute_at("AT+CMGF=1")
         ok, lines = await self.execute_at('AT+CMGL="ALL"', timeout=10.0)
         await self.execute_at("AT+CMGF=0")
@@ -739,9 +1046,10 @@ class GSMService:
                 idx_match = re.match(r"\+CMGL:\s*(\d+)", line)
                 index = int(idx_match.group(1)) if idx_match else -1
 
-                # Parse number
-                num_match = re.search(r'"(\+?[0-9]+)"', line)
-                number = num_match.group(1) if num_match else "unknown"
+                # Parse quoted fields: <stat>, <number>, [<alpha>], [<scts>]
+                quoted = re.findall(r'"([^"]*)"', line)
+                status_str = quoted[0] if quoted else "unknown"
+                number = _normalize_sms_number(quoted[1]) if len(quoted) > 1 else "unknown"
 
                 # Next line is text (possibly UCS2 hex)
                 text = ""
@@ -759,6 +1067,7 @@ class GSMService:
                     {
                         "index": index,
                         "number": number,
+                        "status": status_str,
                         "text": text,
                         "raw_header": line,
                     }
@@ -797,17 +1106,20 @@ class GSMService:
         """Read serial port for unsolicited messages (RING, SMS, etc.)."""
         while not self._stop_event.is_set():
             try:
-                if self._serial and self._serial.is_open and self._serial.in_waiting > 0:
-                    loop = asyncio.get_event_loop()
-                    raw = await loop.run_in_executor(None, self._serial.readline)
-                    line = raw.decode("utf-8", errors="ignore").strip()
+                lines: List[str] = []
+                if self._serial and self._serial.is_open and not self._serial_lock.locked():
+                    async with self._serial_lock:
+                        loop = asyncio.get_event_loop()
+                        await loop.run_in_executor(None, self._drain_input)
+                while self._pending_urcs:
+                    lines.append(self._pending_urcs.popleft())
 
-                    if not line:
-                        pass
-                    elif "RING" in line or "CRING" in line:
+                # Dispatch outside the lock: handlers send AT commands themselves
+                for line in lines:
+                    if "RING" in line or "CRING" in line:
                         await self._handle_ring()
                     elif "+CLIP:" in line:
-                        self._handle_clip(line)
+                        await self._handle_clip(line)
                     elif "NO CARRIER" in line:
                         await self._handle_no_carrier()
                     elif "+CMTI:" in line:
@@ -820,12 +1132,24 @@ class GSMService:
                         logger.info("📞 Remote busy")
                         await self._handle_no_carrier()
 
+                # Track outgoing calls: the modem sends no URC when the remote
+                # side answers, so poll AT+CLCC while the call is dialing.
+                if (
+                    self.active_call
+                    and self.active_call.direction == "outgoing"
+                    and self.active_call.state == "ringing"
+                    and _time.time() - self._last_clcc_check >= 2.0
+                ):
+                    await self._check_outgoing_answered()
+
                 await asyncio.sleep(0.2)
 
             except asyncio.CancelledError:
                 break
             except Exception as e:
                 logger.error(f"Monitor error: {e}")
+                # Device-level failure — try to reopen the serial port
+                await self._try_reconnect()
                 await asyncio.sleep(1)
 
     async def _handle_ring(self) -> None:
@@ -844,19 +1168,53 @@ class GSMService:
         self.state = "incoming_call"
         logger.info(f"📞 Входящий звонок: {call_id}")
 
-        if self.on_incoming_call:
-            try:
-                self.on_incoming_call(self.active_call)
-            except Exception as e:
-                logger.error(f"on_incoming_call callback error: {e}")
+        await self._fire_callback(self.on_incoming_call, self.active_call, name="on_incoming_call")
 
-    def _handle_clip(self, line: str) -> None:
+    async def _handle_clip(self, line: str) -> None:
         """Handle +CLIP (caller ID) — update active call number."""
         if self.active_call and self.active_call.caller_number == "Unknown":
             match = re.search(r'"(\+?[0-9]+)"', line)
             if match:
                 self.active_call.caller_number = match.group(1)
                 logger.info(f"📞 Caller ID: {self.active_call.caller_number}")
+                await self._fire_callback(
+                    self.on_caller_id,
+                    self.active_call.id,
+                    self.active_call.caller_number,
+                    name="on_caller_id",
+                )
+
+    async def _check_outgoing_answered(self) -> None:
+        """Poll AT+CLCC to detect the remote side answering an outgoing call."""
+        self._last_clcc_check = _time.time()
+        if not self.active_call:
+            return
+        ok, lines = await self.execute_at("AT+CLCC", timeout=3.0)
+        if not ok:
+            return
+        for ln in lines:
+            if not ln.startswith("+CLCC:"):
+                continue
+            # +CLCC: <idx>,<dir>,<stat>,... — dir: 0=outgoing, 1=incoming;
+            # stat: 0=active, 3=alerting(outgoing), 4=incoming
+            parts = [p.strip() for p in ln.split(":", 1)[1].split(",")]
+            if len(parts) < 3:
+                continue
+            try:
+                call_dir = int(parts[1])
+                call_state = int(parts[2])
+            except ValueError:
+                continue
+            if call_dir == 0 and call_state == 0 and self.active_call.state == "ringing":
+                self.active_call.state = "active"
+                self.active_call.answered_at = datetime.utcnow()
+                logger.info(f"📞 Исходящий звонок принят: {self.active_call.id}")
+                await self._fire_callback(
+                    self.on_call_updated,
+                    self.active_call.id,
+                    self.active_call,
+                    name="on_call_updated",
+                )
 
     async def _handle_no_carrier(self) -> None:
         """Handle NO CARRIER — call ended by remote side."""
@@ -866,15 +1224,16 @@ class GSMService:
             self.active_call = None
             self.state = "ready"
 
-            state = "missed" if was_ringing else "completed"
+            # Never record a bare "ringing" as completed — an unanswered
+            # call was missed (incoming) or failed (outgoing).
+            if was_ringing:
+                state = "missed" if ended_call.direction == "incoming" else "failed"
+            else:
+                state = "completed"
             logger.info(f"📞 Звонок завершён (NO CARRIER): {state}")
 
-            if self.on_call_ended:
-                ended_call.state = state
-                try:
-                    self.on_call_ended(ended_call)
-                except Exception as e:
-                    logger.error(f"on_call_ended callback error: {e}")
+            ended_call.state = state
+            await self._fire_callback(self.on_call_ended, ended_call, name="on_call_ended")
 
     async def _handle_new_sms(self, line: str) -> None:
         """Handle +CMTI — new SMS received. Read it and fire callback."""
@@ -890,11 +1249,9 @@ class GSMService:
                 # Delete from SIM to prevent overflow
                 await self.delete_sms(index)
 
-            if self.on_sms_received:
-                try:
-                    self.on_sms_received(sms or {"raw": line})
-                except Exception as e:
-                    logger.error(f"on_sms_received callback error: {e}")
+            await self._fire_callback(
+                self.on_sms_received, sms or {"raw": line}, name="on_sms_received"
+            )
 
     def _handle_incoming_sms(self, line: str) -> None:
         """Handle +CMT — new SMS received (legacy, kept for compatibility)."""
