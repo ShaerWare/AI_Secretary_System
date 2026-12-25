@@ -126,7 +126,7 @@ async def _resolve_session_persona(session: dict, persona_id: str | None):
 # Channels that belong to a client, not to our platform. An unconfigured widget
 # or bot still answers with the LLM service's own prompt; our own web/mobile
 # chats get no built-in prompt at all — the model "out of the box".
-_CLIENT_CHANNELS = {"widget", "telegram", "whatsapp"}
+_CLIENT_CHANNELS = {"widget", "telegram", "whatsapp", "email"}
 
 
 def _build_prompt(

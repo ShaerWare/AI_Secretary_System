@@ -223,6 +223,16 @@ async def _resolve_rag_config(
             if result:
                 return await _finish(*result, wa_config.get("owner_id"))
 
+    # 4. Email mailbox
+    if source == "email" and source_id:
+        from modules.channels.email.service import email_instance_service
+
+        mail_config = await email_instance_service.get_instance(source_id.split(":", 1)[0])
+        if mail_config:
+            result = _resolve_from_config(mail_config)
+            if result:
+                return await _finish(*result, mail_config.get("owner_id"))
+
     # 5. Session's own rag_mode (a mobile assistant's session carries a copy of its ids)
     result = _resolve_from_config(session_data)
     if result:

@@ -2,7 +2,16 @@
 import { ref, computed, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useQuery, useQueryClient } from "@tanstack/vue-query";
-import { RefreshCw, Pencil, Trash2, Save, Brain, MessageCircle, Search } from "lucide-vue-next";
+import {
+  RefreshCw,
+  Pencil,
+  Trash2,
+  Save,
+  Brain,
+  MessageCircle,
+  Mail,
+  Search,
+} from "lucide-vue-next";
 import { clientsApi } from "@/api/clients";
 import type { ClientProfile } from "@/api/clients";
 import { outboundApi } from "@/api/outbound";
@@ -23,12 +32,15 @@ const { data: settings } = useQuery({
   queryKey: ["client-memory-settings"],
   queryFn: () => clientsApi.getSettings(),
 });
-// The WhatsApp instance list (names, ids) already comes with the monitor.
+// The WhatsApp and email instance lists (names, ids) already come with the monitor.
 const { data: monitor } = useQuery({
   queryKey: ["outbound-monitor"],
   queryFn: () => outboundApi.monitor(),
 });
-const instances = computed(() => monitor.value?.whatsapp ?? []);
+const instances = computed(() => [
+  ...(monitor.value?.whatsapp ?? []),
+  ...(monitor.value?.email ?? []),
+]);
 
 const form = ref<Record<string, boolean>>({});
 const idleMinutes = ref(30);
@@ -169,7 +181,8 @@ function formatDate(iso: string | null): string {
         class="flex items-center gap-3 p-3 rounded-lg bg-secondary/50 border border-border mb-2"
       >
         <input v-model="form[inst.key]" type="checkbox" class="w-4 h-4" :disabled="!canEdit" />
-        <MessageCircle class="w-4 h-4 text-green-500" />
+        <Mail v-if="inst.key.startsWith('email:')" class="w-4 h-4 text-blue-500" />
+        <MessageCircle v-else class="w-4 h-4 text-green-500" />
         <span class="font-medium">{{ inst.name }}</span>
         <span class="text-xs text-muted-foreground">{{ inst.instance_id }}</span>
       </label>

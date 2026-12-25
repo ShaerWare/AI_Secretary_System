@@ -74,6 +74,17 @@ export interface WhatsAppChannelSummary extends ChannelSummary {
   bridge_connected_at: string | null;
 }
 
+export interface EmailChannelSummary extends ChannelSummary {
+  channel: "email";
+  instance_id: string;
+  enabled: boolean;
+  email_address: string | null;
+  mode: OutboundMode;
+  ack_text: string;
+  last_poll_at: string | null;
+  last_error: string | null;
+}
+
 export interface MonitorAlert {
   level: "error" | "warning";
   text: string;
@@ -90,6 +101,7 @@ export interface OutboundMonitor {
     sent_today: number;
   };
   whatsapp: WhatsAppChannelSummary[];
+  email: EmailChannelSummary[];
   channels: ChannelSummary[];
   crm: {
     connected: boolean;

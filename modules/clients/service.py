@@ -33,7 +33,7 @@ logger = logging.getLogger(__name__)
 
 CONFIG_KEY = "client_memory"
 # Channels whose sessions carry a stable client address in ``source_id``.
-CHANNELS = ("whatsapp",)
+CHANNELS = ("whatsapp", "email")
 
 DEFAULT_IDLE_MINUTES = 30
 LOOKBACK_DAYS = 14

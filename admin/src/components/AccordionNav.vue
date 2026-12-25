@@ -16,6 +16,7 @@ import {
   Sparkles,
   MessageCircle,
   Send,
+  Mail,
   Code2,
   Phone,
   Smartphone,
@@ -80,6 +81,7 @@ const allNavGroups = computed(() => [
     items: [
       { path: '/telegram', nameKey: 'nav.telegram', icon: Send, module: 'channels' },
       { path: '/whatsapp', nameKey: 'nav.whatsapp', icon: WhatsApp, module: 'channels' },
+      { path: '/email', nameKey: 'nav.email', icon: Mail, module: 'channels' },
       { path: '/widget', nameKey: 'nav.widget', icon: Code2, module: 'channels' },
       { path: '/mobile-app', nameKey: 'nav.mobileApp', icon: Smartphone, module: 'channels' },
       { path: '/gsm', nameKey: 'nav.gsm', icon: Phone, module: 'gsm', localOnly: true },

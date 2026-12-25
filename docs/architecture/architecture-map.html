@@ -251,6 +251,7 @@
     { "domain": "compat", "path": "modules/compat", "routers": ["router"], "services": [], "notes": "Legacy телефония (/tts /stt /chat /process_call) + OpenAI-compat (/v1/*)" },
     { "domain": "channels/telegram", "path": "modules/channels/telegram", "routers": ["router"], "services": ["BotInstanceService", "TelegramSessionService"], "notes": "Мульти-инстанс TG боты; subprocess через multi_bot_manager.py; python-telegram-bot + aiogram" },
     { "domain": "channels/whatsapp", "path": "modules/channels/whatsapp", "routers": ["router"], "services": ["WhatsAppInstanceService"], "notes": "WhatsApp Cloud API; subprocess через whatsapp_manager.py" },
+    { "domain": "channels/email", "path": "modules/channels/email", "routers": ["router"], "services": ["EmailInstanceService"], "notes": "IMAP/SMTP; задача email-poll в оркестраторе (без подпроцесса), вложения в обе стороны" },
     { "domain": "channels/widget", "path": "modules/channels/widget", "routers": ["router", "router_public"], "services": ["WidgetInstanceService"], "notes": "Чат-виджеты для сайтов; публикует WidgetSessionCreated/MessageSent/ContactSubmitted; landing lead form → Telegram" },
     { "domain": "channels/mobile", "path": "modules/channels/mobile", "routers": ["router"], "services": ["MobileAppInstanceService", "push_service", "provisioning"], "notes": "Android чат-приложение; default-assistant provisioning (6 ассистентов по User.country); приватные per-user сессии" }
   ],
@@ -294,7 +295,7 @@
       "path": "admin/",
       "stack": ["Vue 3 + Composition API + TypeScript", "Vite", "Pinia (persisted)", "Vue Router (hash history)", "TanStack Vue Query", "vue-i18n (ru/en/kk)", "TailwindCSS + radix-vue", "lucide-vue-next"],
       "served_at": "/admin/ (FastAPI), production nginx /var/www/admin-ai-sekretar24/",
-      "views": ["Dashboard", "Chat", "Llm", "Models", "Finetune", "Tts", "Faq", "WikiRag", "Crm", "WooCommerce", "Kanban", "Sales", "Telegram", "WhatsApp", "Widget", "MobileApp", "GSM", "Services", "Users", "Roles", "Audit", "Usage", "Monitoring", "Settings", "About", "Login", "Invite"],
+      "views": ["Dashboard", "Chat", "Llm", "Models", "Finetune", "Tts", "Faq", "WikiRag", "Crm", "WooCommerce", "Kanban", "Sales", "Telegram", "WhatsApp", "Email", "Widget", "MobileApp", "GSM", "Services", "Users", "Roles", "Audit", "Usage", "Monitoring", "Settings", "About", "Login", "Invite"],
       "key_stores": ["auth.ts (JWT, user, deploymentMode, permissions, isAdmin, hasModule, canView/Edit/Manage)"],
       "api_layer": "admin/src/api/client.ts — api.get/post/put/delete/upload + createSSE()",
       "variants": { "full": "default", "lite": "VITE_PRODUCT_VARIANT=lite — урезанная панель", "demo": "VITE_DEMO_MODE=true — monkey-patch window.fetch с mock data" }

@@ -4,7 +4,7 @@
 // - `full` (default) — all modules visible. Matches the historical
 //   admin panel used on ai-sekretar24.ru.
 // - `lite` — strictly a subset: chat, LLM providers, RAG (wiki +
-//   collection CRUD in finetune), website widget, Telegram, WhatsApp,
+//   collection CRUD in finetune), website widget, Telegram, WhatsApp, email,
 //   mobile app, account settings, users (for inviting teammates),
 //   plus auxiliary routes (login, invite, about, root). Every other
 //   route is removed from navigation and blocked by the router guard.
@@ -32,6 +32,7 @@ const LITE_ALLOWED_PATHS: readonly string[] = [
   '/widget',
   '/telegram',
   '/whatsapp',
+  '/email',
   '/mobile-app',
   '/settings',
   '/users',

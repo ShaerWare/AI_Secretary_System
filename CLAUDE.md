@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-AI Secretary System — virtual secretary with voice cloning (XTTS v2, OpenVoice), pre-trained voices (Piper), local LLM (vLLM + Qwen/Llama/DeepSeek), cloud LLM fallback (Gemini, Kimi, OpenAI, Claude, DeepSeek, OpenRouter), and Claude Code CLI bridge. Features GSM telephony (SIM7600E-H), amoCRM integration, Vue 3 PWA admin panel, i18n (ru/en/kk), multi-instance Telegram bots with sales/payments, multi-instance WhatsApp bots (Meta Cloud API or a self-hosted QR-linked provider), website chat widgets, and LoRA fine-tuning. Flagship sales feature: the assistant drafts a commercial offer (КП) from a WhatsApp dialogue using the live catalog, and managers approve/edit/cancel it right from Telegram buttons or WhatsApp commands (see [outbound-kp](docs/arch/outbound-kp.md)).
+AI Secretary System — virtual secretary with voice cloning (XTTS v2, OpenVoice), pre-trained voices (Piper), local LLM (vLLM + Qwen/Llama/DeepSeek), cloud LLM fallback (Gemini, Kimi, OpenAI, Claude, DeepSeek, OpenRouter), and Claude Code CLI bridge. Features GSM telephony (SIM7600E-H), amoCRM integration, Vue 3 PWA admin panel, i18n (ru/en/kk), multi-instance Telegram bots with sales/payments, multi-instance WhatsApp bots (Meta Cloud API or a self-hosted QR-linked provider), email mailboxes (IMAP/SMTP: reads photos and attachments, attaches files itself), website chat widgets, and LoRA fine-tuning. Flagship sales feature: the assistant drafts a commercial offer (КП) from a WhatsApp dialogue using the live catalog, and managers approve/edit/cancel it right from Telegram buttons or WhatsApp commands (see [outbound-kp](docs/arch/outbound-kp.md)).
 
 ## Commands
 
@@ -156,7 +156,7 @@ Always run lint locally before pushing. Protected branches require PR workflow �
 |------|------|----------------|
 | `modules/` foundation: EventBus, TaskRegistry (all background tasks), HealthRegistry, InternetMonitor; domain service and router tables | [docs/arch/modules.md](docs/arch/modules.md) | adding a service/router/task/event, looking for where something lives |
 | `orchestrator.py`, `ServiceContainer`, DB layer, Unit of Work, SQLITE_BUSY retry, LLM calls off the event loop | [docs/arch/backend-core.md](docs/arch/backend-core.md) | any backend change touching startup, DB writes or LLM calls |
-| Telegram and WhatsApp bots (subprocesses, Cloud API vs QR bridge, sales funnel) | [docs/arch/channels.md](docs/arch/channels.md) | bot behaviour, WhatsApp bridge |
+| Telegram and WhatsApp bots (subprocesses, Cloud API vs QR bridge, sales funnel); email channel (IMAP polling task, threading, attachments both ways) | [docs/arch/channels.md](docs/arch/channels.md) | bot behaviour, WhatsApp bridge, `modules/channels/email/` |
 | Outbound approval queue, channel monitoring, КП in PIM ar-gs.ru + timers | [docs/arch/outbound-kp.md](docs/arch/outbound-kp.md) | anything sent to a client, КП |
 | Client card: what the assistant remembers about a client between dialogues (WhatsApp), `client-cards` task, CRM tab «Клиенты» | [docs/arch/client-memory.md](docs/arch/client-memory.md) | client memory, anything added to a client channel's prompt |
 | Workroom: internal Telegram bot as the staff's workspace — projects (shared/private), chats, reply-to-branch, files; StalkerElectric | [docs/arch/workroom.md](docs/arch/workroom.md) | the staff bot, `modules/workroom/`, `telegram_bot/handlers/workroom.py` |
