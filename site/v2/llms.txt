@@ -1,6 +1,6 @@
 # Секретарь24 — бесплатный локальный ИИ-ассистент для бизнеса
 
-> Секретарь24 (AI Secretary System) — ИИ-секретарь с открытым кодом под лицензией MIT. Отвечает клиентам в WhatsApp, Telegram, в чате на сайте и по телефону, работает по базе знаний компании и сам готовит коммерческие предложения (КП) по живому каталогу товаров. Каждое КП перед отправкой клиенту одобряет человек. Скачать и установить можно бесплатно; подписки нет.
+> Секретарь24 (AI Secretary System) — ИИ-секретарь с открытым кодом под лицензией MIT. Отвечает клиентам в WhatsApp, Telegram, по почте, в чате на сайте и по телефону, работает по базе знаний компании и сам готовит коммерческие предложения (КП) по живому каталогу товаров. Каждое КП перед отправкой клиенту одобряет человек. Скачать и установить можно бесплатно; подписки нет.
 
 ## Ключевые факты
 
@@ -16,6 +16,7 @@
 
 - WhatsApp: подключение по QR-коду без модерации Meta или через официальный Cloud API
 - Telegram: несколько ботов, воронки продаж, приём оплаты
+- Почта (IMAP/SMTP: Яндекс, Mail.ru, Gmail, Outlook, корпоративный сервер): ответы в той же ветке, чтение фото и вложений, ассистент сам прикладывает файлы — прайс, каталог
 - Чат-виджет для сайта, лид-форма с уведомлением в Telegram
 - Телефония через GSM-модем SIM7600 (бета: входящие звонки, SMS, синтез и клонирование голоса работают; живой голосовой диалог и исходящие звонки дорабатываются)
 - Android-приложение и PWA для iPhone
@@ -61,7 +62,7 @@
 ## Ресурсы
 
 - [Исходный код на GitHub](https://github.com/ShaerWare/AI_Secretary_System)
-- [Документация: установка и настройка](https://ai-sekretar24.ru/docs/) — [установка](https://ai-sekretar24.ru/docs/installation/), [КП из WhatsApp](https://ai-sekretar24.ru/docs/kp/), [WhatsApp](https://ai-sekretar24.ru/docs/whatsapp/), [Telegram](https://ai-sekretar24.ru/docs/telegram/), [виджет](https://ai-sekretar24.ru/docs/widget/), [API](https://ai-sekretar24.ru/docs/api-reference/)
+- [Документация: установка и настройка](https://ai-sekretar24.ru/docs/) — [установка](https://ai-sekretar24.ru/docs/installation/), [КП из WhatsApp](https://ai-sekretar24.ru/docs/kp/), [WhatsApp](https://ai-sekretar24.ru/docs/whatsapp/), [Telegram](https://ai-sekretar24.ru/docs/telegram/), [почта](https://ai-sekretar24.ru/docs/email/), [виджет](https://ai-sekretar24.ru/docs/widget/), [API](https://ai-sekretar24.ru/docs/api-reference/)
 - [Documentation in English](https://ai-sekretar24.ru/en/docs/) · [Қазақша құжаттама](https://ai-sekretar24.ru/kk/docs/)
 - [Android APK](https://github.com/ShaerWare/AI_Secretary_System/releases/latest)
 - [Связаться с разработчиком в Telegram: @shaerware](https://t.me/shaerware)

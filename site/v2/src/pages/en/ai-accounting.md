@@ -20,7 +20,7 @@ Each is already connected to its knowledge base and turns on in one click. Answe
 ## What else it does
 
 - **Reads documents and photos:** a scanned tax demand, a reconciliation statement, a bank statement — right in the conversation.
-- **Answers the firm's clients** on WhatsApp, Telegram and the website on routine questions and collects documents.
+- **Answers the firm's clients** on WhatsApp, Telegram, email and the website on routine questions and collects documents.
 - **Knows your internal materials:** accounting policy, instructions, letter templates — once loaded into the knowledge base.
 - **Works in three languages** — Russian, Kazakh and English, for firms in Russia, Kazakhstan and Ireland.
 

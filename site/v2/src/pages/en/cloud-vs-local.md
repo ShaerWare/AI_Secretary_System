@@ -15,7 +15,7 @@ Companies choose between three paths: corporate access to a cloud AI (ChatGPT, G
 | How costs grow | with the number of employees | with the number of requests and conversations | barely: hardware and electricity |
 | Works offline | no | no | yes |
 | Company knowledge base | limited | has to be built | built in |
-| WhatsApp, Telegram, website, telephony | no | has to be built | built in |
+| WhatsApp, Telegram, email, website, telephony | no | has to be built | built in |
 | Staff roles and permissions | depends on the plan | has to be built | built in |
 | Model quality | the strongest models | the strongest models | good for business tasks |
 

@@ -20,13 +20,13 @@ Sekretar24 is a free, open-source AI assistant. You can install it yourself by f
 1. **We discuss your tasks.** Who will use it, what data is involved, which channels, and whether you need a closed environment.
 2. **We choose the model and server.** A local model if data must not leave the company (see ["Server for a local LLM"](/local-llm/)); a cloud model if you need a quick start without a GPU.
 3. **Installation.** Docker on your server, internet access through your own tunnel — no static public IP needed.
-4. **Configuration.** We upload documents, price lists and FAQs, create assistants and staff roles, and connect WhatsApp, Telegram and the website widget.
+4. **Configuration.** We upload documents, price lists and FAQs, create assistants and staff roles, and connect WhatsApp, Telegram, email and the website widget.
 5. **Launch and support.** We train your staff and fine-tune the prompts based on the first conversations.
 
 ## What you get in the end
 
 - Assistants for your staff: lawyer, accountant, sales, tech support, or your own roles.
-- Replies to customers on WhatsApp, Telegram and your website around the clock — with no made-up prices.
+- Replies to customers on WhatsApp, Telegram, email and your website around the clock — with no made-up prices.
 - [Quotes from your catalog](/ai-kp/) approved by a manager.
 - An admin panel and a mobile app, with usage costs tracked per user.
 - Everything on your server — [your data doesn't go to someone else's cloud](/private-ai/).
