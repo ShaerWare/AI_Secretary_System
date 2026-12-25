@@ -1,5 +1,5 @@
 <!--
-source: 16f959ac64f5
+source: a2d50d36d140
 name: Language Models
 title: Language Models for the AI Secretary: Local and Cloud — Sekretar24
 description: Language models for the AI secretary: local and cloud, personas and generation settings. How to choose a model and connect it in the admin panel.
@@ -52,7 +52,12 @@ The system supports several personas (personalities) of the AI assistant:
 | **Temperature** | Creativity of responses | 0.0 - 2.0 | 0.7 |
 | **Max Tokens** | Max. response length | 64 - 2048 | 512 |
 | **Top P** | Nucleus sampling | 0.1 - 1.0 | 0.9 |
+| **Top K** | Pick from the K most likely tokens (local models only) | 1 - 100 | 20 |
 | **Repetition Penalty** | Penalty for repetition | 1.0 - 2.0 | 1.1 |
+
+The sliders apply to the **active** model and are saved in its settings — the values stay after a restart.
+
+**Local Qwen (llama.cpp / Strata)** runs in every profile with Temperature **0.3**, Top P **0.8**, Top K **20** by default: at higher values the model now and then spliced English into Russian words. To change them for one provider, open its card → «Generation parameters» (an empty field means the default). If a local model's reply still contains a word mixing Latin and Cyrillic letters, the reply is regenerated once automatically.
 
 ## Cloud providers
 

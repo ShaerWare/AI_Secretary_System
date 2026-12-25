@@ -542,6 +542,12 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <td>0.9</td>
 </tr>
 <tr>
+<td><strong>Top K</strong></td>
+<td>Выбор из K самых вероятных токенов (только локальные модели)</td>
+<td>1 - 100</td>
+<td>20</td>
+</tr>
+<tr>
 <td><strong>Repetition Penalty</strong></td>
 <td>Штраф за повторы</td>
 <td>1.0 - 2.0</td>
@@ -549,6 +555,8 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </tr>
 </tbody>
 </table></div>
+<p>Ползунки относятся к <strong>активной</strong> модели и сохраняются в её настройках — значения остаются после перезапуска.</p>
+<p><strong>Локальная Qwen (llama.cpp / Strata)</strong> во всех профилях работает по умолчанию с Temperature <strong>0.3</strong>, Top P <strong>0.8</strong>, Top K <strong>20</strong>: при более высоких значениях модель иногда вставляла английские куски в русские слова. Поменять значения для конкретного провайдера можно в его карточке → «Параметры генерации» (пустое поле — значение по умолчанию). Если в ответе локальной модели всё же встретится слово из смеси латиницы и кириллицы, ответ один раз перегенерируется автоматически.</p>
 <h2 id="облачные-провайдеры">Облачные провайдеры</h2>
 <blockquote>
 <p><strong>Workspace-фильтрация:</strong> Провайдеры изолированы по <code>workspace_id</code>. Пользователи видят только провайдеров своего workspace. Подробнее: <a href="/docs/cloud-llm-providers/">Облачные языковые модели</a>.</p>
