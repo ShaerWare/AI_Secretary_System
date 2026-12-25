@@ -1,5 +1,5 @@
 <!--
-source: 5cb0caa7f42a
+source: e6233978a684
 name: Overview
 -->
 # Sekretar24 Documentation
@@ -23,6 +23,7 @@ Welcome to the documentation for **Sekretar24** — a virtual secretary with voi
 - **Cloud LLMs** — OpenRouter (a free chain with automatic fallback from stronger to weaker models) at no cost; Claude (Anthropic), Gemini, OpenAI, DeepSeek, Kimi — with your own keys + Claude Code CLI bridge
 - **Telegram bots** — multi-instance, with a sales funnel and payments
 - **WhatsApp bots** — multi-instance; connected via the Meta Cloud API **or** a self-hosted provider (a regular phone linked by QR code, no intermediaries); the assistant remembers the client between conversations ([[CRM]])
+- **Email** — the assistant answers the letters of a business mailbox (IMAP/SMTP): sees photos and attachments, replies in the same thread and attaches files itself — a price list, a catalog ([[Email]])
 - **Web widgets** — chat for websites (multi-instance)
 - **Mobile app** — native Android client (Capacitor), role-based AI chat
 - **amoCRM** — OAuth2 integration, contacts, deals, pipelines
@@ -62,6 +63,7 @@ Welcome to the documentation for **Sekretar24** — a virtual secretary with voi
 | [[Telegram]] | Managing Telegram bots (multi-instance) |
 | [[Workroom]] | Staff workspace in Telegram: projects, chats, branches |
 | [[WhatsApp]] | Managing WhatsApp bots (Cloud API or a phone via QR, multi-instance) |
+| [[Email]] | Email: replies to letters with attachments, a file library for replies |
 | [[Mobile-App]] | Android mobile app (AI chat, role-based UX) |
 | [[GSM]] | GSM telephony (calls, SMS) |
 | [[Kanban]] | Kanban task board with a Gantt chart and checklists |
