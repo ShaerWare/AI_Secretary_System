@@ -13,6 +13,8 @@ import {
   CheckCircle2,
   XCircle,
   Loader2,
+  Eye,
+  EyeOff,
 } from "lucide-vue-next";
 import { networkApi, type AccessCheck, type AccessMode, type AccessStatus } from "@/api/network";
 import { useToastStore } from "@/stores/toast";
@@ -36,6 +38,7 @@ const httpPort = ref(18080);
 const relayAddr = ref("");
 const relayPort = ref(7000);
 const relayToken = ref("");
+const showToken = ref(false);
 const clientId = ref("");
 
 const modes: { value: AccessMode; icon: typeof Globe }[] = [
@@ -97,7 +100,7 @@ async function save() {
       relay: {
         server_addr: relayAddr.value,
         server_port: relayPort.value,
-        token: relayToken.value,
+        token: relayToken.value.trim(),
         client_id: clientId.value,
       },
     });
@@ -244,12 +247,31 @@ const inputCls =
           <div class="grid gap-4 sm:grid-cols-3">
             <div class="sm:col-span-2">
               <label class="text-sm font-medium">{{ t("network.relayToken") }}</label>
-              <input
-                v-model="relayToken"
-                type="password"
-                autocomplete="off"
-                :class="inputCls + ' font-mono'"
-              />
+              <!-- Not type=password: Firefox ignores autocomplete="off" on password fields
+                   and fills in the saved admin login password, which then fails validation. -->
+              <div class="relative">
+                <input
+                  v-model="relayToken"
+                  type="text"
+                  name="frp-relay-token"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  data-lpignore="true"
+                  data-1p-ignore
+                  :class="inputCls + ' font-mono pr-10'"
+                  :style="showToken ? '' : '-webkit-text-security: disc'"
+                />
+                <button
+                  type="button"
+                  class="absolute inset-y-0 right-0 flex items-center px-3 text-muted-foreground hover:text-foreground"
+                  :aria-pressed="showToken"
+                  @click="showToken = !showToken"
+                >
+                  <EyeOff v-if="showToken" class="h-4 w-4" />
+                  <Eye v-else class="h-4 w-4" />
+                </button>
+              </div>
             </div>
             <div>
               <label class="text-sm font-medium">{{ t("network.clientId") }}</label>
