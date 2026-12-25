@@ -1,5 +1,5 @@
 <!--
-source: 74c67c95e975
+source: 5cb0caa7f42a
 name: Overview
 -->
 # Sekretar24 Documentation
@@ -28,7 +28,7 @@ Welcome to the documentation for **Sekretar24** — a virtual secretary with voi
 - **amoCRM** — OAuth2 integration, contacts, deals, pipelines
 - **Product search** — prices, stock and lead times only from the catalog and supplier price lists, no made-up items ([[Product-Search]])
 - **WooCommerce** — syncing products and orders into the knowledge base for RAG
-- **GSM telephony** — SIM7600E-H, voice calls, SMS
+- **GSM telephony** — SIM7600E-H, voice calls, SMS; every conversation recorded, transcript and summary right after the call, a quote draft from the conversation
 - **Internet access** — the secretary on your own computer: HTTPS via Caddy, direct mode or your own relay ([[Internet-Access]])
 - **Fine-tuning** — LoRA for LLMs + TTS fine-tuning (Qwen3-TTS)
 - **Vector Search** — semantic search microservice (sentence-transformers + ChromaDB)
