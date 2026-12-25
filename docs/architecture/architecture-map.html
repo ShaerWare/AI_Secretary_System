@@ -323,12 +323,12 @@
   },
   "deployment": {
     "production": {
-      "server": "root@155.212.231.7 (ssh ai-server)",
+      "server": "yc-user@89.169.155.130 (Yandex Cloud VM, ssh prod, sudo; ssh -B <uplink>)",
       "manager": "systemd (ai-secretary), НЕ Docker Compose",
       "path": "/opt/ai-secretary",
-      "nginx_frontend": "/var/www/admin-ai-sekretar24/ (rsync после npm run build, НЕ admin/dist)",
-      "steps": ["git pull origin main", "cd admin && npm ci && npm run build", "rsync -av --delete admin/dist/ /var/www/admin-ai-sekretar24/", "bust sw.js cache", "systemctl restart ai-secretary", "curl localhost:8002/health"],
-      "webhook": "ai-secretary-webhook.service (GitHub push auto-deploy)"
+      "nginx_frontend": "nginx проксирует /admin/ на :8002, оркестратор отдаёт admin/dist сам",
+      "steps": ["sudo bash /opt/ai-secretary/deploy.sh", "sudo venv/bin/alembic upgrade head", "не опрашивать /health во время старта"],
+      "webhook": "нет автодеплоя — деплой вручную"
     },
     "docker": {
       "gpu": "docker compose up -d",

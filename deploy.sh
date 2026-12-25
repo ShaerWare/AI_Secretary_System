@@ -1,7 +1,8 @@
 #!/bin/bash
 # Production deploy: pull main, install deps, rebuild admin, restart orchestrator.
 #
-#   ssh root@<server> "bash /opt/ai-secretary/deploy.sh"
+#   ssh -B <uplink> yc-user@89.169.155.130 "sudo bash /opt/ai-secretary/deploy.sh"
+#   (prod since 2026-12-24 — Yandex Cloud VM, see docs/arch/deployment.md)
 #
 # Safe to re-run. Aborts before the restart if any step fails, so a broken
 # build or a failed pip install never takes the running service down.
@@ -16,11 +17,11 @@ set -euo pipefail
 
 REPO_DIR="/opt/ai-secretary"
 LOG_FILE="/var/log/ai-secretary-deploy.log"
-ADMIN_WWW="/var/www/admin-ai-sekretar24"   # old layout: nginx served admin from here
+ADMIN_WWW="/var/www/admin-ai-sekretar24"   # leftover: nginx proxies /admin/ to the orchestrator
 LANDING_WWW="/var/www/landing-ai-sekretar24"  # nginx root of https://ai-sekretar24.ru/
 HEALTH_URL="http://localhost:8002/health"
 HEALTH_TIMEOUT=300                         # RAG collections take ~2.5 min to load
-BUILD_MEMORY_MAX="2500M"                   # no swap on prod — keep vite from OOM-ing the orchestrator
+BUILD_MEMORY_MAX="2500M"                   # 4 GB VM — keep vite from OOM-ing the orchestrator
 
 # `git reset --hard` below rewrites this very file while bash is still reading
 # it; run from a private copy so the rest of the script is the version we started.

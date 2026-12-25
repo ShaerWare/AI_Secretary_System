@@ -392,7 +392,7 @@ Vue 3 PWA с 20 вкладками:
 ```bash
 npm run build -- --mode demo      # Full demo (role=admin, full mode) → /full/
 npm run build -- --mode demo-web  # Cloud demo (role=web, cloud mode) → /cloud/
-# Both deployed by: bash /root/deploy-demo.sh
+# Copied by hand to /var/www/demo-ai-sekretar24/{full,cloud} on prod (docs/arch/deployment.md)
 ```
 
 ## API (28 роутеров, ~400 endpoints)
