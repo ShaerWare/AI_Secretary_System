@@ -1,11 +1,13 @@
 <!--
-name: Private AI assistant on your own server
-nav: Self-hosted AI
-title: Self-hosted AI assistant for business — private on-premise LLM
-description: Private AI for business: the model, knowledge base and chats run on your server, not in someone else's cloud. Open source, setup from 5,000 ₽.
+name: Private self-hosted AI assistant on your own server
+nav: Private AI
+title: Private self-hosted AI assistant for business — on-premise LLM
+description: Private self-hosted AI for business: the model, knowledge base and chats run on your server — no third-party cloud, no telemetry. Open source, from 5,000 ₽.
 -->
 
-Sekretar24 is an AI assistant for your staff and customers that runs entirely on your hardware. The language model, knowledge base, documents, conversation history and customer cards are stored with you. There is no cloud AI subscription, no per-token billing, and no outsider reads your requests.
+A **private AI assistant** is an assistant built on a language model where the model, memory and requests stay with the owner: they don't go to the vendor's cloud, aren't used to train someone else's models and aren't visible to outsiders. Real privacy comes from the architecture, not from a "we keep no logs" promise: where the model runs, where every request goes and who can read the history.
+
+Sekretar24 is a private, self-hosted AI assistant for your staff and customers that runs entirely on your hardware. The language model, knowledge base, documents, conversation history and customer cards are stored with you. There is no cloud AI subscription, no per-token billing, and no outsider reads your requests.
 
 ## Who needs it
 
@@ -26,6 +28,27 @@ Sekretar24 is an AI assistant for your staff and customers that runs entirely on
 | Staff access | admin panel and mobile app with roles and permissions |
 
 With a local model, the secretary works even without internet access. The chat on our website answers exactly this way: from the Qwen4 model on our workstation with a single RTX 3060 GPU.
+
+## "Private" in the cloud vs private on your server
+
+Many personal AI agents call themselves private because they keep user data in a separate virtual machine. But that machine sits in the vendor's cloud, the model runs on the vendor's servers, and you can't check what happens to your requests — you have to trust the privacy policy.
+
+| | Cloud "private" agent | Sekretar24 with a local model |
+|---|---|---|
+| Where the model runs | on the vendor's servers | on your server |
+| Where memory and history are stored | in the vendor's cloud, even if in an isolated VM | in the database on your server |
+| Who can technically read requests | the vendor and its contractors | only people you give access to |
+| Can you verify where data goes | no, the code is closed | yes, the code is open (MIT) |
+| Works without internet | no | yes |
+| Pricing | subscription per user or per token | one-off hardware cost, the software is free |
+
+## How to check that an assistant is really private
+
+1. **Where the model runs.** If requests go to the OpenAI, Google or another cloud API, privacy depends on that provider. In Sekretar24, no cloud providers are connected by default.
+2. **Where calls go.** Ask for the list of every external address the system contacts. Our code is open — you or your security team can check it.
+3. **Is there telemetry.** Sekretar24 sends nothing to its developers: no statistics, no request text.
+4. **Where memory lives and can it be erased.** Chats are deleted from the admin panel; a customer card can be deleted permanently — for example, when a customer asks to be forgotten.
+5. **Access rights.** Staff see only what they are allowed to: roles and permissions are set per section, and each company has its own workspace.
 
 ## Honest about the limits
 
@@ -51,6 +74,14 @@ With a local model, the secretary works even without internet access. The chat o
 The code is open (MIT license): you can check where every request goes, or hand the audit over to your security team.
 
 ## Frequently asked questions
+
+### What is a private AI assistant?
+
+An AI assistant whose language model, memory and request history are under the owner's control rather than in the developer's cloud. The most reliable option is a model on your own server: requests then physically never leave your network.
+
+### How is a private assistant different from ChatGPT?
+
+ChatGPT, Gemini, GigaChat and YandexGPT process requests on their companies' servers. A private assistant with a local model runs on your server: the text of a contract or customer data is not sent anywhere, and it works without internet access too.
 
 ### Does our data go to the cloud?
 
