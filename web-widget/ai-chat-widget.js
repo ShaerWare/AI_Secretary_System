@@ -514,7 +514,7 @@
         </button>
       </div>
       <div class="ai-chat-powered">
-        Powered by <a href="https://shaerware.github.io/ru" target="_blank">ShaerWare AI</a>
+        <a href="https://ai-sekretar24.ru/" target="_blank" rel="noopener">Ваш персональный ИИ-ассистент</a>
       </div>
     </div>
   `;
