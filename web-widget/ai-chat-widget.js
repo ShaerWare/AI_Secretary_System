@@ -45,6 +45,15 @@
 
   const settings = { ...defaultSettings, ...(window.aiChatSettings || {}) };
 
+  // Footer credit in the host page's language (<html lang>); anything else gets Russian
+  const POWERED_BY = {
+    ru: { url: 'https://ai-sekretar24.ru/', text: 'Ваш персональный ИИ-ассистент' },
+    en: { url: 'https://ai-sekretar24.ru/en/', text: 'Your personal AI assistant' },
+    kk: { url: 'https://ai-sekretar24.ru/kk/', text: 'Сіздің жеке ЖИ-ассистентіңіз' }
+  };
+  const pageLang = (document.documentElement.lang || '').toLowerCase().slice(0, 2);
+  const poweredBy = POWERED_BY[pageLang] || POWERED_BY.ru;
+
   // Per-instance session key to avoid collisions between multiple widgets
   if (settings.instanceId) {
     settings.sessionKey = `ai_chat_session_${settings.instanceId}`;
@@ -514,7 +523,7 @@
         </button>
       </div>
       <div class="ai-chat-powered">
-        <a href="https://ai-sekretar24.ru/" target="_blank" rel="noopener">Ваш персональный ИИ-ассистент</a>
+        <a href="${poweredBy.url}" target="_blank" rel="noopener">${poweredBy.text}</a>
       </div>
     </div>
   `;
