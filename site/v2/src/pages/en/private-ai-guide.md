@@ -13,7 +13,7 @@ A private AI assistant is not a separate product but a set of architecture decis
 2. **Where every network call goes.** Not just chat, but also embeddings for search, speech recognition, updates and telemetry.
 3. **Where memory lives and whether it can be erased.** Conversation history, customer cards, uploaded documents.
 
-Many personal AI agents keep user data in an isolated virtual machine, but that machine sits in the vendor's cloud. There is isolation from other users, but the data owner has no control. A truly private assistant gives the same answer to all three questions: "on our server".
+Many personal AI agents keep user data in an isolated virtual machine, but that machine sits in the vendor's cloud. There is isolation from other users, but the data owner has no control. A truly private assistant gives the same answer to all three questions: "on our server". For a comparison with OpenClaw, Hermes Agent, Dots and console agents, see ["An OpenClaw and Hermes Agent alternative for companies"](/openclaw-alternative/).
 
 ## The model: one GPU instead of a cluster
 

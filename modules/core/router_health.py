@@ -147,6 +147,7 @@ async def landing_docs_page_kk(slug: str):
 SOLUTION_PAGES = (
     "private-ai",
     "private-ai-guide",
+    "openclaw-alternative",
     "offline-ai",
     "personal-data",
     "ai-lawyers",
