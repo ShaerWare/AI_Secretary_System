@@ -63,6 +63,7 @@ All 28 routers live in domain modules. Files under `app/routers/` are 1–3 line
 |--------|------------|--------|
 | `modules/ecommerce/` | `router.py` | `app/routers/woocommerce.py` |
 | `modules/procurement/` | `router.py` | `/admin/procurement/*` (direct include) |
+| `modules/stalker_os/` | `router.py` | `/internal/stalker-os/*` (direct include): read-only feed for STALKER OS — catalog pages and the current amoCRM access token; 404 without `STALKER_OS_SYNC_TOKEN`, refused through nginx; see [procurement](procurement.md) |
 | `modules/crm/` | `router.py` | `app/routers/amocrm.py` (exports `router` + `webhook_router`) |
 | `modules/telephony/` | `router.py` | `app/routers/gsm.py` |
 | `modules/speech/` | `router_tts.py`, `router_stt.py`, `router_services.py`, `router_voice_input.py` | `app/routers/tts.py`, `stt.py`, `services.py`; `router_voice_input` direct include, every mode |

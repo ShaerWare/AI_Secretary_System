@@ -99,6 +99,7 @@ from modules.monitoring.router_logs import router as logs_router  # noqa: E402
 from modules.outbound.router import router as outbound_router  # noqa: E402
 from modules.procurement.router import router as procurement_router  # noqa: E402
 from modules.speech.router_voice_input import router as voice_input_router  # noqa: E402
+from modules.stalker_os.router import router as stalker_os_router  # noqa: E402
 from modules.workroom.router import router as workroom_router  # noqa: E402
 
 
@@ -142,6 +143,7 @@ app.add_exception_handler(StarletteHTTPException, landing_http_exception_handler
 app.include_router(compat_router)
 app.include_router(logs_router)
 app.include_router(procurement_router)
+app.include_router(stalker_os_router)  # read-only feed for STALKER OS, token-gated
 app.include_router(outbound_router)
 app.include_router(email_router)
 app.include_router(kp_router)
