@@ -257,6 +257,7 @@ PROCUREMENT_FEED_URL=               # YML-фид наличия StalkerElectric 
 ARGS_PIM_URL=https://ar-gs.ru/api/v1  # PIM, где живут КП (modules/kp)
 ARGS_PIM_API_KEY=                   # apk_… из PIM: Настройки → API; пусто — КП-модуль спит
 ARGS_PIM_WEBHOOK_SECRET=            # секрет POST /webhooks/pim; пусто — вебхук выключен
+STALKER_OS_SYNC_TOKEN=              # read-only feed for STALKER OS on the same host (/internal/stalker-os, ≥24 chars); empty — off
 KP_TELEGRAM_BOT_TOKEN=              # уведомления по КП; пусто — LEAD_TELEGRAM_BOT_TOKEN/CHAT_ID
 KP_TELEGRAM_CHAT_ID=
 SELF_SIGNUP_ENABLED=                # "1" — регистрация на странице входа (логин+пароль, восстановление только 12 словами)
