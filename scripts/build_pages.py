@@ -38,6 +38,7 @@ BASE = "https://ai-sekretar24.ru"
 PAGES = (
     "private-ai",
     "private-ai-guide",
+    "openclaw-alternative",
     "offline-ai",
     "personal-data",
     "ai-lawyers",
