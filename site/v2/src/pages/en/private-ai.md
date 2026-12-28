@@ -50,6 +50,8 @@ Many personal AI agents call themselves private because they keep user data in a
 4. **Where memory lives and can it be erased.** Chats are deleted from the admin panel; a customer card can be deleted permanently — for example, when a customer asks to be forgotten.
 5. **Access rights.** Staff see only what they are allowed to: roles and permissions are set per section, and each company has its own workspace.
 
+How it works inside — a model on one GPU, a knowledge base without the cloud, customer memory and internet access without a static IP — see ["How a private AI assistant works"](/private-ai-guide/).
+
 ## Honest about the limits
 
 - **Cloud models are optional.** You can connect Gemini, Claude, OpenAI or DeepSeek, but then the request text goes to that provider. If you need a closed environment, don't connect cloud providers — there are none by default.
