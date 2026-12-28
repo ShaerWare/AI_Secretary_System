@@ -12,6 +12,7 @@
 | `wordstat-2026-12-kz.tsv` | `seed / phrase / freq_kz` — регион Казахстан (id 159), все затравки |
 | `google-planner-keywords.txt` | 1 769 фраз без мусора — загрузить в Google Keyword Planner («Узнайте количество запросов и прогнозы»), выгрузить CSV по РФ и РК |
 | `tools/wordstat.py` | сборщик (Playwright + Chromium): `login`, `scrape`, `tsv` |
+| `tools/reindex.py` | отправка страниц в Яндекс: IndexNow (+Bing) и форма «Переобход страниц» Вебмастера через тот же профиль `.wordstat/profile`; `/пр` запускает его после деплоя |
 
 ## Выводы
 

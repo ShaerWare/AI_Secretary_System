@@ -146,6 +146,7 @@ async def landing_docs_page_kk(slug: str):
 # Keep in step with PAGES in scripts/build_pages.py.
 SOLUTION_PAGES = (
     "private-ai",
+    "private-ai-guide",
     "offline-ai",
     "personal-data",
     "ai-lawyers",

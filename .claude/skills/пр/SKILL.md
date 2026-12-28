@@ -38,6 +38,7 @@ gh issue list --state open --limit 30
 - На какой ветке мы (main или feature)
 - Какие open issues связаны с изменениями
 - **Затронуто ли мобильное приложение** (`mobile/**`, `mobile/android/**`, `mobile/src/**`). Если да — включается полный мобильный цикл (см. шаг 7.5: bump версии, build APK, GitHub Release, обновление ссылок в `LoginView.vue` + `README.md` + wiki, FCM-пуши). Чисто backend-изменения, не влияющие на mobile API контракт, не требуют пересборки APK.
+- **Затронут ли сайт** (`site/v2/**`) и **есть ли новые страницы** — `git diff --name-only --diff-filter=A main...HEAD -- site/v2 | grep index.html` (плюс незакоммиченные новые `site/v2/src/pages/**`). Новые страницы → SEO-чек-лист в шаге 2; любой изменённый сайт → отправка в Яндекс в шаге 7.6.
 
 ### 2. Обнови документацию проекта (ОБЯЗАТЕЛЬНО)
 
@@ -62,6 +63,15 @@ gh issue list --state open --limit 30
 - НЕ раздувай документацию — только факты, которые помогают ориентироваться в коде
 
 **Если ничего из перечисленного не изменилось** (чистый багфикс, стилевые правки, мелкий рефакторинг) — пропусти, но осознанно: проверь и убедись что docs актуальны.
+
+**Если есть новые страницы сайта** (флаг из шага 1) — каждая проходит SEO-чек-лист **до коммита** (подробности — [docs/arch/landing.md](docs/arch/landing.md), раздел Solution pages):
+- ключевые фразы — из Вордстата (`docs/seo/wordstat-*.tsv`, при необходимости досбор `docs/seo/tools/wordstat.py`); у страницы своя интенция и свои ключи, она не перебивает соседние страницы (коммерческая ↔ информационная);
+- `title` ≤ 70 символов с главным ключом в начале, `description` ≤ 160, `<h1>` (`name`) с ключом; новые ключи **добавляются** к существующим, а не вытесняют их («локальный», «корпоративный», «на своём сервере», self-hosted, on-premise);
+- первый абзац прямо отвечает на запрос (определение / суть) — так страницу цитируют Google AI Overviews и Яндекс Нейро;
+- последний раздел — «Частые вопросы» (`### вопрос` + ответ) → FAQPage JSON-LD, 4–6 вопросов из реальных запросов;
+- все три языка (ru/en/kk); slug в `PAGES` (`scripts/build_pages.py`) и `SOLUTION_PAGES` (`modules/core/router_health.py`); ссылка в подвале шаблона (ключ `sl*` во всех трёх словарях); строка в `site/v2/llms.txt` и `llms-full.txt`; ссылки на новую страницу хотя бы с одной соседней страницы и с неё на 2–4 соседние;
+- утверждения сверены с кодом (страница обещает только то, что продукт делает), никаких выдуманных цифр;
+- после `build_landing.py` → `build_pages.py` → `build_docs.py` проверь собранный HTML: title/description/canonical/hreflang, число вопросов в FAQPage, адрес есть в `sitemap-pages.xml`, на ширине 390 px страница не уезжает вбок.
 
 **Если затронуто мобильное приложение** (флаг из шага 1) — обнови ВСЕ ссылки на APK в одном коммите:
 - `mobile/android/app/build.gradle`: подними `versionCode` (на 1) и `versionName` (на патч/минор)
@@ -132,7 +142,10 @@ gh pr merge <PR_NUMBER> --merge --admin
 ### 6. Вернись на main
 
 ```
-git checkout main && git pull origin main
+git checkout main
+OLD=$(git rev-parse HEAD)          # запомни: нужен в шаге 7.6
+git pull origin main
+NEW=$(git rev-parse HEAD)
 ```
 
 Удали feature branch:
@@ -254,6 +267,22 @@ curl -X POST https://admin.ai-sekretar24.ru/admin/mobile/push/test \
   -d '{"to_all":true,"title":"Доступно обновление AI-Секретаря","body":"Новая версия <NEW_VERSION>. Скачай и установи: https://github.com/ShaerWare/AI_Secretary_System/releases/latest/download/ai-secretary-<NEW_VERSION>.apk"}'
 ```
 
+### 7.6. Отдать страницы сайта в Яндекс на индексацию (если менялся `site/v2/**`)
+
+Сразу после успешного деплоя, автоматически, без вопросов:
+
+```
+venv/bin/python docs/seo/tools/reindex.py --git-range $OLD..$NEW
+```
+
+Скрипт сам выбирает адреса: **новые страницы** (новые `site/v2/**/index.html`) и страницы, у которых **менялся исходный текст** (`site/v2/src/index.html` → главные ru/en/kk, `src/pages/<lang>/<slug>.md`, переводы `src/docs/<lang>/*.md`). Страницы, пересобранные только из-за подвала, не отправляются, чтобы не тратить квоту. Отправка двумя каналами:
+- **IndexNow** (Яндекс + Bing) — всегда; ключ — публичный файл `site/v2/<32 hex>.txt`, поэтому запускать только **после** деплоя;
+- **Вебмастер «Переобход страниц»** — если на машине есть залогиненный профиль `.wordstat/profile` (локалка); лимит 150 в день, остаток уходит в `.wordstat/reindex_tomorrow.txt` и отправляется первым при следующем запуске.
+
+Отправленное за последние 7 дней пропускается (журнал `.wordstat/reindex_sent.tsv`). Код возврата 1 — какой-то канал отказал: 403 от IndexNow = ключ ещё не доступен на сайте (проверь `curl https://ai-sekretar24.ru/<key>.txt`), «profile is logged out» = войти в Яндекс заново (`docs/seo/README.md`). Деплой из-за этого не откатывать — отметить в отчёте.
+
+Если в шаге 9 был отдельный PR с документацией — после его деплоя запусти скрипт ещё раз с его диапазоном коммитов. Google так не умеет: новые страницы он находит по `sitemap-pages.xml` / `sitemap-docs.xml`; важные — попроси пользователя отправить вручную в Search Console («Проверка URL»).
+
 ### 8. Deploy demo
 
 Офлайн-демо `demo.ai-sekretar24.ru` (`/var/www/demo-ai-sekretar24/{full,cloud}` на ВМ) скрипта деплоя не имеет — пересобирай только если менялись демо-моки (`admin/src/api/demo/**`) или заметно поменялся UI. Порядок (на ВМ, в `/opt/ai-secretary/admin`): `VITE_BASE_PATH=/full/ npm run build -- --mode demo` → `sudo rsync -a --delete dist/ /var/www/demo-ai-sekretar24/full/`, то же с `/cloud/` и `--mode demo-web`, затем **обязательно** пересобрать прод-админку (`VITE_DEMO_MODE= npm run build`) — демо-сборка перезаписывает `admin/dist`. Иначе пропусти и отметь в отчёте.
@@ -329,6 +358,7 @@ gh issue close <N> --comment "Done in PR #<PR_NUMBER>"
 - Статус деплоя (production + demo)
 - Обновлена ли wiki
 - Ссылку на NEWS (если была) для проверки в Telegram
+- **Если менялся сайт**: какие адреса ушли в Яндекс (IndexNow / Вебмастер), что отложено на завтра, и какие новые страницы стоит вручную отправить в Google Search Console
 - **Если был мобильный релиз** (выполнялся шаг 7.5):
   - Новая версия (`versionName` + `versionCode`)
   - Ссылку на GitHub Release `mobile-v<NEW_VERSION>` и прямую ссылку на APK
