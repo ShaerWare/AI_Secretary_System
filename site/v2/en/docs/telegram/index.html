@@ -506,6 +506,14 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <li>Click <strong>"Save"</strong></li>
 </ol>
 <p>A slug ID is generated from the name automatically (for example, <code>"Sales Bot"</code> → <code>sales-bot</code>).</p>
+<h3 id="universal-bot-workstation--server">Universal bot (workstation + server)</h3>
+<p>If the workstation and the server are paired (see <a href="/en/docs/llm/">Language Models</a>), the bot form has a <strong>“Universal (workstation + server)”</strong> checkbox. The bot is created on both machines at once, and a <strong>“Universal”</strong> badge appears next to its name.</p>
+<ul>
+<li>Such a bot <strong>always works on the server</strong>, so it answers even when the workstation is off: Telegram does not allow one bot to run in two places.</li>
+<li>While the workstation is on, its model answers; when it is off, the server's cloud AI does.</li>
+<li>Settings can be changed on either machine and are synced. The start and stop buttons on the workstation control the bot on the server.</li>
+<li>Conversation history, the sales funnel and the contents of knowledge bases are not copied. If the server lacks a knowledge base the bot needs, the badge warns about it.</li>
+</ul>
 <h2 id="bot-settings">Bot settings</h2>
 <p>The configuration is organized into tabs:</p>
 <h3 id="general-settings">General (Settings)</h3>

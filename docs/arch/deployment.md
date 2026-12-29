@@ -57,6 +57,8 @@ Path of a request: browser → prod nginx (`ai-sekretar24.ru`, `location = /loca
 
 The same tunnel also forwards `-R 127.0.0.1:18090:127.0.0.1:8090` — the workstation's local LLM port. Prod's `llamacpp`/`strata` providers point at `http://127.0.0.1:18090/v1`, and prod's admin switches the workstation's engine through `127.0.0.1:18002` with the shared `LOCAL_ENGINE_TOKEN` (both `.env` files) — see [llm-prompts](llm-prompts.md), «Local engine profiles». Neither port is published by nginx.
 
+Widgets made universal are served by prod itself and need another nginx block — see [failover](failover.md).
+
 When the workstation is off, `/local/widget.js` falls back (`error_page 502 503 504`) to prod's own `default` widget, which allows shaerware.github.io — the portfolio keeps a widget, the landing simply shows none. The nginx block is hand-edited on prod (backup in `/root/ai-sekretar24.nginx.bak.*`); certbot does not touch it.
 
 ## Demo Sites

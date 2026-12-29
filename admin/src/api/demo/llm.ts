@@ -379,6 +379,19 @@ export const llmRoutes: DemoRoute[] = [
       message: `Bridge ${matches[1]}ed`,
     }),
   },
+  // One demo machine: no local model to replace, no second machine to share with
+  {
+    method: 'GET',
+    pattern: /^\/admin\/llm\/failover$/,
+    handler: () => ({
+      enabled: false, backend: 'auto', role: null, server_url: null, engines: [], candidates: [],
+    }),
+  },
+  {
+    method: 'GET',
+    pattern: /^\/admin\/universal$/,
+    handler: () => ({ role: null }),
+  },
   // Local engines: the demo has no GPU workstation
   {
     method: 'GET',

@@ -1,5 +1,5 @@
 <!--
-source: a2d50d36d140
+source: 66d197c8e98e
 name: Language Models
 title: Language Models for the AI Secretary: Local and Cloud — Sekretar24
 description: Language models for the AI secretary: local and cloud, personas and generation settings. How to choose a model and connect it in the admin panel.
@@ -28,6 +28,20 @@ Configure language models, personas, generation parameters and cloud providers.
 1. Click «vLLM (Local)» or «Cloud AI» (turns on the default provider)
 2. To choose a specific provider, click its tile under the switch
 3. An LLM chosen manually is pinned («Pinned manually»); the «Auto» button returns automatic switching: online — Claude bridge or the default provider, offline — the local model
+
+### Automatic switch to the cloud
+
+If the local model (llama.cpp / Strata) is off, not responding, or the computer it runs on is unreachable, a cloud AI answers the same message. This works in chats, Telegram and WhatsApp bots, widgets and email. When the model is back online, answers return to it on their own.
+
+- The **“Automatic switch to the cloud”** toggle and the choice of **who answers instead of the local model** are on the LLM page. It also shows whether the model is online and who is standing by.
+- If the model is not running, the cloud answers right away. If the computer was turned off or lost its internet connection, the first answers may be delayed by about 10 seconds; after that there is no delay.
+- If an answer breaks off halfway, the cloud model finishes it.
+- It is on by default only on a paired workstation and server (see below); on a standalone install it is off.
+- It does not apply to the vLLM backend. Self-registered users stay on the local model only.
+
+> After a switch, conversations go to the cloud provider. If your data must not leave your computer, turn the automatic switch off. More: [[Data-Privacy]].
+
+**Pairing the workstation and the server** (for the administrator): set the same `FAILOVER_TOKEN` (at least 32 characters) in `.env` on both machines, plus `FAILOVER_SERVER_URL` — the server address — on the workstation, then restart both. After that, bots, widgets and mailboxes can be made universal: [[Telegram]], [[Widget]], [[Email]].
 
 ## Personas
 

@@ -635,6 +635,8 @@ The provider sees: your prompt, prices, stock, warehouse address
 </tr>
 </tbody>
 </table></div>
+<h3 id="local-llm-with-the-automatic-switch-to-the-cloud">Local LLM with the automatic switch to the cloud</h3>
+<p>If <strong>“Automatic switch to the cloud”</strong> is on (the <a href="/en/docs/llm/">Language Models</a> page), then whenever the local model is unavailable the whole request (prompt, conversation history, RAG context) goes to the cloud provider, as in the Cloud LLM table. Universal bots, widgets and mailboxes work on the server and keep their conversations there. To keep data on your computer, turn the automatic switch off and do not make channels universal.</p>
 <h3 id="cli-openai-bridge-claude-code">CLI-OpenAI Bridge (Claude Code)</h3>
 <p>A special case: the bridge uses the Claude Code CLI, which <strong>sends data to Anthropic</strong>. If the bridge is used as the LLM backend, the same risks apply as for regular Cloud LLMs.</p>
 <h2 id="data-protection-recommendations">Data protection recommendations</h2>

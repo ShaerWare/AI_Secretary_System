@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
+import UniversalBadge from '@/components/UniversalBadge.vue'
+import UniversalField from '@/components/UniversalField.vue'
+import { useUniversal } from '@/composables/useUniversal'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/vue-query'
 import { useResponsive } from '@/composables/useResponsive'
 import {
@@ -473,11 +476,15 @@ const { data: logsData, refetch: refetchLogs } = useQuery({
 })
 
 // Mutations
+const universal = useUniversal('telegram', 'bot-instances')
+const universalWanted = universal.wanted
+
 const createMutation = useMutation({
   mutationFn: (data: Partial<BotInstance>) => botInstancesApi.create(data),
   onSuccess: (data) => {
     queryClient.invalidateQueries({ queryKey: ['bot-instances'] })
     toast.success(t('telegram.instanceCreated'))
+    universal.apply(data.instance.id)
     showCreateDialog.value = false
     selectedInstanceId.value = data.instance.id
   },
@@ -487,7 +494,8 @@ const createMutation = useMutation({
 const updateMutation = useMutation({
   mutationFn: ({ id, data }: { id: string; data: Partial<BotInstance> }) =>
     botInstancesApi.update(id, data),
-  onSuccess: () => {
+  onSuccess: (_, { id }) => {
+    universal.apply(id)
     queryClient.invalidateQueries({ queryKey: ['bot-instances'] })
     toast.success(t('telegram.saved'))
     showEditDialog.value = false
@@ -504,7 +512,7 @@ const deleteMutation = useMutation({
       selectedInstanceId.value = null
     }
   },
-  onError: () => toast.error(t('telegram.deleteFailed')),
+  onError: (e: Error) => toast.error(e.message || t('telegram.deleteFailed')),
 })
 
 const startMutation = useMutation({
@@ -517,7 +525,7 @@ const startMutation = useMutation({
       toast.success(t('telegram.started'))
     }
   },
-  onError: (error: any) => toast.error(error?.response?.data?.detail || t('telegram.startFailed')),
+  onError: (e: Error) => toast.error(e.message || t('telegram.startFailed')),
 })
 
 const stopMutation = useMutation({
@@ -526,7 +534,7 @@ const stopMutation = useMutation({
     refetchInstances()
     toast.success(t('telegram.stopped'))
   },
-  onError: () => toast.error(t('telegram.stopFailed')),
+  onError: (e: Error) => toast.error(e.message || t('telegram.stopFailed')),
 })
 
 const restartMutation = useMutation({
@@ -535,7 +543,7 @@ const restartMutation = useMutation({
     refetchInstances()
     toast.success(t('telegram.restarted'))
   },
-  onError: () => toast.error(t('telegram.restartFailed')),
+  onError: (e: Error) => toast.error(e.message || t('telegram.restartFailed')),
 })
 
 const clearSessionsMutation = useMutation({
@@ -548,6 +556,7 @@ const clearSessionsMutation = useMutation({
 
 // Functions
 function openCreateDialog() {
+  universal.init(null)
   formData.value = {
     name: '',
     description: '',
@@ -587,6 +596,7 @@ function openCreateDialog() {
 }
 
 async function openEditDialog(instance: BotInstance) {
+  universal.init(instance)
   // Load instance with token for editing
   try {
     const response = await botInstancesApi.get(instance.id, true) // includeToken=true
@@ -862,6 +872,7 @@ watch(instances, (newInstances) => {
                   instance.running ? 'bg-green-400 animate-pulse' : 'bg-gray-400'
                 ]" />
                 <span class="font-medium truncate">{{ instance.name }}</span>
+                <UniversalBadge :info="instance.universal" compact />
                 <Share2 v-if="instance.is_shared_with_me" class="w-3 h-3 text-blue-400 shrink-0" :title="t('resourceShare.sharedWithYou')" />
               </div>
               <ChevronRight class="w-4 h-4 text-muted-foreground" />
@@ -910,6 +921,7 @@ watch(instances, (newInstances) => {
               ]">
                 {{ selectedInstance.running ? t('telegram.running') : t('telegram.stopped') }}
               </span>
+              <UniversalBadge :info="selectedInstance.universal" />
             </h1>
             <p v-if="selectedInstance.description" class="text-muted-foreground mt-1">
               {{ selectedInstance.description }}
@@ -1873,6 +1885,8 @@ v-for="ev in (salesGithub.events || [])" :key="ev"
               />
               <p class="text-xs text-muted-foreground mt-1">{{ t('telegram.apiUrlDesc') }}</p>
             </div>
+
+            <UniversalField v-if="universal.available.value" v-model="universalWanted" />
 
             <!-- Enabled -->
             <div class="flex items-center justify-between p-3 bg-secondary rounded-lg">

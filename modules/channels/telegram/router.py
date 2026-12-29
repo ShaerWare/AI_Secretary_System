@@ -14,6 +14,8 @@ from pydantic import BaseModel
 from auth_manager import User, require_permission, user_has_level, workspace_context
 from modules.admin.service import resource_share_service
 from modules.channels.telegram.service import bot_instance_service, telegram_session_service
+from modules.channels.universal.router import http_error
+from modules.channels.universal.service import UniversalError, universal_service
 from modules.core.service import config_service
 from modules.knowledge.access import collection_ids_in, ensure_collections_visible
 from modules.monitoring.service import audit_service, payment_service
@@ -155,6 +157,27 @@ async def _check_share_edit_permission(
     perm = await resource_share_service.get_user_permission(resource_type, instance_id, user.id)
     if perm == "view":
         raise HTTPException(status_code=403, detail="View-only access — editing not allowed")
+
+
+async def _deletable(instance_id: str, owner_id: Optional[int], ws_id: Optional[int]) -> bool:
+    """Same rule as the repository's delete: own or ownerless, not merely shared."""
+    inst = await bot_instance_service.get_instance(instance_id, workspace_id=ws_id)
+    return bool(inst) and (owner_id is None or inst.get("owner_id") in (None, owner_id))
+
+
+async def _control_on_server(instance_id: str, start: bool, restart: bool = False) -> dict:
+    """Start/stop a universal bot from the workstation: the server does it."""
+    if not restart:
+        await bot_instance_service.set_auto_start(instance_id, start)
+    await universal_service.changed("telegram", instance_id, restart=restart)
+    inst = await bot_instance_service.get_instance(instance_id)
+    [inst] = await universal_service.annotate("telegram", [{**(inst or {}), "running": False}])
+    error = (inst["universal"] or {}).get("error")
+    if error:
+        raise HTTPException(status_code=502, detail=f"{error}. Команда уйдёт, когда он ответит")
+    if start and not inst["running"]:
+        raise HTTPException(status_code=502, detail="Бот не запустился на сервере")
+    return {"status": "started" if start else "stopped", "instance_id": instance_id}
 
 
 # ============== Legacy Config Endpoints ==============
@@ -423,6 +446,7 @@ async def admin_list_bot_instances(
         instance["share_count"] = share_counts.get(iid, 0)
         instance["is_shared_with_me"] = iid in shared_with_me
         instance["share_permission"] = shared_with_me.get(iid)
+    await universal_service.annotate("telegram", instances)
 
     return {"instances": instances}
 
@@ -475,6 +499,7 @@ async def admin_get_bot_instance(
     status = await multi_bot_manager.get_bot_status(instance_id)
     instance["running"] = status.get("running", False)
     instance["pid"] = status.get("pid")
+    await universal_service.annotate("telegram", [instance])
 
     return {"instance": instance}
 
@@ -502,6 +527,7 @@ async def admin_update_bot_instance(
     await ensure_collections_visible(user, collection_ids_in(kwargs))
 
     instance = await bot_instance_service.update_instance(instance_id, **kwargs)
+    await universal_service.changed("telegram", instance_id)
 
     # Audit log
     await audit_service.log(
@@ -521,6 +547,11 @@ async def admin_delete_bot_instance(
 ):
     """Delete a bot instance — only owner or admin"""
     owner_id, ws_id = workspace_context(user, "channels")
+    if await _deletable(instance_id, owner_id, ws_id):
+        try:
+            await universal_service.before_delete("telegram", instance_id)
+        except UniversalError as e:
+            raise http_error(e) from e
     # Stop bot if running
     await multi_bot_manager.stop_bot(instance_id)
 
@@ -563,6 +594,9 @@ async def admin_start_bot_instance(
     if not instance.get("enabled"):
         raise HTTPException(status_code=400, detail="Bot instance is disabled")
 
+    if await universal_service.runs_on_server("telegram", instance_id):
+        return await _control_on_server(instance_id, start=True)
+
     result = await multi_bot_manager.start_bot(instance_id)
 
     # Save auto_start=True so bot restarts on app launch
@@ -584,6 +618,9 @@ async def admin_stop_bot_instance(
 
     # Shared users need edit permission
     await _check_share_edit_permission(instance_id, user, RESOURCE_TYPE_BOT)
+
+    if await universal_service.runs_on_server("telegram", instance_id):
+        return await _control_on_server(instance_id, start=False)
 
     result = await multi_bot_manager.stop_bot(instance_id)
 
@@ -607,6 +644,9 @@ async def admin_restart_bot_instance(
     # Shared users need edit permission
     await _check_share_edit_permission(instance_id, user, RESOURCE_TYPE_BOT)
 
+    if await universal_service.runs_on_server("telegram", instance_id):
+        return await _control_on_server(instance_id, start=True, restart=True)
+
     result = await multi_bot_manager.restart_bot(instance_id)
     return result
 
@@ -624,6 +664,7 @@ async def admin_get_bot_instance_status(
         raise HTTPException(status_code=404, detail="Bot instance not found")
 
     status = await multi_bot_manager.get_bot_status(instance_id)
+    [status] = await universal_service.annotate("telegram", [{**status, "id": instance_id}])
 
     # Add session count
     sessions = await telegram_session_service.get_sessions_for_bot(instance_id)

@@ -1,5 +1,5 @@
 <!--
-source: 5609ea627859
+source: b233c949fada
 name: Email
 title: AI Assistant Answers Email: Attachments, Files, IMAP — Sekretar24
 description: An AI assistant answers your business mailbox: reads photos and attachments, replies in the same thread and attaches the price list itself. Gmail, Outlook, Yandex.
@@ -40,6 +40,12 @@ Page in the admin panel: **Channels → Email** (`/email`).
 | Outlook / Microsoft 365 | `outlook.office365.com:993` SSL | `smtp.office365.com:587` STARTTLS |
 
 Gmail and Outlook put sent letters into Sent themselves, so for them the **Put a copy of each reply into Sent** checkbox is switched off.
+
+### Universal mailbox (workstation + server)
+
+If the workstation and the server are paired (see [[LLM]]), the mailbox form has a **“Universal (workstation + server)”** checkbox. The mailbox appears on both machines with a **“Universal”** badge, but only the server checks the mail — so a client never gets two replies to one email, and the assistant answers even when the workstation is off.
+
+The approval mode and the mark of the last processed email move together with the mailbox. **The file library is not copied** — upload the files you need on the server.
 
 ## How it works
 

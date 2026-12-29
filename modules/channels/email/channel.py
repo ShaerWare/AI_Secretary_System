@@ -55,6 +55,11 @@ def session_source_id(instance_id: str, address: str) -> str:
 # ─── Polling ───────────────────────────────────────────────────
 
 
+def instance_lock(instance_id: str) -> asyncio.Lock:
+    """Held while the mailbox is being polled."""
+    return _locks.setdefault(instance_id, asyncio.Lock())
+
+
 async def poll_all() -> None:
     """Task body: every enabled mailbox whose poll interval has passed, in parallel."""
     now = datetime.utcnow()
@@ -73,10 +78,15 @@ async def poll_all() -> None:
 
 async def poll_instance(instance_id: str) -> dict[str, Any]:
     """Fetch and answer new letters of one mailbox. A second call while busy is a no-op."""
-    lock = _locks.setdefault(instance_id, asyncio.Lock())
+    from modules.channels.universal.service import universal_service
+
+    lock = instance_lock(instance_id)
     if lock.locked():
         return {"status": "busy"}
     async with lock:
+        # A universal mailbox is answered by the server; twice would be one too many.
+        if await universal_service.runs_on_server("email", instance_id):
+            return {"status": "runs_on_server"}
         inst = await email_instance_service.get_instance(instance_id, include_secrets=True)
         if not inst:
             return {"status": "not_found"}

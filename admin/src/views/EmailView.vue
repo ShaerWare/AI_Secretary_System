@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { ref, computed } from "vue";
 import { useI18n } from "vue-i18n";
+import UniversalBadge from "@/components/UniversalBadge.vue";
+import UniversalField from "@/components/UniversalField.vue";
+import { useUniversal } from "@/composables/useUniversal";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/vue-query";
 import { useResponsive } from "@/composables/useResponsive";
 import {
@@ -185,6 +188,7 @@ function lines(text: string): string[] {
 }
 
 function openCreate() {
+  universal.init(null);
   editingId.value = null;
   form.value = emptyForm();
   testResult.value = null;
@@ -193,6 +197,7 @@ function openCreate() {
 }
 
 function openEdit() {
+  universal.init(selected.value);
   const inst = selected.value;
   if (!inst) return;
   editingId.value = inst.id;
@@ -240,11 +245,15 @@ function payload(): Partial<EmailInstance> {
   return data;
 }
 
+const universal = useUniversal("email", "email-instances");
+const universalWanted = universal.wanted;
+
 const saveMutation = useMutation({
   mutationFn: () =>
     editingId.value ? emailApi.update(editingId.value, payload()) : emailApi.create(payload()),
   onSuccess: (res) => {
     toast.success(t("email.saved"));
+    universal.apply(res.instance.id);
     queryClient.invalidateQueries({ queryKey: ["email-instances"] });
     queryClient.invalidateQueries({ queryKey: ["outbound-monitor"] });
     selectedId.value = res.instance.id;
@@ -437,6 +446,7 @@ const inputClass = "w-full px-3 py-2 rounded-lg border border-border bg-backgrou
           <div class="flex items-center gap-2">
             <Mail class="w-4 h-4 shrink-0" />
             <span class="font-medium truncate text-sm">{{ inst.name }}</span>
+            <UniversalBadge :info="inst.universal" compact />
             <span
               :class="[
                 'w-2 h-2 rounded-full ml-auto shrink-0',
@@ -482,6 +492,7 @@ const inputClass = "w-full px-3 py-2 rounded-lg border border-border bg-backgrou
           >
             {{ selected.enabled ? t("email.on") : t("email.off") }}
           </span>
+          <UniversalBadge :info="selected.universal" />
           <div class="flex items-center gap-1">
             <button
               :class="[
@@ -497,7 +508,11 @@ const inputClass = "w-full px-3 py-2 rounded-lg border border-border bg-backgrou
             <button
               class="p-2 rounded-lg text-muted-foreground hover:bg-secondary"
               :title="t('email.pollNow')"
-              :disabled="!selected.enabled || pollMutation.isPending.value"
+              :disabled="
+                !selected.enabled ||
+                selected.universal?.runs_on === 'server' ||
+                pollMutation.isPending.value
+              "
               @click="pollMutation.mutate(selected.id)"
             >
               <RefreshCw :class="['w-4 h-4', pollMutation.isPending.value && 'animate-spin']" />
@@ -993,6 +1008,10 @@ const inputClass = "w-full px-3 py-2 rounded-lg border border-border bg-backgrou
             </div>
             <p class="text-xs text-muted-foreground">{{ t("email.robotsHint") }}</p>
           </template>
+        </div>
+
+        <div v-if="universal.available.value" class="px-4 pb-3">
+          <UniversalField v-model="universalWanted" />
         </div>
 
         <div class="flex items-center justify-between gap-3 p-4 border-t border-border">

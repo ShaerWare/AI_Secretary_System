@@ -1,4 +1,5 @@
 import { api } from './client'
+import type { UniversalInfo } from './universal'
 
 // Legacy config (for backward compatibility)
 export interface WidgetConfig {
@@ -17,6 +18,8 @@ export interface WidgetConfig {
 
 // Widget instance type
 export interface WidgetInstance {
+  /** Kept on both machines (see api/universal.ts) */
+  universal?: UniversalInfo | null
   id: string
   name: string
   description?: string

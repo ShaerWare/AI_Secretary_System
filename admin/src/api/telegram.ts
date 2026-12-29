@@ -1,4 +1,5 @@
 import { api } from './client'
+import type { UniversalInfo } from './universal'
 
 // Legacy config (for backward compatibility)
 export interface TelegramConfig {
@@ -108,6 +109,8 @@ export interface BotInstance {
   // Rate limiting
   rate_limit_count?: number | null
   rate_limit_hours?: number | null
+  /** Kept on both machines (see api/universal.ts) */
+  universal?: UniversalInfo | null
   // Status (added by API)
   running?: boolean
   pid?: number

@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { ref, computed, watch, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
+import UniversalBadge from '@/components/UniversalBadge.vue'
+import UniversalField from '@/components/UniversalField.vue'
+import { useUniversal } from '@/composables/useUniversal'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/vue-query'
 import { useResponsive } from '@/composables/useResponsive'
 import {
@@ -209,11 +212,15 @@ const ragMutation = useMutation({
 })
 
 // Mutations
+const universal = useUniversal('widget', 'widget-instances')
+const universalWanted = universal.wanted
+
 const createMutation = useMutation({
   mutationFn: (data: Partial<WidgetInstance>) => widgetInstancesApi.create(data),
   onSuccess: (data) => {
     queryClient.invalidateQueries({ queryKey: ['widget-instances'] })
     toast.success(t('widget.instanceCreated'))
+    universal.apply(data.instance.id)
     showCreateDialog.value = false
     selectedInstanceId.value = data.instance.id
   },
@@ -223,7 +230,8 @@ const createMutation = useMutation({
 const updateMutation = useMutation({
   mutationFn: ({ id, data }: { id: string; data: Partial<WidgetInstance> }) =>
     widgetInstancesApi.update(id, data),
-  onSuccess: () => {
+  onSuccess: (_, { id }) => {
+    universal.apply(id)
     queryClient.invalidateQueries({ queryKey: ['widget-instances'] })
     toast.success(t('widget.saved'))
     showEditDialog.value = false
@@ -240,11 +248,12 @@ const deleteMutation = useMutation({
       selectedInstanceId.value = null
     }
   },
-  onError: () => toast.error(t('widget.deleteFailed')),
+  onError: (e: Error) => toast.error(e.message || t('widget.deleteFailed')),
 })
 
 // Functions
 function openCreateDialog() {
+  universal.init(null)
   formData.value = {
     name: '',
     description: '',
@@ -276,6 +285,7 @@ function openCreateDialog() {
 }
 
 async function openEditDialog(instance: WidgetInstance) {
+  universal.init(instance)
   // Load instance for editing
   try {
     const response = await widgetInstancesApi.get(instance.id)
@@ -549,6 +559,7 @@ function handleTestKeydown(e: KeyboardEvent) {
                   instance.enabled ? 'bg-green-400' : 'bg-gray-400'
                 ]" />
                 <span class="font-medium truncate">{{ instance.name }}</span>
+                <UniversalBadge :info="instance.universal" compact />
                 <Share2 v-if="instance.is_shared_with_me" class="w-3 h-3 text-blue-400 shrink-0" :title="t('resourceShare.sharedWithYou')" />
               </div>
               <ChevronRight class="w-4 h-4 text-muted-foreground" />
@@ -597,6 +608,7 @@ function handleTestKeydown(e: KeyboardEvent) {
               ]">
                 {{ selectedInstance.enabled ? t('widget.enabled') : t('widget.disabled') }}
               </span>
+              <UniversalBadge :info="selectedInstance.universal" />
             </h1>
             <p v-if="selectedInstance.description" class="text-muted-foreground mt-1">
               {{ selectedInstance.description }}
@@ -1120,6 +1132,8 @@ function handleTestKeydown(e: KeyboardEvent) {
               />
               <p class="text-xs text-muted-foreground mt-1">{{ t('widget.tunnelUrlHint') }}</p>
             </div>
+
+            <UniversalField v-if="universal.available.value" v-model="universalWanted" />
 
             <!-- Enabled -->
             <div class="flex items-center justify-between p-3 bg-secondary rounded-lg">

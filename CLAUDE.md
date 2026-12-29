@@ -168,6 +168,7 @@ Always run lint locally before pushing. Protected branches require PR workflow �
 | Phone calls (GSM): recording of every call, transcript right after hang-up, summary, КП from hints in the conversation; buttons in «Звонки» | [docs/arch/telephony-calls.md](docs/arch/telephony-calls.md) | `modules/telephony/`, `gsm_voice_call.py`, call recordings |
 | Procurement: unified product search and ranking, YML stock feed, supplier price parsers, routing, pricing engine, КП builder, amoCRM triage (StalkerElectric) | [docs/arch/procurement.md](docs/arch/procurement.md) | any `modules/procurement/` or StalkerElectric work |
 | Internet access to a self-hosted install: Caddy (local TLS) + frpc tunnel to an own relay (frps, `services/tunnel-relay/`), direct mode for a static IP | [docs/arch/network-access.md](docs/arch/network-access.md) | `modules/network/`, running the secretary on a customer's machine |
+| Local model down → cloud in the same request; universal bots/widgets/mailboxes kept on the workstation and the server | [docs/arch/failover.md](docs/arch/failover.md) | `modules/llm/failover.py`, `modules/channels/universal/`, anything that must survive the workstation being off |
 | Production deploy, checklist, demo sites | [docs/arch/deployment.md](docs/arch/deployment.md) | deploying |
 | Known issues (full text) | [docs/arch/known-issues.md](docs/arch/known-issues.md) | debugging GPU, proxy, bridge, tiktoken, imports |
 
@@ -184,6 +185,7 @@ Interactive architecture map: [docs/architecture/architecture-map.html](docs/arc
 - **Our own chats (web/mobile) with no prompt get no system message at all** — the bare model; only client channels (widget/telegram/whatsapp) fall back to the service prompt. `prompts/platform-agent.md` is a preset, never a fallback. → [llm-prompts](docs/arch/llm-prompts.md)
 - **Procurement never invents goods, prices or stock** — `OfferService.search()` returns `[]`; «✅ в наличии» only for confirmed stock; supplier names and purchase prices only for managers. Search changes need a service restart. → [procurement](docs/arch/procurement.md)
 - **The assistant only drafts КП; a human approves every send.** → [outbound-kp](docs/arch/outbound-kp.md)
+- **A universal bot/mailbox works on the server only** — every start path on the workstation goes through `universal_service.runs_on_server`; two pollers lose or double messages. → [failover](docs/arch/failover.md)
 - **Prices and stock never come from memory** — the client card drops such lines in code (`clean_card`); prices only from the live catalog search. → [client-memory](docs/arch/client-memory.md)
 
 ## Code Patterns
@@ -268,6 +270,8 @@ LOCAL_LLM_DIR=                      # workstation: llama.cpp/Strata files and st
 STRATA_BIN=                         # workstation: Strata CLI (default ~/.local/bin/strata)
 LOCAL_ENGINE_TOKEN=                 # shared secret (≥24 chars) for switching the workstation's local LLM from prod; empty — off
 LOCAL_ENGINE_REMOTE_URL=            # prod only: workstation orchestrator via the tunnel, http://127.0.0.1:18002
+FAILOVER_TOKEN=                     # pairs workstation and server (same ≥32 chars on both): cloud stands in for the local LLM, universal bots; empty — off
+FAILOVER_SERVER_URL=                # workstation only: the always-on server, https://ai-sekretar24.ru
 STT_WHISPER_MODEL=small             # chat mic: faster-whisper size (CPU int8 — never the GPU); prod relays voice to the workstation
 STT_WHISPER_THREADS=                # CPU threads for Whisper (default: half the cores, max 8)
 LEGAL_OPERATOR_NAME=                # personal data operator in /consent (152-ФЗ): legal name, ID line (ИНН/КПП/ОГРН), address, email, phone, site

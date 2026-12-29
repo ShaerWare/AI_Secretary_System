@@ -28,6 +28,7 @@ import {
 } from 'lucide-vue-next'
 import { ref, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import FailoverCard from '@/components/FailoverCard.vue'
 import { useToastStore } from '@/stores/toast'
 import { useAuthStore } from '@/stores/auth'
 
@@ -879,6 +880,9 @@ function switchToCloudProvider(providerId: string) {
         </div>
       </div>
     </div>
+
+    <!-- Local model down → cloud -->
+    <FailoverCard :providers="providersData?.providers || []" />
 
     <!-- Cloud LLM Providers -->
     <div class="bg-card rounded-lg border border-border">

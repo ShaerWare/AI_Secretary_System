@@ -958,7 +958,10 @@ async def _attach_images(
 
 def _is_claude_provider(llm_service) -> bool:
     """True if llm_service is a Claude provider (claude / claude_bridge)."""
-    ptype = getattr(llm_service, "provider_type", None)
+    # A cloud model may have stood in for a local one (modules/llm/failover.py)
+    ptype = getattr(llm_service, "last_provider_type", None)
+    if ptype is None:
+        ptype = getattr(llm_service, "provider_type", None)
     if ptype in ("claude", "claude_bridge"):
         return True
     cfg = getattr(llm_service, "config", None)

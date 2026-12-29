@@ -35,6 +35,7 @@ from modules.channels.telegram.models import (
     BotUserProfile,
     TelegramSession,
 )
+from modules.channels.universal.models import UniversalInstance
 from modules.channels.whatsapp.models import WhatsAppInstance
 from modules.channels.widget.models import WidgetInstance
 from modules.chat.models import (
@@ -123,6 +124,7 @@ __all__ = [
     "WidgetInstance",
     "WhatsAppInstance",
     "EmailInstance",
+    "UniversalInstance",
     "EmailMessage",
     # telegram sales
     "BotAgentPrompt",
