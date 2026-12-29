@@ -25,7 +25,7 @@ PRODUCT_TITLE = "AI Secretary — Установка под ключ"
 PRODUCT_DESCRIPTION = (
     "Полная установка AI Secretary на ваш сервер:\n"
     "✅ Подключение по SSH\n"
-    "✅ Установка за 30 минут\n"
+    "✅ Установка за один рабочий день\n"
     "✅ Оптимизация под ваш GPU\n"
     "✅ Проверка работоспособности\n"
     "✅ Краткий инструктаж\n"
@@ -201,7 +201,7 @@ async def process_successful_payment(message: Message) -> None:
         f"1. Мы свяжемся с вами в течение 2 часов\n"
         f"2. Согласуем время установки\n"
         f"3. Подключимся к вашему серверу\n"
-        f"4. Установим AI Secretary за 30 минут\n\n"
+        f"4. Установим AI Secretary за один рабочий день\n\n"
         f"📱 Если нужно связаться срочно: @ShaerWare\n\n"
         f"Номер заказа: `{payment.telegram_payment_charge_id}`"
     )

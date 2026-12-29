@@ -694,8 +694,10 @@ async def admin_get_bot_instance_sessions(
 
 
 @router.post("/instances/{instance_id}/register-user")
-async def register_bot_user(instance_id: str, request: dict):
-    """Register a Telegram user for a bot instance (called by bot middleware, no auth)."""
+async def register_bot_user(
+    instance_id: str, request: dict, user: User = Depends(require_permission("channels", "edit"))
+):
+    """Register a Telegram user for a bot instance (called by the bot's middleware)."""
     user_id = request.get("user_id")
     if not user_id:
         raise HTTPException(status_code=400, detail="user_id required")
@@ -708,6 +710,24 @@ async def register_bot_user(instance_id: str, request: dict):
         last_name=request.get("last_name"),
     )
 
+    return {"status": "ok"}
+
+
+class NewsSubscriptionRequest(BaseModel):
+    user_id: int
+    subscribed: bool
+
+
+@router.put("/instances/{instance_id}/news-subscription")
+async def set_bot_news_subscription(
+    instance_id: str,
+    request: NewsSubscriptionRequest,
+    user: User = Depends(require_permission("channels", "edit")),
+):
+    """«Подписаться» / «Отписаться» in the bot (called by the bot process)."""
+    await telegram_session_service.set_news_subscription(
+        instance_id, request.user_id, request.subscribed
+    )
     return {"status": "ok"}
 
 

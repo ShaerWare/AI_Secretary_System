@@ -6,6 +6,7 @@ from typing import Any, Dict, List, Optional
 
 from db.database import AsyncSessionLocal
 from db.repositories import BotInstanceRepository, TelegramRepository, UserIdentityRepository
+from db.repositories.bot_subscriber import BotSubscriberRepository
 from db.retry import retry_on_busy
 from modules.channels.telegram.models import TelegramSession
 
@@ -173,6 +174,20 @@ class TelegramSessionService:
 
             await session.commit()
 
+    @retry_on_busy()
+    async def set_news_subscription(self, bot_id: str, user_id: int, subscribed: bool) -> None:
+        """«Подписаться» / «Отписаться» pressed in the bot."""
+        async with AsyncSessionLocal() as session:
+            repo = BotSubscriberRepository(session)
+            if subscribed:
+                await repo.subscribe(bot_id, user_id)
+            else:
+                # Someone we never registered must stay unsubscribed too
+                await repo.ensure(bot_id, user_id)
+                await repo.unsubscribe(bot_id, user_id)
+            await session.commit()
+
+    @retry_on_busy()
     async def register_user(
         self,
         user_id: int,
@@ -181,7 +196,7 @@ class TelegramSessionService:
         first_name: Optional[str] = None,
         last_name: Optional[str] = None,
     ) -> None:
-        """Register a Telegram user for a bot (without chat session)."""
+        """Register a Telegram user for a bot (without chat session) and its news."""
         from sqlalchemy import select
 
         async with AsyncSessionLocal() as session:
@@ -209,6 +224,8 @@ class TelegramSessionService:
                     last_name=last_name,
                 )
                 session.add(ts)
+
+            await BotSubscriberRepository(session).ensure(bot_id, user_id, username, first_name)
 
             # Track identity
             try:

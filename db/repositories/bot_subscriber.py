@@ -74,6 +74,27 @@ class BotSubscriberRepository(BaseRepository[BotSubscriber]):
         logger.info(f"Subscribed user: bot_id={bot_id}, user_id={user_id}")
         return subscriber.to_dict()
 
+    async def ensure(
+        self,
+        bot_id: str,
+        user_id: int,
+        username: Optional[str] = None,
+        first_name: Optional[str] = None,
+    ) -> None:
+        """Add a user who has just met the bot; never undo their own «Отписаться»."""
+        result = await self.session.execute(
+            select(BotSubscriber).where(
+                BotSubscriber.bot_id == bot_id, BotSubscriber.user_id == user_id
+            )
+        )
+        subscriber = result.scalar_one_or_none()
+        if subscriber is None:
+            await self.subscribe(bot_id, user_id, username, first_name)
+            return
+        subscriber.username = username or subscriber.username
+        subscriber.first_name = first_name or subscriber.first_name
+        await self.session.flush()
+
     async def unsubscribe(self, bot_id: str, user_id: int) -> Optional[dict]:
         """Unsubscribe a user from bot updates.
 

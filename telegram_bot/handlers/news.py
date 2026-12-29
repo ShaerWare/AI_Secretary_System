@@ -12,7 +12,7 @@ from aiogram.types import (
     Message,
 )
 
-from ..config import get_telegram_settings
+from ..config import get_bot_instance_id, get_telegram_settings
 from ..sales.database import get_sales_db
 from ..sales.keyboards import submenu_reply_kb
 from ..services.github_news import (
@@ -20,6 +20,7 @@ from ..services.github_news import (
     fetch_merged_prs,
     generate_news_post,
 )
+from ..services.llm_router import get_llm_router
 
 
 logger = logging.getLogger(__name__)
@@ -276,13 +277,37 @@ async def news_pay_update(callback: CallbackQuery, state: FSMContext) -> None:
         )
 
 
+async def _set_subscription(user_id: int, subscribed: bool) -> bool:
+    """Save the choice where the broadcast reads it; False if it could not be saved."""
+    db = await get_sales_db()
+    await db.upsert_user(user_id)  # events reference users; the row may be missing
+    await db.update_user(user_id, subscribed=subscribed)
+    await db.log_event(user_id, "news_subscribed" if subscribed else "news_unsubscribed")
+
+    instance_id = get_bot_instance_id()
+    if not instance_id:
+        return True
+    router_ = get_llm_router()
+    try:
+        client = await router_._get_client()
+        resp = await client.put(
+            f"{router_.orchestrator_url}/admin/telegram/instances/{instance_id}/news-subscription",
+            json={"user_id": user_id, "subscribed": subscribed},
+            timeout=15,
+        )
+        resp.raise_for_status()
+        return True
+    except Exception as e:
+        logger.warning("News subscription of %s not saved: %s", user_id, e)
+        return False
+
+
 @router.callback_query(F.data == "news:subscribe")
 async def news_subscribe(callback: CallbackQuery, state: FSMContext) -> None:
     """Subscribe to news updates."""
-    if callback.from_user:
-        db = await get_sales_db()
-        await db.update_user(callback.from_user.id, subscribed=True)
-        await db.log_event(callback.from_user.id, "news_subscribed")
+    if not await _set_subscription(callback.from_user.id, True):
+        await callback.answer("Не получилось, попробуйте ещё раз чуть позже", show_alert=True)
+        return
 
     await callback.answer("✅ Вы подписаны на обновления!")
 
@@ -296,16 +321,24 @@ async def news_subscribe(callback: CallbackQuery, state: FSMContext) -> None:
 @router.callback_query(F.data == "news:unsubscribe")
 async def news_unsubscribe(callback: CallbackQuery, state: FSMContext) -> None:
     """Unsubscribe from news updates."""
-    if callback.from_user:
-        db = await get_sales_db()
-        await db.update_user(callback.from_user.id, subscribed=False)
-        await db.log_event(callback.from_user.id, "news_unsubscribed")
+    if not await _set_subscription(callback.from_user.id, False):
+        await callback.answer("Не получилось, попробуйте ещё раз чуть позже", show_alert=True)
+        return
 
     await callback.answer("Вы отписаны от обновлений")
 
     if callback.message:
         await callback.message.answer(
-            "🔕 Вы отписаны от новостей.\n\nЧтобы подписаться снова, используйте /news"
+            "🔕 Вы отписаны от новостей. Свежие обновления всегда можно посмотреть: /news",
+            reply_markup=InlineKeyboardMarkup(
+                inline_keyboard=[
+                    [
+                        InlineKeyboardButton(
+                            text="🔔 Подписаться снова", callback_data="news:subscribe"
+                        )
+                    ]
+                ]
+            ),
         )
 
 

@@ -1,5 +1,5 @@
 <!--
-source: 8239bcb09cf8
+source: 0f30a3125142
 name: Telegram Bots
 title: AI Telegram Bot for Business: Setup, Sales, Quotes — Sekretar24
 description: AI Telegram bots: several bots on one server with their own settings, a sales funnel, payments and quotes that a manager sends to the client with a button.
@@ -258,7 +258,8 @@ Inside the subprocess:
 The `telegram_bot/middleware/user_tracker.py` middleware registers users automatically when they first contact the bot:
 
 - On every incoming message it checks whether the `user_id` is registered as a subscriber
-- If not, it sends `POST /admin/sales/{instance_id}/register-user` to the orchestrator
+- If not, it sends `POST /admin/telegram/instances/{instance_id}/register-user` to the orchestrator
+- Anyone who unsubscribed with the **«Unsubscribe from news»** button is not subscribed again
 - Saves `telegram_user_id`, `username`, `first_name` to the `bot_subscribers` table
 - Caches known users in memory to avoid extra requests
 - Works transparently — does not block message handling on errors

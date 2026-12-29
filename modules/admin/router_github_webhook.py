@@ -4,6 +4,7 @@
 import asyncio
 import hashlib
 import hmac
+import html
 import json
 import logging
 import os
@@ -126,6 +127,29 @@ def _parse_news_from_pr(pr_body: str) -> Optional[str]:
     return text
 
 
+_UNSUBSCRIBE_KEYBOARD = {
+    "inline_keyboard": [
+        [{"text": "\U0001f515 Отписаться от новостей", "callback_data": "news:unsubscribe"}]
+    ]
+}
+
+
+def _news_html(text: str) -> str:
+    """Markdown of a PR body → the HTML Telegram understands (bold and links)."""
+    text = html.escape(text[:3800], quote=False)
+    text = re.sub(r"\[([^\]\n]+)\]\((https?://[^)\s\"]+)\)", r'<a href="\2">\1</a>', text)
+    return re.sub(r"\*\*([^*\n]+)\*\*", r"<b>\1</b>", text)
+
+
+async def _drop_unreachable(bot_id: str, user_ids: list[int]) -> None:
+    """Unsubscribe those who blocked the bot or deleted their account."""
+    async with AsyncSessionLocal() as session:
+        repo = BotSubscriberRepository(session)
+        for user_id in user_ids:
+            await repo.unsubscribe(bot_id, user_id)
+        await session.commit()
+
+
 async def _broadcast_to_subscribers(
     bot_id: str,
     message: str,
@@ -156,20 +180,34 @@ async def _broadcast_to_subscribers(
         return 0
 
     sent = 0
+    unreachable: list[int] = []
     async with httpx.AsyncClient(timeout=30.0) as client:
         for user_id in user_ids:
             try:
                 resp = await client.post(
                     f"https://api.telegram.org/bot{bot_token}/sendMessage",
-                    json={"chat_id": user_id, "text": message},
+                    json={
+                        "chat_id": user_id,
+                        "text": _news_html(message),
+                        "parse_mode": "HTML",
+                        "reply_markup": _UNSUBSCRIBE_KEYBOARD,
+                    },
                 )
                 if resp.status_code == 200:
                     sent += 1
                 else:
-                    logger.warning(f"Telegram send failed for user {user_id}: {resp.status_code}")
+                    logger.warning(
+                        f"Telegram send failed for user {user_id}: "
+                        f"{resp.status_code} {resp.text[:200]}"
+                    )
+                    if resp.status_code == 403:
+                        unreachable.append(user_id)
             except Exception as e:
                 logger.warning(f"Failed to send news to user {user_id}: {e}")
             await asyncio.sleep(0.05)
+
+    if unreachable:
+        await _drop_unreachable(bot_id, unreachable)
 
     logger.info(f"Broadcast sent to {sent}/{len(user_ids)} subscribers (bot_id={bot_id})")
     return sent
@@ -283,6 +321,7 @@ async def handle_github_webhook(
         return {"status": "no_matching_config", "repo": repo_full_name, "action": action}
 
     results = []
+    mobile_pushed = False  # the app is one for all bots: one push per PR
     for cfg in matching_configs:
         bot_id = cfg["bot_id"]
         result = {"bot_id": bot_id, "comment": False, "broadcast": 0}
@@ -309,25 +348,27 @@ async def handle_github_webhook(
             if news_text:
                 count = await _broadcast_to_subscribers(bot_id, news_text)
                 result["broadcast"] = count
-                # Mobile push (best-effort, non-blocking on failure)
-                try:
-                    from modules.channels.mobile.push_service import fcm_push_service
+                if not mobile_pushed:
+                    mobile_pushed = True
+                    # Mobile push (best-effort, non-blocking on failure)
+                    try:
+                        from modules.channels.mobile.push_service import fcm_push_service
 
-                    push_title = "AI-Секретарь"
-                    # Preserve first line as title if looks like a heading
-                    lines = news_text.strip().split("\n", 1)
-                    push_body = news_text if len(lines) == 1 else lines[1].strip()
-                    # FCM body is limited — truncate safely
-                    if len(push_body) > 240:
-                        push_body = push_body[:237] + "..."
-                    mobile_count = await fcm_push_service.send_to_all(
-                        title=push_title,
-                        body=push_body,
-                        data={"type": "news", "pr": str(pr_data.get("number", ""))},
-                    )
-                    result["mobile_push"] = mobile_count
-                except Exception as e:
-                    logger.error(f"Mobile push broadcast failed: {e}")
+                        push_title = "AI-Секретарь"
+                        # Preserve first line as title if looks like a heading
+                        lines = news_text.strip().split("\n", 1)
+                        push_body = news_text if len(lines) == 1 else lines[1].strip()
+                        # FCM body is limited — truncate safely
+                        if len(push_body) > 240:
+                            push_body = push_body[:237] + "..."
+                        mobile_count = await fcm_push_service.send_to_all(
+                            title=push_title,
+                            body=push_body,
+                            data={"type": "news", "pr": str(pr_data.get("number", ""))},
+                        )
+                        result["mobile_push"] = mobile_count
+                    except Exception as e:
+                        logger.error(f"Mobile push broadcast failed: {e}")
             else:
                 logger.info(f"PR #{pr_data.get('number')} has no NEWS section, skip broadcast")
 

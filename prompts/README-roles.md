@@ -8,6 +8,7 @@
 | `lawyer-kz.md` | Юрист РК | `kz-uk-rk`, `kz-koap-rk`, `kz-upk-rk`, `kz-gk-rk-general`, `kz-gk-rk-special`, `kz-tk-rk`, `kz-nk-rk` |
 | `accountant-kz.md` | Бухгалтер РК | `kz-nk-rk`, `kz-tk-rk` (и в будущем — `kz-kgd`, `kz-mybuh` после второго захода) |
 | `seo-ru.md` | SEO-ассистент (RU) | `ru-sbup-seo` (учебник «SEO от А до Я» + SEO-вики + статьи + архив форума sbup.com) |
+| `project-consultant.md` | Telegram-бот `ai-sekretar24` (@ai_sekretar24bot): консультант проекта, не пишет код | `default` (вики проекта) |
 
 Бухгалтер РФ уже частично работает на коллекциях `ru-fns-usn`, `ru-nk-rf-glava-26-2`, `ru-moedelo-usn` — отдельный системный промпт для него можно будет дописать после того, как добавим практические разъяснения по ОСНО / НДС / зарплате (сейчас покрыто только УСН).
 
