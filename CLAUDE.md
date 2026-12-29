@@ -337,3 +337,4 @@ Full text with causes and fixes: [docs/arch/known-issues.md](docs/arch/known-iss
 11. Trimming a response field breaks the API-layer mappers
 12. GSM modem: one reader per port, network mode, sender names
 13. Shared SQLite connection: a successful commit can store nothing
+14. Claude bridge queue: a waiting request must carry its own call
