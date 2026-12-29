@@ -8,6 +8,7 @@ export interface ConfirmOptions {
   cancelText?: string
   type?: 'danger' | 'warning' | 'info'
   inputPlaceholder?: string
+  checkbox?: { label: string; hint?: string } // Optional extra choice, read checkboxValue after
   requireInput?: string // If set, user must type this to confirm
 }
 
@@ -15,6 +16,7 @@ export const useConfirmStore = defineStore('confirm', () => {
   const isOpen = ref(false)
   const options = ref<ConfirmOptions | null>(null)
   const inputValue = ref('')
+  const checkboxValue = ref(false)
 
   let resolvePromise: ((value: boolean) => void) | null = null
 
@@ -26,6 +28,7 @@ export const useConfirmStore = defineStore('confirm', () => {
       ...opts
     }
     inputValue.value = ''
+    checkboxValue.value = false
     isOpen.value = true
 
     return new Promise((resolve) => {
@@ -94,6 +97,7 @@ export const useConfirmStore = defineStore('confirm', () => {
     isOpen,
     options,
     inputValue,
+    checkboxValue,
     confirm,
     show, // Alias
     confirmDelete,

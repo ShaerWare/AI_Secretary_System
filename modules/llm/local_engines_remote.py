@@ -94,5 +94,5 @@ async def remote_start(profile_id: str) -> dict[str, Any]:
     return await _call("POST", f"/{profile_id}/start")
 
 
-async def remote_stop() -> dict[str, Any]:
-    return await _call("POST", "/stop", timeout=180.0)
+async def remote_stop(free_gpu: bool = False) -> dict[str, Any]:
+    return await _call("POST", "/stop?free_gpu=true" if free_gpu else "/stop", timeout=180.0)

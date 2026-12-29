@@ -1,5 +1,5 @@
 <!--
-source: 272ab173c9aa
+source: 36e078194173
 name: System Services
 description: Manage Sekretar24 background services: start, stop and restart vLLM, TTS and STT, monitor their status and view logs in real time.
 -->
@@ -53,6 +53,12 @@ Each service is shown as a card:
 | **Restart** | Restart (stop → wait 2s → start) | `POST /admin/services/{name}/restart` |
 | **Start All** | Start all external services | `POST /admin/services/start-all` |
 | **Stop All** | Stop all external services | `POST /admin/services/stop-all` |
+
+### XTTS voices
+
+The **«Stop XTTS»** button in the Internal Services block unloads the Anna and Marina voices from video memory (about 4 GB), and Piper takes over speech. The choice is kept after a restart. **«Start XTTS»** brings both voices back, which takes up to a minute. While a local model with a "text only" profile runs on the graphics card, XTTS cannot be started: first stop the model on the **LLM** page or choose a profile with XTTS.
+
+On a server without a graphics card the button is not shown.
 
 ### Switching the vLLM model
 

@@ -309,7 +309,10 @@ export const llmApi = {
   startLocalEngine: (profileId: string) =>
     api.post<{ status: string; profile: string }>(`/admin/llm/local-engines/${profileId}/start`),
 
-  stopLocalEngines: () => api.post<{ status: string }>('/admin/llm/local-engines/stop'),
+  stopLocalEngines: (freeGpu: boolean) =>
+    api.post<{ status: string; gpu_freed?: boolean }>(
+      `/admin/llm/local-engines/stop${freeGpu ? '?free_gpu=true' : ''}`,
+    ),
 
   // LLM Presets API
   getPresets: () =>

@@ -1,5 +1,5 @@
 <!--
-source: 66d197c8e98e
+source: fddc74d85d84
 name: Language Models
 title: Language Models for the AI Secretary: Local and Cloud — Sekretar24
 description: Language models for the AI secretary: local and cloud, personas and generation settings. How to choose a model and connect it in the admin panel.
@@ -82,7 +82,7 @@ The sliders apply to the **active** model and are saved in its settings — the 
 A list of all added cloud LLM providers:
 - Status (enabled/disabled)
 - Default provider (⭐)
-- Buttons: Test / Use / Edit / Delete (local engines also have «Start»)
+- Buttons: Test / Use / Edit / Delete (local engines also have «Start» and «Stop»)
 
 ### Adding a provider
 

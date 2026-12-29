@@ -17,6 +17,7 @@ export interface ServiceStatus {
 
 export interface ServicesStatusResponse {
   services: Record<string, ServiceStatus>
+  xtts_control?: boolean // XTTS can be loaded / unloaded here (service id 'xtts')
   timestamp: string
 }
 

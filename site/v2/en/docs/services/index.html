@@ -579,6 +579,9 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </tr>
 </tbody>
 </table></div>
+<h3 id="xtts-voices">XTTS voices</h3>
+<p>The <strong>«Stop XTTS»</strong> button in the Internal Services block unloads the Anna and Marina voices from video memory (about 4 GB), and Piper takes over speech. The choice is kept after a restart. <strong>«Start XTTS»</strong> brings both voices back, which takes up to a minute. While a local model with a "text only" profile runs on the graphics card, XTTS cannot be started: first stop the model on the <strong>LLM</strong> page or choose a profile with XTTS.</p>
+<p>On a server without a graphics card the button is not shown.</p>
 <h3 id="switching-the-vllm-model">Switching the vLLM model</h3>
 <ol>
 <li>Enter the model's HuggingFace ID (e.g. <code>Qwen/Qwen2.5-7B-Instruct-AWQ</code>)</li>

@@ -1,5 +1,5 @@
 <!--
-source: 2c396cb9031e
+source: ffd52601d001
 name: Installing Sekretar24
 title: Install an AI secretary on your server: Docker or manual — Sekretar24
 description: How to install the Sekretar24 AI secretary on your own server: Docker or manual setup, requirements for cloud and local models, launch. Free and open source.
@@ -148,10 +148,11 @@ python scripts/migrate_users.py
 # CPU mode (Piper TTS + cloud LLMs)
 ./start_cpu.sh
 
-# GPU mode (XTTS + vLLM + LoRA)
+# GPU mode (XTTS, no vLLM)
 ./start_gpu.sh
 
-# GPU with a model choice
+# GPU + vLLM
+./start_gpu.sh --vllm       # Qwen2.5-7B + LoRA
 ./start_gpu.sh --llama      # Llama-3.1-8B
 ./start_gpu.sh --deepseek   # DeepSeek-7B
 ```

@@ -118,6 +118,24 @@ function handleKeydown(e: KeyboardEvent) {
                     </p>
                   </div>
 
+                  <label
+                    v-if="confirmStore.options?.checkbox"
+                    class="mt-4 flex items-start gap-2 text-left text-sm text-white cursor-pointer"
+                  >
+                    <input
+                      v-model="confirmStore.checkboxValue"
+                      type="checkbox"
+                      class="mt-0.5 h-4 w-4 shrink-0"
+                    />
+                    <span>
+                      {{ confirmStore.options.checkbox.label }}
+                      <span
+                        v-if="confirmStore.options.checkbox.hint"
+                        class="block text-gray-400"
+                      >{{ confirmStore.options.checkbox.hint }}</span>
+                    </span>
+                  </label>
+
                   <!-- Input confirmation -->
                   <div v-if="confirmStore.options?.requireInput" class="mt-4">
                     <input

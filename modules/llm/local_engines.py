@@ -144,7 +144,10 @@ def active_profile() -> Optional[EngineProfile]:
 
 
 def xtts_wanted() -> bool:
-    """Whether XTTS should be on the GPU: False only under a text-only profile."""
+    """Whether XTTS should be on the GPU: False under a text-only profile, or when it was
+    switched off by hand (``gpu_free``: «Освободить видеокарту полностью», «Остановить XTTS»)."""
+    if read_state().get("gpu_free"):
+        return False
     profile = active_profile()
     return profile is None or profile.xtts
 
@@ -330,7 +333,7 @@ class LocalEngineManager:
         # The GPU is shared: stop every engine first, then fix XTTS, then start.
         await asyncio.to_thread(_stop_strata)
         await asyncio.to_thread(_stop_llamacpp)
-        _write_state(active=profile.id, switched_at=time.time())
+        _write_state(active=profile.id, switched_at=time.time(), gpu_free=False)
         if profile.xtts:
             await load_xtts()
         else:
@@ -348,15 +351,50 @@ class LocalEngineManager:
         logger.info("🔁 Поднимаю локальный движок после старта: %s", profile.title)
         await self.switch(profile.id)
 
-    async def stop(self) -> None:
-        """Stop every local engine; XTTS comes back since no text-only profile holds the GPU."""
-        from modules.speech.startup import load_xtts
+    async def stop(self, free_gpu: bool = False) -> None:
+        """Stop every local engine. XTTS comes back, unless ``free_gpu``: then XTTS and
+        vLLM leave the GPU too, and XTTS stays off until a voice profile is started."""
+        from modules.speech.startup import load_xtts, unload_xtts
 
         async with self._lock:
             await asyncio.to_thread(_stop_strata)
             await asyncio.to_thread(_stop_llamacpp)
-            _write_state(active=None)
+            _write_state(active=None, gpu_free=free_gpu)
+            if not free_gpu:
+                await load_xtts()
+                return
+            await unload_xtts()
+            from service_manager import get_service_manager
+
+            result = await get_service_manager().stop_service("vllm")
+            if result.get("status") != "ok":
+                raise RuntimeError(result.get("message") or "vLLM не остановлена")
+
+    async def set_xtts(self, on: bool) -> None:
+        """Load / unload both XTTS voices by hand; the choice survives a restart."""
+        from app.dependencies import get_container
+        from modules.speech.startup import load_xtts, unload_xtts
+
+        if self._lock.locked():
+            raise RuntimeError("Видеокарта сейчас переключается, повторите через минуту")
+        async with self._lock:
+            if not on:
+                await unload_xtts()
+                _write_state(gpu_free=True)
+                return
+            profile = active_profile()
+            if profile and not profile.xtts:
+                raise RuntimeError(
+                    f"Видеокарту целиком занимает «{profile.title}». Остановите эту модель "
+                    "или запустите профиль с XTTS на странице LLM"
+                )
             await load_xtts()
+            container = get_container()
+            if not (container.anna_voice_service or container.voice_service):
+                raise RuntimeError(
+                    "XTTS не загрузилась: возможно, не хватило видеопамяти (см. лог orchestrator)"
+                )
+            _write_state(gpu_free=False)
 
 
 local_engine_manager = LocalEngineManager()

@@ -1,5 +1,5 @@
 <!--
-source: 2c396cb9031e
+source: ffd52601d001
 name: Секретарь24 орнату
 title: ЖИ-хатшыны өз серверіңізге орнату: Docker және қолмен — Секретарь24
 description: Секретарь24 ЖИ-хатшысын өз серверіңізге қалай орнатуға болады: Docker немесе қолмен, бұлттық және жергілікті модельдерге талаптар, іске қосу. Тегін, ашық код.
@@ -148,10 +148,11 @@ python scripts/migrate_users.py
 # CPU режимі (Piper TTS + бұлттық LLM)
 ./start_cpu.sh
 
-# GPU режимі (XTTS + vLLM + LoRA)
+# GPU режимі (XTTS, vLLM-сіз)
 ./start_gpu.sh
 
-# Модельді таңдаумен GPU
+# GPU + vLLM
+./start_gpu.sh --vllm       # Qwen2.5-7B + LoRA
 ./start_gpu.sh --llama      # Llama-3.1-8B
 ./start_gpu.sh --deepseek   # DeepSeek-7B
 ```

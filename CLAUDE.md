@@ -18,7 +18,8 @@ docker compose -f docker-compose.yml -f docker-compose.full.yml up -d # Full con
 docker compose --profile vector-search up -d                 # + Vector Search microservice (:8003)
 
 # Local
-./start_gpu.sh              # GPU: XTTS + Qwen2.5-7B + LoRA
+./start_gpu.sh              # GPU: XTTS; local Qwen4 is started from the admin (LLM page)
+./start_gpu.sh --vllm       # + vLLM with Qwen2.5-7B + LoRA
 ./start_cpu.sh              # CPU: Piper + Gemini API
 curl http://localhost:8002/health
 ```
