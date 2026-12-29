@@ -102,7 +102,7 @@ async def get_widget_script(
     # Определяем API URL
     # ?api=self — the page is served by this same backend (the landing on a
     # workstation), so ignore tunnel_url, which points at the public route.
-    api_url = "" if api == "self" else config.get("tunnel_url", "").strip()
+    api_url = "" if api == "self" else (config.get("tunnel_url") or "").strip()
     if not api_url:
         # Используем текущий хост если tunnel_url не указан
         api_url = str(request.base_url).rstrip("/")

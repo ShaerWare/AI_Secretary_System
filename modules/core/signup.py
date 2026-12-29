@@ -204,7 +204,8 @@ async def pinned_llm(user, current):
         config = await cloud_provider_service.get_provider_with_key(backend.split(":", 1)[1])
         if config and config.get("enabled", True):
             try:
-                return CloudLLMService(config)
+                # Strangers never spend the paid cloud plan: the local model or a 503
+                return CloudLLMService(config, failover=False)
             except Exception:
                 logger.exception("signup LLM %s failed to init", backend)
     raise HTTPException(status_code=503, detail="Локальная модель сейчас недоступна")

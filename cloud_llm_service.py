@@ -267,6 +267,15 @@ class BaseLLMProvider(ABC):
     # into OpenAI tool_calls). Works, but costs token-by-token streaming, so the
     # agentic-RAG decision still keys off `supports_tools`.
     supports_tools_emulated: bool = False
+    # True — a failure raises ProviderFailed instead of being returned as the
+    # answer's text, so modules/llm/failover.py can ask another provider.
+    raise_failures: bool = False
+
+    def _fail(self, message: str, unavailable: bool) -> None:
+        if self.raise_failures:
+            from modules.llm.failover import ProviderFailed
+
+            raise ProviderFailed(message, unavailable)
 
     def __init__(self, config: dict):
         self.config = config
@@ -395,7 +404,7 @@ class OpenAICompatibleProvider(BaseLLMProvider):
             for key, value in LOCAL_GENERATION_DEFAULTS.items():
                 self.runtime_params.setdefault(key, value)
         else:
-            self.client = httpx.Client(timeout=60.0)
+            self.client = httpx.Client(timeout=float(self.runtime_params.get("timeout") or 60.0))
 
         # Validate required fields (bridge uses CLI auth, llama-server has no key)
         if not self.api_key and self.provider_type not in KEYLESS_PROVIDER_TYPES:
@@ -544,9 +553,13 @@ class OpenAICompatibleProvider(BaseLLMProvider):
         if not bad:
             return content
         logger.warning(f"[{self.provider_id}] mixed-script reply {bad[:3]}, regenerating")
-        retry = fix_homoglyphs(
-            self._generate_non_stream(messages, params={**(params or {}), "temperature": 0.1})
-        )
+        try:
+            retry = fix_homoglyphs(
+                self._generate_non_stream(messages, params={**(params or {}), "temperature": 0.1})
+            )
+        except Exception as e:  # engine gone meanwhile: a slightly flawed reply beats none
+            logger.warning(f"[{self.provider_id}] regeneration failed: {e}")
+            return content
         return retry if len(script_mix_words(retry)) < len(bad) else content
 
     def generate_with_tools(
@@ -575,6 +588,7 @@ class OpenAICompatibleProvider(BaseLLMProvider):
     ):
         """Non-stream generation with tools. Returns str or dict with tool_calls."""
         last_error_msg = "Извините, произошла техническая ошибка."
+        unavailable = False
 
         for model in self._model_chain:
             try:
@@ -601,6 +615,7 @@ class OpenAICompatibleProvider(BaseLLMProvider):
                 return (message.get("content") or "").strip()
             except httpx.HTTPStatusError as e:
                 status = e.response.status_code
+                last_error_msg, unavailable = f"HTTP {status}", status >= 500
                 logger.warning(
                     f"[{self.provider_id}] Model '{model}' tools failed: "
                     f"HTTP {status} - {_safe_resp_text(e.response)[:200]}"
@@ -609,15 +624,19 @@ class OpenAICompatibleProvider(BaseLLMProvider):
                     continue
                 last_error_msg = f"Error: HTTP {status}"
             except (httpx.TimeoutException, httpx.ConnectError) as e:
+                last_error_msg, unavailable = str(e) or type(e).__name__, True
                 logger.warning(f"[{self.provider_id}] Model '{model}' timeout/connect: {e}")
                 if model != self._model_chain[-1]:
                     continue
                 last_error_msg = "Извините, произошла техническая ошибка."
             except Exception as e:
+                last_error_msg = str(e) or type(e).__name__
+                unavailable = isinstance(e, httpx.TransportError)
                 logger.error(f"[{self.provider_id}] Error with model '{model}': {e}")
                 last_error_msg = "Извините, произошла техническая ошибка."
                 break
 
+        self._fail(last_error_msg, unavailable)
         return last_error_msg
 
     def _generate_stream_with_tools(
@@ -628,6 +647,7 @@ class OpenAICompatibleProvider(BaseLLMProvider):
         report: Optional[ReportingStream] = None,
     ) -> Generator:
         """Stream generation with tools. Yields typed dicts."""
+        last_error_msg, unavailable = "", False
         for model in self._model_chain:
             try:
                 with self.client.stream(
@@ -720,6 +740,7 @@ class OpenAICompatibleProvider(BaseLLMProvider):
                     return  # Stream completed successfully
             except httpx.HTTPStatusError as e:
                 status = e.response.status_code
+                last_error_msg, unavailable = f"HTTP {status}", status >= 500
                 logger.warning(
                     f"[{self.provider_id}] Stream tools model '{model}' failed: "
                     f"HTTP {status} - {_safe_resp_text(e.response)[:200]}"
@@ -727,15 +748,19 @@ class OpenAICompatibleProvider(BaseLLMProvider):
                 if status in self._RETRIABLE_STATUSES and model != self._model_chain[-1]:
                     continue
             except (httpx.TimeoutException, httpx.ConnectError) as e:
+                last_error_msg, unavailable = str(e) or type(e).__name__, True
                 logger.warning(
                     f"[{self.provider_id}] Stream tools model '{model}' timeout/connect: {e}"
                 )
                 if model != self._model_chain[-1]:
                     continue
             except Exception as e:
+                last_error_msg = str(e) or type(e).__name__
+                unavailable = isinstance(e, httpx.TransportError)
                 logger.error(f"[{self.provider_id}] Stream tools error with model '{model}': {e}")
                 break
 
+        self._fail(last_error_msg, unavailable)
         yield {"type": "content", "content": "Извините, произошла техническая ошибка."}
 
     def _build_request_json(
@@ -779,6 +804,7 @@ class OpenAICompatibleProvider(BaseLLMProvider):
         self, messages: List[Dict[str, str]], params: Optional[Dict] = None
     ) -> str:
         last_error_msg = "Извините, произошла техническая ошибка."
+        unavailable = False
 
         for model in self._model_chain:
             try:
@@ -796,6 +822,7 @@ class OpenAICompatibleProvider(BaseLLMProvider):
                 return content
             except httpx.HTTPStatusError as e:
                 status = e.response.status_code
+                last_error_msg, unavailable = f"HTTP {status}", status >= 500
                 logger.warning(
                     f"[{self.provider_id}] Model '{model}' failed: "
                     f"HTTP {status} - {_safe_resp_text(e.response)[:200]}"
@@ -814,15 +841,19 @@ class OpenAICompatibleProvider(BaseLLMProvider):
                 }
                 last_error_msg = f"Error: {error_messages.get(status, f'HTTP {status}')}"
             except (httpx.TimeoutException, httpx.ConnectError) as e:
+                last_error_msg, unavailable = str(e) or type(e).__name__, True
                 logger.warning(f"[{self.provider_id}] Model '{model}' timeout/connect: {e}")
                 if model != self._model_chain[-1]:
                     continue
                 last_error_msg = "Извините, произошла техническая ошибка."
             except Exception as e:
+                last_error_msg = str(e) or type(e).__name__
+                unavailable = isinstance(e, httpx.TransportError)
                 logger.error(f"[{self.provider_id}] Error with model '{model}': {e}")
                 last_error_msg = "Извините, произошла техническая ошибка."
                 break  # Unknown error — don't retry
 
+        self._fail(last_error_msg, unavailable)
         return last_error_msg
 
     def _generate_stream(
@@ -831,6 +862,7 @@ class OpenAICompatibleProvider(BaseLLMProvider):
         params: Optional[Dict] = None,
         report: Optional[ReportingStream] = None,
     ) -> Generator[str, None, None]:
+        last_error_msg, unavailable = "", False
         for model in self._model_chain:
             try:
                 with self.client.stream(
@@ -882,6 +914,7 @@ class OpenAICompatibleProvider(BaseLLMProvider):
                     return  # Stream completed successfully
             except httpx.HTTPStatusError as e:
                 status = e.response.status_code
+                last_error_msg, unavailable = f"HTTP {status}", status >= 500
                 logger.warning(
                     f"[{self.provider_id}] Stream model '{model}' failed: "
                     f"HTTP {status} - {_safe_resp_text(e.response)[:200]}"
@@ -889,13 +922,17 @@ class OpenAICompatibleProvider(BaseLLMProvider):
                 if status in self._RETRIABLE_STATUSES and model != self._model_chain[-1]:
                     continue
             except (httpx.TimeoutException, httpx.ConnectError) as e:
+                last_error_msg, unavailable = str(e) or type(e).__name__, True
                 logger.warning(f"[{self.provider_id}] Stream model '{model}' timeout/connect: {e}")
                 if model != self._model_chain[-1]:
                     continue
             except Exception as e:
+                last_error_msg = str(e) or type(e).__name__
+                unavailable = isinstance(e, httpx.TransportError)
                 logger.error(f"[{self.provider_id}] Stream error with model '{model}': {e}")
                 break  # Unknown error — don't retry
 
+        self._fail(last_error_msg, unavailable)
         yield "Извините, произошла техническая ошибка."
 
 
@@ -1187,23 +1224,27 @@ class CloudLLMService:
         "strata": OpenAICompatibleProvider,
     }
 
-    def __init__(self, provider_config: dict):
+    def __init__(self, provider_config: dict, failover: bool = True):
         """
         Initialize with provider configuration from database.
 
         Args:
             provider_config: Dict with id, provider_type, api_key, base_url, model_name, config
+            failover: a local engine that is down is replaced by a cloud model
+                (modules/llm/failover.py). False — this very provider or nothing.
         """
         self.config = provider_config
-        self.provider_type = provider_config.get("provider_type", "custom")
+        self._provider_type = provider_config.get("provider_type", "custom")
         self.provider_id = provider_config.get("id", "unknown")
+        self._failover = failover and self._provider_type in KEYLESS_LOCAL_TYPES
+        self._standins: Dict[str, BaseLLMProvider] = {}
+        self._used: Optional[BaseLLMProvider] = None  # who gave the latest answer
 
         # Get provider class and instantiate
-        provider_class = self.PROVIDER_CLASSES.get(self.provider_type, OpenAICompatibleProvider)
-        self.provider: BaseLLMProvider = provider_class(provider_config)
+        provider_class = self.PROVIDER_CLASSES.get(self._provider_type, OpenAICompatibleProvider)
+        self._primary: BaseLLMProvider = provider_class(provider_config)
 
         # For compatibility with existing code
-        self.model_name = provider_config.get("model_name", "")
         self.api_url = provider_config.get("base_url", "")
         self.backend_type = "cloud"  # Отличает от vLLM
 
@@ -1216,12 +1257,112 @@ class CloudLLMService:
         # System prompt (for secretary persona)
         self.system_prompt = provider_config.get("system_prompt", "")
 
-        logger.info(f"CloudLLMService initialized: {self.provider_id} ({self.provider_type})")
+        logger.info(f"CloudLLMService initialized: {self.provider_id} ({self._provider_type})")
+
+    # ─── Failover: which provider answers now ─────────────────
+
+    def _guarded(self) -> bool:
+        from modules.llm import failover
+
+        if not self._failover:
+            return False
+        active = failover.runtime.enabled and bool(failover.runtime.candidates)
+        self._primary.raise_failures = active
+        return active
+
+    def _stand_ins(self) -> List[BaseLLMProvider]:
+        """Cloud providers that take over from this local engine, best first."""
+        from modules.llm import failover
+
+        out = []
+        for cfg in failover.runtime.candidates:
+            provider = self._standins.get(cfg["id"])
+            if provider is None or provider.config is not cfg:
+                cls = self.PROVIDER_CLASSES.get(cfg["provider_type"], OpenAICompatibleProvider)
+                try:
+                    provider = cls(cfg)
+                except Exception as e:
+                    logger.warning(f"Failover provider {cfg['id']} failed to init: {e}")
+                    continue
+                provider.raise_failures = True
+                self._standins[cfg["id"]] = provider
+            out.append(provider)
+        return out
+
+    def _chain(self) -> List[BaseLLMProvider]:
+        from modules.llm import failover
+
+        stand_ins = self._stand_ins()
+        if stand_ins and failover.is_down(self._primary.base_url):
+            return stand_ins
+        return [self._primary, *stand_ins]
+
+    @property
+    def provider(self) -> BaseLLMProvider:
+        """The provider the next request goes to: callers read its capabilities."""
+        return self._chain()[0] if self._guarded() else self._primary
+
+    @provider.setter
+    def provider(self, value: BaseLLMProvider) -> None:
+        self._primary = value
+
+    @property
+    def provider_type(self) -> str:
+        provider = self.provider
+        if provider is self._primary:
+            return self._provider_type
+        return provider.provider_type
+
+    @property
+    def model_name(self) -> str:
+        provider = self.provider
+        if provider is self._primary:
+            return self.config.get("model_name", "")
+        return provider.model_name
+
+    @property
+    def last_provider_type(self) -> str:
+        """Type of the provider that gave the latest answer (for usage accounting)."""
+        if self._used is None or self._used is self._primary:
+            return self._provider_type
+        return self._used.provider_type
+
+    def _set_used(self, provider: BaseLLMProvider) -> None:
+        self._used = provider
+
+    def _guarded_generate(self, messages, stream, tools=None, params=None):
+        from modules.llm import failover
+
+        kwargs = {
+            "primary": self._primary,
+            "tools": tools,
+            "params": params,
+            "on_used": self._set_used,
+        }
+        if not stream:
+            try:
+                return failover.run(self._chain(), messages, **kwargs)
+            except failover.ProviderFailed:
+                return failover.APOLOGY
+
+        def gen(report):
+            try:
+                yield from failover.stream(self._chain(), messages, report=report, **kwargs)
+            except failover.ProviderFailed:
+                yield (
+                    {"type": "content", "content": failover.APOLOGY} if tools else failover.APOLOGY
+                )
+
+        return ReportingStream(gen)
+
+    def _history_messages(self, user_message: str, history: List[Dict]) -> List[Dict]:
+        messages = [{"role": "system", "content": self.system_prompt}] if self.system_prompt else []
+        return [*messages, *history, {"role": "user", "content": user_message}]
 
     @property
     def last_usage(self) -> Optional[dict]:
         """Token usage from the most recent LLM call (proxied from provider)."""
-        return getattr(self.provider, "last_usage", None)
+        return getattr(self._used or self._primary, "last_usage", None)
 
     def _normalize_faq(self, faq_dict: Dict[str, str]) -> Dict[str, str]:
         """Нормализует ключи FAQ (lowercase, strip)"""
@@ -1275,8 +1416,8 @@ class CloudLLMService:
         return self.system_prompt or ""
 
     def is_available(self) -> bool:
-        """Check if provider is available."""
-        return self.provider.is_available()
+        """Check if this very provider is available (a cloud stand-in does not count)."""
+        return self._primary.is_available()
 
     def generate_response(self, user_message: str, use_history: bool = True) -> str:
         """Generate response (compatible with LLMService/VLLMLLMService)."""
@@ -1289,7 +1430,10 @@ class CloudLLMService:
             return faq_response
 
         history = self.conversation_history if use_history else []
-        response = self.provider.generate_response(user_message, self.system_prompt, history)
+        if self._guarded():
+            response = self._guarded_generate(self._history_messages(user_message, history), False)
+        else:
+            response = self._primary.generate_response(user_message, self.system_prompt, history)
 
         if use_history:
             self.conversation_history.append({"role": "user", "content": user_message})
@@ -1313,9 +1457,13 @@ class CloudLLMService:
         history = self.conversation_history if use_history else []
         full_response = ""
 
-        for chunk in self.provider.generate_response_stream(
-            user_message, self.system_prompt, history
-        ):
+        if self._guarded():
+            chunks = self._guarded_generate(self._history_messages(user_message, history), True)
+        else:
+            chunks = self._primary.generate_response_stream(
+                user_message, self.system_prompt, history
+            )
+        for chunk in chunks:
             full_response += chunk
             yield chunk
 
@@ -1335,11 +1483,13 @@ class CloudLLMService:
         params — per-call generation parameters (chat/instance persona).
         """
         # Tool-calling mode: skip FAQ, delegate to provider
+        if tools and self._guarded():
+            return self._guarded_generate(messages, stream, tools=tools, params=params)
         if tools and (
-            getattr(self.provider, "supports_tools", False)
-            or getattr(self.provider, "supports_tools_emulated", False)
+            getattr(self._primary, "supports_tools", False)
+            or getattr(self._primary, "supports_tools_emulated", False)
         ):
-            return self.provider.generate_with_tools(messages, tools, stream, params=params)
+            return self._primary.generate_with_tools(messages, tools, stream, params=params)
 
         # Check FAQ for single-message requests
         user_messages = [m for m in messages if m.get("role") == "user"]
@@ -1361,7 +1511,9 @@ class CloudLLMService:
                     return gen()
                 return faq_response
 
-        return self.provider.generate_response_from_messages(messages, stream, params=params)
+        if self._guarded():
+            return self._guarded_generate(messages, stream, params=params)
+        return self._primary.generate_response_from_messages(messages, stream, params=params)
 
     def reset_conversation(self):
         """Clear conversation history."""
@@ -1373,13 +1525,13 @@ class CloudLLMService:
 
     def set_params(self, **kwargs):
         """Set runtime parameters."""
-        self.provider.set_params(**kwargs)
+        self._primary.set_params(**kwargs)
 
     def get_params(self) -> Dict:
         """Get runtime parameters."""
-        return self.provider.get_params()
+        return self._primary.get_params()
 
     # For compatibility with VLLMLLMService persona system
     @property
     def runtime_params(self) -> Dict:
-        return self.provider.runtime_params
+        return self._primary.runtime_params

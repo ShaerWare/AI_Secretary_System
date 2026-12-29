@@ -85,6 +85,7 @@ from app.routers import (  # noqa: E402
     yoomoney_webhook,
 )
 from modules.channels.email.router import router as email_router  # noqa: E402
+from modules.channels.universal.router import router as universal_router  # noqa: E402
 from modules.channels.widget.router_public import router as widget_public_router  # noqa: E402
 from modules.clients.router import router as clients_router  # noqa: E402
 from modules.compat.router import router as compat_router  # noqa: E402
@@ -95,6 +96,7 @@ from modules.knowledge.router_rss import router as rss_router  # noqa: E402
 from modules.knowledge.router_site_feeds import router as site_feeds_router  # noqa: E402
 from modules.kp.router import router as kp_router  # noqa: E402
 from modules.kp.router import webhook_router as kp_webhook_router  # noqa: E402
+from modules.llm.router_failover import router as failover_router  # noqa: E402
 from modules.monitoring.router_logs import router as logs_router  # noqa: E402
 from modules.outbound.router import router as outbound_router  # noqa: E402
 from modules.procurement.router import router as procurement_router  # noqa: E402
@@ -146,6 +148,8 @@ app.include_router(procurement_router)
 app.include_router(stalker_os_router)  # read-only feed for STALKER OS, token-gated
 app.include_router(outbound_router)
 app.include_router(email_router)
+app.include_router(universal_router)
+app.include_router(failover_router)
 app.include_router(kp_router)
 app.include_router(clients_router)
 app.include_router(workroom_router)
@@ -342,6 +346,16 @@ async def startup_event():
         from modules.channels.email.startup import register_email_tasks
 
         register_email_tasks(task_registry)  # email-poll: IMAP mailboxes → assistant → SMTP
+        from modules.channels.universal.service import SYNC_INTERVAL, universal_service
+        from modules.llm import failover
+
+        # Local model down → cloud; bots/widgets/mailboxes shared with the server
+        task_registry.register(
+            "local-llm-probe", failover.probe_tick, interval=failover.PROBE_INTERVAL
+        )
+        task_registry.register(
+            "universal-sync", universal_service.sync_tick, interval=SYNC_INTERVAL, initial_delay=10
+        )
         task_registry.register(
             "network-access-watchdog", network_access_watchdog, interval=30, initial_delay=30
         )

@@ -1,5 +1,5 @@
 <!--
-source: b4919dd443d0
+source: 8239bcb09cf8
 name: Telegram Bots
 title: AI Telegram Bot for Business: Setup, Sales, Quotes — Sekretar24
 description: AI Telegram bots: several bots on one server with their own settings, a sales funnel, payments and quotes that a manager sends to the client with a button.
@@ -54,6 +54,15 @@ The left panel shows all instances:
 4. Click **"Save"**
 
 A slug ID is generated from the name automatically (for example, `"Sales Bot"` → `sales-bot`).
+
+### Universal bot (workstation + server)
+
+If the workstation and the server are paired (see [[LLM]]), the bot form has a **“Universal (workstation + server)”** checkbox. The bot is created on both machines at once, and a **“Universal”** badge appears next to its name.
+
+- Such a bot **always works on the server**, so it answers even when the workstation is off: Telegram does not allow one bot to run in two places.
+- While the workstation is on, its model answers; when it is off, the server's cloud AI does.
+- Settings can be changed on either machine and are synced. The start and stop buttons on the workstation control the bot on the server.
+- Conversation history, the sales funnel and the contents of knowledge bases are not copied. If the server lacks a knowledge base the bot needs, the badge warns about it.
 
 ## Bot settings
 

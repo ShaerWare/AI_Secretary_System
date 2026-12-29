@@ -863,7 +863,7 @@ async def admin_test_cloud_provider(
             provider_config["api_key"] = "bridge-local"
 
     try:
-        service = CloudLLMService(provider_config)
+        service = CloudLLMService(provider_config, failover=False)
         is_available = service.is_available()
 
         if is_available:

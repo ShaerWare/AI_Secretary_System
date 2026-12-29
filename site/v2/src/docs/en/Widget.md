@@ -1,5 +1,5 @@
 <!--
-source: 2c7c9d269a07
+source: 8af4124a8b52
 name: Website Chat Widget
 title: AI Chatbot for Your Website: a Widget in One Tag — Sekretar24
 description: An AI assistant chat widget for any website with a single script tag: separate answer settings, voice and look for each widget.
@@ -38,6 +38,14 @@ The left panel shows all instances:
 3. Configure the parameters (see below)
 4. Save
 5. Copy the embed code for your website
+
+### Universal widget (workstation + server)
+
+If the workstation and the server are paired (see [[LLM]]), the widget form has a **“Universal (workstation + server)”** checkbox. The widget is created on both machines at once, and a **“Universal”** badge appears next to its name.
+
+- The server answers visitors, so the widget works even when the workstation is off.
+- While the workstation is on, its model answers; when it is off, the server's cloud AI does.
+- Settings are synced between the machines; conversation history and the contents of knowledge bases are not.
 
 ## Widget settings
 

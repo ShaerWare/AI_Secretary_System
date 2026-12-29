@@ -11,6 +11,8 @@ from auth_manager import User, require_permission, workspace_context
 from modules.channels.email import files as email_files
 from modules.channels.email import mailbox
 from modules.channels.email.service import EmailChannelError, email_instance_service
+from modules.channels.universal.router import http_error
+from modules.channels.universal.service import UniversalError, universal_service
 from modules.knowledge.access import collection_ids_in, ensure_collections_visible
 from modules.monitoring.service import audit_service
 
@@ -75,11 +77,8 @@ async def _gate(instance_id: str, user: User, include_secrets: bool = False) -> 
 @router.get("/instances")
 async def list_email_instances(user: User = Depends(require_permission("channels", "view"))):
     owner_id, ws_id = workspace_context(user, "channels")
-    return {
-        "instances": await email_instance_service.list_instances(
-            owner_id=owner_id, workspace_id=ws_id
-        )
-    }
+    instances = await email_instance_service.list_instances(owner_id=owner_id, workspace_id=ws_id)
+    return {"instances": await universal_service.annotate("email", instances)}
 
 
 @router.post("/instances")
@@ -125,6 +124,7 @@ async def update_email_instance(
         inst = await email_instance_service.update_instance(instance_id, data)
     except EmailChannelError as e:
         raise _http(e)
+    await universal_service.changed("email", instance_id)
     await audit_service.log(
         action="update",
         resource="email_instance",
@@ -140,6 +140,10 @@ async def delete_email_instance(
     instance_id: str, user: User = Depends(require_permission("channels", "edit"))
 ):
     await _gate(instance_id, user)
+    try:
+        await universal_service.before_delete("email", instance_id)
+    except UniversalError as e:
+        raise http_error(e) from e
     await email_instance_service.delete_instance(instance_id)
     await asyncio.to_thread(email_files.delete_all, instance_id)
     await audit_service.log(

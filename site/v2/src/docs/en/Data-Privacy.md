@@ -1,5 +1,5 @@
 <!--
-source: a92d906e4ddd
+source: b9ef4a545e96
 name: Data privacy
 title: Data Privacy with Cloud LLMs in an AI Secretary — Sekretar24
 description: What data leaves your infrastructure when Sekretar24 uses cloud LLMs, how RAG gradually exposes your knowledge base, and how to keep data private.
@@ -99,6 +99,10 @@ Each provider has its own policy:
 | Knowledge base | **No** | Stored and indexed on your server |
 | Fine-tuning datasets | **No** | LoRA training runs on your GPU |
 | Voice data | **No** | XTTS/Piper/OpenVoice — all local |
+
+### Local LLM with the automatic switch to the cloud
+
+If **“Automatic switch to the cloud”** is on (the [[LLM]] page), then whenever the local model is unavailable the whole request (prompt, conversation history, RAG context) goes to the cloud provider, as in the Cloud LLM table. Universal bots, widgets and mailboxes work on the server and keep their conversations there. To keep data on your computer, turn the automatic switch off and do not make channels universal.
 
 ### CLI-OpenAI Bridge (Claude Code)
 

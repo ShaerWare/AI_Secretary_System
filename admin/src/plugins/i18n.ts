@@ -1127,6 +1127,27 @@ const messages = {
     },
     // WhatsApp
     // Email channel
+    universal: {
+      badge: "Универсальный",
+      title: "Универсальный (локалка + сервер)",
+      hint: "Создаётся сразу на обеих машинах, работает на сервере. Отвечает локальная модель, а когда локалка выключена — облачный ИИ сервера.",
+      runsOnServer: "Есть на локалке и на сервере. Работает на сервере, даже когда локалка выключена.",
+      runsHere: "Есть на локалке и на сервере. Работает здесь, даже когда локалка выключена.",
+      turnedOn: "Теперь универсальный: работает на сервере",
+      turnedOff: "Больше не универсальный",
+      failed: "Не удалось переключить «универсальный»",
+    },
+    failover: {
+      title: "Автопереключение на облако",
+      hint: "Если локальная модель выключена, не отвечает или пропала связь, на то же сообщение сразу отвечает облачный ИИ. Диалоги при этом уходят в облако.",
+      standIn: "Кто отвечает вместо локальной:",
+      auto: "Автоматически",
+      server: "Облачный ИИ сервера",
+      noCandidate: "Нет облачного провайдера — переключаться не на что",
+      down: "Локальная модель недоступна, отвечает: {name}",
+      up: "Локальная модель на связи. В резерве: {name}",
+      saved: "Сохранено",
+    },
     email: {
       title: "Почта",
       subtitle: "Ящики, на письма которых отвечает ассистент",
@@ -3402,6 +3423,27 @@ const messages = {
     },
     // WhatsApp
     // Email channel
+    universal: {
+      badge: "Universal",
+      title: "Universal (workstation + server)",
+      hint: "Created on both machines at once, works on the server. The local model answers; when the workstation is off, the server’s cloud AI does.",
+      runsOnServer: "Exists on the workstation and the server. Works on the server even when the workstation is off.",
+      runsHere: "Exists on the workstation and the server. Works here even when the workstation is off.",
+      turnedOn: "Universal now: works on the server",
+      turnedOff: "No longer universal",
+      failed: "Could not switch “universal”",
+    },
+    failover: {
+      title: "Automatic switch to the cloud",
+      hint: "If the local model is off, not responding or unreachable, a cloud AI answers the same message right away. Those conversations then go to the cloud.",
+      standIn: "Who answers instead of the local model:",
+      auto: "Automatic",
+      server: "The server’s cloud AI",
+      noCandidate: "No cloud provider to switch to",
+      down: "The local model is unavailable, answering: {name}",
+      up: "The local model is online. Standing by: {name}",
+      saved: "Saved",
+    },
     email: {
       title: "Email",
       subtitle: "Mailboxes the assistant answers",
@@ -5675,6 +5717,27 @@ const messages = {
     },
     // WhatsApp
     // Email channel
+    universal: {
+      badge: "Әмбебап",
+      title: "Әмбебап (жергілікті компьютер + сервер)",
+      hint: "Екі машинада бірден жасалады, серверде жұмыс істейді. Жергілікті модель жауап береді, компьютер өшірулі болса — сервердің бұлттық ЖИ-і.",
+      runsOnServer: "Компьютерде де, серверде де бар. Компьютер өшірулі болса да серверде жұмыс істейді.",
+      runsHere: "Компьютерде де, серверде де бар. Компьютер өшірулі болса да осында жұмыс істейді.",
+      turnedOn: "Енді әмбебап: серверде жұмыс істейді",
+      turnedOff: "Енді әмбебап емес",
+      failed: "«Әмбебап» күйін ауыстыру мүмкін болмады",
+    },
+    failover: {
+      title: "Бұлтқа автоматты ауысу",
+      hint: "Жергілікті модель өшірулі болса, жауап бермесе немесе байланыс үзілсе, сол хабарламаға бірден бұлттық ЖИ жауап береді. Бұл кезде диалогтар бұлтқа кетеді.",
+      standIn: "Жергілікті модельдің орнына кім жауап береді:",
+      auto: "Автоматты",
+      server: "Сервердің бұлттық ЖИ-і",
+      noCandidate: "Ауысатын бұлттық провайдер жоқ",
+      down: "Жергілікті модель қолжетімсіз, жауап беретін: {name}",
+      up: "Жергілікті модель байланыста. Резервте: {name}",
+      saved: "Сақталды",
+    },
     email: {
       title: "Пошта",
       subtitle: "Ассистент жауап беретін жәшіктер",

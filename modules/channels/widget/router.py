@@ -10,6 +10,8 @@ from pydantic import BaseModel
 from app.cors_middleware import get_cors_middleware
 from auth_manager import User, require_permission, user_has_level, workspace_context
 from modules.admin.service import resource_share_service
+from modules.channels.universal.router import http_error
+from modules.channels.universal.service import UniversalError, universal_service
 from modules.channels.widget.service import widget_instance_service
 from modules.core.service import config_service
 from modules.knowledge.access import collection_ids_in, ensure_collections_visible
@@ -141,6 +143,12 @@ async def _check_widget_share_edit_permission(instance_id: str, user: User) -> N
         raise HTTPException(status_code=403, detail="View-only access — editing not allowed")
 
 
+async def _deletable(instance_id: str, owner_id: Optional[int], ws_id: Optional[int]) -> bool:
+    """Same rule as the repository's delete: own or ownerless, not merely shared."""
+    inst = await widget_instance_service.get_instance(instance_id, workspace_id=ws_id)
+    return bool(inst) and (owner_id is None or inst.get("owner_id") in (None, owner_id))
+
+
 # ============== Legacy Config Endpoints ==============
 
 
@@ -236,6 +244,7 @@ async def admin_list_widget_instances(
         instance["share_count"] = share_counts.get(iid, 0)
         instance["is_shared_with_me"] = iid in shared_with_me
         instance["share_permission"] = shared_with_me.get(iid)
+    await universal_service.annotate("widget", instances)
 
     return {"instances": instances}
 
@@ -306,6 +315,7 @@ async def admin_update_widget_instance(
     instance = await widget_instance_service.update_instance(instance_id, **kwargs)
 
     _invalidate_cors_cache()
+    await universal_service.changed("widget", instance_id)
 
     # Audit log
     await audit_service.log(
@@ -325,6 +335,11 @@ async def admin_delete_widget_instance(
 ):
     """Delete a widget instance — only owner or admin"""
     owner_id, ws_id = workspace_context(user, "channels")
+    if await _deletable(instance_id, owner_id, ws_id):
+        try:
+            await universal_service.before_delete("widget", instance_id)
+        except UniversalError as e:
+            raise http_error(e) from e
     success = await widget_instance_service.delete_instance(
         instance_id, owner_id=owner_id, workspace_id=ws_id
     )

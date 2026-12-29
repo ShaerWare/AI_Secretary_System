@@ -1,4 +1,5 @@
 import { api } from "./client";
+import type { UniversalInfo } from "./universal";
 
 /** A mailbox the assistant answers: IMAP in, SMTP out. */
 export interface EmailInstance {
@@ -35,6 +36,8 @@ export interface EmailInstance {
   max_replies_per_hour: number;
   last_uid?: number;
   last_poll_at?: string | null;
+  /** Kept on both machines (see api/universal.ts) */
+  universal?: UniversalInfo | null;
   last_error?: string | null;
   owner_id?: number | null;
   created?: string | null;

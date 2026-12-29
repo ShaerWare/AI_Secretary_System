@@ -101,6 +101,12 @@ class MultiBotManager:
                     # Clean up dead process
                     del self._processes[instance_id]
 
+            from modules.channels.universal.service import universal_service
+
+            if await universal_service.runs_on_server("telegram", instance_id):
+                # Telegram serves one poller per token, and it is the server's.
+                return {"status": "runs_on_server", "instance_id": instance_id}
+
             if not self._bot_module_path.exists():
                 return {
                     "status": "error",

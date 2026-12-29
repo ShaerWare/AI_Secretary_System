@@ -1,5 +1,5 @@
 <!--
-source: e6233978a684
+source: a96f249d3a59
 name: Overview
 -->
 # Sekretar24 Documentation
@@ -21,6 +21,7 @@ Welcome to the documentation for **Sekretar24** — a virtual secretary with voi
 - **Voice cloning** — XTTS v2, OpenVoice, Piper TTS
 - **Local LLM** — vLLM + Qwen/Llama/DeepSeek with LoRA, llama.cpp
 - **Cloud LLMs** — OpenRouter (a free chain with automatic fallback from stronger to weaker models) at no cost; Claude (Anthropic), Gemini, OpenAI, DeepSeek, Kimi — with your own keys + Claude Code CLI bridge
+- **Automatic switch to the cloud** — if the local model is off or unreachable, a cloud AI answers the same message; universal bots, widgets and mailboxes work on the server even when the workstation is off ([[LLM]])
 - **Telegram bots** — multi-instance, with a sales funnel and payments
 - **WhatsApp bots** — multi-instance; connected via the Meta Cloud API **or** a self-hosted provider (a regular phone linked by QR code, no intermediaries); the assistant remembers the client between conversations ([[CRM]])
 - **Email** — the assistant answers the letters of a business mailbox (IMAP/SMTP): sees photos and attachments, replies in the same thread and attaches files itself — a price list, a catalog ([[Email]])

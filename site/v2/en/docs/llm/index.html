@@ -482,6 +482,19 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <li>To choose a specific provider, click its tile under the switch</li>
 <li>An LLM chosen manually is pinned («Pinned manually»); the «Auto» button returns automatic switching: online — Claude bridge or the default provider, offline — the local model</li>
 </ol>
+<h3 id="automatic-switch-to-the-cloud">Automatic switch to the cloud</h3>
+<p>If the local model (llama.cpp / Strata) is off, not responding, or the computer it runs on is unreachable, a cloud AI answers the same message. This works in chats, Telegram and WhatsApp bots, widgets and email. When the model is back online, answers return to it on their own.</p>
+<ul>
+<li>The <strong>“Automatic switch to the cloud”</strong> toggle and the choice of <strong>who answers instead of the local model</strong> are on the LLM page. It also shows whether the model is online and who is standing by.</li>
+<li>If the model is not running, the cloud answers right away. If the computer was turned off or lost its internet connection, the first answers may be delayed by about 10 seconds; after that there is no delay.</li>
+<li>If an answer breaks off halfway, the cloud model finishes it.</li>
+<li>It is on by default only on a paired workstation and server (see below); on a standalone install it is off.</li>
+<li>It does not apply to the vLLM backend. Self-registered users stay on the local model only.</li>
+</ul>
+<blockquote>
+<p>After a switch, conversations go to the cloud provider. If your data must not leave your computer, turn the automatic switch off. More: <a href="/en/docs/data-privacy/">Data privacy</a>.</p>
+</blockquote>
+<p><strong>Pairing the workstation and the server</strong> (for the administrator): set the same <code>FAILOVER_TOKEN</code> (at least 32 characters) in <code>.env</code> on both machines, plus <code>FAILOVER_SERVER_URL</code> — the server address — on the workstation, then restart both. After that, bots, widgets and mailboxes can be made universal: <a href="/en/docs/telegram/">Telegram Bots</a>, <a href="/en/docs/widget/">Website Chat Widget</a>, <a href="/en/docs/email/">Email</a>.</p>
 <h2 id="personas">Personas</h2>
 <p>The system supports several personas (personalities) of the AI assistant:</p>
 <div class="tw"><table>
