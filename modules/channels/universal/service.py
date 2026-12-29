@@ -21,7 +21,7 @@ import hashlib
 import json
 import logging
 from datetime import datetime
-from typing import Any, Optional
+from typing import Any, Awaitable, Callable, Optional
 from urllib.parse import quote
 
 import httpx
@@ -39,6 +39,7 @@ from modules.llm import failover
 logger = logging.getLogger(__name__)
 
 SYNC_INTERVAL = 20
+WRITE_ATTEMPTS = 6
 TOKEN_HEADER = "X-Failover-Token"
 REMOTE_PATH = "/admin/universal/remote"
 
@@ -102,6 +103,25 @@ def synced_columns(kind: str) -> list[str]:
     return [c.key for c in MODELS[kind].__table__.columns if c.key not in _LOCAL_COLUMNS]
 
 
+async def _until_kept(
+    write: Callable[[], Awaitable[None]], kept: Callable[[], Awaitable[bool]], what: str
+) -> None:
+    """Repeat ``write`` until it is really in the database.
+
+    The engine is one shared SQLite connection (StaticPool): any other session
+    closing between our INSERT and COMMIT rolls the INSERT back, and the commit
+    still succeeds. Here that loses a client channel — each machine would believe
+    the other one runs it (docs/arch/known-issues.md, 13).
+    """
+    for attempt in range(WRITE_ATTEMPTS):
+        await write()
+        if await kept():
+            return
+        logger.warning("%s: запись потеряна, повтор %d", what, attempt + 1)
+        await asyncio.sleep(0.05 * (attempt + 1))
+    raise UniversalError(f"Не удалось сохранить {what}, попробуйте ещё раз", 503)
+
+
 class UniversalService:
     def __init__(self) -> None:
         self._lock = asyncio.Lock()  # one sync or switch at a time
@@ -120,22 +140,35 @@ class UniversalService:
 
     @retry_on_busy()
     async def _save_record(self, kind: str, instance_id: str, **fields: Any) -> None:
-        async with AsyncSessionLocal() as session:
-            row = await session.get(UniversalInstance, (kind, instance_id))
-            if not row:
-                row = UniversalInstance(kind=kind, instance_id=instance_id)
-                session.add(row)
-            for key, value in fields.items():
-                setattr(row, key, value)
-            await session.commit()
+        async def write() -> None:
+            async with AsyncSessionLocal() as session:
+                row = await session.get(UniversalInstance, (kind, instance_id))
+                if not row:
+                    row = UniversalInstance(kind=kind, instance_id=instance_id)
+                    session.add(row)
+                for key, value in fields.items():
+                    setattr(row, key, value)
+                await session.commit()
+
+        async def kept() -> bool:
+            row = await self.record(kind, instance_id)
+            return row is not None and all(getattr(row, k) == v for k, v in fields.items())
+
+        await _until_kept(write, kept, f"{kind}/{instance_id}")
 
     @retry_on_busy()
     async def forget(self, kind: str, instance_id: str) -> None:
-        async with AsyncSessionLocal() as session:
-            row = await session.get(UniversalInstance, (kind, instance_id))
-            if row:
-                await session.delete(row)
-                await session.commit()
+        async def write() -> None:
+            async with AsyncSessionLocal() as session:
+                row = await session.get(UniversalInstance, (kind, instance_id))
+                if row:
+                    await session.delete(row)
+                    await session.commit()
+
+        async def kept() -> bool:
+            return await self.record(kind, instance_id) is None
+
+        await _until_kept(write, kept, f"{kind}/{instance_id}")
         self._running.pop((kind, instance_id), None)
 
     async def runs_on_server(self, kind: str, instance_id: str) -> bool:
@@ -253,23 +286,31 @@ class UniversalService:
         wanted = payload.get("collections") or []
         ids = [by_slug[s] for s in wanted if s in by_slug]
         missing = [s for s in wanted if s not in by_slug]
-        async with AsyncSessionLocal() as session:
-            model = MODELS[kind]
-            row = await session.get(model, instance_id)
-            if not row:
-                row = model(id=instance_id, workspace_id=1)
-                session.add(row)
-            for key in synced_columns(kind):
-                if key in payload:  # an older peer may not know every column
-                    setattr(row, key, payload[key])
-            for key in _MAILBOX_STATE:
-                if kind == "email" and key in state:
-                    setattr(row, key, state[key])
-            row.knowledge_collection_ids = json.dumps(ids) if ids else None
-            if hasattr(row, "knowledge_collection_id"):
-                row.knowledge_collection_id = None
-            row.updated = datetime.utcnow()
-            await session.commit()
+        model = MODELS[kind]
+        values = {key: payload[key] for key in synced_columns(kind) if key in payload}
+        if kind == "email":
+            values |= {key: state[key] for key in _MAILBOX_STATE if key in state}
+        values["knowledge_collection_ids"] = json.dumps(ids) if ids else None
+
+        async def write() -> None:
+            async with AsyncSessionLocal() as session:
+                row = await session.get(model, instance_id)
+                if not row:
+                    row = model(id=instance_id, workspace_id=1)
+                    session.add(row)
+                for key, value in values.items():  # an older peer may not send every column
+                    setattr(row, key, value)
+                if hasattr(row, "knowledge_collection_id"):
+                    row.knowledge_collection_id = None
+                row.updated = datetime.utcnow()
+                await session.commit()
+
+        async def kept() -> bool:
+            async with AsyncSessionLocal() as session:
+                row = await session.get(model, instance_id)
+                return row is not None and all(getattr(row, k) == v for k, v in values.items())
+
+        await _until_kept(write, kept, f"{kind}/{instance_id}")
         if kind == "email" and payload.get("outbound"):
             await self._set_outbound(instance_id, payload["outbound"])
         if kind == "widget":
@@ -398,13 +439,21 @@ class UniversalService:
 
     @retry_on_busy()
     async def _switch_off(self, kind: str, instance_id: str) -> None:
-        async with AsyncSessionLocal() as session:
-            row = await session.get(MODELS[kind], instance_id)
-            if row:
-                row.enabled = False
-                if kind == "telegram":
-                    row.auto_start = False
-                await session.commit()
+        async def write() -> None:
+            async with AsyncSessionLocal() as session:
+                row = await session.get(MODELS[kind], instance_id)
+                if row:
+                    row.enabled = False
+                    if kind == "telegram":
+                        row.auto_start = False
+                    await session.commit()
+
+        async def kept() -> bool:
+            async with AsyncSessionLocal() as session:
+                row = await session.get(MODELS[kind], instance_id)
+                return row is None or not row.enabled
+
+        await _until_kept(write, kept, f"{kind}/{instance_id}")
 
     async def _delete_instance(self, kind: str, instance_id: str) -> None:
         if kind == "telegram":
