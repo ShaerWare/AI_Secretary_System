@@ -18,6 +18,7 @@ from db.database import AsyncSessionLocal
 from db.models import BotInstance
 from db.repositories.bot_github import BotGithubRepository
 from db.repositories.bot_subscriber import BotSubscriberRepository
+from modules.channels.telegram.notify import send_message
 
 
 logger = logging.getLogger(__name__)
@@ -181,12 +182,13 @@ async def _broadcast_to_subscribers(
 
     sent = 0
     unreachable: list[int] = []
-    async with httpx.AsyncClient(timeout=30.0) as client:
+    async with httpx.AsyncClient(timeout=httpx.Timeout(30.0, connect=5.0)) as client:
         for user_id in user_ids:
             try:
-                resp = await client.post(
-                    f"https://api.telegram.org/bot{bot_token}/sendMessage",
-                    json={
+                resp = await send_message(
+                    client,
+                    bot_token,
+                    {
                         "chat_id": user_id,
                         "text": _news_html(message),
                         "parse_mode": "HTML",
