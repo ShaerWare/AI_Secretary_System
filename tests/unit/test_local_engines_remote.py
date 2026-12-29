@@ -59,6 +59,24 @@ def test_remote_endpoints_check_the_token(workstation, monkeypatch):
     assert r.status_code == 200 and calls == ["llamacpp-mtp"]
 
 
+def test_remote_stop_passes_the_free_gpu_flag(workstation, monkeypatch):
+    from modules.llm.local_engines import local_engine_manager
+
+    client, _ = workstation
+    seen = []
+
+    async def stop(free_gpu=False):
+        seen.append(free_gpu)
+
+    monkeypatch.setattr(local_engine_manager, "stop", stop)
+    monkeypatch.setenv("LOCAL_ENGINE_TOKEN", TOKEN)
+    good = {remote.TOKEN_HEADER: TOKEN}
+    url = "/admin/llm/local-engines-remote/stop"
+    assert client.post(url, headers=good).json()["gpu_freed"] is False
+    assert client.post(f"{url}?free_gpu=true", headers=good).json()["gpu_freed"] is True
+    assert seen == [False, True]
+
+
 def test_remote_endpoints_are_off_on_a_cloud_install(workstation, monkeypatch):
     client, _calls = workstation
     monkeypatch.setenv("LOCAL_ENGINE_TOKEN", TOKEN)

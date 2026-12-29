@@ -1260,16 +1260,25 @@ async def admin_local_engine_start(
 
 
 @router.post("/local-engines/stop")
-async def admin_local_engines_stop(user: User = Depends(require_permission("llm", "edit"))):
-    """Stop every local engine (XTTS is loaded back)."""
+async def admin_local_engines_stop(
+    free_gpu: bool = False, user: User = Depends(require_permission("llm", "edit"))
+):
+    """Stop every local engine. XTTS is loaded back; ``free_gpu`` unloads it and stops vLLM.
+
+    ``gpu_freed`` in the answer is missing when an older workstation ignored the flag.
+    """
     from modules.llm import local_engines_remote as remote
     from modules.llm.local_engines import local_engine_manager
 
     if _local_engines_here():
-        await local_engine_manager.stop()
+        try:
+            await local_engine_manager.stop(free_gpu=free_gpu)
+        except RuntimeError as e:
+            raise HTTPException(status_code=500, detail=str(e)) from e
+        gpu_freed = free_gpu
     elif remote.remote_url():
         try:
-            await remote.remote_stop()
+            gpu_freed = bool((await remote.remote_stop(free_gpu)).get("gpu_freed"))
         except (ConnectionError, RuntimeError) as e:
             raise HTTPException(status_code=502, detail=str(e)) from e
     else:
@@ -1279,9 +1288,9 @@ async def admin_local_engines_stop(user: User = Depends(require_permission("llm"
         resource="local_engine",
         resource_id="all",
         user_id=user.username,
-        details={"action": "stop"},
+        details={"action": "stop", "free_gpu": free_gpu},
     )
-    return {"status": "ok"}
+    return {"status": "ok", "gpu_freed": gpu_freed}
 
 
 # Workstation side of remote control: prod calls these through the tunnel with the
@@ -1306,13 +1315,16 @@ async def remote_local_engines_status(request: Request):
 
 
 @router.post("/local-engines-remote/stop")
-async def remote_local_engines_stop(request: Request):
+async def remote_local_engines_stop(request: Request, free_gpu: bool = False):
     from modules.llm.local_engines import local_engine_manager
 
     _require_engine_token(request)
-    await local_engine_manager.stop()
-    logger.info("Local engines stopped from prod (remote)")
-    return {"status": "ok"}
+    try:
+        await local_engine_manager.stop(free_gpu=free_gpu)
+    except RuntimeError as e:
+        raise HTTPException(status_code=500, detail=str(e)) from e
+    logger.info("Local engines stopped from prod (remote), free_gpu=%s", free_gpu)
+    return {"status": "ok", "gpu_freed": free_gpu}
 
 
 @router.post("/local-engines-remote/{profile_id}/start")

@@ -1,5 +1,5 @@
 <!--
-source: 2048eccddcc0
+source: b1c233af0220
 name: Cloud language models
 title: Cloud LLMs: OpenRouter, Claude, Gemini, GPT, DeepSeek — Sekretar24
 description: Cloud models for the AI secretary: OpenRouter with free models, Claude, Gemini, OpenAI, DeepSeek, Kimi. Connection, models and automatic fallback.
@@ -220,9 +220,17 @@ The "text only" options give the model the whole graphics card: the XTTS voice i
 
 All options answer at the same address, so widgets and bots bound to any local provider keep working during a switch: whichever option is running now answers them. The chosen option is remembered and comes back up by itself after a restart.
 
+### How to stop
+
+Click **«Stop»** on the card of the running local provider and confirm. The model stays off, even after a restart, until you click «Start» again. The XTTS voice returns to the graphics card.
+
+To leave the graphics card empty, tick **«Free the GPU completely»** in the confirmation window: vLLM stops too, and the XTTS voices are unloaded. Piper speaks instead, also after a restart, until you start a profile with XTTS.
+
+If «Automatic switch to the cloud» is on, chats and bots on this model move to the cloud. If the cloud cannot stand in for the model, the confirmation window warns that they will stop answering.
+
 ### From a server
 
-If the secretary is deployed on a server and the model runs on a separate machine with a graphics card, the server connects to it through an SSH tunnel. Local providers on the server work the same way, with the same statuses and the «Start» button, and the command goes to the machine with the graphics card. This needs a shared secret `LOCAL_ENGINE_TOKEN` in the `.env` of both machines, plus `LOCAL_ENGINE_REMOTE_URL` on the server. If the machine is off, a «Workstation is unreachable through the tunnel» warning appears above the provider list.
+If the secretary is deployed on a server and the model runs on a separate machine with a graphics card, the server connects to it through an SSH tunnel. Local providers on the server work the same way, with the same statuses and the «Start» and «Stop» buttons, and the command goes to the machine with the graphics card. This needs a shared secret `LOCAL_ENGINE_TOKEN` in the `.env` of both machines, plus `LOCAL_ENGINE_REMOTE_URL` on the server. If the machine is off, a «Workstation is unreachable through the tunnel» warning appears above the provider list.
 
 ## Data privacy
 

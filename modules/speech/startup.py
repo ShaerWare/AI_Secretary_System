@@ -79,7 +79,9 @@ def init_tts_services(deployment_mode: str) -> dict[str, Any]:
     if not XTTS_AVAILABLE:
         logger.info("⏭️ XTTS не установлен (пропускаем)")
     elif not xtts_wanted():
-        logger.info("⏭️ XTTS не загружается: активен локальный LLM-профиль «только текст»")
+        logger.info(
+            "⏭️ XTTS не загружается: профиль «только текст» или видеокарта освобождена в админке"
+        )
         # the voice XTTS would have had, restored by load_xtts() on a voice profile
         result["xtts_voice_before_unload"] = {"engine": "xtts", "voice": "anna"}
     else:

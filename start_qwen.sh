@@ -1,6 +1,6 @@
 #!/bin/bash
-# Запуск vLLM с Qwen2.5-7B-AWQ + Lydia LoRA на GPU 1 (RTX 3060, 12GB)
-# Основная модель для AI Secretary System
+# Запуск vLLM с Qwen2.5-7B-AWQ + Lydia LoRA на GPU 0 (RTX 3060, 12GB)
+# Запускается вручную: «Сервисы» → vLLM Server в админке
 #
 # Базовая модель: Qwen/Qwen2.5-7B-Instruct-AWQ (квантизация INT4)
 # LoRA адаптер: /home/shaerware/qwen-finetune/qwen2.5-7b-lydia-lora/final
@@ -9,7 +9,7 @@
 
 # ВАЖНО: CUDA_DEVICE_ORDER=PCI_BUS_ID чтобы GPU нумеровались по PCI bus
 export CUDA_DEVICE_ORDER=PCI_BUS_ID
-export CUDA_VISIBLE_DEVICES=1
+export CUDA_VISIBLE_DEVICES=0
 
 # LoRA adapter path (symlink to /home/shaerware/qwen-finetune/qwen2.5-7b-lydia-lora)
 LORA_PATH="$(dirname "$0")/finetune/adapters/qwen2.5-7b-lydia-lora/final"
@@ -44,7 +44,8 @@ echo "Starting vLLM..."
 
 # Запуск vLLM с AWQ квантизацией
 # AWQ не требует --quantization флага (автоопределение)
-vllm serve "$BASE_MODEL" \
+# exec: «Стоп» шлёт сигнал этому PID — он должен быть самой vLLM, а не bash
+exec vllm serve "$BASE_MODEL" \
     --gpu-memory-utilization 0.50 \
     --max-model-len 4096 \
     --dtype float16 \
@@ -52,4 +53,6 @@ vllm serve "$BASE_MODEL" \
     --port 11434 \
     --enforce-eager \
     --trust-remote-code \
+    --enable-auto-tool-choice \
+    --tool-call-parser hermes \
     $LORA_ARGS

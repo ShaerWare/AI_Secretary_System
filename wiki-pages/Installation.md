@@ -142,10 +142,11 @@ python scripts/migrate_users.py
 # CPU режим (Piper TTS + облачные LLM)
 ./start_cpu.sh
 
-# GPU режим (XTTS + vLLM + LoRA)
+# GPU режим (XTTS, без vLLM)
 ./start_gpu.sh
 
-# GPU с выбором модели
+# GPU + vLLM
+./start_gpu.sh --vllm       # Qwen2.5-7B + LoRA
 ./start_gpu.sh --llama      # Llama-3.1-8B
 ./start_gpu.sh --deepseek   # DeepSeek-7B
 ```

@@ -587,10 +587,11 @@ python scripts/migrate_users.py
 <pre><code class="language-bash"># CPU mode (Piper TTS + cloud LLMs)
 ./start_cpu.sh
 
-# GPU mode (XTTS + vLLM + LoRA)
+# GPU mode (XTTS, no vLLM)
 ./start_gpu.sh
 
-# GPU with a model choice
+# GPU + vLLM
+./start_gpu.sh --vllm       # Qwen2.5-7B + LoRA
 ./start_gpu.sh --llama      # Llama-3.1-8B
 ./start_gpu.sh --deepseek   # DeepSeek-7B
 </code></pre>

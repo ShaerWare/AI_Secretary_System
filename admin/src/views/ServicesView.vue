@@ -14,10 +14,14 @@ import {
   X
 } from 'lucide-vue-next'
 import { ref, computed, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
+import { useToastStore } from '@/stores/toast'
 
 const queryClient = useQueryClient()
 const authStore = useAuthStore()
+const toast = useToastStore()
+const { t } = useI18n()
 
 // State
 const selectedLog = ref<string | null>(null)
@@ -61,6 +65,20 @@ const startAllMutation = useMutation({
 const stopAllMutation = useMutation({
   mutationFn: () => servicesApi.stopAll(),
   onSuccess: () => queryClient.invalidateQueries({ queryKey: ['services-status'] }),
+})
+
+// XTTS lives inside the orchestrator: both voices leave / enter the GPU together
+const xttsLoaded = computed(() => {
+  const s = servicesData.value?.services
+  return Boolean(s?.xtts_anna?.is_running || s?.xtts_marina?.is_running)
+})
+
+const xttsMutation = useMutation({
+  mutationFn: (on: boolean) =>
+    on ? servicesApi.startService('xtts') : servicesApi.stopService('xtts'),
+  onSuccess: (_res, on) => toast.success(t(on ? 'services.xttsStarted' : 'services.xttsStopped')),
+  onError: (e: Error) => toast.error(e.message),
+  onSettled: () => queryClient.invalidateQueries({ queryKey: ['services-status'] }),
 })
 
 // Computed
@@ -236,9 +254,26 @@ watch(logSearch, async () => {
 
     <!-- Internal Services -->
     <div class="bg-card rounded-lg border border-border">
-      <div class="p-4 border-b border-border">
-        <h2 class="text-lg font-semibold">Internal Services</h2>
-        <p class="text-sm text-muted-foreground">Managed by Orchestrator (restart orchestrator to change)</p>
+      <div class="p-4 border-b border-border flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-semibold">Internal Services</h2>
+          <p class="text-sm text-muted-foreground">Managed by Orchestrator (restart orchestrator to change)</p>
+        </div>
+        <button
+          v-if="servicesData?.xtts_control && authStore.canManage('system')"
+          :disabled="xttsMutation.isPending.value"
+          :class="[
+            'flex items-center gap-2 px-4 py-2 text-white rounded-lg disabled:opacity-50 transition-colors',
+            xttsLoaded ? 'bg-red-600 hover:bg-red-700' : 'bg-green-600 hover:bg-green-700'
+          ]"
+          :title="t(xttsLoaded ? 'services.xttsStopHint' : 'services.xttsStartHint')"
+          @click="xttsMutation.mutate(!xttsLoaded)"
+        >
+          <Loader2 v-if="xttsMutation.isPending.value" class="w-4 h-4 animate-spin" />
+          <Square v-else-if="xttsLoaded" class="w-4 h-4" />
+          <Play v-else class="w-4 h-4" />
+          {{ t(xttsLoaded ? 'services.xttsStop' : 'services.xttsStart') }}
+        </button>
       </div>
 
       <div class="divide-y divide-border">

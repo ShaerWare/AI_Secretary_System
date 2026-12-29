@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useQuery, useMutation, useQueryClient } from '@tanstack/vue-query'
-import { llmApi, type LlmParams, type LlmPreset, type CloudProvider, type LocalEngineProfile } from '@/api'
+import { failoverApi, llmApi, type LlmParams, type LlmPreset, type CloudProvider, type LocalEngineProfile } from '@/api'
 import {
   Brain,
   User,
@@ -24,17 +24,20 @@ import {
   ChevronDown,
   ChevronUp,
   Pin,
-  Power
+  Power,
+  PowerOff
 } from 'lucide-vue-next'
 import { ref, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import FailoverCard from '@/components/FailoverCard.vue'
+import { useConfirmStore } from '@/stores/confirm'
 import { useToastStore } from '@/stores/toast'
 import { useAuthStore } from '@/stores/auth'
 
 const { t } = useI18n()
 const queryClient = useQueryClient()
 const toast = useToastStore()
+const confirmStore = useConfirmStore()
 const authStore = useAuthStore()
 
 // State
@@ -189,6 +192,35 @@ const startLocalEngineMutation = useMutation({
   },
   onError: (e: Error) => toast.error(e.message),
 })
+
+const stopLocalEngineMutation = useMutation({
+  mutationFn: (freeGpu: boolean) => llmApi.stopLocalEngines(freeGpu),
+  onSuccess: (res, freeGpu) => {
+    // An older workstation behind the tunnel ignores the flag
+    if (freeGpu && !res.gpu_freed) toast.error(t('llm.localEngine.freeGpuIgnored'))
+    else toast.success(t(freeGpu ? 'llm.localEngine.freeGpuDone' : 'llm.localEngine.stopDone'))
+  },
+  onError: (e: Error) => toast.error(`${t('llm.localEngine.stopFailed')}: ${e.message}`),
+  onSettled: () => refetchLocalEngines(),
+})
+
+async function stopLocalEngine() {
+  // Without a cloud stand-in nobody answers the chats and bots on this model
+  const failover = await failoverApi.get().catch(() => null)
+  const covered = Boolean(failover?.enabled && failover.candidates.length)
+  const ok = await confirmStore.confirm({
+    title: t('llm.localEngine.stopTitle'),
+    message: t(covered ? 'llm.localEngine.stopCovered' : 'llm.localEngine.stopUncovered'),
+    confirmText: t('llm.localEngine.stop'),
+    cancelText: t('common.cancel'),
+    type: covered ? 'warning' : 'danger',
+    checkbox: {
+      label: t('llm.localEngine.freeGpu'),
+      hint: t(isVllm.value ? 'llm.localEngine.freeGpuHintVllm' : 'llm.localEngine.freeGpuHint'),
+    },
+  })
+  if (ok) stopLocalEngineMutation.mutate(confirmStore.checkboxValue)
+}
 
 // A switch runs in the background: report how it ended
 watch(
@@ -1005,14 +1037,25 @@ function switchToCloudProvider(providerId: string) {
 
               <div class="flex items-center gap-2">
                 <button
-                  v-if="isLocalEngine(provider) && localEnginesData?.available && authStore.canManage('llm')"
-                  :disabled="Boolean(localEnginesData?.switching_to) || startLocalEngineMutation.isPending.value || localEngineState(provider) === 'running'"
+                  v-if="isLocalEngine(provider) && localEnginesData?.available && authStore.canManage('llm') && localEngineState(provider) !== 'running'"
+                  :disabled="Boolean(localEnginesData?.switching_to) || startLocalEngineMutation.isPending.value || stopLocalEngineMutation.isPending.value"
                   class="flex items-center gap-1.5 px-3 py-1.5 bg-secondary rounded-lg hover:bg-secondary/80 disabled:opacity-50 transition-colors text-sm"
                   :title="t('llm.localEngine.startHint')"
                   @click="startLocalEngineMutation.mutate(profileIdOf(provider))"
                 >
                   <Power class="w-4 h-4" />
                   {{ t('llm.localEngine.start') }}
+                </button>
+                <button
+                  v-if="isLocalEngine(provider) && localEnginesData?.available && authStore.canManage('llm') && ['running', 'family'].includes(localEngineState(provider))"
+                  :disabled="Boolean(localEnginesData?.switching_to) || startLocalEngineMutation.isPending.value || stopLocalEngineMutation.isPending.value"
+                  class="flex items-center gap-1.5 px-3 py-1.5 bg-red-600/20 text-red-600 rounded-lg hover:bg-red-600/30 disabled:opacity-50 transition-colors text-sm"
+                  :title="t('llm.localEngine.stopHint')"
+                  @click="stopLocalEngine"
+                >
+                  <Loader2 v-if="stopLocalEngineMutation.isPending.value" class="w-4 h-4 animate-spin" />
+                  <PowerOff v-else class="w-4 h-4" />
+                  {{ t('llm.localEngine.stop') }}
                 </button>
                 <button
                   :disabled="testingProviderId !== null"

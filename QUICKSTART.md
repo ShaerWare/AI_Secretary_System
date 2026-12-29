@@ -55,7 +55,7 @@ python scripts/migrate_json_to_db.py
 ### 3. Запуск
 
 ```bash
-# GPU режим: XTTS + Qwen + LoRA
+# GPU режим: XTTS (с vLLM: Qwen + LoRA — ./start_gpu.sh --vllm)
 ./start_gpu.sh
 
 # CPU режим: Piper + Gemini
