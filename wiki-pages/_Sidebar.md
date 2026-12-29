@@ -26,6 +26,7 @@
 * [[Telegram]]
 * [[Workroom]]
 * [[WhatsApp]]
+* [[Email]]
 * [[Widget]]
 * [[Mobile-App]]
 * [[GSM]]

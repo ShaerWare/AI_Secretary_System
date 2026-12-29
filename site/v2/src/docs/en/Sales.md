@@ -1,5 +1,5 @@
 <!--
-source: 11b765271b52
+source: 7d17649a5ef6
 name: Telegram Sales Funnel
 title: Sales Funnel in a Telegram Bot: Quizzes and Segments — Sekretar24
 description: A sales funnel for Telegram bots: quizzes, user segments, a separate AI agent prompt per segment, follow-up messages and conversion analytics.
@@ -233,7 +233,9 @@ Subscribers to the bot's project news: a list marked «Active» / «Unsubscribed
 
 ### GitHub Config (GitHub integration)
 
-GitHub webhook settings: the bot comments on PRs and broadcasts to subscribers on repository events.
+GitHub webhook settings: the bot comments on PRs and sends subscribers a news post — the `## NEWS` section of the merged PR's description.
+
+Each bot has its own subscribers and its own settings: to get the news in two bots, fill in the «GitHub» section of both. The post has an **«Unsubscribe from news»** button (its label is in Russian); anyone who has blocked the bot is dropped from the list automatically.
 
 | Field | Description |
 |------|----------|

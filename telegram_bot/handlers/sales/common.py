@@ -66,7 +66,7 @@ HELP_TEXT = """
 
 **Контакты:**
 • Telegram: @ShaerWare
-• Сайт: shaerware.digital
+• Сайт: ai-sekretar24.ru
 
 ━━━━━━━━━━━━━━━━━━━━━
 💡 **Идеи и предложения?**
@@ -79,7 +79,8 @@ CHECKOUT_TEXT = """
 
 Что входит:
 ✅ Подключение к вашему серверу по SSH
-✅ Полная установка за 30 минут
+✅ Установка за один рабочий день
+✅ Подключение WhatsApp, Telegram, почты и виджета
 ✅ Оптимизация под ваш GPU
 ✅ Проверка работоспособности
 ✅ Краткий инструктаж
@@ -140,12 +141,19 @@ async def reply_kb_github(message: Message, state: FSMContext) -> None:
         f"```\n"
         f"git clone {GITHUB_URL}\n"
         f"cd AI_Secretary_System\n"
-        f"cp .env.docker .env\n"
+        f"cp .env.docker.example .env\n"
+        f"# с видеокартой NVIDIA:\n"
         f"docker compose up -d\n"
+        f"# без видеокарты (впишите в .env GEMINI_API_KEY):\n"
+        f"docker compose -f docker-compose.yml -f docker-compose.cpu.yml up -d\n"
+        f"# свой вход в админку:\n"
+        f"docker exec ai-secretary python scripts/manage_users.py "
+        f"create owner 'ваш-пароль' --role admin\n"
         f"```\n\n"
         f"**Админка:** http://localhost:8002/admin\n"
-        f"**Логин:** admin / **Пароль:** admin\n\n"
-        f"📚 Документация: /wiki\n"
+        f"Пара admin / admin открывает только демо.\n\n"
+        f"📚 Документация: https://ai-sekretar24.ru/docs/installation/\n"
+        f"💬 Не получается — напишите сюда, помогу.\n"
         f"⭐ Поставьте звезду, если полезно!\n\n"
         f"━━━━━━━━━━━━━━━━━━━━━\n"
         f"💡 **Идеи, баги, предложения?**\n"
@@ -165,7 +173,7 @@ async def reply_kb_support(message: Message, state: FSMContext) -> None:
     await message.answer(
         "🛠️ **Техподдержка AI Secretary**\n\n"
         "**Бесплатно:**\n"
-        "• 📚 Wiki — 22 страницы документации\n"
+        "• 📚 Документация: ai-sekretar24.ru/docs\n"
         "• 💬 GitHub Issues — баги, фичи, идеи\n"
         "• 🤖 Этот бот — задавайте вопросы AI\n\n"
         "**Платные услуги:**\n"
@@ -473,7 +481,7 @@ async def manager_prices(callback: CallbackQuery, state: FSMContext) -> None:
 Самостоятельная установка с GitHub + документация
 
 **⚡ Basic — 5,000₽** (разово)
-• Установка под ключ за 30 минут
+• Установка под ключ за один рабочий день
 • Оптимизация под ваш GPU
 • Гарантия возврата
 

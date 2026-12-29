@@ -18,6 +18,9 @@ class QueuedRequest:
 
     id: str
     provider: str
+    # The call travels with its own request: whoever takes it from the queue must
+    # run this one, never the call of the request that has just freed the slot.
+    call: Callable[[], Coroutine[Any, Any, Any]]
     created_at: float = field(default_factory=time.time)
     future: asyncio.Future = field(default_factory=lambda: asyncio.get_event_loop().create_future())
 
@@ -132,7 +135,9 @@ class RequestQueue:
         await self._ensure_provider(provider)
 
         request_id = f"{provider}-{int(time.time() * 1000)}"
-        request = QueuedRequest(id=request_id, provider=provider)
+        request = QueuedRequest(
+            id=request_id, provider=provider, call=lambda: func(*args, **kwargs)
+        )
 
         # Check queue capacity
         if len(self._queues[provider]) >= self.max_queue_size:
@@ -145,7 +150,7 @@ class RequestQueue:
         logger.debug(f"Queued request {request_id}, position: {len(self._queues[provider])}")
 
         # Start processor if needed
-        asyncio.create_task(self._process_queue(provider, func, args, kwargs))
+        asyncio.create_task(self._process_queue(provider))
 
         # Wait for result with timeout
         try:
@@ -156,13 +161,7 @@ class RequestQueue:
             logger.error(f"Request {request_id} timed out")
             raise
 
-    async def _process_queue(
-        self,
-        provider: str,
-        func: Callable[..., Coroutine[Any, Any, Any]],
-        args: tuple,
-        kwargs: dict,
-    ) -> None:
+    async def _process_queue(self, provider: str) -> None:
         """Process requests from the queue."""
         async with self._locks[provider]:
             max_concurrent = self._get_max_concurrent(provider)
@@ -170,6 +169,8 @@ class RequestQueue:
             while self._queues[provider] and self._active[provider] < max_concurrent:
                 request = self._queues[provider].popleft()
                 self._stats[provider].pending -= 1
+                if request.future.done():  # the caller timed out or went away
+                    continue
                 self._active[provider] += 1
                 self._stats[provider].processing += 1
 
@@ -178,26 +179,21 @@ class RequestQueue:
                 self._stats[provider].total_wait_time += wait_time
 
                 # Execute in background
-                asyncio.create_task(self._execute_request(provider, request, func, args, kwargs))
+                asyncio.create_task(self._execute_request(provider, request))
 
-    async def _execute_request(
-        self,
-        provider: str,
-        request: QueuedRequest,
-        func: Callable[..., Coroutine[Any, Any, Any]],
-        args: tuple,
-        kwargs: dict,
-    ) -> None:
+    async def _execute_request(self, provider: str, request: QueuedRequest) -> None:
         """Execute a single request and handle completion."""
         start_time = time.time()
 
         try:
-            result = await func(*args, **kwargs)
-            request.future.set_result(result)
+            result = await request.call()
+            if not request.future.done():
+                request.future.set_result(result)
             self._stats[provider].completed += 1
             logger.debug(f"Request {request.id} completed")
         except Exception as e:
-            request.future.set_exception(e)
+            if not request.future.done():
+                request.future.set_exception(e)
             self._stats[provider].failed += 1
             logger.error(f"Request {request.id} failed: {e}")
         finally:
@@ -211,7 +207,7 @@ class RequestQueue:
 
             # Process more if waiting
             if self._queues[provider]:
-                asyncio.create_task(self._process_queue(provider, func, args, kwargs))
+                asyncio.create_task(self._process_queue(provider))
 
     @asynccontextmanager
     async def acquire_stream_slot(self, provider: str) -> AsyncIterator[None]:

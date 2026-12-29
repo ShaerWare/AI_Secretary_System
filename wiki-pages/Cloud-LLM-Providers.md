@@ -142,6 +142,14 @@ venv/bin/python scripts/seed_openrouter_provider.py
 
 Тип провайдера `claude_bridge` — использует локально установленный Claude Code CLI (через subprocess) вместо API Anthropic. Не требует API key, работает на учётке Claude CLI пользователя. Подробнее: [[Claude-Code]].
 
+**Сервер в России.** Anthropic не обслуживает российские IP: из Яндекс Облака и других российских облаков Claude CLI получает ошибку 403 («unsupported region»). Впишите в `.env` адрес своего HTTP-прокси с зарубежным выходом:
+
+```bash
+BRIDGE_HTTPS_PROXY=http://127.0.0.1:10809
+```
+
+Прокси получают только bridge и Claude CLI. Остальной трафик секретаря идёт напрямую, обращения к `localhost` тоже.
+
 ### Настройка
 
 1. Получите API ключ на [console.anthropic.com](https://console.anthropic.com)

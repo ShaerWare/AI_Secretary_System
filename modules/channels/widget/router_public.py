@@ -22,6 +22,7 @@ from db.database import AsyncSessionLocal
 from db.repositories.consent import ConsentRepository
 from db.retry import retry_on_busy
 from modules.admin.router_legal import LEAD_CONSENT_VERSION
+from modules.channels.telegram.notify import send_message
 from modules.channels.widget.service import widget_instance_service
 from modules.chat.service import chat_service
 from modules.core.service import config_service
@@ -577,10 +578,11 @@ async def submit_landing_lead(request: Request):
     text = "\n".join(lines)
 
     try:
-        async with httpx.AsyncClient(timeout=15.0) as client:
-            resp = await client.post(
-                f"https://api.telegram.org/bot{token}/sendMessage",
-                json={
+        async with httpx.AsyncClient(timeout=httpx.Timeout(15.0, connect=5.0)) as client:
+            resp = await send_message(
+                client,
+                token,
+                {
                     "chat_id": chat_id,
                     "text": text,
                     "parse_mode": "HTML",
