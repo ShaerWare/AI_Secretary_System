@@ -336,3 +336,4 @@ Full text with causes and fixes: [docs/arch/known-issues.md](docs/arch/known-iss
 10. Circular import in domain `__init__.py`
 11. Trimming a response field breaks the API-layer mappers
 12. GSM modem: one reader per port, network mode, sender names
+13. Shared SQLite connection: a successful commit can store nothing

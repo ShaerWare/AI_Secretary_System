@@ -363,3 +363,35 @@ async def test_remote_api_is_closed_without_the_token(monkeypatch):
     monkeypatch.setenv("FAILOVER_TOKEN", "t" * 40)
     assert client.get("/admin/universal/remote").status_code == 403
     assert client.put("/admin/universal/remote/telegram/x", json={"payload": {}}).status_code == 403
+
+
+async def test_write_lost_by_the_shared_connection_is_repeated(world, monkeypatch):
+    """A commit that kept nothing must not end with the bot running nowhere."""
+    await _lose_commits(world, monkeypatch, times=2)
+    await _universal_bot(world)
+    assert world.bots == {PC: set(), SERVER: {"первый"}}
+    await world.pc.sync_tick()
+    assert world.bots == {PC: set(), SERVER: {"первый"}}
+    assert (await world.get(PC, BotInstance, "первый")).enabled
+
+
+async def test_server_that_cannot_save_leaves_the_bot_working_here(world, monkeypatch):
+    await _lose_commits(world, monkeypatch, times=10**6)
+    with pytest.raises(UniversalError):
+        await _universal_bot(world)
+    assert world.bots == {PC: {"первый"}, SERVER: set()}
+
+
+async def _lose_commits(world, monkeypatch, times):
+    """The server's next commits succeed and store nothing, as in the StaticPool race."""
+    left = {"n": times}
+    commit = AsyncSession.commit
+
+    async def lossy(self):
+        if world.here == SERVER and left["n"] > 0:
+            left["n"] -= 1
+            await self.rollback()
+            return
+        await commit(self)
+
+    monkeypatch.setattr(AsyncSession, "commit", lossy)
