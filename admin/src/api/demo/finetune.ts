@@ -85,6 +85,16 @@ export const finetuneRoutes: DemoRoute[] = [
       stats: { total_dialogs: 89, total_messages: 445, sources: { tz: 34, faq: 24, docs: 21, escalation: 10 } },
     }),
   },
+  {
+    method: 'POST',
+    pattern: /^\/admin\/finetune\/dataset\/from-collection$/,
+    handler: () => ({
+      status: 'ok',
+      message: 'Датасет собран: 420 диалогов',
+      dataset: 'collection-default.jsonl',
+      stats: { total_dialogs: 420, total_messages: 840 },
+    }),
+  },
   // Config
   {
     method: 'GET',

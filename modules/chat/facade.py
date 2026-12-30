@@ -74,6 +74,8 @@ _AGENTIC_RAG_SUFFIX = (
     "Поиск возвращает фрагменты; когда нужен документ целиком (например, все шаги "
     "алгоритма или все пункты списка), открой его инструментом knowledge_open_document "
     "по названию из результатов поиска или из каталога в инструкции. "
+    "Имена файлов, функций, задач, адреса и расписания называй, только если они дословно "
+    "есть в найденном. "
     "Не выдумывай — если не нашёл информацию, честно скажи."
 )
 
@@ -362,7 +364,16 @@ def _should_use_agentic_rag(
     """Check if agentic RAG loop should be used instead of one-shot injection."""
     if rag_mode == "none" or not collection_ids or not wiki_rag:
         return False
-    return _supports_tools(llm_service)
+    if _supports_tools(llm_service):
+        return True
+    # Emulated tools (Claude bridge) cost streaming, so other collections stay one-shot.
+    # Source code is the exception: a question in Russian shares no words with English
+    # code, the model has to search with its own terms and follow what it finds.
+    if rag_mode == "all" or not _supports_web_search(llm_service):
+        return False
+    from modules.knowledge.access import PROJECT_KB_SLUG
+
+    return any(wiki_rag.collection_slug(cid) == PROJECT_KB_SLUG for cid in collection_ids)
 
 
 def _build_tools(use_agentic: bool, use_web_search: bool) -> list[dict]:
@@ -394,6 +405,16 @@ def _finalize_prompt(
     if web_search:
         result += _WEB_SEARCH_SUFFIX
     return result.strip()
+
+
+_LAST_ITERATION_NOTE = {
+    "role": "user",
+    "content": (
+        "[Лимит вызовов инструментов исчерпан. Ответь на мой вопрос сейчас, без новых вызовов, "
+        "по тому, что уже найдено. Если ответа там нет — так и скажи.]"
+    ),
+}
+_NO_ANSWER = "Не нашёл ответа в подключённых источниках. Попробуйте уточнить вопрос."
 
 
 def _tool_query(fn_name: str, args: dict) -> str:
@@ -1184,7 +1205,9 @@ class ChatServiceImpl:
             loop_messages = list(messages)
             response_text = ""
 
-            for _iteration in range(MAX_TOOL_ITERATIONS):
+            for iteration in range(MAX_TOOL_ITERATIONS):
+                if iteration == MAX_TOOL_ITERATIONS - 1:
+                    loop_messages.append(_LAST_ITERATION_NOTE)
                 result = await asyncio.to_thread(
                     _generate, llm, loop_messages, stream=False, tools=tools, params=params
                 )
@@ -1208,6 +1231,7 @@ class ChatServiceImpl:
                     loop_messages.append(
                         {"role": "tool", "tool_call_id": tc["id"], "content": result_text}
                     )
+            response_text = response_text or _NO_ANSWER
         else:
             response_text = await asyncio.to_thread(_join_response, llm, messages, params)
 
@@ -1361,7 +1385,9 @@ class ChatServiceImpl:
                 tools = _build_tools(use_agentic, use_web_search)
                 loop_messages = list(messages)
 
-                for _iteration in range(MAX_TOOL_ITERATIONS):
+                for iteration in range(MAX_TOOL_ITERATIONS):
+                    if iteration == MAX_TOOL_ITERATIONS - 1:
+                        loop_messages.append(_LAST_ITERATION_NOTE)
                     content_chunks: list[str] = []
                     tool_calls_result = None
 
@@ -1417,6 +1443,9 @@ class ChatServiceImpl:
                         loop_messages.append(
                             {"role": "tool", "tool_call_id": tc["id"], "content": result_text}
                         )
+                if not "".join(full_response).strip():
+                    full_response.append(_NO_ANSWER)
+                    yield StreamChunk(type="chunk", content=_NO_ANSWER)
             else:
                 # One-shot streaming
                 gen = await asyncio.to_thread(_generate, llm, messages, stream=True, params=params)

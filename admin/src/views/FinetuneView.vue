@@ -162,7 +162,7 @@ const { data: wikiDocsData, refetch: refetchWikiDocs } = useQuery({
 const { data: collectionsData, refetch: refetchCollections } = useQuery({
   queryKey: ['wiki-rag-collections'],
   queryFn: () => wikiRagApi.getCollections(),
-  enabled: computed(() => activeTab.value === 'llm' && llmMode.value === 'cloud'),
+  enabled: computed(() => activeTab.value === 'llm'),
 })
 
 // ============== TTS Queries ==============
@@ -235,9 +235,17 @@ const saveConfigMutation = useMutation({
   onSuccess: () => queryClient.invalidateQueries({ queryKey: ['finetune-config'] }),
 })
 
+const trainingDataset = ref('') // '' — the newest one
+const trainingError = ref<string | null>(null)
+
 const startTrainingMutation = useMutation({
-  mutationFn: () => finetuneApi.startTraining(),
-  onSuccess: () => {
+  mutationFn: () => finetuneApi.startTraining(trainingDataset.value),
+  onError: (e: Error) => { trainingError.value = e.message },
+  onSuccess: (data) => {
+    // Refusals (no free VRAM, no dataset) come as 200 with status "error"
+    trainingError.value = data.status === 'ok' ? null : data.message
+    if (trainingError.value) return
+    refetchDatasets()
     refetchStatus()
     startLogStream()
   },
@@ -259,6 +267,35 @@ const activateAdapterMutation = useMutation({
 const deleteAdapterMutation = useMutation({
   mutationFn: (name: string) => finetuneApi.deleteAdapter(name),
   onSuccess: () => refetchAdapters(),
+})
+
+const datasetCollectionId = ref<number | null>(null)
+const collectionDatasetMessage = ref<{ ok: boolean; text: string } | null>(null)
+
+const collectionDatasetMutation = useMutation({
+  mutationFn: (id: number) => finetuneApi.datasetFromCollection(id),
+  onError: (e: Error) => { collectionDatasetMessage.value = { ok: false, text: e.message } },
+  onSuccess: (data) => {
+    collectionDatasetMessage.value = { ok: data.status === 'ok', text: data.message }
+    if (data.dataset) trainingDataset.value = data.dataset
+    refetchStats()
+    refetchDatasets()
+  },
+})
+
+const projectKbMessage = ref<{ ok: boolean; text: string } | null>(null)
+
+const syncProjectKbMutation = useMutation({
+  mutationFn: () => wikiRagApi.syncProjectKb(),
+  onError: (e: Error) => { projectKbMessage.value = { ok: false, text: e.message } },
+  onSuccess: (data) => {
+    const problem = data.reason ?? data.project?.reason
+    projectKbMessage.value = problem
+      ? { ok: false, text: problem }
+      : { ok: true, text: `Вики: ${data.wiki?.documents ?? 0} документов, проект: ${data.project?.documents ?? 0}` }
+    refetchCollections()
+    refetchWikiDocs()
+  },
 })
 
 const generateProjectMutation = useMutation({
@@ -1017,6 +1054,41 @@ onUnmounted(() => {
         </div>
       </div>
 
+      <!-- Dataset from a knowledge collection -->
+      <div class="bg-card rounded-lg border border-border">
+        <div class="p-4 border-b border-border">
+          <h2 class="text-lg font-semibold flex items-center gap-2">
+            <FolderClosed class="w-5 h-5" />
+            Датасет из коллекции знаний
+          </h2>
+          <p class="text-sm text-muted-foreground mt-1">
+            Пары «вопрос — ответ» из разделов документов. При запуске обучения датасет собирается
+            заново из текущего содержимого коллекции.
+          </p>
+        </div>
+        <div class="p-4 space-y-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <select v-model="datasetCollectionId" class="px-3 py-2 bg-secondary rounded-lg text-sm max-w-full">
+              <option :value="null" disabled>Выберите коллекцию</option>
+              <option v-for="col in collections" :key="col.id" :value="col.id">
+                {{ col.name }} ({{ col.document_count }})
+              </option>
+            </select>
+            <button
+              :disabled="datasetCollectionId === null || collectionDatasetMutation.isPending.value"
+              class="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:opacity-50 transition-colors"
+              @click="datasetCollectionId !== null && collectionDatasetMutation.mutate(datasetCollectionId)">
+              <Loader2 v-if="collectionDatasetMutation.isPending.value" class="w-4 h-4 animate-spin" />
+              <Zap v-else class="w-4 h-4" />
+              Собрать датасет
+            </button>
+          </div>
+          <p v-if="collectionDatasetMessage" class="text-sm" :class="collectionDatasetMessage.ok ? 'text-green-500' : 'text-red-500'">
+            {{ collectionDatasetMessage.text }}
+          </p>
+        </div>
+      </div>
+
       <!-- Dataset Section (Telegram export) -->
       <div class="bg-card rounded-lg border border-border">
         <div class="p-4 border-b border-border">
@@ -1218,6 +1290,16 @@ v-else :disabled="stopTrainingMutation.isPending.value" class="flex items-center
           </div>
         </div>
         <div class="p-4">
+          <div v-if="!status?.is_running" class="mb-4 space-y-2">
+            <label class="block text-sm">Датасет для обучения</label>
+            <select v-model="trainingDataset" class="px-3 py-2 bg-secondary rounded-lg text-sm max-w-full">
+              <option value="">Самый свежий</option>
+              <option v-for="d in datasets.filter((x) => x.name.endsWith('.jsonl'))" :key="d.path" :value="d.name">
+                {{ d.name }} ({{ d.size_mb }} MB)
+              </option>
+            </select>
+            <p v-if="trainingError" class="text-sm text-red-500">{{ trainingError }}</p>
+          </div>
           <div v-if="status?.is_running" class="space-y-4">
             <div>
               <div class="flex justify-between text-sm mb-1">
@@ -1369,7 +1451,19 @@ v-if="!adapter.active" :disabled="deleteAdapterMutation.isPending.value" class="
               <p class="text-sm text-muted-foreground mt-1">
                 Группы документов для раздельного поиска и индексации
               </p>
+              <p v-if="projectKbMessage" class="text-sm mt-1" :class="projectKbMessage.ok ? 'text-green-500' : 'text-red-500'">
+                {{ projectKbMessage.text }}
+              </p>
             </div>
+            <button
+              :disabled="syncProjectKbMutation.isPending.value"
+              title="Пересобрать вики и коллекцию «Секретарь24» из репозитория (само — каждые 15 минут)"
+              class="flex items-center gap-2 px-3 py-2 bg-secondary rounded-lg text-sm hover:bg-secondary/80 disabled:opacity-50 transition-colors"
+              @click="syncProjectKbMutation.mutate()">
+              <Loader2 v-if="syncProjectKbMutation.isPending.value" class="w-4 h-4 animate-spin" />
+              <Zap v-else class="w-4 h-4" />
+              Обновить вики и код
+            </button>
           </div>
 
           <div class="p-4">

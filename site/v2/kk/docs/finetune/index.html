@@ -560,6 +560,12 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </tbody>
 </table></div>
 <p>Нәтиже: <code>finetune/datasets/project_dataset.jsonl</code>.</p>
+<h4 id="білім-жинағынан">Білім жинағынан</h4>
+<p><strong>«Датасет из коллекции знаний»</strong> (білім жинағынан датасет) блогы: жинақты таңдап, <strong>«Собрать датасет»</strong> (датасетті жинау) батырмасын басыңыз. Құжаттардың әр бөлімінен «сұрақ — жауап» жұбы жасалады, нейрожелі қолданылмайды, сондықтан жауаптарда құжаттарда жоқ ештеңе болмайды. Файл <code>collection-&lt;жинақ коды&gt;.jsonl</code> деп аталады. Оқыту осындай датасетпен іске қосылғанда, ол алдымен ағымдағы құжаттардан қайта жиналады.</p>
+<p>«Секретарь24 — вики, документация и код» жинағы әр 15 минут сайын өздігінен жаңарады, вики де солай.</p>
+<blockquote>
+<p>Құжаттар бойынша дәл жауап алу үшін жинақты чатқа қосу жеткілікті: іздеу әрқашан соңғы мәтінді көреді. Қосымша оқыту терминдер мен стильді бекітеді, ал ондағы фактілер ескіреді.</p>
+</blockquote>
 <h4 id="qa-жұптарын-генерациялау-логикасы">Q&amp;A жұптарын генерациялау логикасы</h4>
 <p>Датасет <strong>нейрожелісіз</strong> жасалады — код пен құжаттама бойынша таза pattern matching:</p>
 <p><strong>Python-кодтан:</strong></p>
@@ -658,7 +664,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <p>Қосымша: <code>warmup_ratio</code> (0.03), <code>weight_decay</code> (0.01), <code>gradient_checkpointing</code> (true), <code>fp16</code> (true).</p>
 <p>Конфигурация <code>finetune/training_config.json</code> ішінде сақталады.</p>
 <h3 id="3-оқыту">3. Оқыту</h3>
-<p><strong>Іске қосу:</strong> Training блогындағы <strong>«Start»</strong> батырмасын басыңыз. Жүйе <code>finetune/train.py</code>-ды бөлек virtualenv ішінде (<code>~/qwen-finetune/train_venv</code>) <code>CUDA_VISIBLE_DEVICES=1</code> параметрімен subprocess ретінде іске қосады.</p>
+<p><strong>Іске қосу:</strong> Training блогында датасетті таңдап (әдепкіде — ең жаңасы), <strong>«Start»</strong> батырмасын басыңыз. Жүйе <code>finetune/train.py</code>-ды бөлек virtualenv ішінде (<code>~/qwen-finetune/train_venv</code>) таңдалған датасетпен және сақталған параметрлермен subprocess ретінде іске қосады. Шамамен 6 ГБ бос бейнежады қажет: алдымен LLM бетінде локальді модельді тоқтатыңыз.</p>
 <p><strong>Нақты уақыттағы мониторинг:</strong></p>
 <ul>
 <li><strong>Прогресс-жолақ</strong> — ағымдағы қадам / барлық қадамдар, пайыз</li>

@@ -139,6 +139,9 @@ class FinetuneManager:
     EXTERNAL_DATA_DIR = Path(os.path.expanduser("~/qwen-finetune"))  # Внешние данные
     VENV_PATH = EXTERNAL_DATA_DIR / "train_venv"  # venv для обучения
 
+    # Qwen2.5-7B в 4 битах с градиентами: замерено 5,6 ГиБ при max_seq_length=768
+    MIN_FREE_VRAM_MB = 6000
+
     # Скрипты (в finetune/)
     PREPARE_SCRIPT = "prepare_dataset.py"
     TRAIN_SCRIPT = "train.py"
@@ -2092,10 +2095,27 @@ class FinetuneManager:
 
     # ============== Training Operations ==============
 
-    async def start_training(self, config: Optional[TrainingConfig] = None) -> dict:
+    def _gpu_free_mb(self) -> Optional[int]:
+        """Свободная видеопамять, МБ (None — узнать не удалось)."""
+        try:
+            out = subprocess.run(
+                ["nvidia-smi", "--query-gpu=memory.free", "--format=csv,noheader,nounits"],
+                capture_output=True,
+                text=True,
+                timeout=10,
+                check=True,
+            ).stdout
+            return int(out.splitlines()[0])
+        except (OSError, subprocess.SubprocessError, ValueError, IndexError):
+            return None
+
+    async def start_training(
+        self, config: Optional[TrainingConfig] = None, dataset: Optional[str] = None
+    ) -> dict:
         """
-        Запускает обучение в фоновом режиме.
-        Использует train.py из finetune/
+        Запускает обучение (finetune/train.py) в фоновом режиме.
+
+        dataset — имя файла из finetune/datasets; не указан — самый свежий .jsonl.
         """
         if self.training_process and self.training_process.poll() is None:
             return {"status": "error", "message": "Обучение уже запущено"}
@@ -2103,8 +2123,8 @@ class FinetuneManager:
         # Используем переданную или текущую конфигурацию
         if config:
             self.training_config = config
-        elif not self.training_config:
-            self.training_config = TrainingConfig()
+        else:
+            self.training_config = self.get_config()
 
         config = self.training_config
 
@@ -2116,12 +2136,25 @@ class FinetuneManager:
                 "message": "Датасет не найден. Сначала загрузите и обработайте данные.",
             }
 
-        # Используем последний датасет
-        _train_file = max(jsonl_files, key=lambda f: f.stat().st_mtime)
+        if dataset:
+            train_file = next((f for f in jsonl_files if f.name == dataset), None)
+            if train_file is None:
+                return {"status": "error", "message": f"Датасет не найден: {dataset}"}
+        else:
+            train_file = max(jsonl_files, key=lambda f: f.stat().st_mtime)
 
-        # Создаем директорию для адаптера
-        output_dir = self.adapters_dir / config.output_dir
-        output_dir.mkdir(parents=True, exist_ok=True)
+        free_mb = self._gpu_free_mb()
+        if free_mb is not None and free_mb < self.MIN_FREE_VRAM_MB:
+            return {
+                "status": "error",
+                "message": (
+                    f"Мало видеопамяти: свободно {free_mb} МБ, нужно {self.MIN_FREE_VRAM_MB}. "
+                    "Остановите локальную модель (и XTTS, если не хватит) на странице LLM."
+                ),
+            }
+
+        # Директория адаптера — всегда внутри adapters/
+        output_dir = self.adapters_dir / Path(config.output_dir).name
 
         # Формируем команду обучения
         python_path = self.VENV_PATH / "bin" / "python"
@@ -2132,13 +2165,29 @@ class FinetuneManager:
         if not train_script.exists():
             return {"status": "error", "message": f"Скрипт обучения не найден: {train_script}"}
 
-        # train.py использует хардкодированные параметры, запускаем напрямую
-        # В будущем можно добавить поддержку аргументов командной строки
+        output_dir.mkdir(parents=True, exist_ok=True)
         cmd = [str(python_path), str(train_script)]
+        cmd += ["--dataset", str(train_file), "--output-dir", str(output_dir)]
+        for option in (
+            "base_model",
+            "lora_rank",
+            "lora_alpha",
+            "lora_dropout",
+            "batch_size",
+            "gradient_accumulation_steps",
+            "learning_rate",
+            "num_epochs",
+            "warmup_ratio",
+            "weight_decay",
+            "max_seq_length",
+            "logging_steps",
+            "save_steps",
+        ):
+            cmd += [f"--{option.replace('_', '-')}", str(getattr(config, option))]
 
         # Устанавливаем переменные окружения для GPU
         env = os.environ.copy()
-        env["CUDA_VISIBLE_DEVICES"] = "1"
+        env["CUDA_VISIBLE_DEVICES"] = "0"  # единственная карта (P104-100 снята 2026-03)
         env["CUDA_DEVICE_ORDER"] = "PCI_BUS_ID"
 
         try:
@@ -2168,7 +2217,8 @@ class FinetuneManager:
 
             return {
                 "status": "ok",
-                "message": "Обучение запущено",
+                "message": f"Обучение запущено на {train_file.name}",
+                "dataset": train_file.name,
                 "config": asdict(config),
                 "pid": self.training_process.pid,
             }

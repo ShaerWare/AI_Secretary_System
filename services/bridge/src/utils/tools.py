@@ -246,9 +246,11 @@ def format_tool_results_for_prompt(messages: list[dict[str, Any]]) -> list[dict[
             func_info = tool_call.get("function", {})
             func_name = func_info.get("name", "unknown_function")
 
-            # Format compactly - just function name and result
-            # Avoid verbose format that might be echoed by CLI
-            tool_result_text = f"[{func_name}] {content}"
+            # Compact, but with the arguments: the assistant turn that made the call is
+            # dropped above, so without them the model can't tell what it has already
+            # asked and repeats the same call until the caller's limit.
+            arguments = str(func_info.get("arguments") or "")[:300]
+            tool_result_text = f"[{func_name} {arguments}]".replace(" ]", "]") + f" {content}"
 
             formatted.append({"role": "user", "content": tool_result_text})
 

@@ -595,13 +595,8 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <li><code>kz-nk-rk</code> (Tax Code), <code>kz-uk-rk</code> (Criminal Code), <code>kz-koap-rk</code> (Code of Administrative Offenses), <code>kz-upk-rk</code> (Code of Criminal Procedure)</li>
 <li><code>kz-tk-rk</code> (Labor Code), <code>kz-gk-rk-general</code>/<code>-special</code> (Civil Code, general + special part)</li>
 </ul>
-<p><strong>Dev-architecture</strong> — <code>dev-architecture</code> (slug, <code>base_dir=wiki-pages/dev-architecture</code>), an internal collection for dev chat sessions: it helps the assistant answer questions about the project's architecture based on the real code. It contains:</p>
-<ul>
-<li><code>CLAUDE.md</code> (a copy of the root <code>/CLAUDE.md</code> — the project's main context file)</li>
-<li><code>arch-*.md</code> — copies of the <code>docs/arch/*.md</code> files (details by project area)</li>
-<li><code>Code-Patterns.md</code> — a digest of patterns with "do / don't" (modular structure, RBAC via <code>require_permission</code>, EventBus, <code>createSSE()</code> instead of raw EventSource, etc.)</li>
-</ul>
-<p>Bootstrap: <code>scripts/setup_dev_architecture_rag.sh</code> copies the files and creates <code>KnowledgeCollection</code> + <code>KnowledgeDocument</code> records. <strong>After changes to <code>CLAUDE.md</code>, <code>docs/arch/</code> or <code>Code-Patterns.md</code>, rerun the script + <code>systemctl restart ai-secretary</code></strong>, otherwise the collection will drift away from the real code.</p>
+<p><strong>Secretary24 — wiki, docs and code</strong> — <code>dev-architecture</code> (slug, files in <code>data/project-kb/</code>), a single private collection about the system itself: the wiki, <code>CLAUDE.md</code>, <code>docs/arch/</code>, <code>Code-Patterns.md</code> and the source code (by function and class, with line numbers). Only its owner and administrators can see it; widgets, bots and mailboxes use the regular wiki.</p>
+<p>The collection and the wiki update themselves from the repository every 15 minutes, no restart needed. To update right away, press <strong>«Обновить вики и код»</strong> ("Update wiki and code") in Training → Cloud AI → Collections. The collection is created once per installation with <code>python scripts/migrate_project_kb.py</code>.</p>
 <p>Ready-made system prompts for widget instances are in <a href="https://github.com/ShaerWare/AI_Secretary_System/tree/main/prompts" target="_blank" rel="noopener"><code>prompts/</code></a>:
 <code>lawyer-ru.md</code>, <code>lawyer-kz.md</code>, <code>accountant-kz.md</code> + <code>README-roles.md</code> with a <code>slug → role</code> map.</p>
 <p>Update workflow: <code>scrape.py --site &lt;slug&gt;</code> → <code>parse.py --site &lt;slug&gt;</code> → <code>upload.py --site &lt;slug&gt;</code> → per-collection <code>POST /admin/wiki-rag/collections/{id}/reload</code> (the global <code>/wiki-rag/reload</code> indexes only the legacy WIKI_DIR in the root of <code>wiki-pages/</code>, not the collection subfolders).</p>

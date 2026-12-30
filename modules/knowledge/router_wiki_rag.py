@@ -383,6 +383,18 @@ async def reload_collection_index(
     return {"status": "ok", **result}
 
 
+@router.post("/project-kb/sync")
+async def sync_project_kb_now(user: User = Depends(require_permission("wiki", "manage"))):
+    """Rebuild the wiki and «Секретарь24» collections from the repository right now."""
+    from modules.knowledge.project_kb_service import project_kb_service
+
+    result = await project_kb_service.sync()
+    await audit_service.log(
+        action="sync", resource="project_kb", user_id=user.username, details=result
+    )
+    return result
+
+
 # ---- Existing Endpoints (updated for collection_id) ----
 
 

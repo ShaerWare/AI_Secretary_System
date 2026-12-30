@@ -130,6 +130,14 @@ export const finetuneApi = {
       }
     }>('/admin/finetune/dataset/generate-project', config),
 
+  datasetFromCollection: (collectionId: number) =>
+    api.post<{
+      status: string
+      message: string
+      dataset?: string
+      stats?: { total_dialogs: number; total_messages: number }
+    }>('/admin/finetune/dataset/from-collection', { collection_id: collectionId }),
+
   // Config
   getConfig: () =>
     api.get<{
@@ -141,9 +149,11 @@ export const finetuneApi = {
     api.post<{ status: string; config?: TrainingConfig }>('/admin/finetune/config', config),
 
   // Training
-  startTraining: () =>
-    api.post<{ status: string; message: string; config?: TrainingConfig; pid?: number }>(
-      '/admin/finetune/train/start'
+  /** dataset — file name from listDatasets(); omitted — the newest one */
+  startTraining: (dataset?: string) =>
+    api.post<{ status: string; message: string; dataset?: string; config?: TrainingConfig; pid?: number }>(
+      '/admin/finetune/train/start',
+      { dataset: dataset || null }
     ),
 
   stopTraining: () =>

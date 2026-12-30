@@ -560,6 +560,12 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </tbody>
 </table></div>
 <p>Результат: <code>finetune/datasets/project_dataset.jsonl</code>.</p>
+<h4 id="из-коллекции-знаний">Из коллекции знаний</h4>
+<p>Блок <strong>«Датасет из коллекции знаний»</strong>: выберите коллекцию и нажмите <strong>«Собрать датасет»</strong>. Из каждого раздела документов получается пара «вопрос — ответ», без нейросети, поэтому в ответах нет ничего, чего нет в документах. Файл называется <code>collection-&lt;код коллекции&gt;.jsonl</code>. Когда обучение запускается на таком датасете, он сначала собирается заново из текущих документов.</p>
+<p>Коллекция «Секретарь24 — вики, документация и код» обновляется сама каждые 15 минут, вики — тоже.</p>
+<blockquote>
+<p>Для точных ответов по документам достаточно подключить коллекцию к чату: поиск всегда видит свежий текст. Дообучение закрепляет термины и стиль, а факты в нём устаревают.</p>
+</blockquote>
 <h4 id="логика-генерации-qa-пар">Логика генерации Q&amp;A пар</h4>
 <p>Датасет создаётся <strong>без нейросети</strong> — чистый pattern matching по коду и документации:</p>
 <p><strong>Из Python-кода:</strong></p>
@@ -658,7 +664,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <p>Дополнительно: <code>warmup_ratio</code> (0.03), <code>weight_decay</code> (0.01), <code>gradient_checkpointing</code> (true), <code>fp16</code> (true).</p>
 <p>Конфигурация сохраняется в <code>finetune/training_config.json</code>.</p>
 <h3 id="3-обучение">3. Обучение</h3>
-<p><strong>Запуск:</strong> нажмите <strong>"Start"</strong> в блоке Training. Система запускает <code>finetune/train.py</code> как subprocess в отдельном virtualenv (<code>~/qwen-finetune/train_venv</code>) с <code>CUDA_VISIBLE_DEVICES=1</code>.</p>
+<p><strong>Запуск:</strong> выберите датасет в блоке Training (по умолчанию — самый свежий) и нажмите <strong>"Start"</strong>. Система запускает <code>finetune/train.py</code> как subprocess в отдельном virtualenv (<code>~/qwen-finetune/train_venv</code>) с выбранным датасетом и сохранёнными параметрами. Нужно около 6 ГБ свободной видеопамяти: сначала остановите локальную модель на странице LLM.</p>
 <p><strong>Мониторинг в реальном времени:</strong></p>
 <ul>
 <li><strong>Прогресс-бар</strong> — текущий шаг / всего шагов, процент</li>

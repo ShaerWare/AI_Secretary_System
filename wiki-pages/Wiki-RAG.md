@@ -121,12 +121,9 @@ BM25 — это алгоритм ранжирования, улучшающий 
 - `kz-nk-rk` (НК), `kz-uk-rk` (УК), `kz-koap-rk` (КоАП), `kz-upk-rk` (УПК)
 - `kz-tk-rk` (ТК), `kz-gk-rk-general`/`-special` (ГК общая+особенная)
 
-**Dev-architecture** — `dev-architecture` (slug, `base_dir=wiki-pages/dev-architecture`), внутренняя коллекция для дев-чат-сессий: помогает ассистенту отвечать про архитектуру проекта по реальному коду. Содержит:
-- `CLAUDE.md` (копия корневого `/CLAUDE.md` — главный контекст-файл проекта)
-- `arch-*.md` — копии файлов `docs/arch/*.md` (подробности по областям проекта)
-- `Code-Patterns.md` — концентрат паттернов с «как делать / как НЕ делать» (модульная структура, RBAC через `require_permission`, EventBus, `createSSE()` вместо raw EventSource и т.п.)
+**Секретарь24 — вики, документация и код** — `dev-architecture` (slug, файлы в `data/project-kb/`), одна закрытая коллекция о самой системе: вики, `CLAUDE.md`, `docs/arch/`, `Code-Patterns.md` и исходный код (по функциям и классам, с номерами строк). Её видят только владелец и администраторы; виджеты, боты и почта работают с обычной вики.
 
-Bootstrap: `scripts/setup_dev_architecture_rag.sh` копирует файлы, создаёт `KnowledgeCollection` + `KnowledgeDocument` записи. **После изменений в `CLAUDE.md`, `docs/arch/` или `Code-Patterns.md` — повторно запустить скрипт + `systemctl restart ai-secretary`**, иначе коллекция уйдёт в дрейф относительно реального кода.
+Коллекция и вики обновляются сами каждые 15 минут из репозитория, перезапуск не нужен. Обновить сразу — кнопка **«Обновить вики и код»** в разделе Обучение → Cloud AI → Коллекции. Один раз на установку коллекция создаётся командой `python scripts/migrate_project_kb.py`.
 
 Готовые системные промпты для виджет-инстансов лежат в [`prompts/`](https://github.com/ShaerWare/AI_Secretary_System/tree/main/prompts):
 `lawyer-ru.md`, `lawyer-kz.md`, `accountant-kz.md` + `README-roles.md` с картой `slug → роль`.

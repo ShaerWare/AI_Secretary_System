@@ -19,6 +19,7 @@ import re
 import threading
 from collections import Counter
 from dataclasses import dataclass, field
+from functools import lru_cache
 from pathlib import Path
 from typing import TYPE_CHECKING, Optional
 
@@ -156,6 +157,7 @@ def _is_cyrillic(word: str) -> bool:
     return any("\u0400" <= ch <= "\u04ff" for ch in word)
 
 
+@lru_cache(maxsize=200_000)
 def _stem(word: str) -> str:
     """Stem a single word using the appropriate language stemmer.
 
@@ -167,6 +169,18 @@ def _stem(word: str) -> str:
         return _stemmer("russian" if _is_cyrillic(word) else "english").stemWord(word)
     except (IndexError, AssertionError):
         return word
+
+
+def _split_line(line: str, limit: int) -> list[str]:
+    """Cut a line longer than ``limit`` after a sentence, else at a space, else anywhere."""
+    parts = []
+    while len(line) > limit:
+        cut = max(line.rfind(mark, limit // 2, limit) for mark in (". ", "; ", "? ", "! ")) + 1
+        cut = cut or line.rfind(" ", limit // 2, limit) + 1 or limit
+        parts.append(line[:cut].rstrip())
+        line = line[cut:].lstrip()
+    parts.append(line)
+    return parts
 
 
 def _chunk_sections(sections: list[tuple[str, str]], limit: int) -> list[tuple[str, str]]:
@@ -185,11 +199,11 @@ def _chunk_sections(sections: list[tuple[str, str]], limit: int) -> list[tuple[s
                 pieces.append(para)
                 continue
             line_buf = ""
-            for line in para.split("\n"):
+            for line in (part for ln in para.split("\n") for part in _split_line(ln, limit)):
                 if line_buf and len(line_buf) + len(line) + 1 > limit:
                     pieces.append(line_buf)
                     line_buf = ""
-                line_buf = f"{line_buf}\n{line}" if line_buf else line[:limit]
+                line_buf = f"{line_buf}\n{line}" if line_buf else line
             if line_buf:
                 pieces.append(line_buf)
         chunks: list[str] = []
@@ -457,6 +471,11 @@ class WikiRAGService:
             f"{total_docs} секций из {files_processed} файлов"
         )
         return idx
+
+    def collection_slug(self, collection_id: int) -> str:
+        """Slug of a loaded collection, "" when it is not loaded."""
+        idx = self._collection_indexes.get(collection_id)
+        return idx.slug if idx else ""
 
     def unload_collection(self, collection_id: int) -> bool:
         """Remove a collection index from memory."""
@@ -857,9 +876,11 @@ class WikiRAGService:
         ranked = sorted(scored, key=lambda x: x[0], reverse=True)
         picked: list[WikiSection] = []
         taken: Counter = Counter()
+        seen: set[str] = set()  # the wiki lives in two collections; show a passage once
         for _score, section in ranked:
-            if taken[section.source_file] >= self.PER_DOC_HITS:
+            if taken[section.source_file] >= self.PER_DOC_HITS or section.body in seen:
                 continue
+            seen.add(section.body)
             picked.append(section)
             taken[section.source_file] += 1
             if len(picked) >= top_k:

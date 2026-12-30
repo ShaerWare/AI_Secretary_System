@@ -7,17 +7,24 @@ GPU-only — not registered in cloud deployment mode.
 import logging
 from typing import Optional
 
-from fastapi import APIRouter, Depends, File, UploadFile
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 from auth_manager import User, require_permission
 from finetune_manager import get_finetune_manager
+from modules.llm import collection_dataset
 
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter(prefix="/admin/finetune", tags=["finetune-llm"])
+# Every route needs llm:view, every change llm:edit: datasets are made of private documents.
+router = APIRouter(
+    prefix="/admin/finetune",
+    tags=["finetune-llm"],
+    dependencies=[Depends(require_permission("llm", "view"))],
+)
+CAN_EDIT = [Depends(require_permission("llm", "edit"))]
 
 
 # ============== Pydantic Models ==============
@@ -59,10 +66,32 @@ class AdapterRequest(BaseModel):
     adapter: str
 
 
+class CollectionDatasetRequest(BaseModel):
+    collection_id: int
+
+
+class TrainStartRequest(BaseModel):
+    dataset: Optional[str] = None  # имя файла; не указано — самый свежий датасет
+
+
+async def _visible_collection(user: User, **by) -> dict:
+    """Коллекция, которую видит пользователь, иначе 404."""
+    from modules.knowledge.access import scope_for
+    from modules.knowledge.service import knowledge_collection_service
+
+    if "slug" in by:
+        collection = await knowledge_collection_service.get_by_slug(by["slug"])
+    else:
+        collection = await knowledge_collection_service.get_by_id(by["id"])
+    if not collection or not (await scope_for(user)).sees(collection.get("owner_id")):
+        raise HTTPException(status_code=404, detail="Коллекция не найдена")
+    return collection
+
+
 # ============== Dataset Endpoints ==============
 
 
-@router.post("/dataset/upload")
+@router.post("/dataset/upload", dependencies=CAN_EDIT)
 async def admin_upload_dataset(file: UploadFile = File(...)):
     """Загрузить датасет (Telegram export JSON)"""
     manager = get_finetune_manager()
@@ -70,7 +99,7 @@ async def admin_upload_dataset(file: UploadFile = File(...)):
     return await manager.upload_dataset(content, file.filename)
 
 
-@router.post("/dataset/process")
+@router.post("/dataset/process", dependencies=CAN_EDIT)
 async def admin_process_dataset(request: Optional[DatasetProcessRequest] = None):
     """Обработать загруженный датасет"""
     manager = get_finetune_manager()
@@ -85,7 +114,7 @@ async def admin_get_dataset_config():
     return {"config": manager.get_dataset_config()}
 
 
-@router.post("/dataset/config")
+@router.post("/dataset/config", dependencies=CAN_EDIT)
 async def admin_set_dataset_config(request: DatasetProcessRequest):
     """Установить конфигурацию обработки датасета"""
     manager = get_finetune_manager()
@@ -124,14 +153,14 @@ async def admin_list_datasets():
     return {"datasets": manager.list_datasets()}
 
 
-@router.post("/dataset/augment")
+@router.post("/dataset/augment", dependencies=CAN_EDIT)
 async def admin_augment_dataset():
     """Аугментировать датасет"""
     manager = get_finetune_manager()
     return await manager.augment_dataset()
 
 
-@router.post("/dataset/generate-project")
+@router.post("/dataset/generate-project", dependencies=CAN_EDIT)
 async def admin_generate_project_dataset(request: GenerateProjectDatasetRequest):
     """Генерировать датасет из проектных источников (ТЗ, FAQ, документация, эскалации, код, GitHub)"""
     manager = get_finetune_manager()
@@ -145,6 +174,16 @@ async def admin_generate_project_dataset(request: GenerateProjectDatasetRequest)
         github_branch=request.github_branch,
         output_name=request.output_name,
     )
+
+
+@router.post("/dataset/from-collection", dependencies=CAN_EDIT)
+async def admin_dataset_from_collection(
+    request: CollectionDatasetRequest,
+    user: User = Depends(require_permission("wiki", "view")),
+):
+    """Собрать датасет из документов коллекции знаний"""
+    collection = await _visible_collection(user, id=request.collection_id)
+    return await collection_dataset.generate(collection, get_finetune_manager().datasets_dir)
 
 
 # ============== Training Config Endpoints ==============
@@ -180,7 +219,7 @@ async def admin_get_finetune_config():
     }
 
 
-@router.post("/config")
+@router.post("/config", dependencies=CAN_EDIT)
 async def admin_set_finetune_config(request: FinetuneConfigRequest):
     """Установить конфигурацию обучения"""
     manager = get_finetune_manager()
@@ -210,14 +249,24 @@ async def admin_set_finetune_config(request: FinetuneConfigRequest):
 # ============== Training Control Endpoints ==============
 
 
-@router.post("/train/start")
-async def admin_start_training():
-    """Запустить обучение"""
+@router.post("/train/start", dependencies=CAN_EDIT)
+async def admin_start_training(
+    request: Optional[TrainStartRequest] = None,
+    user: User = Depends(require_permission("wiki", "view")),
+):
+    """Запустить обучение. Датасет коллекции перед этим пересобирается из её текущих документов."""
     manager = get_finetune_manager()
-    return await manager.start_training()
+    dataset = request.dataset if request else None
+    slug = collection_dataset.slug_of(dataset) if dataset else None
+    if slug:
+        collection = await _visible_collection(user, slug=slug)
+        built = await collection_dataset.generate(collection, manager.datasets_dir)
+        if built["status"] != "ok":
+            return built
+    return await manager.start_training(dataset=dataset)
 
 
-@router.post("/train/stop")
+@router.post("/train/stop", dependencies=CAN_EDIT)
 async def admin_stop_training():
     """Остановить обучение"""
     manager = get_finetune_manager()
@@ -287,14 +336,14 @@ async def admin_list_adapters():
     }
 
 
-@router.post("/adapters/activate")
+@router.post("/adapters/activate", dependencies=CAN_EDIT)
 async def admin_activate_adapter(request: AdapterRequest):
     """Активировать LoRA адаптер"""
     manager = get_finetune_manager()
     return await manager.activate_adapter(request.adapter)
 
 
-@router.delete("/adapters/{name}")
+@router.delete("/adapters/{name}", dependencies=CAN_EDIT)
 async def admin_delete_adapter(name: str):
     """Удалить LoRA адаптер"""
     manager = get_finetune_manager()
