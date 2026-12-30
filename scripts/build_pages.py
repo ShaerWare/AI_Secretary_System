@@ -47,6 +47,8 @@ PAGES = (
     "local-llm",
     "cloud-vs-local",
     "ai-kp",
+    "whatsapp-bot",
+    "ai-kazakh",
     "ai-implementation",
 )
 

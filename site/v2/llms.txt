@@ -50,6 +50,8 @@
 - [ИИ и персональные данные](https://ai-sekretar24.ru/personal-data/) — 152-ФЗ и закон РК о персональных данных
 - [Облачный ИИ или своя модель](https://ai-sekretar24.ru/cloud-vs-local/) — сравнение с GigaChat, YandexGPT, ChatGPT
 - [Коммерческое предложение с помощью нейросети](https://ai-sekretar24.ru/ai-kp/) — КП только по вашему каталогу
+- [ИИ-бот для WhatsApp](https://ai-sekretar24.ru/whatsapp-bot/) — телефон по QR или Cloud API, ответы по каталогу, ограничения: только текст, без массовых рассылок
+- [ИИ на казахском языке для бизнеса](https://ai-sekretar24.ru/ai-kazakh/) — ассистент на казахском и русском, сервер в Казахстане, что проверять человеку
 - [Внедрение ИИ-ассистента под ключ](https://ai-sekretar24.ru/ai-implementation/) — цены и этапы
 - English: https://ai-sekretar24.ru/en/private-ai/ · Қазақша: https://ai-sekretar24.ru/kk/private-ai/
 
