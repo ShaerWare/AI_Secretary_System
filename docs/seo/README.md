@@ -10,6 +10,10 @@
 | `seeds-ru.txt`, `seeds-kz.txt` | фразы-затравки |
 | `wordstat-2026-12-all-regions.tsv` | `seed / phrase / freq` — все регионы (по затравкам из `seeds-ru.txt`) |
 | `wordstat-2026-12-kz.tsv` | `seed / phrase / freq_kz` — регион Казахстан (id 159), все затравки |
+| `keywords-kz.md` | **карта для Казахстана**: какие ключи на какие страницы, что не брать |
+| `seeds-kz-business.txt`, `wordstat-2026-12-kz-business.tsv` | деловые темы РК (WhatsApp, CRM, КП, налоги, ПД, казахские запросы), сбор 30.12.2026 |
+| `seeds-kz-ai.txt`, `wordstat-2026-12-kz-ai.tsv` | весь ИИ-спрос РК: облачные и локальные модели, агенты, железо, сбор 30.12.2026 |
+| `keywords-kz-ai-clean.tsv` | `cluster / page / phrase / freq_kz` — ИИ-запросы РК без мусора, с темой и страницей |
 | `google-planner-keywords.txt` | 1 769 фраз без мусора — загрузить в Google Keyword Planner («Узнайте количество запросов и прогнозы»), выгрузить CSV по РФ и РК |
 | `tools/wordstat.py` | сборщик (Playwright + Chromium): `login`, `scrape`, `tsv` |
 | `tools/reindex.py` | отправка страниц в Яндекс: IndexNow (+Bing) и форма «Переобход страниц» Вебмастера через тот же профиль `.wordstat/profile`; `/пр` запускает его после деплоя |
@@ -28,7 +32,7 @@
 # из корня репозитория; профиль браузера с входом в Яндекс — в ./.wordstat/ (в .gitignore)
 venv/bin/python docs/seo/tools/wordstat.py login                                 # окно: войти в Яндекс
 venv/bin/python docs/seo/tools/wordstat.py scrape docs/seo/seeds-ru.txt          # все регионы → .wordstat/raw-all/
-venv/bin/python docs/seo/tools/wordstat.py scrape docs/seo/seeds-kz.txt --region 159   # Казахстан
+venv/bin/python docs/seo/tools/wordstat.py scrape docs/seo/seeds-kz.txt --region 159   # Казахстан; --tabs 4 — в несколько вкладок
 venv/bin/python docs/seo/tools/wordstat.py tsv .wordstat/raw-159 > docs/seo/wordstat-<дата>-kz.tsv
 ```
 

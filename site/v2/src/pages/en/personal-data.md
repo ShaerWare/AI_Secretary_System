@@ -26,11 +26,20 @@ When an employee sends text containing a customer's full name, phone number or o
 
 ## Kazakhstan: Law “On Personal Data and Their Protection”
 
-- **Localization (Art. 12, para. 2).** Personal data is stored in a database located in the Republic of Kazakhstan.
-- **Cross-border transfer (Art. 16)** is allowed only if the conditions of the law are met — for cloud services abroad, this is a separate issue that has to be resolved in advance.
-- **Data protection** is the duty of the database owner and operator, including measures against unauthorized access.
+This is Law No. 94-V of 21 May 2013, substantially updated in 2026. Five rules matter to a company adopting AI:
 
-Kazakhstan has also adopted a separate law on artificial intelligence — requirements for AI systems will be detailed in secondary legislation.
+- **Localization (Art. 12, para. 2).** Personal data is stored in a database located in the Republic of Kazakhstan.
+- **Cross-border transfer (Art. 16).** Data may go to countries that ensure its protection. For other countries it is allowed only in the cases the law lists, such as the person's consent. With cloud services abroad, resolve this in advance.
+- **Consent (Art. 8).** It is given in writing or in another way that lets you prove it was received.
+- **Notification (Art. 10-1).** The authorized body is notified when processing starts and stops. Small and medium operators, as classified by the law, are exempt.
+- **Automated processing (Art. 19-1).** If a program's decision affects a person's rights, you need their consent or a legal basis, and you must explain the procedure and the right to object.
+
+### Kazakhstan's AI law and Digital Code
+
+- **The Law “On Artificial Intelligence”** (No. 230-VIII of 17 November 2025) has been in force since January 2026. Article 21 requires telling users that a service is provided with the help of AI, so say in the bot's greeting that an AI assistant is answering.
+- **The Digital Code** (No. 255-VIII of 9 January 2026) took effect on 12 July 2026. It did not replace the personal data law, which still applies separately.
+
+Texts of the laws (in Russian): [personal data](https://adilet.zan.kz/rus/docs/Z1300000094), [artificial intelligence](https://adilet.zan.kz/rus/docs/Z2500000230), [Digital Code](https://adilet.zan.kz/rus/docs/K2600000255). Articles checked in December 2026.
 
 ## How to use AI without breaking the law
 

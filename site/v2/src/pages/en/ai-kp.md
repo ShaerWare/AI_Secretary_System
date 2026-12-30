@@ -9,7 +9,7 @@ A regular AI writes a commercial quote beautifully — and just as beautifully m
 
 ## How it works
 
-1. **The customer writes** on WhatsApp, Telegram or in the website chat — in their own words, with typos, as a list or a photo.
+1. **The customer writes** on WhatsApp, Telegram or in the website chat — in their own words, with typos or as a list. A request sent as a photo or file is read when it arrives by email.
 2. **The secretary looks up the items** in your catalog and YML feed: prices, stock, lead times. It adds nothing of its own.
 3. **It prepares a draft quote** with the total and an honest "not included in the quote" list — what isn't in the catalog.
 4. **The manager decides** in Telegram: "Send", "Edit" or "Cancel" — with a button, or with the command "ok 18" in WhatsApp.

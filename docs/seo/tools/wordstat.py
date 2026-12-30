@@ -62,21 +62,20 @@ async def search(page: Page, got: list[dict], phrase: str) -> bool:
     return False
 
 
-async def scrape(seeds_file: Path, region: str) -> None:
+async def scrape(seeds_file: Path, region: str, tabs: int = 1) -> None:
     seeds = [s.strip() for s in seeds_file.read_text(encoding="utf-8").splitlines() if s.strip()]
     out = WORK / f"raw-{region}"
     out.mkdir(parents=True, exist_ok=True)
-    async with async_playwright() as p:
-        ctx = await p.chromium.launch_persistent_context(
-            str(PROFILE), headless=True, locale="ru-RU"
-        )
-        page = ctx.pages[0] if ctx.pages else await ctx.new_page()
-        got: list[dict] = []
+    queue = [s for s in dict.fromkeys(seeds) if not (out / f"{s.replace(' ', '_')}.json").exists()]
+    blocked = asyncio.Event()
 
-        async def rewrite(route: Route, request: Request) -> None:
-            body = urllib.parse.parse_qsl(request.post_data or "", keep_blank_values=True)
-            body = [(k, region if k == "params[filters][region]" else v) for k, v in body]
-            await route.continue_(post_data=urllib.parse.urlencode(body))
+    async def rewrite(route: Route, request: Request) -> None:
+        body = urllib.parse.parse_qsl(request.post_data or "", keep_blank_values=True)
+        body = [(k, region if k == "params[filters][region]" else v) for k, v in body]
+        await route.continue_(post_data=urllib.parse.urlencode(body))
+
+    async def worker(page: Page) -> None:
+        got: list[dict] = []
 
         async def on_response(response: Response) -> None:
             if "top-queries/build" in response.url:
@@ -90,20 +89,26 @@ async def scrape(seeds_file: Path, region: str) -> None:
         page.on("response", on_response)
         await page.goto(URL, wait_until="domcontentloaded")
         await page.wait_for_timeout(4000)
-        for phrase in seeds:
-            target = out / f"{phrase.replace(' ', '_')}.json"
-            if target.exists():
-                continue
+        while queue and not blocked.is_set():
+            phrase = queue.pop(0)
             if not await search(page, got, phrase):
                 print("no data:", phrase, page.url, flush=True)
                 if "captcha" in page.url or "passport" in page.url:
                     print("blocked or logged out — run `login` again", flush=True)
-                    break
+                    blocked.set()
                 continue
+            target = out / f"{phrase.replace(' ', '_')}.json"
             target.write_text(json.dumps(got, ensure_ascii=False), encoding="utf-8")
             total = got[0].get("response", {}).get("totalValue")
             print("ok:", phrase, total, flush=True)
             await page.wait_for_timeout(3000)  # be gentle
+
+    async with async_playwright() as p:
+        ctx = await p.chromium.launch_persistent_context(
+            str(PROFILE), headless=True, locale="ru-RU"
+        )
+        pages = [await ctx.new_page() for _ in range(max(1, tabs))]
+        await asyncio.gather(*(worker(page) for page in pages))
         await ctx.close()
 
 
@@ -127,13 +132,14 @@ def main() -> None:
     sc = sub.add_parser("scrape", help="collect top queries for seed phrases")
     sc.add_argument("seeds", type=Path)
     sc.add_argument("--region", default="all", help="Wordstat region id (159 = Kazakhstan)")
+    sc.add_argument("--tabs", type=int, default=1, help="parallel tabs (keep it small: captcha)")
     tv = sub.add_parser("tsv", help="print collected raw JSON as TSV")
     tv.add_argument("raw_dir", type=Path)
     args = ap.parse_args()
     if args.cmd == "login":
         asyncio.run(login())
     elif args.cmd == "scrape":
-        asyncio.run(scrape(args.seeds, args.region))
+        asyncio.run(scrape(args.seeds, args.region, args.tabs))
     else:
         to_tsv(args.raw_dir)
 
