@@ -21,7 +21,10 @@ cd "$(dirname "$0")"
 # Модель vLLM; пусто — vLLM не запускается
 MODEL=""
 # LoRA adapter path (symlink to /home/shaerware/qwen-finetune/qwen2.5-7b-lydia-lora)
-LORA_PATH="$(dirname "$0")/finetune/adapters/qwen2.5-7b-lydia-lora/final"
+ADAPTERS_DIR="$(dirname "$0")/finetune/adapters"
+# The adapter activated in the admin panel (Обучение → адаптеры); served under the name «lydia»
+ACTIVE_ADAPTER="$(cat "$ADAPTERS_DIR/.active" 2>/dev/null || true)"
+LORA_PATH="$ADAPTERS_DIR/${ACTIVE_ADAPTER:-qwen2.5-7b-lydia-lora}/final"
 
 # Парсинг аргументов
 case "$1" in

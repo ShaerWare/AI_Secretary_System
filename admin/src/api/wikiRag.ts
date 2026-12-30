@@ -63,6 +63,15 @@ export const wikiRagApi = {
   reloadCollection: (id: number) =>
     api.post<{ status: string; sections_indexed: number; files_indexed: number }>(`/admin/wiki-rag/collections/${id}/reload`),
 
+  /** Rebuild the wiki and «Секретарь24» (wiki + docs + code) collections from the repository */
+  syncProjectKb: () =>
+    api.post<{
+      status: string
+      reason?: string
+      wiki?: { status?: string; documents?: number; changed?: number }
+      project?: { status?: string; reason?: string; documents?: number; changed?: number }
+    }>('/admin/wiki-rag/project-kb/sync'),
+
   // Stats & search
   getStats: () =>
     api.get<{ stats: WikiRagStats; source_files: string[] }>('/admin/wiki-rag/stats'),

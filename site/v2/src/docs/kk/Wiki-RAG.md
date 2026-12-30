@@ -1,5 +1,5 @@
 <!--
-source: dd6f018b25de
+source: 2e36fd9e289a
 name: Білім базасы (RAG)
 title: Құжаттарыңыз бойынша ЖИ-ассистентке арналған білім базасы — Секретарь24
 description: Құжаттама бойынша контекстік іздеу жүйесі: табылған бөлімдер LLM жүйелік промптына автоматты түрде енгізіледі. Жинақтар, RSS, Google Диск.
@@ -127,12 +127,9 @@ BM25-тің үстінен embedding-векторларға негізделге
 - `kz-nk-rk` (НК), `kz-uk-rk` (УК), `kz-koap-rk` (КоАП), `kz-upk-rk` (УПК)
 - `kz-tk-rk` (ТК), `kz-gk-rk-general`/`-special` (ГК жалпы+ерекше бөлімдер)
 
-**Dev-architecture** — `dev-architecture` (slug, `base_dir=wiki-pages/dev-architecture`), дев-чат-сессияларға арналған ішкі жинақ: ассистентке жоба архитектурасы туралы нақты код бойынша жауап беруге көмектеседі. Құрамы:
-- `CLAUDE.md` (түбірлік `/CLAUDE.md` көшірмесі — жобаның басты контекст-файлы)
-- `arch-*.md` — `docs/arch/*.md` файлдарының көшірмелері (жоба салалары бойынша толығырақ)
-- `Code-Patterns.md` — «қалай істеу керек / қалай істеуге БОЛМАЙДЫ» паттерндерінің шоғыры (модульдік құрылым, `require_permission` арқылы RBAC, EventBus, raw EventSource орнына `createSSE()` және т.б.)
+**Секретарь24 — вики, құжаттама және код** — `dev-architecture` (slug, файлдары `data/project-kb/` ішінде), жүйенің өзі туралы бір жабық жинақ: вики, `CLAUDE.md`, `docs/arch/`, `Code-Patterns.md` және бастапқы код (функциялар мен кластар бойынша, жол нөмірлерімен). Оны тек иесі мен әкімшілер көреді; виджеттер, боттар және пошта кәдімгі викимен жұмыс істейді.
 
-Bootstrap: `scripts/setup_dev_architecture_rag.sh` файлдарды көшіреді, `KnowledgeCollection` + `KnowledgeDocument` жазбаларын құрады. **`CLAUDE.md`, `docs/arch/` немесе `Code-Patterns.md` өзгергеннен кейін — скриптті қайта іске қосыңыз + `systemctl restart ai-secretary`**, әйтпесе жинақ нақты кодтан алшақтап кетеді.
+Жинақ пен вики репозиторийден әр 15 минут сайын өздігінен жаңарады, қайта іске қосу қажет емес. Бірден жаңарту үшін Оқыту → Cloud AI → Жинақтар бөліміндегі **«Обновить вики и код»** түймесін басыңыз. Жинақ әр орнатуда бір рет `python scripts/migrate_project_kb.py` командасымен жасалады.
 
 Виджет-инстанстарға арналған дайын жүйелік промпттар [`prompts/`](https://github.com/ShaerWare/AI_Secretary_System/tree/main/prompts) ішінде жатыр:
 `lawyer-ru.md`, `lawyer-kz.md`, `accountant-kz.md` + `slug → рөл` картасы бар `README-roles.md`.

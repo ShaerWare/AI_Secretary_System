@@ -38,8 +38,11 @@ python prepare_dataset.py
 ### 2. Дообучение (LoRA)
 
 ```bash
-python train.py
+python train.py --dataset datasets/collection-dev-architecture.jsonl --output-dir adapters/my-adapter
 ```
+
+Обычно запускается из админки (Обучение → Local (LoRA)): датасет и параметры выбираются там.
+Памяти нужно около 6 ГБ; скорость на RTX 3060 — примерно 1,4 примера в секунду.
 
 | Параметр | Значение |
 |----------|----------|
@@ -85,5 +88,5 @@ LoRA автоматически загружается из `finetune/adapters/q
 
 ```bash
 python prepare_dataset.py
-python train.py
+python train.py --dataset datasets/<файл>.jsonl --output-dir adapters/<имя>
 ```

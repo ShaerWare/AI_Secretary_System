@@ -560,6 +560,12 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </tbody>
 </table></div>
 <p>Result: <code>finetune/datasets/project_dataset.jsonl</code>.</p>
+<h4 id="from-a-knowledge-collection">From a knowledge collection</h4>
+<p>The <strong>"Датасет из коллекции знаний"</strong> ("Dataset from a knowledge collection") block: choose a collection and click <strong>"Собрать датасет"</strong> ("Build dataset"). Every section of the documents becomes a question-answer pair, with no neural network involved, so the answers contain nothing that is not in the documents. The file is named <code>collection-&lt;collection code&gt;.jsonl</code>. When training starts on such a dataset, it is first rebuilt from the current documents.</p>
+<p>The "Секретарь24 — вики, документация и код" (wiki, docs and code) collection updates itself every 15 minutes, and so does the wiki.</p>
+<blockquote>
+<p>For accurate answers about documents, attaching the collection to the chat is enough: search always sees the latest text. Fine-tuning reinforces terms and style, while the facts in it go out of date.</p>
+</blockquote>
 <h4 id="how-qa-pairs-are-generated">How Q&amp;A pairs are generated</h4>
 <p>The dataset is built <strong>without a neural network</strong> — pure pattern matching over code and documentation:</p>
 <p><strong>From Python code:</strong></p>
@@ -658,7 +664,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <p>Additionally: <code>warmup_ratio</code> (0.03), <code>weight_decay</code> (0.01), <code>gradient_checkpointing</code> (true), <code>fp16</code> (true).</p>
 <p>The configuration is saved to <code>finetune/training_config.json</code>.</p>
 <h3 id="3-training">3. Training</h3>
-<p><strong>Start:</strong> click <strong>"Start"</strong> in the Training block. The system runs <code>finetune/train.py</code> as a subprocess in a separate virtualenv (<code>~/qwen-finetune/train_venv</code>) with <code>CUDA_VISIBLE_DEVICES=1</code>.</p>
+<p><strong>Start:</strong> choose a dataset in the Training block (the newest one by default) and click <strong>"Start"</strong>. The system runs <code>finetune/train.py</code> as a subprocess in a separate virtualenv (<code>~/qwen-finetune/train_venv</code>) with the chosen dataset and the saved parameters. It needs about 6 GB of free video memory: stop the local model on the LLM page first.</p>
 <p><strong>Real-time monitoring:</strong></p>
 <ul>
 <li><strong>Progress bar</strong> — current step / total steps, percentage</li>

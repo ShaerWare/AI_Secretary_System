@@ -595,13 +595,8 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <li><code>kz-nk-rk</code> (НК), <code>kz-uk-rk</code> (УК), <code>kz-koap-rk</code> (КоАП), <code>kz-upk-rk</code> (УПК)</li>
 <li><code>kz-tk-rk</code> (ТК), <code>kz-gk-rk-general</code>/<code>-special</code> (ГК общая+особенная)</li>
 </ul>
-<p><strong>Dev-architecture</strong> — <code>dev-architecture</code> (slug, <code>base_dir=wiki-pages/dev-architecture</code>), внутренняя коллекция для дев-чат-сессий: помогает ассистенту отвечать про архитектуру проекта по реальному коду. Содержит:</p>
-<ul>
-<li><code>CLAUDE.md</code> (копия корневого <code>/CLAUDE.md</code> — главный контекст-файл проекта)</li>
-<li><code>arch-*.md</code> — копии файлов <code>docs/arch/*.md</code> (подробности по областям проекта)</li>
-<li><code>Code-Patterns.md</code> — концентрат паттернов с «как делать / как НЕ делать» (модульная структура, RBAC через <code>require_permission</code>, EventBus, <code>createSSE()</code> вместо raw EventSource и т.п.)</li>
-</ul>
-<p>Bootstrap: <code>scripts/setup_dev_architecture_rag.sh</code> копирует файлы, создаёт <code>KnowledgeCollection</code> + <code>KnowledgeDocument</code> записи. <strong>После изменений в <code>CLAUDE.md</code>, <code>docs/arch/</code> или <code>Code-Patterns.md</code> — повторно запустить скрипт + <code>systemctl restart ai-secretary</code></strong>, иначе коллекция уйдёт в дрейф относительно реального кода.</p>
+<p><strong>Секретарь24 — вики, документация и код</strong> — <code>dev-architecture</code> (slug, файлы в <code>data/project-kb/</code>), одна закрытая коллекция о самой системе: вики, <code>CLAUDE.md</code>, <code>docs/arch/</code>, <code>Code-Patterns.md</code> и исходный код (по функциям и классам, с номерами строк). Её видят только владелец и администраторы; виджеты, боты и почта работают с обычной вики.</p>
+<p>Коллекция и вики обновляются сами каждые 15 минут из репозитория, перезапуск не нужен. Обновить сразу — кнопка <strong>«Обновить вики и код»</strong> в разделе Обучение → Cloud AI → Коллекции. Один раз на установку коллекция создаётся командой <code>python scripts/migrate_project_kb.py</code>.</p>
 <p>Готовые системные промпты для виджет-инстансов лежат в <a href="https://github.com/ShaerWare/AI_Secretary_System/tree/main/prompts" target="_blank" rel="noopener"><code>prompts/</code></a>:
 <code>lawyer-ru.md</code>, <code>lawyer-kz.md</code>, <code>accountant-kz.md</code> + <code>README-roles.md</code> с картой <code>slug → роль</code>.</p>
 <p>Workflow обновления: <code>scrape.py --site &lt;slug&gt;</code> → <code>parse.py --site &lt;slug&gt;</code> → <code>upload.py --site &lt;slug&gt;</code> → per-collection <code>POST /admin/wiki-rag/collections/{id}/reload</code> (глобальный <code>/wiki-rag/reload</code> индексирует только legacy WIKI_DIR в корне <code>wiki-pages/</code>, не подпапки-коллекции).</p>

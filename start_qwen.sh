@@ -12,7 +12,10 @@ export CUDA_DEVICE_ORDER=PCI_BUS_ID
 export CUDA_VISIBLE_DEVICES=0
 
 # LoRA adapter path (symlink to /home/shaerware/qwen-finetune/qwen2.5-7b-lydia-lora)
-LORA_PATH="$(dirname "$0")/finetune/adapters/qwen2.5-7b-lydia-lora/final"
+ADAPTERS_DIR="$(dirname "$0")/finetune/adapters"
+# The adapter activated in the admin panel (Обучение → адаптеры); served under the name «lydia»
+ACTIVE_ADAPTER="$(cat "$ADAPTERS_DIR/.active" 2>/dev/null || true)"
+LORA_PATH="$ADAPTERS_DIR/${ACTIVE_ADAPTER:-qwen2.5-7b-lydia-lora}/final"
 BASE_MODEL="Qwen/Qwen2.5-7B-Instruct-AWQ"
 
 echo "=========================================="

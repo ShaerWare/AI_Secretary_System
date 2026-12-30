@@ -1,5 +1,5 @@
 <!--
-source: 32a9b4f794e4
+source: 0e9ec166828e
 name: Model fine-tuning (LoRA)
 description: Fine-tune Sekretar24 models locally: LoRA adapters for Qwen2.5-7B from Telegram exports or project data, and Qwen3-TTS voice training on your GPU.
 -->
@@ -75,6 +75,14 @@ The **"Generate Project Dataset"** button creates training data automatically fr
 
 Result: `finetune/datasets/project_dataset.jsonl`.
 
+#### From a knowledge collection
+
+The **"Датасет из коллекции знаний"** ("Dataset from a knowledge collection") block: choose a collection and click **"Собрать датасет"** ("Build dataset"). Every section of the documents becomes a question-answer pair, with no neural network involved, so the answers contain nothing that is not in the documents. The file is named `collection-<collection code>.jsonl`. When training starts on such a dataset, it is first rebuilt from the current documents.
+
+The "Секретарь24 — вики, документация и код" (wiki, docs and code) collection updates itself every 15 minutes, and so does the wiki.
+
+> For accurate answers about documents, attaching the collection to the chat is enough: search always sees the latest text. Fine-tuning reinforces terms and style, while the facts in it go out of date.
+
 #### How Q&A pairs are generated
 
 The dataset is built **without a neural network** — pure pattern matching over code and documentation:
@@ -123,7 +131,7 @@ The configuration is saved to `finetune/training_config.json`.
 
 ### 3. Training
 
-**Start:** click **"Start"** in the Training block. The system runs `finetune/train.py` as a subprocess in a separate virtualenv (`~/qwen-finetune/train_venv`) with `CUDA_VISIBLE_DEVICES=1`.
+**Start:** choose a dataset in the Training block (the newest one by default) and click **"Start"**. The system runs `finetune/train.py` as a subprocess in a separate virtualenv (`~/qwen-finetune/train_venv`) with the chosen dataset and the saved parameters. It needs about 6 GB of free video memory: stop the local model on the LLM page first.
 
 **Real-time monitoring:**
 

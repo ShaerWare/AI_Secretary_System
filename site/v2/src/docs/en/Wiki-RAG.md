@@ -1,5 +1,5 @@
 <!--
-source: dd6f018b25de
+source: 2e36fd9e289a
 name: Knowledge Base (RAG)
 title: Knowledge Base for an AI Assistant from Your Documents — Sekretar24
 description: Wiki RAG in Sekretar24: search over your documents with BM25 and embeddings, knowledge collections, RSS feeds, and automatic injection into the LLM prompt.
@@ -127,12 +127,9 @@ The `scripts/scrape_digitax/` script collects fixed corpora for ready-made assis
 - `kz-nk-rk` (Tax Code), `kz-uk-rk` (Criminal Code), `kz-koap-rk` (Code of Administrative Offenses), `kz-upk-rk` (Code of Criminal Procedure)
 - `kz-tk-rk` (Labor Code), `kz-gk-rk-general`/`-special` (Civil Code, general + special part)
 
-**Dev-architecture** — `dev-architecture` (slug, `base_dir=wiki-pages/dev-architecture`), an internal collection for dev chat sessions: it helps the assistant answer questions about the project's architecture based on the real code. It contains:
-- `CLAUDE.md` (a copy of the root `/CLAUDE.md` — the project's main context file)
-- `arch-*.md` — copies of the `docs/arch/*.md` files (details by project area)
-- `Code-Patterns.md` — a digest of patterns with "do / don't" (modular structure, RBAC via `require_permission`, EventBus, `createSSE()` instead of raw EventSource, etc.)
+**Secretary24 — wiki, docs and code** — `dev-architecture` (slug, files in `data/project-kb/`), a single private collection about the system itself: the wiki, `CLAUDE.md`, `docs/arch/`, `Code-Patterns.md` and the source code (by function and class, with line numbers). Only its owner and administrators can see it; widgets, bots and mailboxes use the regular wiki.
 
-Bootstrap: `scripts/setup_dev_architecture_rag.sh` copies the files and creates `KnowledgeCollection` + `KnowledgeDocument` records. **After changes to `CLAUDE.md`, `docs/arch/` or `Code-Patterns.md`, rerun the script + `systemctl restart ai-secretary`**, otherwise the collection will drift away from the real code.
+The collection and the wiki update themselves from the repository every 15 minutes, no restart needed. To update right away, press **«Обновить вики и код»** ("Update wiki and code") in Training → Cloud AI → Collections. The collection is created once per installation with `python scripts/migrate_project_kb.py`.
 
 Ready-made system prompts for widget instances are in [`prompts/`](https://github.com/ShaerWare/AI_Secretary_System/tree/main/prompts):
 `lawyer-ru.md`, `lawyer-kz.md`, `accountant-kz.md` + `README-roles.md` with a `slug → role` map.

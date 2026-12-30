@@ -595,13 +595,8 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <li><code>kz-nk-rk</code> (НК), <code>kz-uk-rk</code> (УК), <code>kz-koap-rk</code> (КоАП), <code>kz-upk-rk</code> (УПК)</li>
 <li><code>kz-tk-rk</code> (ТК), <code>kz-gk-rk-general</code>/<code>-special</code> (ГК жалпы+ерекше бөлімдер)</li>
 </ul>
-<p><strong>Dev-architecture</strong> — <code>dev-architecture</code> (slug, <code>base_dir=wiki-pages/dev-architecture</code>), дев-чат-сессияларға арналған ішкі жинақ: ассистентке жоба архитектурасы туралы нақты код бойынша жауап беруге көмектеседі. Құрамы:</p>
-<ul>
-<li><code>CLAUDE.md</code> (түбірлік <code>/CLAUDE.md</code> көшірмесі — жобаның басты контекст-файлы)</li>
-<li><code>arch-*.md</code> — <code>docs/arch/*.md</code> файлдарының көшірмелері (жоба салалары бойынша толығырақ)</li>
-<li><code>Code-Patterns.md</code> — «қалай істеу керек / қалай істеуге БОЛМАЙДЫ» паттерндерінің шоғыры (модульдік құрылым, <code>require_permission</code> арқылы RBAC, EventBus, raw EventSource орнына <code>createSSE()</code> және т.б.)</li>
-</ul>
-<p>Bootstrap: <code>scripts/setup_dev_architecture_rag.sh</code> файлдарды көшіреді, <code>KnowledgeCollection</code> + <code>KnowledgeDocument</code> жазбаларын құрады. <strong><code>CLAUDE.md</code>, <code>docs/arch/</code> немесе <code>Code-Patterns.md</code> өзгергеннен кейін — скриптті қайта іске қосыңыз + <code>systemctl restart ai-secretary</code></strong>, әйтпесе жинақ нақты кодтан алшақтап кетеді.</p>
+<p><strong>Секретарь24 — вики, құжаттама және код</strong> — <code>dev-architecture</code> (slug, файлдары <code>data/project-kb/</code> ішінде), жүйенің өзі туралы бір жабық жинақ: вики, <code>CLAUDE.md</code>, <code>docs/arch/</code>, <code>Code-Patterns.md</code> және бастапқы код (функциялар мен кластар бойынша, жол нөмірлерімен). Оны тек иесі мен әкімшілер көреді; виджеттер, боттар және пошта кәдімгі викимен жұмыс істейді.</p>
+<p>Жинақ пен вики репозиторийден әр 15 минут сайын өздігінен жаңарады, қайта іске қосу қажет емес. Бірден жаңарту үшін Оқыту → Cloud AI → Жинақтар бөліміндегі <strong>«Обновить вики и код»</strong> түймесін басыңыз. Жинақ әр орнатуда бір рет <code>python scripts/migrate_project_kb.py</code> командасымен жасалады.</p>
 <p>Виджет-инстанстарға арналған дайын жүйелік промпттар <a href="https://github.com/ShaerWare/AI_Secretary_System/tree/main/prompts" target="_blank" rel="noopener"><code>prompts/</code></a> ішінде жатыр:
 <code>lawyer-ru.md</code>, <code>lawyer-kz.md</code>, <code>accountant-kz.md</code> + <code>slug → рөл</code> картасы бар <code>README-roles.md</code>.</p>
 <p>Жаңарту workflow-ы: <code>scrape.py --site &lt;slug&gt;</code> → <code>parse.py --site &lt;slug&gt;</code> → <code>upload.py --site &lt;slug&gt;</code> → әр жинақ үшін <code>POST /admin/wiki-rag/collections/{id}/reload</code> (ғаламдық <code>/wiki-rag/reload</code> тек <code>wiki-pages/</code> түбіріндегі legacy WIKI_DIR-ді индекстейді, жинақ ішкі қалталарын емес).</p>

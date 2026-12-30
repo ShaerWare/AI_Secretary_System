@@ -15,6 +15,7 @@ from fastapi import HTTPException
 from auth_manager import User
 from modules.knowledge import access
 from modules.knowledge.access import (
+    BOT_SCOPE,
     FULL_SCOPE,
     SHARED_ONLY,
     CollectionScope,
@@ -76,9 +77,9 @@ async def test_scope_for_roles():
     assert await scope_for(None) == SHARED_ONLY
     assert await scope_for(_user(1, wiki="manage")) == FULL_SCOPE
     assert await scope_for(_user(ALICE, wiki="edit")) == CollectionScope(user_id=ALICE)
-    # internal bot user: admin role, no "wiki" permission entry → still full
+    # internal bot user: admin role, no "wiki" permission entry → everything but our own code
     bot = User(id=0, username="bot", role="admin", permissions={"chat": "manage"})
-    assert await scope_for(bot) == FULL_SCOPE
+    assert await scope_for(bot) == BOT_SCOPE
 
 
 async def test_filter_visible_ids_keeps_order_drops_foreign_and_unknown(collections):

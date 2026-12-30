@@ -337,6 +337,15 @@ async def startup_event():
         task_registry.register(
             "site-feed-sync", sync_all_site_feeds, interval=60 * 60, initial_delay=180
         )
+        from modules.knowledge import project_kb_service as project_kb
+
+        # Our own wiki, docs and code → knowledge collections
+        task_registry.register(
+            "project-kb-sync",
+            project_kb.sync_project_kb,
+            interval=project_kb.SYNC_INTERVAL,
+            initial_delay=150,
+        )
         from modules.knowledge.drive_sources import drive_rag_daily_sync
 
         task_registry.register("google-drive-sync", drive_rag_daily_sync)

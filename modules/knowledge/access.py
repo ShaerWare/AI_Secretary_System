@@ -27,6 +27,8 @@ class CollectionScope:
 
     all: bool = False
     user_id: Optional[int] = None
+    # Internal bot process: it answers clients, so «all» must not reach our source code.
+    bot: bool = False
 
     def sees(self, owner_id: Optional[int]) -> bool:
         return self.all or owner_id is None or owner_id == self.user_id
@@ -36,7 +38,11 @@ class CollectionScope:
 
 
 FULL_SCOPE = CollectionScope(all=True)
+BOT_SCOPE = CollectionScope(all=True, bot=True)
 SHARED_ONLY = CollectionScope()
+
+# The project's own code and server docs (project_kb_service.SLUG).
+PROJECT_KB_SLUG = "dev-architecture"
 
 
 async def scope_for(user: Optional["User"]) -> CollectionScope:
@@ -46,7 +52,7 @@ async def scope_for(user: Optional["User"]) -> CollectionScope:
     # Internal bot processes authenticate as user_id=0/admin; their permission set
     # has no "wiki" entry, but they act on configs an admin wrote.
     if user.id == 0 and user.role == "admin":
-        return FULL_SCOPE
+        return BOT_SCOPE
     from auth_manager import get_user_permissions, level_gte
 
     perms = user.permissions or await get_user_permissions(user)
@@ -68,7 +74,11 @@ async def visible_collection_ids(scope: CollectionScope, enabled_only: bool = Tr
     from modules.knowledge.service import knowledge_collection_service
 
     collections = await knowledge_collection_service.get_all(enabled_only=enabled_only)
-    return [c["id"] for c in collections if scope.sees(c.get("owner_id"))]
+    return [
+        c["id"]
+        for c in collections
+        if scope.sees(c.get("owner_id")) and not (scope.bot and c.get("slug") == PROJECT_KB_SLUG)
+    ]
 
 
 async def filter_visible_ids(ids: Iterable[int], scope: CollectionScope) -> list[int]:
