@@ -609,9 +609,18 @@ class GSMService:
             logger.info("🔄 GSM modem reconnected (serial reopened, settings re-applied)")
 
         except Exception as e:
-            logger.error(f"❌ GSM reconnect failed: {e}")
+            # Retried every 15 s while the modem is away: log each reason once
+            level = logging.DEBUG if str(e) == self.last_error else logging.ERROR
+            logger.log(level, f"❌ GSM reconnect failed: {e}")
             self.last_error = str(e)
             ok = False
+            # Reopened but not answering yet (still booting): close it, so the
+            # monitor retries instead of listening to an uninitialised modem.
+            if self._serial is not None:
+                try:
+                    self._serial.close()
+                except Exception:
+                    pass
 
         # A modem reset kills any in-flight call; finalize it so the admin UI
         # and the DB don't keep a phantom "active" call.
@@ -1107,6 +1116,11 @@ class GSMService:
         while not self._stop_event.is_set():
             try:
                 lines: List[str] = []
+                # A failed reconnect leaves the port closed, and a closed port
+                # raises nothing here: retry until the modem is back (the
+                # cooldown in _try_reconnect limits it to once per 15 s).
+                if self._serial and not self._serial.is_open and not self._serial_lock.locked():
+                    await self._try_reconnect()
                 if self._serial and self._serial.is_open and not self._serial_lock.locked():
                     async with self._serial_lock:
                         loop = asyncio.get_event_loop()
