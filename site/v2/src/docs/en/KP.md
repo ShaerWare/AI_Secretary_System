@@ -1,12 +1,12 @@
 <!--
-source: 8c6b5f547611
+source: a3cb8cf06b0d
 name: Quotes from client chats
-title: Quotes from WhatsApp chats built from your catalog — Sekretar24
-description: A client asks for a quote in WhatsApp, the assistant drafts it from your live catalog, a manager approves or edits it in Telegram. Timers keep deals alive.
+title: Quotes from WhatsApp, Telegram and email chats — Sekretar24
+description: A client asks for a quote in WhatsApp, Telegram, website chat or email; the assistant drafts it from your live catalog, a manager approves it.
 -->
 # Quotes: commercial quotes built from client chats
 
-> ⭐ **Killer feature.** A client asks for a commercial quote in WhatsApp, the assistant drafts it from the live catalog on its own, and a manager approves, edits or cancels it **right in Telegram or WhatsApp**, without opening the admin panel. The messenger becomes a remote control for quotes.
+> ⭐ **Killer feature.** A client asks for a commercial quote in WhatsApp, Telegram, the website chat or by email, the assistant drafts it from the live catalog on its own, and a manager approves, edits or cancels it **right in Telegram or WhatsApp**, without opening the admin panel. The messenger becomes a remote control for quotes.
 
 ## Why you need it
 
@@ -79,11 +79,22 @@ All the same is in **CRM → Offers** and **CRM → Approval**: a list with filt
 
 ## How it works
 
-1. The client writes in WhatsApp "send me a quote", "issue an invoice" and the like, and the assistant recognizes the request on its own (no more than one draft per dialogue every 30 minutes).
+1. The client writes "send me a quote", "issue an invoice" and the like, and the assistant recognizes the request on its own (no more than one draft per dialogue every 30 minutes). This works in the channels listed below when a catalog collection is attached to them.
 2. A single LLM call extracts items and quantities from the conversation, and each one is looked up in the catalog. Only confident matches with a price go into the document.
 3. A quote **draft** is created in PIM, a message to the client enters the approval queue, and the manager gets a card.
 4. After «Send» the quote is published, the client gets the link, and the assistant sees in the dialogue history that the quote was sent.
 5. Every 10 minutes the `kp-timers` task syncs with PIM and runs the timer rules.
+
+### Where an approved quote goes
+
+| The client asked in | How they get the quote |
+|---------------------|------------------------|
+| WhatsApp | a message in the same chat |
+| Telegram bot | a message from the bot in the same dialogue |
+| Website widget | a message in the website chat: it appears by itself in an open chat; a closed one shows a mark on the button or the message on the next visit |
+| Email | a reply in the same thread; an attached specification is taken into account |
+
+A website visitor may leave before the quote is ready. If they left contacts in the widget form, the phone and email are on the card, and the delivery can be switched to email or WhatsApp. Staff chats in the Workroom never produce quote drafts. Quotes are not drafted from SMS.
 
 ## Timers
 
@@ -104,7 +115,7 @@ Actions: **notify the manager** (panel + Telegram + WhatsApp), **message the cli
 1. In `.env`: `ARGS_PIM_URL`, `ARGS_PIM_API_KEY` (a key from PIM: Settings → API, with the send permission). Without a key the module stays idle.
 2. Telegram notifications: `KP_TELEGRAM_BOT_TOKEN` / `KP_TELEGRAM_CHAT_ID` (if empty, `LEAD_TELEGRAM_*` is used) or the «Telegram chat_id for notifications» field in the quote settings.
 3. In **CRM → Offers → Offer settings**:
-   - «The assistant drafts an offer when a client asks for one in WhatsApp»: turn it on;
+   - «The assistant drafts an offer when a client asks for one: WhatsApp, Telegram, website chat, email»: turn it on;
    - «Duplicate notifications to Telegram / WhatsApp»;
    - «WhatsApp numbers for notifications»: manager numbers, comma-separated (`77011234567`);
    - validity options and the default validity period, the quote message template.
@@ -115,4 +126,6 @@ Actions: **notify the manager** (panel + Telegram + WhatsApp), **message the cli
 - [[CRM]]: amoCRM and the CRM tabs
 - [[WhatsApp]]: connecting a WhatsApp number
 - [[Telegram]]: Telegram bots
+- [[Widget]]: website chat
+- [[Email]]: mailboxes
 - Technical description: [docs/arch/outbound-kp.md](https://github.com/ShaerWare/AI_Secretary_System/blob/main/docs/arch/outbound-kp.md)

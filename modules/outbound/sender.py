@@ -5,6 +5,7 @@ panel — long after the bot's request is gone. The orchestrator therefore build
 its own client from the instance row, the same way the linking flow does.
 """
 
+import json
 import logging
 
 from modules.channels.whatsapp.bridge import get_bridge_client, is_bridge_instance
@@ -43,9 +44,53 @@ async def send_whatsapp(instance_id: str, target: str, text: str) -> None:
         await client.close()
 
 
+async def send_telegram(bot_id: str, chat_id: str, text: str) -> None:
+    import httpx
+
+    from modules.channels.telegram.notify import send_message
+    from modules.channels.telegram.service import bot_instance_service
+
+    bot = await bot_instance_service.get_instance_with_token(bot_id)
+    if not bot or not bot.get("bot_token"):
+        raise DeliveryError(f"Telegram-бот {bot_id} не найден или без токена")
+    try:
+        async with httpx.AsyncClient(timeout=httpx.Timeout(20.0, connect=10.0)) as client:
+            for chunk in split_text(text):
+                resp = await send_message(
+                    client, bot["bot_token"], {"chat_id": chat_id, "text": chunk}
+                )
+                if resp.status_code == 403:
+                    raise DeliveryError("Клиент остановил бота — напишите другим способом")
+                if resp.status_code != 200:
+                    raise DeliveryError(f"Telegram: {resp.status_code} {resp.text[:200]}")
+    except httpx.HTTPError as e:
+        # Only the type: the message of an httpx error carries the URL with the token.
+        raise DeliveryError(f"Telegram недоступен ({type(e).__name__})") from e
+
+
+async def send_widget(session_id: str, text: str) -> None:
+    """The site chat has no push address: the message joins the dialogue, the open
+    widget picks it up (``GET /widget/chat/session/{id}/pushed``), a closed one shows
+    it with the history on the next visit."""
+    from modules.chat.service import chat_service
+
+    session = await chat_service.get_session(session_id)
+    if not session or session.get("source") != "widget":
+        raise DeliveryError("Диалог на сайте удалён")
+    await chat_service.add_message(
+        session_id, "assistant", text, extra_data=json.dumps({"pushed": True})
+    )
+
+
 async def deliver(channel: str, instance_id: str, target: str, text: str) -> None:
     if channel == "whatsapp":
         await send_whatsapp(instance_id, target, text)
+        return
+    if channel == "telegram":
+        await send_telegram(instance_id, target, text)
+        return
+    if channel == "widget":
+        await send_widget(target, text)
         return
     if channel == "email":
         from modules.channels.email.channel import DeliveryError as EmailDeliveryError

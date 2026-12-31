@@ -24,7 +24,7 @@ import {
   Settings2,
   MessageSquareText,
 } from "lucide-vue-next";
-import { kpApi } from "@/api/kp";
+import { kpApi, kpEditAddress, KP_DIALOGUE_DELIVERIES } from "@/api/kp";
 import type {
   KpAction,
   KpCreatePayload,
@@ -143,8 +143,7 @@ function startEdit(q: KpQuote) {
   editing.value[q.id] = {
     message: q.message ?? "",
     delivery: q.delivery,
-    channel_instance_id: q.channel_instance_id ?? waInstances.value[0]?.instance_id ?? "",
-    target: q.target ?? q.customer.phone ?? "",
+    ...kpEditAddress(q, waInstances.value[0]?.instance_id),
     email: q.email ?? q.customer.email ?? "",
   };
 }
@@ -902,6 +901,8 @@ function approveLabel(q: KpQuote): string {
                 >· {{ q.target }} · {{ q.channel_instance_id }}</template
               >
               <template v-if="q.delivery === 'email'">· {{ q.email || q.customer.email }}</template>
+              <template v-else-if="q.delivery === 'mailbox'">· {{ q.target }}</template>
+              <template v-else-if="q.customer.email">· {{ q.customer.email }}</template>
               <template v-if="q.customer.contact">· {{ q.customer.contact }}</template>
               <template v-if="q.customer.phone">· {{ q.customer.phone }}</template>
             </div>
@@ -912,6 +913,9 @@ function approveLabel(q: KpQuote): string {
                   <option value="whatsapp">{{ t("kp.deliveryMode.whatsapp") }}</option>
                   <option value="email">{{ t("kp.deliveryMode.email") }}</option>
                   <option value="link">{{ t("kp.deliveryMode.link") }}</option>
+                  <option v-if="KP_DIALOGUE_DELIVERIES.includes(q.delivery)" :value="q.delivery">
+                    {{ t(`kp.deliveryMode.${q.delivery}`) }}
+                  </option>
                 </select>
                 <template v-if="editing[q.id].delivery === 'whatsapp'">
                   <select v-model="editing[q.id].channel_instance_id" class="input w-full">

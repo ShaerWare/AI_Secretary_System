@@ -15,7 +15,20 @@ export type KpStatus =
   | "superseded"
   | "failed";
 
-export type KpDelivery = "whatsapp" | "email" | "link";
+/** telegram / widget / mailbox — back into the dialogue the offer was asked for in. */
+export type KpDelivery = "whatsapp" | "email" | "link" | "telegram" | "widget" | "mailbox";
+
+/** Deliveries whose address is the dialogue itself: nothing to type in the form. */
+export const KP_DIALOGUE_DELIVERIES: KpDelivery[] = ["telegram", "widget", "mailbox"];
+
+/** Address fields as the edit form should show them: a chat id is not a phone. */
+export function kpEditAddress(q: KpQuote, defaultInstance = "") {
+  const inDialogue = KP_DIALOGUE_DELIVERIES.includes(q.delivery);
+  return {
+    channel_instance_id: (!inDialogue && q.channel_instance_id) || defaultInstance,
+    target: (!inDialogue && q.target) || q.customer.phone || "",
+  };
+}
 
 export type KpTrigger =
   | "not_approved"

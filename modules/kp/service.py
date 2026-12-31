@@ -3,14 +3,17 @@
 Rules this module enforces:
 - The assistant only ever creates DRAFTS. Nothing reaches the client before a
   manager or the director approves it (MASTER WORKFLOW: КП — черновик на директора).
-- WhatsApp delivery goes through the existing outbound approval queue: the КП
-  shows up there and on the КП tab, and approving in either place is the same
+- Delivery into a dialogue (WhatsApp, Telegram, site widget, mailbox) goes through
+  the existing outbound approval queue: the КП shows up there and on the КП tab,
+  and approving in either place is the same
   action (:meth:`KpService.approve` → ``outbound_service.approve``).
 - An expired offer is never sent or prolonged at old prices silently: it has to
   be reissued, which recalculates nothing by itself but makes a human look again.
 - Messages to the client produced by timers also wait in the approval queue.
 """
 
+import asyncio
+import json
 import logging
 import re
 from datetime import date, datetime, timedelta
@@ -29,12 +32,17 @@ from modules.kp.models import (
     ACTIONS,
     DELIVERY_EMAIL,
     DELIVERY_LINK,
+    DELIVERY_MAILBOX,
     DELIVERY_MODES,
+    DELIVERY_TELEGRAM,
     DELIVERY_WHATSAPP,
+    DELIVERY_WIDGET,
+    DIALOGUE_MODES,
     OPEN_STATUSES,
     ORIGIN_ASSISTANT,
     ORIGIN_MANUAL,
     ORIGIN_PIM,
+    QUEUE_CHANNELS,
     STATUS_ACCEPTED,
     STATUS_CLARIFICATION,
     STATUS_EXPIRED,
@@ -157,6 +165,17 @@ IMPORT_WINDOW = timedelta(days=30)
 # One draft per dialogue burst: the client repeating «так что с КП?» must not
 # produce a new PIM number every time.
 AUTO_DRAFT_COOLDOWN = timedelta(minutes=30)
+# Client channels where the assistant drafts by itself: chat source → delivery.
+AUTO_DRAFT_SOURCES = {
+    "whatsapp": DELIVERY_WHATSAPP,
+    "telegram": DELIVERY_TELEGRAM,
+    "telegram_bot": DELIVERY_TELEGRAM,
+    "email": DELIVERY_MAILBOX,
+    "widget": DELIVERY_WIDGET,
+}
+# The widget is open to anyone, and every new visit is a new session: without a
+# common cap a script could flood the PIM with drafts.
+WIDGET_DRAFTS_PER_HOUR = 20
 # Client follow-ups: never two in a row from the timers.
 FOLLOWUP_GAP = timedelta(hours=6)
 MAX_INDIVIDUAL_REFRESH = 60
@@ -214,6 +233,21 @@ def _phone_digits(value: Optional[str]) -> str:
     return re.sub(r"\D", "", value or "")
 
 
+def dialogue_route(
+    session_id: str, source: Optional[str], source_id: Optional[str]
+) -> tuple[str, str, str]:
+    """(delivery, instance, address) that answers the client in this dialogue."""
+    delivery = AUTO_DRAFT_SOURCES.get(source or "")
+    source_id = source_id or ""
+    if delivery == DELIVERY_WIDGET:
+        # A visitor has no address of their own — the chat itself is the address.
+        return delivery, source_id or "default", session_id
+    instance_id, _, address = source_id.partition(":")
+    if delivery and instance_id and address:
+        return delivery, instance_id, address
+    return DELIVERY_LINK, "", ""
+
+
 def _normalize_target(value: Optional[str]) -> str:
     """Phone → digits; an opaque WhatsApp address («…@lid») is kept as is."""
     raw = (value or "").strip()
@@ -223,6 +257,9 @@ def _normalize_target(value: Optional[str]) -> str:
 
 
 class KpService:
+    def __init__(self) -> None:
+        self._draft_tasks: set[asyncio.Task] = set()
+
     # ─── Settings ─────────────────────────────────────────────
 
     async def get_settings(self) -> dict[str, Any]:
@@ -446,10 +483,14 @@ class KpService:
         delivery = data.get("delivery") or DELIVERY_LINK
         if delivery not in DELIVERY_MODES:
             raise KpError(f"Неизвестный способ отправки {delivery!r}")
-        target = _normalize_target(data.get("target"))
+        target = (data.get("target") or "").strip()
+        if delivery not in DIALOGUE_MODES:
+            target = _normalize_target(target)
         instance_id = (data.get("channel_instance_id") or "").strip()
         if delivery == DELIVERY_WHATSAPP and not (target and instance_id):
             raise KpError("Для отправки в WhatsApp нужны номер клиента и WhatsApp-инстанс")
+        if delivery in DIALOGUE_MODES and not (target and instance_id):
+            raise KpError("Для этого КП нет диалога с клиентом — выберите другой способ отправки")
         email = (data.get("email") or customer.get("email") or "").strip()
 
         valid_days = int(data.get("valid_days") or settings["default_valid_days"])
@@ -494,7 +535,7 @@ class KpService:
             await session.refresh(row)
             quote_id = row.id
 
-        if delivery == DELIVERY_WHATSAPP:
+        if delivery in QUEUE_CHANNELS:
             await self._ensure_outbound(quote_id)
         await self._event(
             quote_id,
@@ -517,7 +558,7 @@ class KpService:
         created_by: str,
         origin: str = ORIGIN_ASSISTANT,
     ) -> dict[str, Any]:
-        """Read a WhatsApp dialogue and draft the КП the client asked for."""
+        """Read a client dialogue and draft the КП the client asked for."""
         from modules.chat.service import chat_service
         from modules.kp.extract import extract_request, resolve_items
 
@@ -531,17 +572,12 @@ class KpService:
         if not items:
             raise KpError("Ни одна позиция не нашлась в каталоге с ценой: " + "; ".join(flags), 422)
 
-        delivery, instance_id, target = DELIVERY_LINK, "", ""
-        source_id = chat.get("source_id") or ""
-        if chat.get("source") == "whatsapp" and ":" in source_id:
-            instance_id, _, target = source_id.partition(":")
-            delivery = DELIVERY_WHATSAPP
-        customer = dict(request["customer"])
-        phone = "" if "@" in target else _phone_digits(target)
-        if phone and len(phone) >= 10:
-            customer["phone"] = phone
-        if not customer.get("name"):
-            customer["name"] = f"Клиент WhatsApp +{phone}" if phone else "Клиент"
+        delivery, instance_id, target = dialogue_route(
+            session_id, chat.get("source"), chat.get("source_id")
+        )
+        customer = await self._dialogue_customer(
+            dict(request["customer"]), chat, delivery, instance_id, target
+        )
 
         return await self.create_quote(
             {
@@ -559,11 +595,101 @@ class KpService:
             origin=origin,
         )
 
-    async def maybe_auto_draft(self, session: dict, client_text: str, llm) -> None:
-        """Chat hook: the client asked for a КП in a sales dialogue → draft it.
+    @staticmethod
+    async def _dialogue_customer(
+        customer: dict[str, Any], chat: dict, delivery: str, instance_id: str, target: str
+    ) -> dict[str, Any]:
+        """What the channel itself knows about the client, added to what they wrote."""
+        fallback = "Клиент"
+        if delivery == DELIVERY_WHATSAPP:
+            phone = "" if "@" in target else _phone_digits(target)
+            if len(phone) >= 10:
+                customer["phone"] = phone
+            if phone:
+                fallback = f"Клиент WhatsApp +{phone}"
+        elif delivery == DELIVERY_MAILBOX:
+            customer["email"] = customer.get("email") or target
+            fallback = f"Клиент {target}"
+        elif delivery == DELIVERY_TELEGRAM:
+            from modules.channels.telegram.models import TelegramSession
 
-        Fire-and-forget from the chat router; never raises.
+            who = target
+            if target.isdigit():
+                async with AsyncSessionLocal() as session:
+                    user = await session.get(
+                        TelegramSession, {"bot_id": instance_id, "user_id": int(target)}
+                    )
+                if user:
+                    full = " ".join(p for p in (user.first_name, user.last_name) if p)
+                    who = f"@{user.username}" if user.username else full or target
+            fallback = f"Клиент Telegram {who}"
+        elif delivery == DELIVERY_WIDGET:
+            fallback = "Клиент с сайта"
+            meta = chat.get("visitor_metadata") or {}
+            if isinstance(meta, str):
+                try:
+                    meta = json.loads(meta)
+                except ValueError:
+                    meta = {}
+            # Left in the widget's contact form (POST …/contacts).
+            contact = dict(meta.get("contact") or {})
+            # Typed by anyone: junk there must not make the PIM refuse the whole КП.
+            if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", contact.get("email") or ""):
+                contact.pop("email", None)
+            if len(_phone_digits(contact.get("phone"))) < 10:
+                contact.pop("phone", None)
+            for field, key in (("contact", "name"), ("phone", "phone"), ("email", "email")):
+                if contact.get(key) and not customer.get(field):
+                    customer[field] = contact[key]
+            if contact.get("name"):
+                fallback = contact["name"]
+        if not customer.get("name"):
+            customer["name"] = fallback
+        return customer
+
+    def schedule_auto_draft(
+        self,
+        session: dict,
+        client_text: str,
+        llm,
+        rag_mode: Optional[str],
+        collection_ids: Optional[list[int]],
+    ) -> None:
+        """Every client channel calls this after the assistant's answer.
+
+        Opt-in: only sessions explicitly attached to a procurement catalog. The
+        result is a draft that waits for a manager, never a message to the client.
         """
+        if session.get("source") not in AUTO_DRAFT_SOURCES:
+            return
+        from modules.chat.facade import _is_procurement_session
+        from modules.kp.extract import is_kp_request
+
+        if not _is_procurement_session(collection_ids or [], rag_mode):
+            return
+        if not is_kp_request(client_text):
+            return
+        task = asyncio.create_task(self.maybe_auto_draft(session, client_text, llm))
+        self._draft_tasks.add(task)  # the loop keeps only a weak reference
+        task.add_done_callback(self._draft_tasks.discard)
+
+    @staticmethod
+    async def _is_staff_dialogue(session: dict) -> bool:
+        """Workroom chats look like a bot's client sessions, but staff write there."""
+        if AUTO_DRAFT_SOURCES.get(session.get("source") or "") != DELIVERY_TELEGRAM:
+            return False
+        from modules.workroom.models import WorkProjectChat
+
+        async with AsyncSessionLocal() as db:
+            found = await db.scalar(
+                select(func.count())
+                .select_from(WorkProjectChat)
+                .where(WorkProjectChat.session_id == session["id"])
+            )
+        return bool(found)
+
+    async def maybe_auto_draft(self, session: dict, client_text: str, llm) -> None:
+        """The client asked for a КП in a sales dialogue → draft it. Never raises."""
         try:
             from modules.kp.extract import is_kp_request
 
@@ -583,13 +709,66 @@ class KpService:
             if recent:
                 logger.info("KP auto-draft skipped: session %s has a fresh draft", session["id"])
                 return
+            if await self._is_staff_dialogue(session):
+                return
+            if session.get("source") == "widget" and await self._widget_flooded():
+                logger.warning("KP auto-draft skipped: too many widget drafts within an hour")
+                return
             await self.create_from_dialogue(session["id"], llm, created_by="assistant")
         except KpError as e:
             logger.info("KP auto-draft for session %s: %s", session.get("id"), e)
         except Exception:
             logger.exception("KP auto-draft failed for session %s", session.get("id"))
 
+    @staticmethod
+    async def _widget_flooded() -> bool:
+        async with AsyncSessionLocal() as db:
+            drafts = await db.scalar(
+                select(func.count(KpQuote.id)).where(
+                    KpQuote.delivery == DELIVERY_WIDGET,
+                    KpQuote.origin == ORIGIN_ASSISTANT,
+                    KpQuote.created > _now() - timedelta(hours=1),
+                )
+            )
+        return (drafts or 0) >= WIDGET_DRAFTS_PER_HOUR
+
     # ─── Edit / approve / reject ──────────────────────────────
+
+    @staticmethod
+    async def _route_fields(old: dict[str, Any], data: dict[str, Any]) -> dict[str, Any]:
+        """Delivery, instance and address after an edit of ``old`` with ``data``.
+
+        An address belongs to its channel: a Telegram id must never end up as a
+        WhatsApp number, so changing the channel drops the old address, and a
+        dialogue channel always takes the address from the dialogue itself.
+        """
+        delivery = data.get("delivery") or old["delivery"]
+        if delivery not in DELIVERY_MODES:
+            raise KpError(f"Неизвестный способ отправки {delivery!r}")
+        instance_id, target = old["channel_instance_id"], old["target"]
+        if delivery in DIALOGUE_MODES:
+            if delivery != old["delivery"]:
+                from modules.chat.models import ChatSession
+
+                async with AsyncSessionLocal() as session:
+                    chat = (
+                        await session.get(ChatSession, old["session_id"])
+                        if old["session_id"]
+                        else None
+                    )
+                route = dialogue_route(chat.id, chat.source, chat.source_id) if chat else None
+                if not route or route[0] != delivery:
+                    raise KpError("Клиент писал не в этом канале — выберите другой способ отправки")
+                _, instance_id, target = route
+        else:
+            if old["delivery"] in DIALOGUE_MODES:
+                instance_id = target = None
+            if delivery == DELIVERY_WHATSAPP or old["delivery"] not in DIALOGUE_MODES:
+                if "channel_instance_id" in data:
+                    instance_id = (data["channel_instance_id"] or "").strip() or None
+                if "target" in data:
+                    target = _normalize_target(data["target"]) or None
+        return {"delivery": delivery, "channel_instance_id": instance_id, "target": target}
 
     async def update_quote(self, quote_id: int, data: dict[str, Any], user: str) -> dict[str, Any]:
         """Edit a draft before approval.
@@ -605,6 +784,7 @@ class KpService:
             if row.status not in (STATUS_PENDING, STATUS_FAILED):
                 raise KpError("Править можно только КП, которое ещё не ушло клиенту", 409)
             structural = any(k in data for k in ("customer", "items", "valid_days"))
+            current = row.to_dict()
 
         if structural:
             return await self.reissue(
@@ -626,18 +806,15 @@ class KpService:
                 },
             )
 
+        route = await self._route_fields(current, data)
         async with AsyncSessionLocal() as session:
             row = await session.get(KpQuote, quote_id)
             assert row is not None
-            if "delivery" in data:
-                if data["delivery"] not in DELIVERY_MODES:
-                    raise KpError(f"Неизвестный способ отправки {data['delivery']!r}")
-                row.delivery = data["delivery"]
-            for field in ("channel_instance_id", "email", "note"):
+            for field, value in route.items():
+                setattr(row, field, value)
+            for field in ("email", "note"):
                 if field in data:
                     setattr(row, field, (data[field] or "").strip() or None)
-            if "target" in data:
-                row.target = _normalize_target(data["target"]) or None
             if "message" in data:
                 row.message = (data["message"] or "").strip() or None
             if row.delivery == DELIVERY_WHATSAPP and not (row.target and row.channel_instance_id):
@@ -648,7 +825,7 @@ class KpService:
 
         from modules.outbound.service import outbound_service
 
-        if delivery == DELIVERY_WHATSAPP:
+        if delivery in QUEUE_CHANNELS:
             outbound_id = await self._ensure_outbound(quote_id)
             if message and outbound_id:
                 await outbound_service.update_text(outbound_id, message)
@@ -667,7 +844,7 @@ class KpService:
         ):
             raise KpError("Срок КП уже истёк — перевыпустите его с новым сроком", 409)
 
-        if quote["delivery"] == DELIVERY_WHATSAPP:
+        if quote["delivery"] in QUEUE_CHANNELS:
             from modules.outbound.service import OutboundError, outbound_service
 
             outbound_id = await self._ensure_outbound(quote_id)
@@ -775,12 +952,10 @@ class KpService:
                 return await self._prolonged_in_place(quote_id, offer, days, user)
 
         fields = {
-            "delivery": old["delivery"],
-            "channel_instance_id": old["channel_instance_id"],
-            "target": old["target"],
             "email": old["email"],
             "note": old["note"],
             **(local_fields or {}),
+            **await self._route_fields(old, local_fields or {}),
         }
         if fields["delivery"] == DELIVERY_WHATSAPP and not fields["target"]:
             fields["delivery"] = DELIVERY_LINK
@@ -883,7 +1058,7 @@ class KpService:
     # ─── Outbound queue integration ───────────────────────────
 
     async def _ensure_outbound(self, quote_id: int) -> int:
-        """The queue message that carries this КП to WhatsApp (created once)."""
+        """The queue message that carries this КП to the client (created once)."""
         from modules.outbound.service import outbound_service
 
         async with AsyncSessionLocal() as session:
@@ -891,17 +1066,23 @@ class KpService:
             assert row is not None
             existing = row.outbound_message_id
             data = row.to_dict()
+        address = {
+            "channel": QUEUE_CHANNELS[data["delivery"]],
+            "instance_id": data["channel_instance_id"],
+            "target": data["target"],
+        }
         if existing:
             msg = await outbound_service.get(existing)
             if msg and msg["status"] in ("pending", "failed"):
-                return existing
+                if all(msg[k] == v for k, v in address.items()):
+                    return existing
+                # The manager changed the channel or the number.
+                await outbound_service.cancel(existing, "Адрес отправки КП изменён")
         client_text = None
         if data["origin"] == ORIGIN_ASSISTANT:
             client_text = f"(КП {data['number']} — запрос из диалога)"
         message_id = await outbound_service.enqueue(
-            channel="whatsapp",
-            instance_id=data["channel_instance_id"],
-            target=data["target"],
+            **address,
             text=data["message"] or "",
             session_id=data["session_id"],
             client_text=client_text,
@@ -1075,7 +1256,9 @@ class KpService:
         async with AsyncSessionLocal() as session:
             row = await session.get(KpQuote, quote_id)
             session_id = row.session_id if row else None
-        if not session_id:
+            # Into the widget the message was delivered by adding it to this very chat.
+            already_there = bool(row and row.delivery == DELIVERY_WIDGET)
+        if not session_id or already_there:
             return
         try:
             from modules.chat.service import chat_service
@@ -1294,8 +1477,8 @@ class KpService:
                 )
             ).all()
             fired_keys = {
-                (qid, key)
-                for qid, key in (
+                tuple(row)
+                for row in (
                     await session.execute(
                         select(KpEvent.quote_id, KpEvent.dedup_key).where(
                             KpEvent.quote_id.in_([q.id for q in quotes] or [0]),
@@ -1362,7 +1545,7 @@ class KpService:
                 await self._event(
                     quote["id"],
                     EVENT_NOTIFY,
-                    f"{rule['name']}: напишите клиенту сами (нет WhatsApp-канала для этого КП):\n{text}",
+                    f"{rule['name']}: напишите клиенту сами (для этого КП нет канала связи):\n{text}",
                     rule["id"],
                     key,
                 )
@@ -1372,7 +1555,8 @@ class KpService:
             from modules.outbound.service import outbound_service
 
             message_id = await outbound_service.enqueue(
-                channel="whatsapp",
+                # Link/PIM-mail offers are followed up in WhatsApp.
+                channel=QUEUE_CHANNELS.get(quote["delivery"], "whatsapp"),
                 instance_id=quote["channel_instance_id"],
                 target=quote["target"],
                 text=text,

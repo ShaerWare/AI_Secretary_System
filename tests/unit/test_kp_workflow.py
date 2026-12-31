@@ -689,3 +689,199 @@ async def test_bot_endpoints_refuse_panel_users():
         await kp_router.kp_telegram_update(
             kp_router.TelegramUpdateRequest(update={}), user=panel_admin
         )
+
+
+# ─── КП из виджета, Telegram и почты ──────────────────────────
+
+
+EMAIL_BOX = "mail-sales"
+DIALOGUES = {
+    "telegram": ("telegram_bot", "tg-shop:5001", ("telegram", "tg-shop", "5001")),
+    "widget": ("widget", "site", ("widget", "site", "chat_widget")),
+    "mailbox": ("email", f"{EMAIL_BOX}:ivan@client.kz", ("email", EMAIL_BOX, "ivan@client.kz")),
+}
+
+
+async def _client_chat(env, delivery, metadata=None):
+    source, source_id, _ = DIALOGUES[delivery]
+    chat = {"id": f"chat_{delivery}", "source": source, "source_id": source_id}
+    async with env["factory"]() as s:
+        s.add(ChatSession(title="t", workspace_id=1, **chat))
+        await s.commit()
+    if metadata:
+        chat["visitor_metadata"] = metadata
+
+    async def get_session(session_id):
+        return {**chat, "messages": [{"role": "user", "content": "Пришлите КП"}]}
+
+    from modules.kp import extract
+
+    async def fake_extract(llm, messages, **kw):
+        return {
+            "items": [{"query": "КГтп 1х25", "qty": 10}],
+            "customer": {"name": "", "contact": "", "bin": "", "email": ""},
+            "request_number": "",
+            "summary": "Кабель",
+        }
+
+    async def fake_resolve(requests):
+        return [dict(ITEMS[1])], []
+
+    env["monkeypatch"].setattr(
+        sys.modules["modules.chat.service"].chat_service, "get_session", get_session, raising=False
+    )
+    env["monkeypatch"].setattr(extract, "extract_request", fake_extract)
+    env["monkeypatch"].setattr(extract, "resolve_items", fake_resolve)
+    return chat
+
+
+async def _only_quote(env):
+    async with env["factory"]() as s:
+        rows = (await s.scalars(select(kp_module.KpQuote))).all()
+    assert len(rows) == 1
+    return await kp_service.get_quote(rows[0].id)
+
+
+@pytest.mark.parametrize("delivery", list(DIALOGUES))
+async def test_client_channel_request_waits_for_a_human_then_goes_back(env, delivery):
+    chat = await _client_chat(env, delivery)
+    await kp_service.maybe_auto_draft(chat, "Пришлите КП", llm=object())
+
+    quote = await _only_quote(env)
+    assert quote["delivery"] == delivery and quote["status"] == STATUS_PENDING
+    assert env["sent"] == [] and env["pim"].published == []
+
+    result = await kp_service.approve(quote["id"], "director")
+    assert result["status"] == STATUS_SENT
+    ((channel, instance, target, text),) = env["sent"]
+    assert (channel, instance, target) == DIALOGUES[delivery][2]
+    assert LINK in text
+    # в виджет сообщение доставляется самим добавлением в чат — второй раз не пишем
+    async with env["factory"]() as s:
+        logged = (await s.scalars(select(ChatMessage).where(ChatMessage.content == text))).all()
+    assert len(logged) == (0 if delivery == "widget" else 1)
+
+
+async def test_followup_goes_to_the_same_channel(env):
+    chat = await _client_chat(env, "telegram")
+    await kp_service.maybe_auto_draft(chat, "Пришлите КП", llm=object())
+    quote = await _only_quote(env)
+    await kp_service.approve(quote["id"], "director")
+    rule = {"id": 1, "name": "r", "trigger": "x", "action": ACTION_CLIENT_MESSAGE, "message": "?"}
+    quote = {**await kp_service.get_quote(quote["id"]), "outbound_message_id": None}
+    assert await kp_service._fire(rule, quote, "k", datetime.utcnow() + timedelta(hours=9))
+    listing = await outbound_service.list_messages(status="pending")
+    (msg,) = listing["messages"]
+    assert (msg["channel"], msg["instance_id"], msg["target"]) == DIALOGUES["telegram"][2]
+
+
+async def test_widget_contacts_reach_the_quote(env):
+    contact = {"name": "Азамат", "phone": "+77010000000", "email": "a@client.kz"}
+    chat = await _client_chat(env, "widget", {"ip": "1.1.1.1", "contact": contact})
+    await kp_service.maybe_auto_draft(chat, "Пришлите КП", llm=object())
+    customer = (await _only_quote(env))["customer"]
+    assert customer["contact"] == customer["name"] == "Азамат"
+    assert (customer["phone"], customer["email"]) == (contact["phone"], contact["email"])
+
+
+async def test_junk_in_the_widget_form_does_not_reach_the_pim(env):
+    contact = {"name": "Азамат", "phone": "позвоните", "email": "нет"}
+    chat = await _client_chat(env, "widget", {"contact": contact})
+    await kp_service.maybe_auto_draft(chat, "Пришлите КП", llm=object())
+    customer = env["pim"].created[0]["customer"]
+    assert not customer.get("phone") and not customer.get("email")
+
+
+async def test_changing_the_channel_never_reuses_the_address(env):
+    chat = await _client_chat(env, "telegram")
+    await kp_service.maybe_auto_draft(chat, "Пришлите КП", llm=object())
+    quote = await _only_quote(env)
+    first = quote["outbound_message_id"]
+
+    with pytest.raises(KpError):  # id из Telegram — не номер WhatsApp
+        await kp_service.update_quote(quote["id"], {"delivery": "whatsapp"}, "m")
+    with pytest.raises(KpError):
+        await kp_service.update_quote(quote["id"], {"delivery": "mailbox"}, "m")
+
+    moved = await kp_service.update_quote(
+        quote["id"],
+        {"delivery": "whatsapp", "channel_instance_id": INSTANCE, "target": PHONE},
+        "m",
+    )
+    assert (await _outbound(env["factory"], first)).status == "rejected"
+    msg = await _outbound(env["factory"], moved["outbound_message_id"])
+    assert (msg.channel, msg.instance_id, msg.target) == ("whatsapp", INSTANCE, PHONE)
+
+    linked = await kp_service.update_quote(quote["id"], {"delivery": "link"}, "m")
+    assert linked["outbound_message_id"] is None
+    back = await kp_service.update_quote(quote["id"], {"delivery": "telegram"}, "m")
+    assert (back["channel_instance_id"], back["target"]) == ("tg-shop", "5001")
+
+
+async def test_editing_text_keeps_the_dialogue_address(env):
+    chat = await _client_chat(env, "mailbox")
+    await kp_service.maybe_auto_draft(chat, "Пришлите КП", llm=object())
+    quote = await _only_quote(env)
+    # форма панели всегда присылает все поля
+    data = {"delivery": "mailbox", "message": "Новый текст {link}", "target": "", "email": ""}
+    after = await kp_service.update_quote(quote["id"], data, "m")
+    assert after["target"] == "ivan@client.kz"
+    assert after["outbound_message_id"] == quote["outbound_message_id"]
+    new = await kp_service.reissue(quote["id"], "m", valid_days=2)
+    assert (new["delivery"], new["target"]) == ("mailbox", "ivan@client.kz")
+
+
+async def test_workroom_chat_is_not_a_client(env):
+    from modules.workroom.models import WorkProject, WorkProjectChat
+
+    chat = await _client_chat(env, "telegram")
+    async with env["factory"]() as s:
+        project = WorkProject(bot_id="tg-shop", name="p", owner_tg_id=5001)
+        s.add(project)
+        await s.flush()
+        s.add(WorkProjectChat(session_id=chat["id"], project_id=project.id, author_tg_id=5001))
+        await s.commit()
+    await kp_service.maybe_auto_draft(chat, "Пришлите КП", llm=object())
+    assert env["pim"].created == []
+
+
+async def test_widget_drafts_are_capped(env, monkeypatch):
+    chat = await _client_chat(env, "widget")
+    monkeypatch.setattr(kp_module, "WIDGET_DRAFTS_PER_HOUR", 0)
+    await kp_service.maybe_auto_draft(chat, "Пришлите КП", llm=object())
+    assert env["pim"].created == []
+
+
+async def test_schedule_only_for_client_channels_with_a_catalog(monkeypatch):
+    calls = []
+
+    async def record(session, text, llm):
+        calls.append(session["source"])
+
+    monkeypatch.setattr(kp_service, "maybe_auto_draft", record)
+
+    async def ask(source, text="Пришлите КП", rag_mode="selected", ids=(6,)):
+        kp_service.schedule_auto_draft({"id": "s", "source": source}, text, None, rag_mode, [*ids])
+        for task in list(kp_service._draft_tasks):
+            await task
+
+    for source in ("whatsapp", "telegram_bot", "widget", "email", "admin", "mobile"):
+        await ask(source)
+    assert calls == ["whatsapp", "telegram_bot", "widget", "email"]
+    await ask("widget", rag_mode="all")
+    await ask("widget", ids=(5,))
+    await ask("widget", text="Есть автомат 16А?")
+    assert len(calls) == 4
+
+
+def test_attached_specification_is_read_whole():
+    from modules.kp.extract import _dialogue
+
+    text = _dialogue(
+        [
+            {"role": "user", "content": "a" * 5000},
+            {"role": "user", "content": "b" * 5000},
+            {"role": "assistant", "content": "c" * 5000},
+        ]
+    )
+    assert (text.count("a"), text.count("b"), text.count("c")) == (1500, 5000, 1500)

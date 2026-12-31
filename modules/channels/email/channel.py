@@ -205,6 +205,7 @@ async def handle_incoming(inst: dict, letter: ParsedEmail, uid: Optional[int] = 
     )
 
     reply = await _generate_reply(inst, session, content, extra_data)
+    await _draft_kp_if_asked(inst, session, f"{letter.subject}\n{letter.text}")
     if not reply.strip():
         logger.warning("Email %s: empty reply for %s", instance_id, address)
         return
@@ -369,6 +370,27 @@ async def _generate_reply(
         extra_data=extra_data,
     )
     return (message or {}).get("content") or ""
+
+
+async def _draft_kp_if_asked(inst: dict, session: dict, client_text: str) -> None:
+    """The client asked for a КП by mail → a draft for the manager.
+
+    ``client_text`` is what the person wrote, without attachments: an attached
+    invoice is not a request. The answer to the letter must not depend on this.
+    """
+    from modules.kp.extract import is_kp_request
+
+    if not is_kp_request(client_text):
+        return
+    try:
+        from modules.chat.router import _resolve_rag_config
+        from modules.kp.service import kp_service
+
+        rag_mode, collection_ids = await _resolve_rag_config(session)
+        llm = await _resolve_llm(inst.get("llm_backend"))
+        kp_service.schedule_auto_draft(session, client_text, llm, rag_mode, collection_ids)
+    except Exception:
+        logger.exception("Email %s: КП draft was not started", inst["id"])
 
 
 # ─── Sending ───────────────────────────────────────────────────

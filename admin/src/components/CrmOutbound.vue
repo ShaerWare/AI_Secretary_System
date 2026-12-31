@@ -11,6 +11,7 @@ import {
   Save,
   ShieldCheck,
   MessageCircle,
+  Globe,
   Mail,
   AlertTriangle,
   Check,
@@ -315,8 +316,12 @@ function statusClass(status: string): string {
           <!-- Header -->
           <div class="flex flex-wrap items-center gap-2 px-4 py-2 bg-secondary/50 text-sm">
             <Mail v-if="m.channel === 'email'" class="w-4 h-4 text-blue-500" />
+            <Send v-else-if="m.channel === 'telegram'" class="w-4 h-4 text-sky-500" />
+            <Globe v-else-if="m.channel === 'widget'" class="w-4 h-4 text-primary" />
             <MessageCircle v-else class="w-4 h-4 text-green-500" />
-            <span class="font-medium">{{ m.target }}</span>
+            <span class="font-medium">
+              {{ m.channel === "widget" ? t("kp.deliveryMode.widget") : m.target }}
+            </span>
             <span class="text-muted-foreground">· {{ m.instance_id }}</span>
             <span :class="['px-2 py-0.5 rounded-full text-xs font-medium', statusClass(m.status)]">
               {{ t(`outbound.status.${m.status}`) }}

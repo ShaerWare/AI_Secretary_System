@@ -363,6 +363,32 @@ async def test_letter_with_photo_gets_threaded_reply_with_file(env):
     assert [(m["direction"], m["status"]) for m in log] == [("out", "sent"), ("in", "processed")]
 
 
+async def test_request_for_offer_by_mail_starts_a_draft(env, monkeypatch):
+    from modules.chat import router as chat_router
+    from modules.kp.service import kp_service
+
+    drafts = []
+
+    async def rag(session):
+        return "selected", [6]
+
+    async def llm(backend):
+        return "llm"
+
+    monkeypatch.setattr(chat_router, "_resolve_rag_config", rag)
+    monkeypatch.setattr(channel_module, "_resolve_llm", llm)
+    monkeypatch.setattr(kp_service, "schedule_auto_draft", lambda *a: drafts.append(a))
+
+    # «Смета» есть только во вложении — это не просьба
+    attached = [("смета.pdf", "application/pdf", b"%PDF")]
+    await channel_module.handle_incoming(env["inst"], parse_email(_letter(attachments=attached)), 1)
+    assert drafts == []
+
+    session = {"id": "s", "source": "email"}
+    await channel_module._draft_kp_if_asked(env["inst"], session, "Тема\nПросим выслать КП")
+    assert drafts == [(session, "Тема\nПросим выслать КП", "llm", "selected", [6])]
+
+
 async def test_same_letter_twice_is_answered_once(env):
     raw = _letter()
     await channel_module.handle_incoming(env["inst"], parse_email(raw), uid=1)

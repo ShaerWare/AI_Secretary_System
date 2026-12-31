@@ -24,7 +24,7 @@ import {
   PhoneOutgoing,
 } from 'lucide-vue-next'
 import { gsmApi, type CallKpItem, type CallDetails } from '@/api/gsm'
-import { kpApi, type KpDelivery } from '@/api/kp'
+import { kpApi, kpEditAddress, type KpDelivery } from '@/api/kp'
 import { outboundApi } from '@/api/outbound'
 import { useToastStore } from '@/stores/toast'
 import { useConfirmStore } from '@/stores/confirm'
@@ -172,8 +172,7 @@ watch(
       ? {
           message: q.message ?? '',
           delivery: q.delivery,
-          channel_instance_id: q.channel_instance_id ?? '',
-          target: q.target ?? q.customer.phone ?? '',
+          ...kpEditAddress(q),
           email: q.email ?? q.customer.email ?? '',
         }
       : null

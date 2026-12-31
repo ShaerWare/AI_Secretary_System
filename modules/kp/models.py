@@ -49,7 +49,19 @@ CLOSED_STATUSES = (STATUS_ACCEPTED, STATUS_LOST, STATUS_REJECTED, STATUS_SUPERSE
 DELIVERY_WHATSAPP = "whatsapp"
 DELIVERY_EMAIL = "email"
 DELIVERY_LINK = "link"  # manager sends the link by other means
-DELIVERY_MODES = (DELIVERY_WHATSAPP, DELIVERY_EMAIL, DELIVERY_LINK)
+# Back into the dialogue the КП was asked for in; the address is that dialogue's.
+DELIVERY_TELEGRAM = "telegram"
+DELIVERY_WIDGET = "widget"
+DELIVERY_MAILBOX = "mailbox"  # a letter in the client's own thread, not from the PIM
+DIALOGUE_MODES = (DELIVERY_TELEGRAM, DELIVERY_WIDGET, DELIVERY_MAILBOX)
+DELIVERY_MODES = (DELIVERY_WHATSAPP, DELIVERY_EMAIL, DELIVERY_LINK, *DIALOGUE_MODES)
+# Deliveries that ride the outbound approval queue → the queue's channel name.
+QUEUE_CHANNELS = {
+    DELIVERY_WHATSAPP: "whatsapp",
+    DELIVERY_TELEGRAM: "telegram",
+    DELIVERY_WIDGET: "widget",
+    DELIVERY_MAILBOX: "email",
+}
 
 ORIGIN_ASSISTANT = "assistant"
 ORIGIN_MANUAL = "manual"  # created from the admin panel

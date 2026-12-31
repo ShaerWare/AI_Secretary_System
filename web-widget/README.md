@@ -20,6 +20,7 @@ The widget is the website front end of [AI Secretary System](https://github.com/
 
 - **Streaming replies** over Server-Sent Events, rendered as they arrive.
 - **Session persistence**: history is restored across page loads and navigations (cookie + `localStorage`, 30 days); the open/closed state is kept per tab.
+- **Messages that arrive later**: something a manager sends into the chat (an approved quote, for example) shows up in the open widget without a reload, and as a mark on the closed button. Links are clickable.
 - **Several widgets per backend**: each instance has its own model, prompt, voice, colours and allowed domains.
 - **Lead capture**: an optional contact form after a few replies; contacts go to the backend and on to amoCRM.
 - **Runtime switch**: a widget disabled in the admin panel hides itself on every site, with no code change.

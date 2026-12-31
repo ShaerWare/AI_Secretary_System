@@ -557,6 +557,8 @@
   let historyLoaded = false;
   // Cache for preloaded history (fetched on page load, rendered on open)
   let pendingHistory = null;
+  // Ids of messages already on screen (or waiting in pendingHistory)
+  const seenIds = new Set();
 
   async function preloadHistory() {
     if (historyLoaded || !sessionId) return;
@@ -569,6 +571,7 @@
         const history = data.session && data.session.messages;
         if (history && history.length > 0) {
           pendingHistory = history;
+          history.forEach(m => seenIds.add(m.id));
           // Count existing AI responses for contact form trigger
           aiResponseCount = history.filter(m => m.role === 'assistant').length;
           return;
@@ -627,6 +630,64 @@
     });
   }
 
+  // Messages that arrive on their own — a manager approved an offer, say — are
+  // not part of any stream. Ask for them while the visitor is around: the tab is
+  // visible and they wrote something during the last two hours.
+  const PUSH_POLL_MS = 20000;
+  const PUSH_WINDOW_MS = 2 * 60 * 60 * 1000;
+  const lastSentKey = settings.sessionKey + '_last_sent';
+  let pushUnsupported = false;
+
+  async function checkPushed() {
+    if (pushUnsupported || !sessionId || isStreaming || document.hidden) return;
+    const lastSent = Number(sessionStorage.getItem(lastSentKey) || 0);
+    if (Date.now() - lastSent > PUSH_WINDOW_MS) return;
+    const asked = sessionId;
+    try {
+      const res = await fetch(`${settings.apiUrl}/widget/chat/session/${asked}/pushed`);
+      if (res.status === 404) pushUnsupported = true; // older backend
+      if (!res.ok) return;
+      const data = await res.json();
+      // The visitor may have sent a message or reset the chat meanwhile
+      if (isStreaming || sessionId !== asked) return;
+      for (const msg of data.messages || []) {
+        if (seenIds.has(msg.id)) continue;
+        seenIds.add(msg.id);
+        if (messages.length === 0) {
+          // The chat has not been opened on this page yet
+          (pendingHistory = pendingHistory || []).push({ role: 'assistant', content: msg.content });
+        } else {
+          addMessage('assistant', msg.content);
+        }
+        if (!isOpen) button.classList.add('has-unread');
+      }
+    } catch (e) {
+      // Network error — the next tick tries again
+    }
+  }
+  setInterval(checkPushed, PUSH_POLL_MS);
+  document.addEventListener('visibilitychange', checkPushed);
+
+  // Plain text with clickable http(s) links. Built from DOM nodes, never innerHTML:
+  // the text comes from a model and from other people.
+  function renderText(el, text) {
+    el.textContent = '';
+    let last = 0;
+    for (const match of text.matchAll(/https?:\/\/[^\s<>"'«»]+/g)) {
+      const url = match[0].replace(/[.,;:!?)\]*]+$/, '');
+      el.appendChild(document.createTextNode(text.slice(last, match.index)));
+      const link = document.createElement('a');
+      link.href = url;
+      link.textContent = url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.style.cssText = 'color: inherit; text-decoration: underline; word-break: break-all;';
+      el.appendChild(link);
+      last = match.index + url.length;
+    }
+    el.appendChild(document.createTextNode(text.slice(last)));
+  }
+
   function addMessage(role, content, isTemp = false) {
     if (!isTemp) {
       messages.push({ role, content });
@@ -640,7 +701,7 @@
       messageEl.innerHTML =
         '<em class="ai-typing-text">печатает ответ</em><span></span><span></span><span></span>';
     } else {
-      messageEl.textContent = content;
+      renderText(messageEl, content);
     }
 
     if (isTemp) {
@@ -743,6 +804,7 @@
     input.value = '';
     input.style.height = 'auto';
     addMessage('user', content);
+    sessionStorage.setItem(lastSentKey, String(Date.now()));
 
     isStreaming = true;
     sendBtn.disabled = true;
@@ -831,7 +893,7 @@
                 messageEl = addMessage('assistant', assistantContent);
                 messages.pop(); // Remove empty message added by addMessage
               } else {
-                messageEl.textContent = assistantContent;
+                renderText(messageEl, assistantContent);
               }
               messagesEl.scrollTop = messagesEl.scrollHeight;
             } else if (data.type === 'done' || data.type === 'assistant_message') {
@@ -945,6 +1007,7 @@
       messages = [];
       historyLoaded = false;
       pendingHistory = null;
+      seenIds.clear();
       aiResponseCount = 0;
       deleteCookie(settings.sessionKey);
       localStorage.removeItem(settings.sessionKey);

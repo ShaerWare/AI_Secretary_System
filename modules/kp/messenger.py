@@ -105,6 +105,12 @@ def _delivery_line(quote: dict) -> str:
         return f"WhatsApp {'+' + target if target.isdigit() else target}"
     if delivery == "email":
         return f"на почту {quote.get('email') or (quote.get('customer') or {}).get('email') or '—'}"
+    if delivery == "telegram":
+        return "в Telegram, в диалог с клиентом"
+    if delivery == "widget":
+        return "в чат на сайте, где клиент написал"
+    if delivery == "mailbox":
+        return f"письмом в переписку с {quote.get('target') or '—'}"
     return "ссылкой — клиенту отправите сами"
 
 
@@ -113,7 +119,9 @@ def render_card(quote: dict) -> str:
     customer = quote.get("customer") or {}
     currency = quote.get("currency") or "₸"
     who = customer.get("name") or "—"
-    extra = ", ".join(v for v in (customer.get("contact"), customer.get("phone")) if v)
+    extra = ", ".join(
+        v for v in (customer.get("contact"), customer.get("phone"), customer.get("email")) if v
+    )
     valid = quote.get("valid_until") or ""
     if valid:
         y, m, d = (valid.split("-") + ["", ""])[:3]
