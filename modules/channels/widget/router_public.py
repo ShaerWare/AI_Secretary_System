@@ -16,6 +16,7 @@ from typing import Optional
 import httpx
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import Response, StreamingResponse
+from sqlalchemy import select
 
 from cloud_llm_service import CloudLLMService
 from db.database import AsyncSessionLocal
@@ -24,6 +25,7 @@ from db.retry import retry_on_busy
 from modules.admin.router_legal import LEAD_CONSENT_VERSION
 from modules.channels.telegram.notify import send_message
 from modules.channels.widget.service import widget_instance_service
+from modules.chat.models import ChatMessage, ChatSession
 from modules.chat.service import chat_service
 from modules.core.service import config_service
 from modules.llm.persona import normalize_persona_id
@@ -255,6 +257,41 @@ async def widget_get_session(session_id: str):
     return {"session": session}
 
 
+@router.get("/widget/chat/session/{session_id}/pushed")
+async def widget_pushed_messages(session_id: str):
+    """Public: messages that came to the chat on their own (an approved КП), not as
+    an answer in a stream. The open widget polls this, so it stays one light query."""
+    async with AsyncSessionLocal() as db:
+        rows = (
+            await db.execute(
+                select(ChatMessage.id, ChatMessage.content)
+                .join(ChatSession, ChatSession.id == ChatMessage.session_id)
+                .where(
+                    ChatMessage.session_id == session_id,
+                    ChatSession.source == "widget",
+                    ChatMessage.role == "assistant",
+                    ChatMessage.is_active.is_(True),
+                    ChatMessage.extra_data.like('%"pushed": true%'),
+                )
+                .order_by(ChatMessage.created)
+            )
+        ).all()
+    return {"messages": [{"id": mid, "content": text} for mid, text in rows]}
+
+
+@retry_on_busy()
+async def _remember_contact(session_id: str, contact: dict[str, str]) -> None:
+    """Keep the form's answers with the dialogue: a КП drafted from it needs them."""
+    async with AsyncSessionLocal() as db:
+        chat = await db.get(ChatSession, session_id)
+        if not chat:
+            return
+        meta = json.loads(chat.visitor_metadata) if chat.visitor_metadata else {}
+        meta["contact"] = {k: v[:200] for k, v in contact.items() if v}
+        chat.visitor_metadata = json.dumps(meta, ensure_ascii=False)
+        await db.commit()
+
+
 @router.post("/widget/chat/session/{session_id}/stream")
 async def widget_stream_message(request: Request, session_id: str):
     """Public: send a message and get streaming response for widget."""
@@ -377,6 +414,10 @@ async def widget_stream_message(request: Request, session_id: str):
 
             response_text = "".join(full_response)
 
+            from modules.kp.service import kp_service
+
+            kp_service.schedule_auto_draft(session, content, active_llm, rag_mode, collection_ids)
+
             # Publish WidgetMessageSent (fire-and-forget → CRM appends note)
             if lead_id and response_text:
                 import asyncio
@@ -431,6 +472,11 @@ async def widget_submit_contacts(request: Request, session_id: str):
     metadata = session.get("visitor_metadata") or {}
     if isinstance(metadata, str):
         metadata = json.loads(metadata)
+
+    try:
+        await _remember_contact(session_id, {"name": name, "phone": phone, "email": email})
+    except Exception:
+        logger.exception("Failed to keep widget contact for session %s", session_id)
 
     try:
         await get_container().event_bus.publish(

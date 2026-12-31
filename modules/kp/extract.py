@@ -26,6 +26,8 @@ KP_REQUEST_RE = re.compile(
 
 MAX_TURNS = 12
 MAX_CHARS_PER_TURN = 1500
+# The request itself: by mail it comes with the attached specification as text.
+MAX_CHARS_LAST_REQUEST = 8000
 MAX_ITEMS = 50
 MAX_SUMMARY_CHARS = 600
 
@@ -79,10 +81,13 @@ def _dialogue(messages: list[dict], max_turns: int = MAX_TURNS) -> str:
         for m in messages or []
         if m.get("role") in ("user", "assistant") and (m.get("content") or "").strip()
     ][-max_turns:]
-    return "\n".join(
-        f"{'Клиент' if m['role'] == 'user' else 'Ассистент'}: {m['content'][:MAX_CHARS_PER_TURN]}"
-        for m in turns
-    )
+    last_request = max((i for i, m in enumerate(turns) if m["role"] == "user"), default=-1)
+    lines = []
+    for i, m in enumerate(turns):
+        limit = MAX_CHARS_LAST_REQUEST if i == last_request else MAX_CHARS_PER_TURN
+        who = "Клиент" if m["role"] == "user" else "Ассистент"
+        lines.append(f"{who}: {m['content'][:limit]}")
+    return "\n".join(lines)
 
 
 def _qty(value: Any) -> int:
