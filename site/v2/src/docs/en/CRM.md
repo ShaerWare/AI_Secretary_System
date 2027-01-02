@@ -1,5 +1,5 @@
 <!--
-source: df26be75f731
+source: 0c0cdca9f850
 name: CRM and amoCRM
 title: AI secretary integration with amoCRM — Sekretar24
 description: amoCRM v4 integration via OAuth2: syncing contacts, leads and tasks, automatic deal creation, an approval queue for replies and quotes from chats.
@@ -93,6 +93,25 @@ These are the same actions as on the tab, and a human still approves every send 
 
 The methods missing from the PIM API (extending without changing the number, the «lost» status, deleting a draft, notifications) are described for the PIM developer in [`docs/pim-api-for-kp.md`](https://github.com/ShaerWare/AI_Secretary_System/blob/main/docs/pim-api-for-kp.md). The secretary will start using these methods by itself as soon as they appear.
 
+
+### Tab: Catalog (products and prices from Excel)
+
+Upload a price list, and the assistant will answer about your products and draft quotes from them.
+
+1. Click **Upload price list** and choose an XLSX, XLS or CSV file (up to 20 MB). Use your retail price list: clients will see its prices.
+2. Check the columns: article, name, price, stock, unit. The secretary detects them itself; a mistake can be corrected in the list above the column. If the header row was detected incorrectly, click the number of the right row.
+3. Choose the currency. If the prices in the file do not include VAT, enter the percentage to add.
+4. Click **Import**. The report shows what has no price or stock and which rows were skipped.
+5. Click **Try it**: see what the assistant will find and build a trial quote. No document is created.
+6. Connect the catalog to a channel: in the settings of a bot, widget, WhatsApp or mailbox choose the «Selected» mode and the collection «Каталог: …».
+7. To prepare quotes, fill in the company name and currency in «Offers → Offer settings».
+
+Good to know:
+
+- An item without a price does not go into a quote; the assistant will offer to check it with a manager.
+- If the stock is not given, the assistant says "availability to be confirmed", not "in stock".
+- The currency of the catalog and of the quote must match; there is no conversion by exchange rate.
+- **Update file** replaces the whole catalog: items missing from the new file disappear. Channels stay connected.
 
 ### Tab: Clients (the assistant's memory)
 

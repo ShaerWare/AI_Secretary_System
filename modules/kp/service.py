@@ -641,6 +641,7 @@ class KpService:
         """Read a client dialogue and draft the КП the client asked for."""
         from modules.chat.service import chat_service
         from modules.kp.extract import extract_request, resolve_items
+        from modules.procurement.catalogs import sources_for_dialogue
 
         chat = await chat_service.get_session(session_id)
         if not chat:
@@ -648,7 +649,10 @@ class KpService:
         request = await extract_request(llm, chat.get("messages") or [])
         if not request or not request["items"]:
             raise KpError("В диалоге не нашлось позиций для КП", 422)
-        items, flags = await resolve_items(request["items"])
+        sources = await sources_for_dialogue(chat)
+        items, flags = await resolve_items(
+            request["items"], **({"sources": sources} if sources else {})
+        )
         if not items:
             raise KpError("Ни одна позиция не нашлась в каталоге с ценой: " + "; ".join(flags), 422)
 
@@ -1023,7 +1027,7 @@ class KpService:
         items = changes.get("items") or old["items"]
         flags = list(old["flags"])
         if refresh_prices:
-            items, flags = await self._refresh_prices(items)
+            items, flags = await self._refresh_prices(items, old["session_id"])
         customer = changes.get("customer") or old["customer"]
 
         if not changes and not refresh_prices and old["pim_id"] and old["status"] != STATUS_PENDING:
@@ -1091,10 +1095,17 @@ class KpService:
         )
         return await self.get_quote(quote_id)
 
-    async def _refresh_prices(self, items: list[dict]) -> tuple[list[dict], list[str]]:
+    async def _refresh_prices(
+        self, items: list[dict], session_id: Optional[str] = None
+    ) -> tuple[list[dict], list[str]]:
         """Re-read prices from the catalog for positions that have an article."""
+        from modules.chat.service import chat_service
         from modules.kp.extract import resolve_items
+        from modules.procurement.catalogs import sources_for_dialogue
 
+        chat = await chat_service.get_session(session_id) if session_id else None
+        sources = await sources_for_dialogue(chat)
+        scope = {"sources": sources} if sources else {}
         fresh: list[dict] = []
         flags: list[str] = []
         for it in items:
@@ -1102,7 +1113,9 @@ class KpService:
                 fresh.append(it)
                 flags.append(f"«{it['name']}»: своя позиция — цена не пересчитывалась")
                 continue
-            resolved, item_flags = await resolve_items([{"query": it["sku"], "qty": it["count"]}])
+            resolved, item_flags = await resolve_items(
+                [{"query": it["sku"], "qty": it["count"]}], **scope
+            )
             match = next(
                 (r for r in resolved if (r["sku"] or "").strip() == it["sku"].strip()), None
             )

@@ -414,6 +414,7 @@ class CallAnalysisService:
     async def prepare_kp(self, call_id: str, llm=None) -> dict[str, Any]:
         """What the client asked for, matched to the catalog (no PIM involved)."""
         from modules.kp.extract import extract_request, resolve_items
+        from modules.procurement.catalogs import sources_for_dialogue
 
         analysis = await self.get(call_id)
         transcript = (analysis or {}).get("transcript") or []
@@ -423,7 +424,10 @@ class CallAnalysisService:
         request = await extract_request(llm, transcript_as_messages(transcript), max_turns=80)
         if not request or not request["items"]:
             raise CallAnalysisError("В разговоре не нашлось позиций для КП", 422)
-        priced, flags = await resolve_items(request["items"])
+        sources = await sources_for_dialogue(None)
+        priced, flags = await resolve_items(
+            request["items"], **({"sources": sources} if sources else {})
+        )
         proposal = {
             "customer": request["customer"],
             "requested": request["items"],

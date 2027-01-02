@@ -101,6 +101,7 @@ from modules.llm.router_failover import router as failover_router  # noqa: E402
 from modules.monitoring.router_logs import router as logs_router  # noqa: E402
 from modules.outbound.router import router as outbound_router  # noqa: E402
 from modules.procurement.router import router as procurement_router  # noqa: E402
+from modules.procurement.router_catalogs import router as catalogs_router  # noqa: E402
 from modules.speech.router_voice_input import router as voice_input_router  # noqa: E402
 from modules.stalker_os.router import router as stalker_os_router  # noqa: E402
 from modules.workroom.router import router as workroom_router  # noqa: E402
@@ -146,6 +147,7 @@ app.add_exception_handler(StarletteHTTPException, landing_http_exception_handler
 app.include_router(compat_router)
 app.include_router(logs_router)
 app.include_router(procurement_router)
+app.include_router(catalogs_router)
 app.include_router(stalker_os_router)  # read-only feed for STALKER OS, token-gated
 app.include_router(outbound_router)
 app.include_router(email_router)
@@ -324,12 +326,14 @@ async def startup_event():
             "kanban-sync", sync_kanban_issues, interval=15 * 60, initial_delay=60
         )
         task_registry.register("woocommerce-sync", woocommerce_daily_sync)
+        from modules.procurement.startup import init_catalogs
         from modules.procurement.tasks import (
             procurement_feed_sync,
             procurement_site_sync,
             procurement_supplier_sync,
         )
 
+        await init_catalogs()
         task_registry.register("procurement-site-sync", procurement_site_sync)
         task_registry.register("procurement-supplier-sync", procurement_supplier_sync)
         task_registry.register("procurement-feed-sync", procurement_feed_sync)
