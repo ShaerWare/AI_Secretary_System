@@ -144,6 +144,22 @@ if (!window.ym && /(^|\.)ai-sekretar24\.ru$/.test(location.hostname)) {
 }
 };
 try{if(localStorage.getItem('cookie_ok')==='1')window.__ymStart()}catch(e){}
+/* own visit counter: no cookies, nothing stored in the visitor's browser, sent only to this site.
+   A person = someone who moved the mouse, touched, scrolled the wheel or pressed a key (modules/monitoring/site_visits.py).
+   s24_own is set by the admin panel in the owner's browser, so that the owner is not counted. */
+if(location.protocol!=='file:'&&navigator.sendBeacon)(function(){
+var d=document,v=(Math.random().toString(36).slice(2)+Date.now().toString(36)).slice(0,40),acted=0,ms=0,since=0,started=0,moves=0,lx,ly,own=0;
+try{own=localStorage.getItem('s24_own')?1:0}catch(e){}
+function send(){var t=ms+(since?Date.now()-since:0);
+navigator.sendBeacon('/widget/seen',JSON.stringify({v:v,p:location.pathname,r:d.referrer.slice(0,300),u:(new URLSearchParams(location.search).get('utm_source')||'').slice(0,100),a:acted,s:Math.round(t/1000),o:own,w:navigator.webdriver?1:0}))}
+function act(e){if(acted||!e.isTrusted)return;
+if(e.type==='pointermove'){if(e.clientX===lx&&e.clientY===ly)return;lx=e.clientX;ly=e.clientY;if(++moves<4)return}
+acted=1;send()}
+function vis(){if(d.visibilityState==='visible'){since=Date.now();if(!started){started=1;send()}}
+else if(since){ms+=Date.now()-since;since=0;send()}}
+['pointermove','pointerdown','touchstart','wheel','keydown'].forEach(function(n){addEventListener(n,act,{passive:true,capture:true})});
+d.addEventListener('visibilitychange',vis);vis();
+})();
 </script>
 <!-- /Analytics -->
 <style>
@@ -587,7 +603,7 @@ cd AI_Secretary_System &amp;&amp; cp .env.docker.example .env
 docker compose -f docker-compose.yml -f docker-compose.full.yml up -d
 # admin panel: http://localhost:8002/admin
 </code></pre>
-<p>See the detailed <a href="/en/docs/installation/"">installation guide</a>. Don't want to do it yourself? We offer <a href="/en/ai-implementation/"">turnkey setup</a> in one business day.</p>
+<p>See the detailed <a href="/docs/installation/">installation guide</a>. Don't want to do it yourself? We offer <a href="/en/ai-implementation/"">turnkey setup</a> in one business day.</p>
 <h2 id="frequently-asked-questions">Frequently asked questions</h2>
 <h3 id="can-i-build-a-private-ai-assistant-myself">Can I build a private AI assistant myself?</h3>
 <p>Yes. Sekretar24 is free and open source: you can install it with Docker by following the guide. A local model needs a GPU with at least 8 GB and 32 GB of RAM.</p>

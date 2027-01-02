@@ -144,6 +144,22 @@ if (!window.ym && /(^|\.)ai-sekretar24\.ru$/.test(location.hostname)) {
 }
 };
 try{if(localStorage.getItem('cookie_ok')==='1')window.__ymStart()}catch(e){}
+/* own visit counter: no cookies, nothing stored in the visitor's browser, sent only to this site.
+   A person = someone who moved the mouse, touched, scrolled the wheel or pressed a key (modules/monitoring/site_visits.py).
+   s24_own is set by the admin panel in the owner's browser, so that the owner is not counted. */
+if(location.protocol!=='file:'&&navigator.sendBeacon)(function(){
+var d=document,v=(Math.random().toString(36).slice(2)+Date.now().toString(36)).slice(0,40),acted=0,ms=0,since=0,started=0,moves=0,lx,ly,own=0;
+try{own=localStorage.getItem('s24_own')?1:0}catch(e){}
+function send(){var t=ms+(since?Date.now()-since:0);
+navigator.sendBeacon('/widget/seen',JSON.stringify({v:v,p:location.pathname,r:d.referrer.slice(0,300),u:(new URLSearchParams(location.search).get('utm_source')||'').slice(0,100),a:acted,s:Math.round(t/1000),o:own,w:navigator.webdriver?1:0}))}
+function act(e){if(acted||!e.isTrusted)return;
+if(e.type==='pointermove'){if(e.clientX===lx&&e.clientY===ly)return;lx=e.clientX;ly=e.clientY;if(++moves<4)return}
+acted=1;send()}
+function vis(){if(d.visibilityState==='visible'){since=Date.now();if(!started){started=1;send()}}
+else if(since){ms+=Date.now()-since;since=0;send()}}
+['pointermove','pointerdown','touchstart','wheel','keydown'].forEach(function(n){addEventListener(n,act,{passive:true,capture:true})});
+d.addEventListener('visibilitychange',vis);vis();
+})();
 </script>
 <!-- /Analytics -->
 <style>
@@ -540,7 +556,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </tr>
 </tbody>
 </table></div>
-<p>QR арқылы қосатын көпірдің коды ашық, ол секретарьмен бірге серверіңізге орнатылады. Ол ақылы делдал сервистерді алмастырады, хат-хабар олар арқылы өтпейді. Қадамдық баптау — <a href="/kk/docs/whatsapp/"">құжаттамада</a>.</p>
+<p>QR арқылы қосатын көпірдің коды ашық, ол секретарьмен бірге серверіңізге орнатылады. Ол ақылы делдал сервистерді алмастырады, хат-хабар олар арқылы өтпейді. Қадамдық баптау — <a href="/docs/whatsapp/">құжаттамада</a>.</p>
 <h2 id="бот-не-істемейді">Бот не істемейді</h2>
 <ul>
 <li><strong>Жаппай хабарлама таратпайды.</strong> Кәдімгі нөмірден жаппай тарату — бұғаттаудың жиі себебі, сондықтан мұндай функция жоқ. Бот өздері жазған адамдарға жауап береді.</li>
@@ -552,7 +568,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <p>WhatsApp Business қосымшасындағы автожауап бір ғана дайын мәтін жібереді: «Рақмет, жақын арада жауап береміз». ЖИ-бот сұрақты оқып, жауапты прайстан немесе регламенттен табады және диалогты жалғастырады: санын нақтылайды, позиция ұсынады, КҰ дайындайды.</p>
 <h2 id="қалай-іске-қосу-керек">Қалай іске қосу керек</h2>
 <ol>
-<li><strong>Секретарь24-ті серверге орнатыңыз</strong> — <a href="/kk/docs/installation/"">нұсқаулық</a> бойынша өзіңіз немесе <a href="/kk/ai-implementation/"">5 000 ₽-ден кілтпен</a>.</li>
+<li><strong>Секретарь24-ті серверге орнатыңыз</strong> — <a href="/docs/installation/">нұсқаулық</a> бойынша өзіңіз немесе <a href="/kk/ai-implementation/"">5 000 ₽-ден кілтпен</a>.</li>
 <li><strong>Білімді жүктеңіз:</strong> прайс немесе YML-фид, жеткізу мен төлем шарттары, жиі қойылатын сұрақтар.</li>
 <li><strong>Нөмірді қосыңыз</strong> — QR-код немесе Cloud API арқылы.</li>
 <li><strong>Өзіңіз тексеріңіз:</strong> басқа телефоннан ботқа жазып, жауаптарын түзетіңіз.</li>

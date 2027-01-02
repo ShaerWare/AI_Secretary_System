@@ -278,6 +278,7 @@ FAILOVER_TOKEN=                     # pairs workstation and server (same ≥32 c
 FAILOVER_SERVER_URL=                # workstation only: the always-on server, https://ai-sekretar24.ru
 STT_WHISPER_MODEL=small             # chat mic: faster-whisper size (CPU int8 — never the GPU); prod relays voice to the workstation
 STT_WHISPER_THREADS=                # CPU threads for Whisper (default: half the cores, max 8)
+SITE_VISITS_SECRET=                 # own cookie-free visit counter of the public site (admin → «Посетители сайта»); random ≥32 chars, prod only; empty — off
 LEGAL_OPERATOR_NAME=                # personal data operator in /consent (152-ФЗ): legal name, ID line (ИНН/КПП/ОГРН), address, email, phone, site
 LEGAL_OPERATOR_ID=
 LEGAL_OPERATOR_ADDRESS=

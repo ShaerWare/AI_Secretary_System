@@ -85,7 +85,13 @@ from modules.llm.models import (
     CloudLLMProvider,
     LLMPreset,
 )
-from modules.monitoring.models import AuditLog, UsageLimits, UsageLog
+from modules.monitoring.models import (
+    AuditLog,
+    SiteOwnAddress,
+    SiteVisit,
+    UsageLimits,
+    UsageLog,
+)
 from modules.outbound.models import OutboundMessage
 from modules.procurement.models import ProductCatalog, ProductOffer
 from modules.sales.models import PaymentLog
@@ -159,6 +165,8 @@ __all__ = [
     "TTSPreset",
     # monitoring
     "AuditLog",
+    "SiteOwnAddress",
+    "SiteVisit",
     "UsageLog",
     "UsageLimits",
     # sales

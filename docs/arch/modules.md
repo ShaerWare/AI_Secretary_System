@@ -80,7 +80,7 @@ All 28 routers live in domain modules. Files under `app/routers/` are 1–3 line
 | `modules/sales/` | `router_bot_sales.py`, `router_yoomoney.py` | `app/routers/bot_sales.py`, `yoomoney_webhook.py` |
 | `modules/core/` | `router_auth.py`, `router_roles.py`, `router_workspace.py` | `app/routers/auth.py`, `roles.py`, `workspace.py` |
 | `modules/admin/` | `router_backup.py`, `router_legal.py`, `router_github_webhook.py` | `app/routers/backup.py`, `legal.py`, `github_webhook.py` |
-| `modules/monitoring/` | `router_audit.py`, `router_usage.py`, `router_monitor.py` | `app/routers/audit.py`, `usage.py`, `monitor.py` |
+| `modules/monitoring/` | `router_audit.py`, `router_usage.py`, `router_monitor.py`, `router_site_visits.py` (site visit counter, `site_visits.py`) | `app/routers/audit.py`, `usage.py`, `monitor.py` |
 | `modules/chat/` | `router.py` | `app/routers/chat.py` |
 | `modules/llm/` | `router.py` | `app/routers/llm.py` |
 | `modules/google/` | `router.py` (+ `callback_router`) | `app/routers/google.py` |

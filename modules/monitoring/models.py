@@ -129,3 +129,36 @@ class UsageLimits(Base):
             "created": self.created.isoformat() if self.created else None,
             "updated": self.updated.isoformat() if self.updated else None,
         }
+
+
+class SiteVisit(Base):
+    """One page view of the public site (modules/monitoring/site_visits.py).
+
+    No IP and no User-Agent: ``visitor`` and ``ip_key`` are keyed hashes that
+    include the day, so the same person is a different value tomorrow.
+    """
+
+    __tablename__ = "site_visits"
+    __table_args__ = (Index("ix_site_visits_day_visitor", "day", "visitor"),)
+
+    view_id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    day: Mapped[str] = mapped_column(String(10))  # Moscow date, YYYY-MM-DD
+    ts: Mapped[datetime] = mapped_column(DateTime)  # UTC
+    visitor: Mapped[str] = mapped_column(String(24))
+    ip_key: Mapped[str] = mapped_column(String(24))
+    path: Mapped[str] = mapped_column(String(200))
+    source: Mapped[str] = mapped_column(String(100), default="")  # utm_source or referrer host
+    device: Mapped[str] = mapped_column(String(10), default="desktop")  # desktop | mobile
+    seconds: Mapped[int] = mapped_column(Integer, default=0)  # time the tab was visible
+    acted: Mapped[bool] = mapped_column(Boolean, default=False)  # mouse, touch, wheel or key
+    bot: Mapped[bool] = mapped_column(Boolean, default=False)
+    from_log: Mapped[bool] = mapped_column(Boolean, default=False)  # restored from nginx logs
+
+
+class SiteOwnAddress(Base):
+    """Addresses of our own machines, per day; their visits are not counted."""
+
+    __tablename__ = "site_own_addresses"
+
+    day: Mapped[str] = mapped_column(String(10), primary_key=True)
+    ip_key: Mapped[str] = mapped_column(String(24), primary_key=True)

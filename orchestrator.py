@@ -99,6 +99,7 @@ from modules.kp.router import router as kp_router  # noqa: E402
 from modules.kp.router import webhook_router as kp_webhook_router  # noqa: E402
 from modules.llm.router_failover import router as failover_router  # noqa: E402
 from modules.monitoring.router_logs import router as logs_router  # noqa: E402
+from modules.monitoring.router_site_visits import router as site_visits_router  # noqa: E402
 from modules.outbound.router import router as outbound_router  # noqa: E402
 from modules.procurement.router import router as procurement_router  # noqa: E402
 from modules.procurement.router_catalogs import router as catalogs_router  # noqa: E402
@@ -159,6 +160,7 @@ app.include_router(workroom_router)
 app.include_router(kp_webhook_router)
 app.include_router(kp_public_router)
 app.include_router(widget_public_router)
+app.include_router(site_visits_router)
 app.include_router(voice_input_router)  # chat mic: local engines or relayed to the workstation
 
 # Hardware/GPU routers — skip in cloud mode
