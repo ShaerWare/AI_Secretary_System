@@ -2,12 +2,35 @@
 name: Private self-hosted AI assistant on your own server
 nav: Private AI
 title: Private self-hosted AI assistant for business — on-premise LLM
-description: Private self-hosted AI for business: the model, knowledge base and chats run on your server — no third-party cloud, no telemetry. Open source, from 5,000 ₽.
+description: We install a private self-hosted AI assistant on your server in one day: no third-party cloud, no telemetry, no subscription. Open source, from 5,000 ₽.
 -->
 
-A **private AI assistant** is an assistant built on a language model where the model, memory and requests stay with the owner: they don't go to the vendor's cloud, aren't used to train someone else's models and aren't visible to outsiders. Real privacy comes from the architecture, not from a "we keep no logs" promise: where the model runs, where every request goes and who can read the history.
+A **private AI assistant** is an assistant built on a language model where the model, memory and requests stay with the owner: they don't go to the vendor's cloud and aren't used to train someone else's models. We install one on your company's server in one business day — [from 5,000 ₽](/ai-implementation/), with no subscription.
 
-Sekretar24 is a private, self-hosted AI assistant for your staff and customers that runs entirely on your hardware. The language model, knowledge base, documents, conversation history and customer cards are stored with you. There is no cloud AI subscription, no per-token billing, and no outsider reads your requests.
+Sekretar24 is a private, self-hosted AI assistant for your staff and customers. The language model, knowledge base, documents, conversation history and customer cards are stored with you. The software is free and open source: you only pay for installation and setup.
+
+## What you get and how much it costs
+
+| | Do it yourself | Turnkey installation | Customization |
+|---|---|---|---|
+| Price | 0 ₽ | 5,000 ₽ one-off | from 50,000 ₽ |
+| Installation on your server | using the [guide](/docs/installation/) | done by us in one business day | done by us |
+| Language model | you connect it | we connect and check it | we choose it for your tasks |
+| Knowledge base, price lists, staff roles | you set them up | you set them up | we set them up |
+| Channels, quotes, amoCRM, 1C exchange | ready-made channels, on your own | WhatsApp, Telegram, email, widget | for your process |
+| Staff training | — | — | included |
+
+Exchange with a 1C database is built to order, usually in a couple of days. [Tell us about your task](/en/#lead), and we'll say which option fits and whether your server is enough.
+
+## What server you need
+
+| Setup | Hardware | Who it suits |
+|---|---|---|
+| Minimum local | a GPU with 8 GB or more, 32 GB of RAM | data must not leave the company, a small team |
+| The one we run | a single 12 GB RTX 3060, the Qwen4-35B-A3B model | it powers the chat on this website |
+| With a cloud model | any Linux server with Docker, no GPU | a quick start when requests may go to a provider |
+
+We have tested the minimum setup ourselves. How to choose a GPU and a model: ["Server for a local LLM"](/local-llm/).
 
 ## Who needs it
 
@@ -27,7 +50,7 @@ Sekretar24 is a private, self-hosted AI assistant for your staff and customers t
 | Speech recognition and synthesis | on your server: Whisper or Vosk, Piper or XTTS |
 | Staff access | admin panel and mobile app with roles and permissions |
 
-With a local model, the secretary works even without internet access. The chat on our website answers exactly this way: from the Qwen4 model on our workstation with a single RTX 3060 GPU.
+With a local model, the secretary works even without internet access.
 
 ## "Private" in the cloud vs private on your server
 
@@ -42,15 +65,7 @@ Many personal AI agents call themselves private because they keep user data in a
 | Works without internet | no | yes |
 | Pricing | subscription per user or per token | one-off hardware cost, the software is free |
 
-## How to check that an assistant is really private
-
-1. **Where the model runs.** If requests go to the OpenAI, Google or another cloud API, privacy depends on that provider. In Sekretar24, no cloud providers are connected by default.
-2. **Where calls go.** Ask for the list of every external address the system contacts. Our code is open — you or your security team can check it.
-3. **Is there telemetry.** Sekretar24 sends nothing to its developers: no statistics, no request text.
-4. **Where memory lives and can it be erased.** Chats are deleted from the admin panel; a customer card can be deleted permanently — for example, when a customer asks to be forgotten.
-5. **Access rights.** Staff see only what they are allowed to: roles and permissions are set per section, and each company has its own workspace.
-
-How it works inside — a model on one GPU, a knowledge base without the cloud, customer memory and internet access without a static IP — see ["How a private AI assistant works"](/private-ai-guide/).
+How to check privacy yourself and how the system works inside is covered separately in ["How a private AI assistant works"](/private-ai-guide/).
 
 ## Honest about the limits
 
@@ -66,14 +81,14 @@ How it works inside — a model on one GPU, a knowledge base without the cloud, 
 - Works with files, photos and voice, and keeps a customer card between conversations.
 - Ready-made assistants are enabled in one click: lawyer and accountant for Russia and Kazakhstan (already connected to the legal codes), sales and quotes, SEO and marketing, programmer — or your own.
 
-## How it is implemented
+## How installation goes
 
-1. **We choose the model and hardware.** For a local model, a GPU with at least 8 GB and 32 GB of RAM is enough — see ["Server for a local LLM"](/local-llm/) for details.
-2. **We install it on your server.** Docker, one business day, [from 5,000 ₽](/ai-implementation/). You can also install it yourself using the [installation guide](/docs/installation/).
-3. **We load your knowledge** — documents, price lists, FAQs — and set up staff roles.
-4. **We connect channels**: website, WhatsApp, Telegram, email, telephony.
+1. **You tell us about the task**: who will use it, what data is involved, which channels. We say whether your server is enough.
+2. **You give us access** to the server and send documents or a price list if you need setup.
+3. **We install the system** in one business day, connect the model and channels, and check it together with you.
+4. **You use it**, and the server, data and code stay with you. Further work is optional.
 
-The code is open (MIT license): you can check where every request goes, or hand the audit over to your security team.
+[Request an installation](/en/#lead)
 
 ## Frequently asked questions
 
@@ -89,9 +104,9 @@ ChatGPT, Gemini, GigaChat and YandexGPT process requests on their companies' ser
 
 No, if you use a local model and don't connect cloud providers. The model, knowledge base and history are stored on your server. The exception is the messengers themselves: conversations on WhatsApp and Telegram are visible to their owners.
 
-### Does the assistant work without internet access?
+### How much does a private AI assistant cost?
 
-Yes. With a local model, chat, the knowledge base and voice work in an isolated network. Internet access is only needed for external channels — WhatsApp, Telegram, email, the website.
+The software is free. Turnkey installation on your server is 5,000 ₽ one-off, and setup for your company's processes is from 50,000 ₽. There is no subscription fee.
 
 ### What GPU do I need?
 

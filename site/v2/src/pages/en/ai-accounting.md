@@ -46,7 +46,7 @@ Yes, with a local model: files are processed and stored on your server. With a c
 
 ### Does the assistant work with 1C?
 
-There is no direct integration with a 1C database. The assistant works with the documents and exports you upload, and with a product catalog through a YML feed.
+There is no ready-made module for a 1C database; we build the exchange to order, usually in a couple of days, as regular customization [from 50,000 ₽](/ai-implementation/). Without it, the assistant works with the documents and exports you upload, and with a product catalog through a YML feed.
 
 ### How much does it cost?
 
