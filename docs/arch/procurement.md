@@ -18,6 +18,18 @@ Code-pipeline «единый поиск позиции» для торговог
 - **API** — `/admin/procurement/catalogs` (`router_catalogs.py`, RBAC `sales`, visible as its collection is): `inspect`, create, `{id}/file`, delete, `{id}/search`, `{id}/try-kp` (a rehearsal, creates nothing). The collection of a catalog can't be deleted from the wiki page (409).
 - `_by_collection` is an in-memory map filled by `startup.py`; a script that writes `product_catalogs` directly needs a service restart.
 
+## «КП по моему прайсу» on the website (public demo)
+
+A visitor drops a price list into the panel on ai-sekretar24.ru and gets a КП made of their own goods; nobody on our side takes part. Backend — `price_demo.py` + `router_price_demo.py`, the panel — `assets/price-demo.js` (see [landing](landing.md)).
+
+- **Flow** — `POST /widget/price-demo` (file, or `text` with lines «Название — цена» / cells copied from Excel) → an uploaded catalog with its collection «Каталог: Демо с сайта: …» → a sample request from the visitor's own positions, priced by `resolve_items`. `{token}/ask` — a request in the visitor's words, `{token}/pdf` — the last КП, `GET`/`DELETE {token}`. If the price column is unclear or looks like a purchase price, the answer is `status: "columns"` and the visitor chooses; the server keeps nothing between the two uploads.
+- **Who sees it** — the collection belongs to the first active admin, so it is private («CRM → Каталог»). `created_by = DEMO_AUTHOR`; such catalogs don't count as the company's own in `sources_for_dialogue`.
+- **Kept 7 days at most** (promised in the panel and the privacy policy): task `price-demo-cleanup`, hourly. It also removes the oldest above `MAX_ACTIVE` (50) and catalogs left without a `price_demos` row.
+- **Limits** — 5 MB, 30 MB unpacked, 300 positions, one file parsed at a time; per IP 15 uploads and 60 requests a day, in all 200 and 1000 (in memory, by `X-Real-IP`). The caps are small because the main search scans all of `product_offers`.
+- **Model** — free-form requests are read as in widgets and bots: the first enabled `llamacpp`/`strata` provider (Qwen4 on the workstation), and while it is down its cloud stand-in ([failover](failover.md); on prod that is Claude). `PRICE_DEMO_LLM_BACKEND=cloud:<id>` names another provider, `off` — no model. No local provider, a silent or slow (45 s) model, or two calls already running (`MAX_MODEL_CALLS`) — `parse_request` reads by rules. The panel, the landing and the privacy policy name both models: change the stand-in and those texts together. Only the request text goes to the model, never the price list.
+- **Writes** go under `_write_lock`, are read back and repeated: all sessions share one SQLite connection ([known issue](known-issues.md) #13).
+- **Lead** — the form in the panel posts to `/widget/lead` with `price_demo: <token>`; the Telegram notice names the file and the catalog.
+
 ## Feed for STALKER OS (`modules/stalker_os/router.py`)
 
 STALKER OS (StalkerElectric's own CRM/ERP, separate private repo `ShaerWare/stalker-os`, runs on the same VM) keeps a copy of what the secretary loads. It pulls, never the other way round:

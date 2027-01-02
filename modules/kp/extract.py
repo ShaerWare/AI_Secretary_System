@@ -100,11 +100,13 @@ def _qty(value: Any) -> int:
     return max(1, math.ceil(q)) if q > 0 else 1
 
 
-async def extract_request(llm, messages: list[dict], max_turns: int = MAX_TURNS) -> Optional[dict]:
+async def extract_request(
+    llm, messages: list[dict], max_turns: int = MAX_TURNS, any_trade: bool = False
+) -> Optional[dict]:
     """LLM pass over the dialogue. None when the model gave nothing usable.
 
     ``max_turns`` — how many last turns the model sees (a phone call is longer
-    than a chat exchange).
+    than a chat exchange). ``any_trade`` — the goods are not this install's own.
     """
     text = _dialogue(messages, max_turns)
     if not text or not llm:
@@ -112,7 +114,7 @@ async def extract_request(llm, messages: list[dict], max_turns: int = MAX_TURNS)
     from modules.kp.pim_client import is_configured
 
     # The PIM is StalkerElectric's; any other company sells something else.
-    system = _SYSTEM if is_configured() else _SYSTEM.replace(_STALKER_SCOPE, "")
+    system = _SYSTEM if is_configured() and not any_trade else _SYSTEM.replace(_STALKER_SCOPE, "")
     prompt = [
         {"role": "system", "content": system},
         {"role": "user", "content": text},
@@ -163,11 +165,14 @@ async def _quotes_in_tenge() -> bool:
 
 
 async def resolve_items(
-    requests: list[dict], sources: Optional[list[str]] = None
+    requests: list[dict],
+    sources: Optional[list[str]] = None,
+    document_currency: Optional[str] = None,
 ) -> tuple[list[dict], list[str]]:
     """[{query, qty}] → priced PIM items + flags for what could not be quoted.
 
     ``sources`` — the dialogue's catalog, see ``modules/procurement/catalogs.py``.
+    ``document_currency`` — when the document is not one of this install's own КП.
     """
     from modules.kp.service import kp_service
     from modules.procurement.models import is_upload_source
@@ -214,7 +219,7 @@ async def resolve_items(
         else:
             price = offer.get("price") or 0
         if is_upload_source(offer["source"]):
-            doc_currency = (
+            doc_currency = document_currency or (
                 "KZT" if await kp_service.provider() == "pim" else await kp_service.own_currency()
             )
             # None: КП is not set up yet, so there is no document to disagree with.

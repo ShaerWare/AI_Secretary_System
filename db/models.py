@@ -93,7 +93,7 @@ from modules.monitoring.models import (
     UsageLog,
 )
 from modules.outbound.models import OutboundMessage
-from modules.procurement.models import ProductCatalog, ProductOffer
+from modules.procurement.models import PriceDemo, ProductCatalog, ProductOffer
 from modules.sales.models import PaymentLog
 from modules.speech.models import TTSPreset
 from modules.telephony.models import GSMCallAnalysis, GSMCallLog, GSMSMSLog
@@ -186,6 +186,7 @@ __all__ = [
     "KpQuote",
     "KpTimerRule",
     "KpEvent",
+    "PriceDemo",
     "ProductCatalog",
     "ProductOffer",
     # telephony

@@ -590,7 +590,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </table></div>
 <p>There is no subscription fee for the software. If you choose a cloud model, you pay its provider separately; a local model runs on your own GPU with at least 8 GB and 32 GB of RAM.</p>
 <h2 id="where-to-start">Where to start</h2>
-<p>Send us 20 items from your price list <a href="/en/#lead">on WhatsApp, Telegram or through the form</a>, and we'll show you what a quote with your products looks like. Then decide whether you want it installed.</p>
+<p><a href="/en/#price-demo">Upload 20 items from your price list</a> and see a quote with your own products in a few seconds, no sign-up. By default requests are read by the local Qwen4 model; when our computer running it is off, by Claude in the cloud. If you only have a photo or a PDF, send it <a href="/en/#lead">on WhatsApp or Telegram</a>. Then decide whether you want it installed.</p>
 <h2 id="frequently-asked-questions">Frequently asked questions</h2>
 <h3 id="will-ai-replace-a-sales-manager">Will AI replace a sales manager?</h3>
 <p>No. It takes the first reply, product lookup and the draft quote, while the manager spends time on negotiations and deals. A person confirms every quote before it is sent.</p>
@@ -654,6 +654,8 @@ if(location.protocol!=='file:'){
  const w=document.createElement('script');w.defer=true;
  w.src=/(^|\.)ai-sekretar24\.ru$/.test(location.hostname)?'/local/widget.js?instance=ai-sekretar24':'/widget.js?instance=ai-sekretar24&api=self';
  document.head.append(w);document.documentElement.classList.add('has-w');
+ /* «КП по моему прайсу»: выезжающая слева панель (modules/procurement/assets/price-demo.js) */
+ const pd=document.createElement('script');pd.defer=true;pd.src='/widget/price-demo.js';document.head.append(pd);
 }
 /* Цели Метрики (тип «JavaScript-событие», id — как в коде):
    demo, signup, login, download (GitHub), apk, telegram, whatsapp, phone, lead,
@@ -677,6 +679,9 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&!e.shiftKey&&e.target.matches?.('.ai-chat-input')&&e.target.value.trim()){goal('chat_msg',true);goal('contact',true)}
 },true);
+
+/* панель «КП по моему прайсу»: price_open, price_file, price_ask, price_pdf; заявка из неё — обычный lead */
+addEventListener('price-demo',e=>{if(e.detail==='lead')contactGoal('lead');else goal('price_'+e.detail,true)});
 
 /* Откуда пришёл посетитель — уходит вместе с заявкой (POST /widget/lead → Telegram), чтобы
    сопоставить заявку с кампанией и загрузить офлайн-конверсии в Метрику по ClientID.

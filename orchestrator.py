@@ -103,6 +103,7 @@ from modules.monitoring.router_site_visits import router as site_visits_router  
 from modules.outbound.router import router as outbound_router  # noqa: E402
 from modules.procurement.router import router as procurement_router  # noqa: E402
 from modules.procurement.router_catalogs import router as catalogs_router  # noqa: E402
+from modules.procurement.router_price_demo import router as price_demo_router  # noqa: E402
 from modules.speech.router_voice_input import router as voice_input_router  # noqa: E402
 from modules.stalker_os.router import router as stalker_os_router  # noqa: E402
 from modules.workroom.router import router as workroom_router  # noqa: E402
@@ -160,6 +161,7 @@ app.include_router(workroom_router)
 app.include_router(kp_webhook_router)
 app.include_router(kp_public_router)
 app.include_router(widget_public_router)
+app.include_router(price_demo_router)
 app.include_router(site_visits_router)
 app.include_router(voice_input_router)  # chat mic: local engines or relayed to the workstation
 
@@ -328,6 +330,7 @@ async def startup_event():
             "kanban-sync", sync_kanban_issues, interval=15 * 60, initial_delay=60
         )
         task_registry.register("woocommerce-sync", woocommerce_daily_sync)
+        from modules.procurement.price_demo import price_demo_cleanup
         from modules.procurement.startup import init_catalogs
         from modules.procurement.tasks import (
             procurement_feed_sync,
@@ -339,6 +342,9 @@ async def startup_event():
         task_registry.register("procurement-site-sync", procurement_site_sync)
         task_registry.register("procurement-supplier-sync", procurement_supplier_sync)
         task_registry.register("procurement-feed-sync", procurement_feed_sync)
+        task_registry.register(
+            "price-demo-cleanup", price_demo_cleanup, interval=3600, initial_delay=300
+        )
         task_registry.register("rss-sync", rss_sync_all, interval=60 * 60, initial_delay=120)
         from modules.knowledge.site_feed_service import sync_all_site_feeds
 

@@ -612,6 +612,17 @@ async def submit_landing_lead(request: Request):
         lines.append(f"🎯 <b>Какой ассистент:</b> {html.escape(role)}")
     lines.append(f"🌐 <b>Язык:</b> {_LEAD_LOCALE_NAMES.get(locale, locale or '—')}")
     lines.append(f"✅ <b>Согласие на обработку ПДн:</b> да, редакция {LEAD_CONSENT_VERSION}")
+    demo = body.get("price_demo")
+    if isinstance(demo, str) and demo:
+        from modules.procurement.price_demo import price_demo_service
+
+        try:
+            price = await price_demo_service.describe(demo[:64])
+        except Exception:
+            logger.warning("Lead: the price demo was not read", exc_info=True)
+            price = ""
+        if price:
+            lines.append(f"📋 <b>Прайс:</b> {html.escape(price)}")
     if page:
         lines.append(f"🔗 <b>Страница:</b> {html.escape(page)}")
     if source:

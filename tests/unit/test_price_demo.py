@@ -1,0 +1,325 @@
+"""«КП по моему прайсу»: a visitor's price list → a catalog → a КП, and no traces left."""
+
+import asyncio
+import io
+import json
+from datetime import datetime, timedelta
+from unittest.mock import AsyncMock
+
+import openpyxl
+import pytest
+import pytest_asyncio
+from fastapi import FastAPI
+from httpx import ASGITransport, AsyncClient
+from sqlalchemy import func, select, update
+
+import db.models  # noqa: F401
+from db.database import Base
+from modules.core.models import User, Workspace
+from modules.knowledge.models import KnowledgeCollection
+from modules.kp.service import kp_service
+from modules.procurement import catalogs, price_demo
+from modules.procurement.catalogs import catalog_service
+from modules.procurement.models import PriceDemo, ProductCatalog, ProductOffer
+from modules.procurement.price_demo import (
+    DemoError,
+    Quota,
+    parse_request,
+    read_price,
+    table_from_text,
+)
+from modules.procurement.router_price_demo import router
+
+
+PASTED = "\n".join(
+    [
+        "Стол письменный 120 см — 8 500 руб",
+        "Кресло офисное Престиж — 12 900 руб",
+        "Тумба выкатная белая — 4 300 руб",
+        "Шкаф для документов — 15 000 руб",
+        "Диван угловой серый — по запросу",
+    ]
+)
+
+
+def xlsx(rows, cover=False):
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    if cover:
+        ws.append(["Прайс-лист нашей компании"])
+        ws = wb.create_sheet("Товары")
+    for row in rows:
+        ws.append(row)
+    out = io.BytesIO()
+    wb.save(out)
+    return out.getvalue()
+
+
+@pytest_asyncio.fixture()
+async def site(test_engine, test_session_factory, monkeypatch):
+    async with test_engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+    async with test_session_factory() as session:
+        session.add(Workspace(id=1, name="test", slug="test"))
+        session.add(User(id=1, username="boss", password_hash="x", salt="x", role="admin"))
+        await session.commit()
+    for module in (
+        "procurement.service",
+        "procurement.catalogs",
+        "procurement.price_demo",
+        "knowledge.service",
+    ):
+        monkeypatch.setattr(f"modules.{module}.AsyncSessionLocal", test_session_factory)
+    # As in production: the install's own КП are in tenge, in the PIM.
+    monkeypatch.setattr(kp_service, "provider", AsyncMock(return_value="pim"))
+    monkeypatch.setenv("PRICE_DEMO_LLM_BACKEND", "off")
+    monkeypatch.setattr(price_demo, "uploads", Quota(100, 100, 60))
+    monkeypatch.setattr("modules.procurement.router_price_demo.uploads", Quota(5, 100, 60))
+    catalogs._by_collection.clear()
+    catalogs._demo_collections.clear()
+    yield test_session_factory
+    catalogs._by_collection.clear()
+    catalogs._demo_collections.clear()
+
+
+@pytest_asyncio.fixture()
+async def client(site):
+    app = FastAPI()
+    app.include_router(router)
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as c:
+        yield c
+
+
+# ─── Reading ──────────────────────────────────────────────
+
+
+def test_pasted_lines():
+    rows = table_from_text("Стол 120 - 5000\nКресло: 1 200,50 ₽\nАвтомат С16 25")
+    assert rows[1:] == [["Стол 120", "5000"], ["Кресло", "1 200,50 ₽"], ["Автомат С16 25", "—"]]
+    with pytest.raises(DemoError):
+        table_from_text("Автомат С16 25\nКабель 3х2.5")
+
+
+def test_cells_copied_from_excel_without_titles():
+    r = read_price(None, "", "Стол письменный\t5000\nКресло офисное\t7000", "KZT")
+    assert [o["price"] for o in r["offers"]] == [5000, 7000]
+    assert r["fields"]["currency"] == "KZT"
+
+
+def test_two_columns_of_numbers_are_asked_about_not_guessed():
+    data = xlsx([["Стол письменный", 5000, 12], ["Кресло офисное", 7000, 30]])
+    r = read_price(data, "p.xlsx", "", "RUB")
+    assert (r["status"], r["reason"]) == ("columns", "unknown")
+    assert [c["samples"][0] for c in r["columns"]] == ["Стол письменный", "5000", "12"]
+    r = read_price(data, "p.xlsx", "", "RUB", {"header_row": -1, "name": 0, "price": 1})
+    assert [o["price"] for o in r["offers"]] == [5000, 7000]
+
+
+def test_purchase_price_is_never_taken_by_itself():
+    data = xlsx([["Наименование", "Закупочная цена"], ["Стол", 100], ["Стул", 50]])
+    assert read_price(data, "p.xlsx", "", "RUB")["reason"] == "purchase"
+
+
+def test_cover_sheet_currency_and_cap():
+    rows = [["Наименование", "Цена, тг"], *[[f"Товар номер {i}", i + 1] for i in range(1500)]]
+    r = read_price(xlsx(rows, cover=True), "p.xlsx", "", "RUB")
+    assert r["fields"]["currency"] == "KZT"
+    assert len(r["offers"]) == price_demo.MAX_POSITIONS
+    assert r["fields"]["report"]["truncated"]
+
+
+def test_request_by_rules():
+    text = "Здравствуйте! Нужны: стол письменный 120 см — 3 шт, 2 шт кресло офисное\nтумба x 4 шт. Пришлите КП"
+    assert parse_request(text) == [
+        {"query": "стол письменный 120 см", "qty": 3},
+        {"query": "кресло офисное", "qty": 2},
+        {"query": "тумба", "qty": 4},
+    ]
+
+
+# ─── End to end ───────────────────────────────────────────
+
+
+async def test_upload_ask_pdf_delete(client, site):
+    r = await client.post("/widget/price-demo", data={"text": PASTED})
+    assert r.status_code == 200, r.text
+    demo = r.json()
+    assert (demo["status"], demo["positions"], demo["without_price"]) == ("ready", 5, 1)
+    assert len(demo["kp"]["items"]) == 3 and demo["kp"]["sample"]
+    assert demo["kp"]["total"] == sum(i["price"] * i["count"] for i in demo["kp"]["items"])
+    assert demo["kp"]["currency"] == "₽"
+
+    # A real collection, and a private one.
+    async with site() as session:
+        collection = await session.scalar(select(KnowledgeCollection))
+        assert collection.owner_id == 1
+
+    url = f"/widget/price-demo/{demo['token']}"
+    kp = (
+        await client.post(
+            f"{url}/ask",
+            json={"text": "Кресло офисное Престиж — 2 шт, диван угловой серый 1 шт, вертолёт 1 шт"},
+        )
+    ).json()
+    assert [(i["name"], i["count"]) for i in kp["items"]] == [("Кресло офисное Престиж", 2)]
+    assert kp["total"] == 25800
+    assert [f["query"] for f in kp["flags"]] == ["диван угловой серый", "вертолёт"]
+    assert (await client.get(url)).json()["kp"] == kp  # survives a page change
+
+    pdf = await client.get(f"{url}/pdf")
+    assert pdf.content.startswith(b"%PDF")
+
+    assert (await client.delete(url)).status_code == 200
+    assert (await client.get(url)).status_code == 404
+    async with site() as session:
+        for model in (PriceDemo, ProductCatalog, ProductOffer, KnowledgeCollection):
+            assert await session.scalar(select(func.count()).select_from(model)) == 0
+
+
+async def test_expired_and_excess_demos_are_deleted(client, site, monkeypatch):
+    tokens = [
+        (await client.post("/widget/price-demo", data={"text": PASTED})).json()["token"]
+        for _ in range(3)
+    ]
+    async with site() as session:
+        await session.execute(
+            update(PriceDemo)
+            .where(PriceDemo.token == tokens[2])
+            .values(expires=datetime.utcnow() - timedelta(minutes=1))
+        )
+        await session.commit()
+    assert (await client.get(f"/widget/price-demo/{tokens[2]}")).status_code == 404
+    monkeypatch.setattr(price_demo, "MAX_ACTIVE", 1)
+    await price_demo.price_demo_cleanup()
+    async with site() as session:
+        assert await session.scalar(select(func.count()).select_from(ProductCatalog)) == 0
+
+
+async def test_demo_is_not_the_company_catalog(client, site):
+    """A call on an install with one own catalog still sells from that catalog."""
+    await client.post("/widget/price-demo", data={"text": PASTED})
+    assert await catalogs.sources_for_dialogue(None) is None
+    r = read_price(None, "", PASTED, "RUB")
+    own = await catalog_service.create(
+        "Свой", r["offers"], r["fields"], owner_id=1, workspace_id=1, created_by="boss"
+    )
+    assert await catalogs.sources_for_dialogue(None) == [catalogs.source_of(own["id"])]
+
+
+async def test_bad_input_and_limits(client):
+    bad = await client.post(
+        "/widget/price-demo", files={"file": ("a.pdf", b"%PDF-1.4 xxx", "application/pdf")}
+    )
+    assert (bad.status_code, bad.json()["detail"]["code"]) == (422, "file")
+    same = await client.post(
+        "/widget/price-demo",
+        data={"text": PASTED, "columns": json.dumps({"header_row": 0, "name": 1, "price": 1})},
+    )
+    assert same.status_code == 422
+    big = await client.post("/widget/price-demo", content=b"x" * (6 * 1024 * 1024))
+    assert big.status_code == 413
+    for _ in range(3):
+        await client.post("/widget/price-demo", data={"text": " "})
+    # A forged X-Forwarded-For does not reset the limit.
+    r = await client.post(
+        "/widget/price-demo", data={"text": PASTED}, headers={"X-Forwarded-For": "9.9.9.9"}
+    )
+    assert r.status_code == 429
+
+
+async def test_simultaneous_visitors(client, site):
+    """One SQLite connection for everybody: nobody's price list may get lost."""
+    made = await asyncio.gather(
+        *(client.post("/widget/price-demo", data={"text": PASTED}) for _ in range(5))
+    )
+    assert [r.status_code for r in made] == [200] * 5
+    urls = [f"/widget/price-demo/{r.json()['token']}" for r in made]
+    asked = await asyncio.gather(
+        *(
+            client.post(f"{u}/ask", json={"text": f"Шкаф для документов {i} шт"})
+            for i, u in enumerate(urls, 1)
+        )
+    )
+    for i, (url, answer) in enumerate(zip(urls, asked, strict=True), 1):
+        assert answer.json()["items"][0]["count"] == i
+        assert (await client.get(url)).json()["kp"] == answer.json()
+
+
+async def test_catalog_without_a_demo_row_is_swept(client, site):
+    r = read_price(None, "", PASTED, "RUB")
+    await catalog_service.create(
+        "x", r["offers"], r["fields"], owner_id=1, workspace_id=1, created_by=catalogs.DEMO_AUTHOR
+    )
+    await price_demo.price_demo_cleanup()
+    assert await catalog_service.get_all() == []
+
+
+# ─── The model ────────────────────────────────────────────
+
+
+QWEN = {
+    "id": "qwen4",
+    "provider_type": "llamacpp",
+    "base_url": "http://127.0.0.1:18090/v1",
+    "model_name": "qwen4",
+}
+CLAUDE = {
+    "id": "claude",
+    "provider_type": "claude_bridge",
+    "base_url": "http://127.0.0.1:8787/v1",
+    "model_name": "sonnet",
+}
+
+
+@pytest.fixture()
+def paired(monkeypatch):
+    """The server of a paired install: Qwen4 through the tunnel, Claude stands in."""
+    from modules.llm import failover
+    from modules.llm.service import cloud_provider_service
+
+    monkeypatch.delenv("PRICE_DEMO_LLM_BACKEND", raising=False)
+    monkeypatch.setattr(
+        cloud_provider_service, "list_providers", AsyncMock(return_value=[CLAUDE, QWEN])
+    )
+    by_id = {p["id"]: p for p in (CLAUDE, QWEN)}
+    monkeypatch.setattr(
+        cloud_provider_service, "get_provider_with_key", AsyncMock(side_effect=by_id.get)
+    )
+    monkeypatch.setattr(failover.runtime, "enabled", True)
+    monkeypatch.setattr(failover.runtime, "candidates", [CLAUDE])
+    return failover
+
+
+async def test_qwen_answers_while_it_is_up_and_claude_while_it_is_down(paired, monkeypatch):
+    monkeypatch.setattr(paired, "is_down", lambda url: False)
+    assert (await price_demo._llm()).model_name == "qwen4"
+    monkeypatch.setattr(paired, "is_down", lambda url: True)
+    assert (await price_demo._llm()).model_name == "sonnet"
+
+
+async def test_without_a_local_model_no_paid_one_is_used(paired, monkeypatch):
+    from modules.llm.service import cloud_provider_service
+
+    monkeypatch.setattr(cloud_provider_service, "list_providers", AsyncMock(return_value=[CLAUDE]))
+    assert await price_demo._llm() is None
+
+
+async def test_slow_model_gives_way_to_rules_and_keeps_its_place(monkeypatch):
+    release = asyncio.Event()
+    calls = []
+
+    async def slow(*_a, **_k):
+        calls.append(1)
+        await release.wait()
+
+    monkeypatch.setattr(price_demo, "_llm", AsyncMock(return_value=object()))
+    monkeypatch.setattr("modules.kp.extract.extract_request", slow)
+    monkeypatch.setattr(price_demo, "LLM_TIMEOUT", 0.05)
+    for _ in range(4):
+        items = await price_demo.read_request("стол письменный — 3 шт")
+        assert items == [{"query": "стол письменный", "qty": 3}]
+    assert len(calls) == price_demo.MAX_MODEL_CALLS
+    release.set()
+    await asyncio.gather(*price_demo._model_calls)
+    await asyncio.sleep(0)
+    assert not price_demo._model_calls

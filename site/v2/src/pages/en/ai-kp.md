@@ -34,7 +34,7 @@ An electrical equipment distributor: customers write on WhatsApp, the secretary 
 
 ## Try it on your price list
 
-Send us 20 items from your price list [on WhatsApp, Telegram or through the form](/en/#lead), and we'll show you what a quote with your products looks like. How the assistant handles the whole request, from the first message to reminders, is on the ["AI sales assistant"](/ai-sales-manager/) page.
+[Upload 20 items from your price list](/en/#price-demo) and see a quote with your own products in a few seconds, no sign-up. By default requests are read by the local Qwen4 model; when our computer running it is off, by Claude in the cloud. If you only have a photo or a PDF, send it [on WhatsApp or Telegram](/en/#lead). How the assistant handles the whole request, from the first message to reminders, is on the ["AI sales assistant"](/ai-sales-manager/) page.
 
 ## Frequently asked questions
 

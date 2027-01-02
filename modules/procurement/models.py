@@ -130,3 +130,23 @@ class ProductCatalog(Base):
             "created": self.created.isoformat() if self.created else None,
             "updated": self.updated.isoformat() if self.updated else None,
         }
+
+
+class PriceDemo(Base):
+    """A price list a website visitor tried on us («КП по моему прайсу»).
+
+    The goods are an ordinary uploaded catalog; this row is the visitor's access
+    to it (the token) and its expiry date. See ``price_demo.py``.
+    """
+
+    __tablename__ = "price_demos"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    token: Mapped[str] = mapped_column(String(64), unique=True)
+    catalog_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("product_catalogs.id", ondelete="CASCADE"), unique=True
+    )
+    # The last request and the КП made for it: {"text", "items", "flags", "total"}
+    last: Mapped[dict] = mapped_column(JSON, default=dict)
+    created: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    expires: Mapped[datetime] = mapped_column(DateTime, index=True)
