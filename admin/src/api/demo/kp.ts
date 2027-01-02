@@ -21,6 +21,13 @@ const settings: KpSettings = {
   notify_whatsapp_numbers: "",
   notify_whatsapp_instance_id: "",
   tz_offset_hours: 5,
+  issuer_name: "",
+  issuer_details: "",
+  doc_currency: "KZT",
+  doc_vat_percent: 16,
+  doc_footer: "",
+  public_url: "",
+  doc_email_instance_id: "",
 };
 
 function quote(
@@ -216,7 +223,13 @@ export const kpRoutes: DemoRoute[] = [
   {
     method: "GET",
     pattern: /^\/admin\/kp\/status$/,
-    handler: () => ({ configured: true, ok: true, key_name: "Демо", can_send: true }),
+    handler: () => ({
+      provider: "pim",
+      configured: true,
+      ok: true,
+      key_name: "Демо",
+      can_send: true,
+    }),
   },
   {
     method: "GET",

@@ -64,6 +64,7 @@ pdfplumber>=0.10.0
 openpyxl>=3.1.0
 xlrd>=2.0.1  # legacy .xls supplier price lists (1C exports)
 python-docx>=1.0.0
+fpdf2>=2.8.0  # КП document without a PIM (modules/kp/local_offers.py)
 
 # OCR for chat image uploads (optional — requires tesseract-ocr system package)
 pytesseract>=0.3.10

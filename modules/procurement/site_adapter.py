@@ -12,6 +12,7 @@ from typing import Any, Optional
 
 from app.services.woocommerce_service import get_all_products
 from modules.ecommerce.service import woocommerce_service
+from modules.kp.service import kp_service
 from modules.procurement.models import SOURCE_SITE
 from modules.procurement.service import offer_service
 
@@ -257,6 +258,11 @@ async def sync_site_offers(workspace_id: int = 1) -> dict:
         secrets["store_url"], secrets["consumer_key"], secrets["consumer_secret"]
     )
     offers = [_to_offer(p) for p in products]
+    currency = await kp_service.own_currency()
+    if currency:
+        # WooCommerce's product API has no currency; the company set it for its КП.
+        for offer in offers:
+            offer["currency"] = currency
     written = await offer_service.replace_source_offers(
         SOURCE_SITE, offers, workspace_id=workspace_id
     )

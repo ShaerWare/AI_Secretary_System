@@ -14,10 +14,9 @@ INTERVAL = 10 * 60
 
 
 async def kp_timers_tick() -> None:
-    from modules.kp.pim_client import is_configured
     from modules.kp.service import kp_service
 
-    if not is_configured():
+    if not await kp_service.provider():
         return
     await kp_service.ensure_default_rules()
     sync = await kp_service.sync_from_pim()

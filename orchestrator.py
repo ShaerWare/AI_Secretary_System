@@ -94,6 +94,7 @@ from modules.core.router_health import router as health_router  # noqa: E402
 from modules.knowledge.router_google_drive import router as google_drive_rag_router  # noqa: E402
 from modules.knowledge.router_rss import router as rss_router  # noqa: E402
 from modules.knowledge.router_site_feeds import router as site_feeds_router  # noqa: E402
+from modules.kp.router import public_router as kp_public_router  # noqa: E402
 from modules.kp.router import router as kp_router  # noqa: E402
 from modules.kp.router import webhook_router as kp_webhook_router  # noqa: E402
 from modules.llm.router_failover import router as failover_router  # noqa: E402
@@ -154,6 +155,7 @@ app.include_router(kp_router)
 app.include_router(clients_router)
 app.include_router(workroom_router)
 app.include_router(kp_webhook_router)
+app.include_router(kp_public_router)
 app.include_router(widget_public_router)
 app.include_router(voice_input_router)  # chat mic: local engines or relayed to the workstation
 

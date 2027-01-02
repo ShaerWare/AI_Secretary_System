@@ -24,7 +24,7 @@ import {
   Settings2,
   MessageSquareText,
 } from "lucide-vue-next";
-import { kpApi, kpEditAddress, KP_DIALOGUE_DELIVERIES } from "@/api/kp";
+import { kpApi, kpEditAddress, KP_CURRENCIES, KP_DIALOGUE_DELIVERIES } from "@/api/kp";
 import type {
   KpAction,
   KpCreatePayload,
@@ -35,6 +35,7 @@ import type {
   KpTrigger,
 } from "@/api/kp";
 import { outboundApi } from "@/api/outbound";
+import { emailApi } from "@/api/email";
 import { useToastStore } from "@/stores/toast";
 import { useConfirmStore } from "@/stores/confirm";
 import { useAuthStore } from "@/stores";
@@ -54,6 +55,15 @@ const { data: pimStatus } = useQuery({
   queryFn: () => kpApi.status(),
   refetchInterval: 60000,
 });
+
+const usesPim = computed(() => pimStatus.value?.provider === "pim");
+const { data: mailboxData } = useQuery({
+  queryKey: ["email-instances"],
+  queryFn: () => emailApi.list(),
+  enabled: computed(() => pimStatus.value !== undefined && !usesPim.value),
+  retry: false,
+});
+const mailboxes = computed(() => mailboxData.value?.instances ?? []);
 
 // ─── Quotes ───
 type Filter = "pending" | "failed" | "open" | "expired" | "accepted" | "lost" | "all";
@@ -563,8 +573,12 @@ function approveLabel(q: KpQuote): string {
         >
           {{
             pimStatus.ok
-              ? t("kp.pimOk", { name: pimStatus.key_name || "" })
-              : t("kp.pimError", { error: pimStatus.error || "" })
+              ? usesPim
+                ? t("kp.pimOk", { name: pimStatus.key_name || "" })
+                : t("kp.localOk")
+              : usesPim
+                ? t("kp.pimError", { error: pimStatus.error || "" })
+                : t("kp.notReady")
           }}
         </span>
         <span
@@ -1197,6 +1211,76 @@ function approveLabel(q: KpQuote): string {
         <Settings2 class="w-5 h-5 text-primary" />
         <h2 class="text-lg font-semibold">{{ t("kp.settingsTitle") }}</h2>
       </div>
+      <div v-if="pimStatus && !usesPim" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+        <p class="md:col-span-2 text-sm text-muted-foreground">{{ t("kp.docHint") }}</p>
+        <div>
+          <label class="block text-sm font-medium mb-1">{{ t("kp.issuerName") }}</label>
+          <input v-model="settingsForm.issuer_name" class="input w-full" :disabled="!canEdit" />
+          <p class="text-xs text-muted-foreground mt-1">{{ t("kp.issuerNameHint") }}</p>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">{{ t("kp.docCurrency") }}</label>
+          <select v-model="settingsForm.doc_currency" class="input w-full" :disabled="!canEdit">
+            <option v-for="c in KP_CURRENCIES" :key="c" :value="c">{{ c }}</option>
+          </select>
+          <p class="text-xs text-muted-foreground mt-1">{{ t("kp.docCurrencyHint") }}</p>
+        </div>
+        <div class="md:col-span-2">
+          <label class="block text-sm font-medium mb-1">{{ t("kp.issuerDetails") }}</label>
+          <textarea
+            v-model="settingsForm.issuer_details"
+            rows="3"
+            class="input w-full"
+            :disabled="!canEdit"
+          />
+          <p class="text-xs text-muted-foreground mt-1">{{ t("kp.issuerDetailsHint") }}</p>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">{{ t("kp.docVat") }}</label>
+          <input
+            v-model.number="settingsForm.doc_vat_percent"
+            class="input w-full"
+            :disabled="!canEdit"
+            type="number"
+            min="0"
+            max="99"
+          />
+          <p class="text-xs text-muted-foreground mt-1">{{ t("kp.docVatHint") }}</p>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">{{ t("kp.publicUrl") }}</label>
+          <input
+            v-model="settingsForm.public_url"
+            class="input w-full"
+            :disabled="!canEdit"
+            placeholder="https://"
+          />
+          <p class="text-xs text-muted-foreground mt-1">{{ t("kp.publicUrlHint") }}</p>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">{{ t("kp.docMailbox") }}</label>
+          <select
+            v-model="settingsForm.doc_email_instance_id"
+            class="input w-full"
+            :disabled="!canEdit"
+          >
+            <option value="">{{ t("kp.docMailboxNone") }}</option>
+            <option v-for="m in mailboxes" :key="m.id" :value="m.id">
+              {{ m.name }} ({{ m.email_address }})
+            </option>
+          </select>
+        </div>
+        <div class="md:col-span-2">
+          <label class="block text-sm font-medium mb-1">{{ t("kp.docFooter") }}</label>
+          <textarea
+            v-model="settingsForm.doc_footer"
+            rows="3"
+            class="input w-full"
+            :disabled="!canEdit"
+          />
+          <p class="text-xs text-muted-foreground mt-1">{{ t("kp.docFooterHint") }}</p>
+        </div>
+      </div>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
           <label class="block text-sm font-medium mb-1">{{ t("kp.presets") }}</label>
@@ -1241,7 +1325,7 @@ function approveLabel(q: KpQuote): string {
           <input v-model="settingsForm.auto_draft" type="checkbox" :disabled="!canEdit" />
           {{ t("kp.autoDraft") }}
         </label>
-        <label class="flex items-center gap-2 text-sm">
+        <label v-if="usesPim" class="flex items-center gap-2 text-sm">
           <input v-model="settingsForm.import_pim_quotes" type="checkbox" :disabled="!canEdit" />
           {{ t("kp.importPim") }}
         </label>

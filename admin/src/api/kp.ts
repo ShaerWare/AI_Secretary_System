@@ -127,7 +127,18 @@ export interface KpSettings {
   notify_whatsapp_numbers: string;
   notify_whatsapp_instance_id: string;
   tz_offset_hours: number;
+  // The document when there is no PIM; a company name switches it on.
+  issuer_name: string;
+  issuer_details: string;
+  doc_currency: KpCurrency;
+  doc_vat_percent: number;
+  doc_footer: string;
+  public_url: string;
+  doc_email_instance_id: string;
 }
+
+export const KP_CURRENCIES = ["RUB", "KZT", "BYN", "USD", "EUR"] as const;
+export type KpCurrency = (typeof KP_CURRENCIES)[number];
 
 export interface KpRule {
   id: number;
@@ -141,6 +152,7 @@ export interface KpRule {
 }
 
 export interface KpPimStatus {
+  provider: "pim" | "local" | null;
   configured: boolean;
   ok: boolean;
   error?: string;

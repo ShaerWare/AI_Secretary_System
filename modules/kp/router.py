@@ -7,13 +7,16 @@ Shown on the CRM page, tab «КП». WhatsApp КП also appear in the approval q
 import hmac
 import logging
 import os
+import re
 from typing import Any, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from fastapi.responses import Response
+from fastapi.responses import HTMLResponse, Response
 from pydantic import BaseModel
 
 from auth_manager import User, require_permission
+from modules.kp.local_offers import local_offers, render_notice, render_page
+from modules.kp.pim_client import PimError
 from modules.kp.service import KpError, kp_service
 from modules.monitoring.service import audit_service
 
@@ -26,6 +29,8 @@ INTERNAL_BOT_USERS = ("__internal_bot__", "__internal_wa_bot__")
 
 router = APIRouter(prefix="/admin/kp", tags=["kp"])
 webhook_router = APIRouter(prefix="/webhooks", tags=["kp"])
+# Client page of an offer made without a PIM. Prefix = local_offers.PUBLIC_PREFIX.
+public_router = APIRouter(prefix="/offer", tags=["kp"])
 
 
 class QuoteRequest(BaseModel):
@@ -371,6 +376,49 @@ async def kp_telegram_update(
     if not token or not chat_id:
         return {"handled": False}
     return {"handled": await handle_telegram_update(request.update, token, chat_id)}
+
+
+# ─── Client page (no PIM) ─────────────────────────────────────
+
+# Messengers fetch the link for a preview the moment it is sent.
+_PREVIEW_BOT_RE = re.compile(r"bot|whatsapp|facebookexternalhit|preview|crawler|spider", re.I)
+_OFFER_HEADERS = {
+    "Cache-Control": "no-store",
+    "X-Robots-Tag": "noindex, nofollow",
+    "Referrer-Policy": "no-referrer",
+}
+
+
+@public_router.get("/{token}", response_class=HTMLResponse)
+async def offer_page(token: str, request: Request):
+    agent = request.headers.get("user-agent", "")
+    found = await kp_service.local_page(token, viewer=not _PREVIEW_BOT_RE.search(agent))
+    if not found:
+        return HTMLResponse(
+            render_notice("Предложение не найдено. Уточните ссылку у менеджера."),
+            status_code=404,
+            headers=_OFFER_HEADERS,
+        )
+    return HTMLResponse(render_page(*found), headers=_OFFER_HEADERS)
+
+
+@public_router.get("/{token}/pdf")
+async def offer_pdf(token: str):
+    found = await kp_service.local_page(token, viewer=False)
+    if not found:
+        raise HTTPException(status_code=404, detail="Предложение не найдено")
+    try:
+        content = await local_offers.render(found[0])
+    except PimError as e:
+        raise HTTPException(status_code=503, detail=str(e)) from e
+    return Response(
+        content,
+        media_type="application/pdf",
+        headers={
+            **_OFFER_HEADERS,
+            "Content-Disposition": f'inline; filename="KP-{found[0].number}.pdf"',
+        },
+    )
 
 
 # ─── PIM webhook (docs/pim-api-for-kp.md) ─────────────────────
