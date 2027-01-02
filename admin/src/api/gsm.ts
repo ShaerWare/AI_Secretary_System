@@ -125,7 +125,7 @@ export interface CallDetails {
   call: CallInfo
   analysis: CallAnalysis | null
   quote: KpQuote | null
-  pim_configured: boolean
+  kp_ready: boolean
   queue: { running: string | null; queued: number }
 }
 

@@ -54,6 +54,7 @@ _SYSTEM = """Ты извлекаешь из переписки с клиенто
   предлагал ассистент. Ничего не выдумывай.
 - Только JSON."""
 
+_STALKER_SCOPE = "\n(электротехника, Казахстан)"
 _FENCE_RE = re.compile(r"^```(?:json)?\s*|\s*```$", re.MULTILINE)
 
 
@@ -108,8 +109,12 @@ async def extract_request(llm, messages: list[dict], max_turns: int = MAX_TURNS)
     text = _dialogue(messages, max_turns)
     if not text or not llm:
         return None
+    from modules.kp.pim_client import is_configured
+
+    # The PIM is StalkerElectric's; any other company sells something else.
+    system = _SYSTEM if is_configured() else _SYSTEM.replace(_STALKER_SCOPE, "")
     prompt = [
-        {"role": "system", "content": _SYSTEM},
+        {"role": "system", "content": system},
         {"role": "user", "content": text},
     ]
     try:
@@ -151,6 +156,12 @@ def delivery_label(offer: dict) -> str:
     return "Срок уточняется"
 
 
+async def _quotes_in_tenge() -> bool:
+    from modules.kp.service import kp_service
+
+    return await kp_service.own_currency() in (None, "KZT")
+
+
 async def resolve_items(requests: list[dict]) -> tuple[list[dict], list[str]]:
     """[{query, qty}] → priced PIM items + flags for what could not be quoted."""
     from modules.procurement.pricing import price_offer
@@ -175,6 +186,13 @@ async def resolve_items(requests: list[dict]) -> tuple[list[dict], list[str]]:
             )
             continue
         if offer["source"] == "supplier":
+            if not await _quotes_in_tenge():
+                # The pricing engine counts in tenge only (rate, markup, VAT of KZ).
+                flags.append(
+                    f"«{offer['name']}»: цена из прайса поставщика посчитана в тенге — "
+                    "внести вручную"
+                )
+                continue
             pricing = await price_offer(offer, rate_info=rate_info)
             if not pricing.get("ok"):
                 flags.append(f"«{offer['name']}»: нет расчёта цены — уточнить у поставщика")

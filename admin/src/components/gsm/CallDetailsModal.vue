@@ -587,9 +587,9 @@ const kpStatusLabel: Record<string, string> = {
                 <div v-for="(f, i) in analysis.kp_request.flags" :key="i" class="text-muted-foreground">{{ f }}</div>
               </div>
 
-              <div v-if="!data.pim_configured" class="text-sm p-3 rounded bg-secondary">
-                PIM на этой машине не подключён (<code>ARGS_PIM_API_KEY</code>) — черновик КП создать нельзя,
-                позиции выше можно перенести вручную.
+              <div v-if="!data.kp_ready" class="text-sm p-3 rounded bg-secondary">
+                Чтобы создать черновик КП, укажите название компании в CRM → «КП» → «Настройки КП».
+                Пока позиции выше можно перенести вручную.
               </div>
 
               <div class="flex flex-wrap gap-2 justify-end">
@@ -599,7 +599,7 @@ const kpStatusLabel: Record<string, string> = {
                 </button>
                 <button
                   class="flex items-center gap-2 px-3 py-1.5 rounded bg-primary text-primary-foreground hover:bg-primary/90 text-sm disabled:opacity-50"
-                  :disabled="busy !== null || !data.pim_configured || !proposalItems.length"
+                  :disabled="busy !== null || !data.kp_ready || !proposalItems.length"
                   @click="createKp"
                 >
                   <Loader2 v-if="busy === 'create'" class="w-4 h-4 animate-spin" />

@@ -578,7 +578,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <li><strong>Every conversation is recorded</strong> — incoming and outgoing, with or without the assistant. The file is a stereo WAV in <code>data/gsm_recordings/</code>: the client's voice on the left, ours on the right, so the transcript shows who said what.</li>
 <li><strong>Transcription starts as soon as the call is hung up</strong>: calls are processed one at a time, recognition is Whisper on the CPU (the GPU is not used), with Vosk as a fallback. Transcription runs at roughly the speed of the conversation itself.</li>
 <li><strong>Summary and quote check</strong> — the default LLM. A quote is considered needed when the client explicitly asks for a quote/invoice/estimate or hints at one: asks for the price of specific items and quantities, asks to "work out the cost" or "send the prices".</li>
-<li><strong>Quote</strong>: items are taken only from the catalog with a price; the rest goes to the "pick by hand" list. If the PIM is connected (<code>ARGS_PIM_API_KEY</code>) and auto-drafting is on, a <strong>draft</strong> is created right away — managers get a card in Telegram/WhatsApp, as for a quote from WhatsApp. Nothing reaches the client without a human's confirmation. Without the PIM the call card shows the matched items and the draft button is disabled.</li>
+<li><strong>Quote</strong>: items are taken only from the catalog with a price; the rest goes to the "pick by hand" list. If the company name is set in «Offer settings» or a PIM is connected (<code>ARGS_PIM_API_KEY</code>), and auto-drafting is on, a <strong>draft</strong> is created right away — managers get a card in Telegram/WhatsApp, as for a quote from WhatsApp. Nothing reaches the client without a human's confirmation. With neither set up, the call card shows the matched items and the draft button is disabled.</li>
 <li><strong>Headset:</strong> while recording, the modem's audio is switched to USB. If you talk through a headset plugged into the modem board, turn off «Записывать все разговоры» (record all conversations).</li>
 </ul>
 <h3 id="sms">SMS</h3>
@@ -700,7 +700,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <tr>
 <td><strong>Prepare a quote draft</strong></td>
 <td>on</td>
-<td>If the client hinted at a quote (requires a connected PIM)</td>
+<td>If the client hinted at a quote (requires the company name in «Offer settings» or a PIM)</td>
 </tr>
 </tbody>
 </table></div>
@@ -1076,7 +1076,7 @@ if04 /dev/ttyUSB4 - Audio PCM    ← Used
 <tr>
 <td>POST</td>
 <td><code>/admin/gsm/calls/{id}/kp</code></td>
-<td>Create a quote draft in the PIM (<code>sales: edit</code> permission)</td>
+<td>Create a quote draft (<code>sales: edit</code> permission)</td>
 </tr>
 <tr>
 <td>POST</td>

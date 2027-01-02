@@ -3,8 +3,12 @@
 The PIM (ar-gs.ru) owns the document itself — number, PDF, client link. This
 side owns what the PIM does not do: who approved it, how it reaches the client,
 and what happens while the client is silent or after the offer expires.
+
+Without a PIM the document lives here too, in :class:`KpLocalOffer`. Its id is
+stored in ``KpQuote.pim_id`` with a minus sign, so the two never mix up.
 """
 
+import secrets
 from datetime import date, datetime
 from typing import Any, Optional
 
@@ -161,6 +165,38 @@ class KpQuote(Base):
             "viewed_at": _iso(self.viewed_at),
             "closed_at": _iso(self.closed_at),
         }
+
+
+class KpLocalOffer(Base):
+    """The КП document of an install that has no PIM (``modules/kp/local_offers.py``).
+
+    ``issuer`` is a snapshot of the seller's details and VAT at the moment of
+    creation: editing the settings must not rewrite an offer a client has.
+    """
+
+    __tablename__ = "kp_local_offers"
+    # Without AUTOINCREMENT SQLite reuses the id of a deleted last row, and a new
+    # offer would get the number and ``pim_id`` of the one it replaced.
+    __table_args__ = {"sqlite_autoincrement": True}
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    token: Mapped[str] = mapped_column(
+        String(64), unique=True, default=lambda: secrets.token_urlsafe(24)
+    )
+    customer: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    items: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
+    issuer: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    total: Mapped[float] = mapped_column(Float, default=0)
+    currency: Mapped[str] = mapped_column(String(10), default="₽")
+    valid_until: Mapped[Optional[date]] = mapped_column(Date, nullable=True)
+    request_number: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
+    created: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    # The client page answers only after a manager approved the offer.
+    published_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+
+    @property
+    def number(self) -> str:
+        return f"{self.created.year}-{self.id:04d}"
 
 
 # Timer triggers: what moment ``offset_hours`` is counted from.

@@ -445,10 +445,9 @@ class CallAnalysisService:
         except Exception:
             logger.exception("Call %s: КП preparation failed", call_id)
             return
-        from modules.kp.pim_client import is_configured
         from modules.kp.service import kp_service
 
-        if not (self.kp_auto_draft and is_configured() and proposal["items"]):
+        if not (self.kp_auto_draft and proposal["items"] and await kp_service.provider()):
             return
         if not (await kp_service.get_settings())["auto_draft"]:
             return
@@ -532,13 +531,13 @@ class CallAnalysisService:
                 quote = await kp_service.get_quote(int(analysis["kp_quote_id"]))
             except KpError:
                 quote = None
-        from modules.kp.pim_client import is_configured
+        from modules.kp.service import kp_service as kp
 
         return {
             "call": call,
             "analysis": analysis,
             "quote": quote,
-            "pim_configured": is_configured(),
+            "kp_ready": bool(await kp.provider()),
             "queue": self.queue_state(),
         }
 

@@ -25,6 +25,7 @@ from db.database import AsyncSessionLocal
 from db.retry import retry_on_busy
 from modules.core.service import config_service
 from modules.kp import messenger, timers
+from modules.kp.local_offers import CURRENCIES, drop_link, local_offers
 from modules.kp.models import (
     ACTION_CLIENT_MESSAGE,
     ACTION_MARK_LOST,
@@ -62,6 +63,7 @@ from modules.kp.models import (
     TRIGGER_VIEWED_NO_REPLY,
     TRIGGERS,
     KpEvent,
+    KpLocalOffer,
     KpQuote,
     KpTimerRule,
 )
@@ -96,7 +98,20 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "notify_whatsapp_numbers": "",
     "notify_whatsapp_instance_id": "",
     "tz_offset_hours": timers.DEFAULT_TZ_OFFSET_HOURS,
+    # The document itself when there is no PIM (modules/kp/local_offers.py).
+    # A company name switches this on; a configured PIM always wins.
+    "issuer_name": "",
+    "issuer_details": "",
+    "doc_currency": "RUB",
+    "doc_vat_percent": 0,
+    "doc_footer": "",
+    "public_url": "",
+    "doc_email_instance_id": "",
 }
+NOT_READY = (
+    "Чтобы создавать КП, укажите название компании в настройках КП "
+    "или подключите PIM (ARGS_PIM_API_KEY)"
+)
 
 # Seeded once into an empty rules table; then they are the managers' to edit.
 DEFAULT_RULES: list[dict[str, Any]] = [
@@ -256,6 +271,15 @@ def _normalize_target(value: Optional[str]) -> str:
     return _phone_digits(raw) or raw
 
 
+def _documents(pim_id: Optional[int]):
+    """Where this document lives: our own offers carry a negative id."""
+    return local_offers if pim_id is not None and pim_id < 0 else pim_client
+
+
+def _source(pim_id: Optional[int]) -> str:
+    return "Документ КП" if pim_id is not None and pim_id < 0 else "PIM"
+
+
 class KpService:
     def __init__(self) -> None:
         self._draft_tasks: set[asyncio.Task] = set()
@@ -289,19 +313,61 @@ class KpService:
         current["tz_offset_hours"] = float(current["tz_offset_hours"])
         for flag in ("auto_draft", "import_pim_quotes", "notify_telegram", "notify_whatsapp"):
             current[flag] = bool(current[flag])
+        for key in ("issuer_name", "issuer_details", "doc_footer", "doc_email_instance_id"):
+            current[key] = str(current[key] or "").strip()
+        if current["doc_currency"] not in CURRENCIES:
+            raise KpError(f"Неизвестная валюта {current['doc_currency']!r}")
+        try:
+            vat = float(current["doc_vat_percent"] or 0)
+        except (TypeError, ValueError) as e:
+            raise KpError("Ставка НДС — число процентов") from e
+        if not 0 <= vat < 100:
+            raise KpError("Ставка НДС — от 0 до 99 процентов")
+        current["doc_vat_percent"] = vat
+        url = str(current["public_url"] or "").strip().rstrip("/")
+        if url and not re.fullmatch(r"https?://[^\s/?#]+", url):
+            raise KpError("Адрес для ссылок — вида https://example.ru, без пути")
+        current["public_url"] = url
         await config_service.set(CONFIG_KEY, current)
         return current
 
     # ─── PIM connection ───────────────────────────────────────
 
+    async def provider(self) -> Optional[str]:
+        """Who makes the document: "pim", "local" or None — nobody yet."""
+        if is_configured():
+            return "pim"
+        return "local" if (await self.get_settings())["issuer_name"] else None
+
+    async def own_currency(self) -> Optional[str]:
+        """Currency of this company's prices; None while the PIM makes the documents."""
+        if await self.provider() != "local":
+            return None
+        return (await self.get_settings())["doc_currency"]
+
     async def status(self) -> dict[str, Any]:
-        if not is_configured():
-            return {"configured": False, "ok": False, "error": "Не задан ARGS_PIM_API_KEY"}
+        provider = await self.provider()
+        if provider != "pim":
+            ready = provider == "local"
+            return {
+                "provider": provider,
+                "configured": ready,
+                "ok": ready,
+                "can_send": ready,
+                **({} if ready else {"error": NOT_READY}),
+            }
         try:
             me = await pim_client.me()
         except PimError as e:
-            return {"configured": True, "ok": False, "error": str(e), "code": e.code}
+            return {
+                "provider": provider,
+                "configured": True,
+                "ok": False,
+                "error": str(e),
+                "code": e.code,
+            }
         return {
+            "provider": provider,
             "configured": True,
             "ok": True,
             "key_name": me.get("token"),
@@ -374,9 +440,9 @@ class KpService:
                 raise KpError("КП не найдено", 404)
             pim_id = row.pim_id
         try:
-            return await pim_client.pdf(pim_id)
+            return await _documents(pim_id).pdf(pim_id)
         except PimError as e:
-            raise KpError(f"PIM: {e}", 502) from e
+            raise KpError(f"{_source(pim_id)}: {e}", 502) from e
 
     # ─── Create ───────────────────────────────────────────────
 
@@ -434,7 +500,12 @@ class KpService:
         return clean
 
     async def _create_in_pim(
-        self, customer: dict, items: list[dict], valid_until: date, request_number: str
+        self,
+        customer: dict,
+        items: list[dict],
+        valid_until: date,
+        request_number: str,
+        provider: str = "pim",
     ) -> dict:
         payload: dict[str, Any] = {
             "customer": {
@@ -455,6 +526,8 @@ class KpService:
         }
         if request_number:
             payload["request_number"] = request_number
+        if provider == "local":
+            return await local_offers.create_offer(payload)
         try:
             return await pim_client.create_offer(payload)
         except PimError as e:
@@ -471,9 +544,10 @@ class KpService:
         created_by: str,
         origin: str = ORIGIN_MANUAL,
     ) -> dict[str, Any]:
-        """Create a DRAFT in the PIM and put it up for approval."""
-        if not is_configured():
-            raise KpError("PIM не подключён: задайте ARGS_PIM_API_KEY в .env", 503)
+        """Create a DRAFT (in the PIM, or our own) and put it up for approval."""
+        provider = await self.provider()
+        if not provider:
+            raise KpError(NOT_READY, 503)
         settings = await self.get_settings()
         customer = {k: str(v).strip() for k, v in (data.get("customer") or {}).items() if v}
         if not customer.get("name"):
@@ -501,10 +575,15 @@ class KpService:
 
         try:
             offer = await self._create_in_pim(
-                customer, items, valid_until, (data.get("request_number") or "").strip()
+                customer,
+                items,
+                valid_until,
+                (data.get("request_number") or "").strip(),
+                provider,
             )
         except PimError as e:
-            raise KpError(f"PIM не создал КП: {e}", 502) from e
+            who = "PIM не создал КП" if provider == "pim" else "КП не создано"
+            raise KpError(f"{who}: {e}", 502) from e
 
         async with AsyncSessionLocal() as session:
             row = KpQuote(
@@ -540,7 +619,8 @@ class KpService:
         await self._event(
             quote_id,
             EVENT_INFO,
-            f"Черновик {offer.get('number') or ''} создан в PIM ({created_by}), ждёт подтверждения",
+            f"Черновик {offer.get('number') or ''} создан"
+            f"{' в PIM' if provider == 'pim' else ''} ({created_by}), ждёт подтверждения",
         )
         summary = str(data.get("summary") or "").strip()
         if summary:
@@ -693,7 +773,7 @@ class KpService:
         try:
             from modules.kp.extract import is_kp_request
 
-            if not is_kp_request(client_text) or not is_configured():
+            if not is_kp_request(client_text) or not await self.provider():
                 return
             settings = await self.get_settings()
             if not settings["auto_draft"]:
@@ -858,6 +938,7 @@ class KpService:
             raise KpError("КП уже обработано", 409)
         error: Optional[str] = None
         link = quote["link"]
+        documents = _documents(quote["pim_id"])
         try:
             if quote["delivery"] == DELIVERY_EMAIL:
                 to = quote["email"] or quote["customer"].get("email")
@@ -866,11 +947,18 @@ class KpService:
                 payload: dict[str, Any] = {"to": to, "attach_pdf": True}
                 if text and text.strip():
                     payload["body"] = text.strip()
-                resp = await pim_client.send_email(quote["pim_id"], payload)
+                elif documents is local_offers:  # the PIM has its own letter
+                    payload["body"] = quote["message"] or ""
+                resp = await documents.send_email(quote["pim_id"], payload)
                 link = resp.get("link") or link
             else:
-                resp = await pim_client.publish(quote["pim_id"])
+                resp = await documents.publish(quote["pim_id"])
                 link = resp.get("link") or link
+                if not link and documents is local_offers:
+                    raise KpError(
+                        "У секретаря нет адреса в интернете: укажите его в настройках КП "
+                        "или скачайте PDF и отправьте сами"
+                    )
         except (PimError, KpError) as e:
             error = str(e)
         await self._finish_send(quote_id, user, error, link=link)
@@ -900,7 +988,7 @@ class KpService:
             raise KpError("КП не отправлялось клиенту или заменено новым", 409)
         if quote["pim_id"]:
             try:
-                await pim_client.set_status(quote["pim_id"], status, note)
+                await _documents(quote["pim_id"]).set_status(quote["pim_id"], status, note)
             except PimNotSupported:
                 pass  # the PIM can't record it yet — kept here (docs/pim-api-for-kp.md)
             except PimError as e:
@@ -941,7 +1029,7 @@ class KpService:
         if not changes and not refresh_prices and old["pim_id"] and old["status"] != STATUS_PENDING:
             valid_until = timers.valid_until_for(days, _now(), settings["tz_offset_hours"])
             try:
-                offer = await pim_client.update_offer(
+                offer = await _documents(old["pim_id"]).update_offer(
                     old["pim_id"], {"date_end": valid_until.isoformat()}
                 )
             except PimNotSupported:
@@ -980,7 +1068,7 @@ class KpService:
             await outbound_service.cancel(old["outbound_message_id"], "КП перевыпущено")
         if old["pim_id"] and not old["sent_at"]:
             try:
-                await pim_client.delete_offer(old["pim_id"])
+                await _documents(old["pim_id"]).delete_offer(old["pim_id"])
             except PimError:
                 pass  # no DELETE in the PIM yet: the old draft stays there
         await self._set_fields(quote_id, reissued_to=new["id"])
@@ -1040,7 +1128,7 @@ class KpService:
             await outbound_service.cancel(outbound_id, "КП удалено")
         if pim_id and never_sent:
             try:
-                await pim_client.delete_offer(pim_id)
+                await _documents(pim_id).delete_offer(pim_id)
             except PimError:
                 pass  # no DELETE in the PIM yet: the draft stays there
         async with AsyncSessionLocal() as session:
@@ -1168,16 +1256,26 @@ class KpService:
             await session.commit()
 
         try:
-            offer = await pim_client.publish(pim_id)
+            offer = await _documents(pim_id).publish(pim_id)
+            # Ours, but no public address: the client gets the positions as text.
+            as_text = (
+                await local_offers.text(pim_id)
+                if _documents(pim_id) is local_offers and not offer.get("link")
+                else ""
+            )
         except PimError as e:
-            await self._set_fields(quote_id, status=STATUS_FAILED, error=f"PIM: {e}")
-            raise KpError(f"PIM не выдал ссылку на КП: {e}", 502) from e
+            await self._set_fields(quote_id, status=STATUS_FAILED, error=f"{_source(pim_id)}: {e}")
+            raise KpError(f"Не получена ссылка на КП ({_source(pim_id)}): {e}", 502) from e
         async with AsyncSessionLocal() as session:
             row = await session.get(KpQuote, quote_id)
             assert row is not None
             self._apply_offer_fields(row, offer)
             await session.commit()
             link_url = row.link or ""
+        if as_text:
+            if "{link}" in text:
+                return drop_link(text, as_text)
+            return f"{text.rstrip()}\n\n{as_text}"
         if not link_url:
             await self._set_fields(quote_id, status=STATUS_FAILED, error="PIM не вернул ссылку")
             raise KpError("PIM не вернул ссылку на КП", 502)
@@ -1403,8 +1501,37 @@ class KpService:
             return "updated"
         return "unchanged"
 
+    async def local_page(self, token: str, viewer: bool) -> Optional[tuple[KpLocalOffer, str]]:
+        """A published offer of ours for the client page + a warning to show on it.
+
+        ``viewer`` — a person opened it (not a messenger fetching a link preview):
+        that is what «просмотрено» and the silence timers are counted from.
+        """
+        offer = await local_offers.by_token(token)
+        if not offer:
+            return None
+        async with AsyncSessionLocal() as session:
+            row = await session.scalar(select(KpQuote).where(KpQuote.pim_id == -offer.id))
+            if not row:
+                return None
+            quote_id, number, status = row.id, row.number, row.status
+        settings = await self.get_settings()
+        warning = ""
+        if status == STATUS_SUPERSEDED:
+            warning = "Это предложение заменено новым. Запросите у менеджера актуальное."
+        elif status != STATUS_ACCEPTED and timers.is_expired(
+            offer.valid_until, _now(), settings["tz_offset_hours"]
+        ):
+            warning = "Срок предложения истёк: цены и наличие уточните у менеджера."
+        if viewer and status == STATUS_SENT:
+            await self._set_fields(quote_id, status=STATUS_VIEWED, viewed_at=_now())
+            await self._event(quote_id, EVENT_STATUS, f"КП {number}: клиент открыл предложение")
+        return offer, warning
+
     async def sync_from_pim(self) -> dict[str, Any]:
         if not is_configured():
+            if await self.provider():
+                return {"ok": True}  # our own documents have nothing to pull
             return {"ok": False, "error": "PIM не подключён"}
         settings = await self.get_settings()
         stats = {"imported": 0, "updated": 0, "unchanged": 0, "refreshed": 0, "errors": 0}
@@ -1425,7 +1552,7 @@ class KpService:
                 await session.scalars(
                     select(KpQuote.pim_id)
                     .where(
-                        KpQuote.pim_id.is_not(None),
+                        KpQuote.pim_id > 0,  # below zero are our own documents
                         KpQuote.status.in_((STATUS_PENDING, *OPEN_STATUSES)),
                     )
                     .limit(MAX_INDIVIDUAL_REFRESH + len(seen))

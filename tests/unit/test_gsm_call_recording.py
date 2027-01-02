@@ -203,7 +203,11 @@ async def test_hangup_to_summary_with_kp_proposal(svc, monkeypatch):
 
     monkeypatch.setattr(extract, "extract_request", fake_extract)
     monkeypatch.setattr(extract, "resolve_items", fake_resolve)
-    monkeypatch.setattr("modules.kp.pim_client.is_configured", lambda: False)
+
+    async def no_provider():
+        return None
+
+    monkeypatch.setattr("modules.kp.service.kp_service.provider", no_provider)
 
     await svc.service.on_recording("call_1", svc.wav, 3.0)
     assert svc.service.queue_state()["queued"] == 1
@@ -216,7 +220,7 @@ async def test_hangup_to_summary_with_kp_proposal(svc, monkeypatch):
     assert a["transcript"] == TRANSCRIPT
     assert a["kp_needed"] is True
     assert a["kp_request"]["items"][0]["sku"] == "A16"
-    assert a["kp_quote_id"] is None  # PIM not connected → proposal only
+    assert a["kp_quote_id"] is None  # nobody to make the document → proposal only
     async with svc.factory() as s:
         call = await s.get(GSMCallLog, "call_1")
         assert call.audio_file_path == str(svc.wav)

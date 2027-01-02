@@ -171,7 +171,7 @@ export const gsmRoutes: DemoRoute[] = [
             kp_request: null, kp_quote_id: null,
           }
         : null
-      return { call, analysis, quote: null, pim_configured: false, queue: { running: null, queued: 0 } }
+      return { call, analysis, quote: null, kp_ready: false, queue: { running: null, queued: 0 } }
     },
   },
   {
