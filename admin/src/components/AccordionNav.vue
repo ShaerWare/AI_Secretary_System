@@ -3,11 +3,13 @@ import { ref, computed, watch, onMounted } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '../stores/auth'
+import { useSiteVisitsEnabled } from '../composables/useSiteVisits'
 import { isPathAllowed } from '../config/productVariant'
 import { ChevronDown } from 'lucide-vue-next'
 import {
   LayoutDashboard,
   Activity,
+  ChartColumn,
   Server,
   FileText,
   Brain,
@@ -40,10 +42,13 @@ const { t } = useI18n()
 const route = useRoute()
 const authStore = useAuthStore()
 
+const siteVisitsEnabled = useSiteVisitsEnabled()
+
 const LVL: Record<string, number> = { view: 1, edit: 2, manage: 3 }
 
 function isVisible(item: { path: string; module?: string; minLevel?: string; localOnly?: boolean }): boolean {
   if (!isPathAllowed(item.path)) return false
+  if (item.path === '/site-visits' && !siteVisitsEnabled.value) return false
   if (item.localOnly && authStore.isCloudMode) return false
   if (!item.module) return true
   const min = item.minLevel || 'view'
@@ -60,6 +65,7 @@ const allNavGroups = computed(() => [
       { path: '/dashboard', nameKey: 'nav.dashboard', icon: LayoutDashboard, module: 'dashboard', localOnly: true },
       { path: '/monitoring', nameKey: 'nav.monitoring', icon: Activity, module: 'system', localOnly: true },
       { path: '/services', nameKey: 'nav.services', icon: Server, module: 'system', minLevel: 'manage', localOnly: true },
+      { path: '/site-visits', nameKey: 'nav.siteVisits', icon: ChartColumn, module: 'users', minLevel: 'manage' },
       { path: '/audit', nameKey: 'nav.audit', icon: FileText, module: 'audit' },
     ]
   },

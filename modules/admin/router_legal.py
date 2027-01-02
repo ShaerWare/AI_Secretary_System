@@ -437,7 +437,7 @@ PRIVACY_POLICY_RU = """
 </head>
 <body>
     <h1>Политика конфиденциальности</h1>
-    <p class="date">Последнее обновление: декабрь 2026</p>
+    <p class="date">Последнее обновление: январь 2027</p>
 
     <h2>1. Общие положения</h2>
     <p>Настоящая Политика конфиденциальности описывает, как AI Secretary System
@@ -450,7 +450,8 @@ PRIVACY_POLICY_RU = """
         <li><strong>Идентификаторы:</strong> Telegram ID, IP-адрес, User-Agent</li>
         <li><strong>Технические данные:</strong> логи использования сервисов</li>
         <li><strong>Заявки с сайта:</strong> имя и контакт (телефон или Telegram), которые вы указали в форме, — чтобы связаться с вами</li>
-        <li><strong>Аналитика сайта:</strong> на ai-sekretar24.ru работает сервис Яндекс.Метрика (ООО «Яндекс»): он использует cookie и собирает обезличенные данные о посещениях, кликах и действиях на странице, включая запись сессий (Вебвизор). Значения, введённые в форму заявки, Вебвизор не записывает. Других счётчиков и рекламы на сайте нет: Google Analytics и рекламные сети не используются. Метрика включается только после того, как вы нажмёте «Принять» в уведомлении о cookie. Отключить сбор можно, нажав «Отказаться» или запретив cookie в браузере</li>
+        <li><strong>Аналитика сайта:</strong> на ai-sekretar24.ru работает сервис Яндекс.Метрика (ООО «Яндекс»): он использует cookie и собирает обезличенные данные о посещениях, кликах и действиях на странице, включая запись сессий (Вебвизор). Значения, введённые в форму заявки, Вебвизор не записывает. Рекламы на сайте нет: Google Analytics и рекламные сети не используются. Метрика включается только после того, как вы нажмёте «Принять» в уведомлении о cookie. Отключить Метрику можно, нажав «Отказаться» или запретив cookie в браузере</li>
+        <li><strong>Собственный счётчик посещений:</strong> сайт считает посещения сам, без cookie и без передачи данных третьим лицам: какая страница открыта, с какого сайта пришёл посетитель, компьютер это или телефон, сколько секунд страница была на экране и было ли на ней действие. IP-адрес и User-Agent в счётчике не сохраняются: из них вычисляется обезличенный код, который меняется каждые сутки</li>
     </ul>
 
     <h2>3. Как мы используем данные</h2>
@@ -523,7 +524,7 @@ PRIVACY_POLICY_EN = """
 </head>
 <body>
     <h1>Privacy Policy</h1>
-    <p class="date">Last updated: December 2026</p>
+    <p class="date">Last updated: January 2027</p>
 
     <h2>1. Introduction</h2>
     <p>This Privacy Policy describes how AI Secretary System collects, uses,
@@ -536,7 +537,8 @@ PRIVACY_POLICY_EN = """
         <li><strong>Identifiers:</strong> Telegram ID, IP address, User-Agent</li>
         <li><strong>Technical data:</strong> service usage logs</li>
         <li><strong>Website requests:</strong> the name and contact (phone or Telegram) you enter in the request form, used to get back to you</li>
-        <li><strong>Website analytics:</strong> ai-sekretar24.ru uses Yandex.Metrica (Yandex LLC), which sets cookies and collects anonymised data on visits, clicks and on-page actions, including session replay (Webvisor). Values typed into the request form are not recorded. There are no other counters and no ads on the site: Google Analytics and ad networks are not used. Metrica starts only after you click “Accept” in the cookie notice. You can opt out by clicking “Decline” or by blocking cookies in your browser</li>
+        <li><strong>Website analytics:</strong> ai-sekretar24.ru uses Yandex.Metrica (Yandex LLC), which sets cookies and collects anonymised data on visits, clicks and on-page actions, including session replay (Webvisor). Values typed into the request form are not recorded. There are no ads on the site: Google Analytics and ad networks are not used. Metrica starts only after you click “Accept” in the cookie notice. You can opt out of Metrica by clicking “Decline” or by blocking cookies in your browser</li>
+        <li><strong>Our own visit counter:</strong> the site counts visits itself, without cookies and without sharing data with third parties: which page was opened, which site the visitor came from, computer or phone, how many seconds the page was on screen and whether there was any action on it. The counter does not store the IP address or User-Agent: they are turned into an anonymous code that changes every day</li>
     </ul>
 
     <h2>3. How We Use Data</h2>
@@ -608,7 +610,7 @@ PRIVACY_POLICY_KK = """
 </head>
 <body>
     <h1>Құпиялылық саясаты</h1>
-    <p class="date">Соңғы жаңарту: 2026 жылғы желтоқсан</p>
+    <p class="date">Соңғы жаңарту: 2027 жылғы қаңтар</p>
 
     <h2>1. Жалпы ережелер</h2>
     <p>Осы Құпиялылық саясаты Секретарь24 жүйесі пайдаланушылардың ақпаратын қалай жинайтынын,
@@ -621,7 +623,8 @@ PRIVACY_POLICY_KK = """
         <li><strong>Сәйкестендіргіштер:</strong> Telegram ID, IP мекенжайы, User-Agent</li>
         <li><strong>Техникалық деректер:</strong> сервистерді пайдалану логтары</li>
         <li><strong>Сайттағы өтінімдер:</strong> сізбен байланысу үшін формада көрсеткен атыңыз бен байланыс деректеріңіз (телефон немесе Telegram)</li>
-        <li><strong>Сайт аналитикасы:</strong> ai-sekretar24.ru сайтында Яндекс.Метрика сервисі («Яндекс» ЖШҚ) жұмыс істейді: ол cookie файлдарын пайдаланады және кірулер, басулар мен беттегі әрекеттер туралы иесіздендірілген деректерді, соның ішінде сессия жазбасын (Вебвизор) жинайды. Өтінім формасына енгізілген мәндерді Вебвизор жазбайды. Сайтта басқа санауыштар мен жарнама жоқ: Google Analytics пен жарнама желілері қолданылмайды. Метрика cookie туралы хабарламада «Қабылдау» батырмасын басқаннан кейін ғана қосылады. Деректер жинауды «Бас тарту» батырмасын басу немесе браузерде cookie файлдарына тыйым салу арқылы өшіруге болады</li>
+        <li><strong>Сайт аналитикасы:</strong> ai-sekretar24.ru сайтында Яндекс.Метрика сервисі («Яндекс» ЖШҚ) жұмыс істейді: ол cookie файлдарын пайдаланады және кірулер, басулар мен беттегі әрекеттер туралы иесіздендірілген деректерді, соның ішінде сессия жазбасын (Вебвизор) жинайды. Өтінім формасына енгізілген мәндерді Вебвизор жазбайды. Сайтта жарнама жоқ: Google Analytics пен жарнама желілері қолданылмайды. Метрика cookie туралы хабарламада «Қабылдау» батырмасын басқаннан кейін ғана қосылады. Метриканы «Бас тарту» батырмасын басу немесе браузерде cookie файлдарына тыйым салу арқылы өшіруге болады</li>
+        <li><strong>Өз кіру санауышымыз:</strong> сайт кірулерді өзі санайды, cookie қолданбайды және деректерді үшінші тұлғаларға бермейді: қай бет ашылды, келуші қай сайттан келді, компьютер ме әлде телефон ба, бет экранда неше секунд тұрды және онда әрекет болды ма. Санауыш IP-мекенжай мен User-Agent сақтамайды: олардан күн сайын өзгеретін иесіздендірілген код есептеледі</li>
     </ul>
 
     <h2>3. Деректерді қалай пайдаланамыз</h2>

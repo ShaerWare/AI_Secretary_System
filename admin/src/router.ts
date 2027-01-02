@@ -152,6 +152,12 @@ const router = createRouter({
       meta: { title: "GSM Telephony", icon: "Phone", module: "gsm", localOnly: true },
     },
     {
+      path: "/site-visits",
+      name: "site-visits",
+      component: () => import("./views/SiteVisitsView.vue"),
+      meta: { title: "Site visitors", icon: "ChartColumn", module: "users", minLevel: "manage" },
+    },
+    {
       path: "/audit",
       name: "audit",
       component: AuditView,

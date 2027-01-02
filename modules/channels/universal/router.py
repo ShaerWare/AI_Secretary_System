@@ -14,6 +14,7 @@ from modules.channels.universal.service import (
 )
 from modules.llm import failover
 from modules.monitoring.service import audit_service
+from modules.monitoring.site_visits import client_ip, site_visits_service
 
 
 logger = logging.getLogger(__name__)
@@ -103,7 +104,12 @@ def _require_token(request: Request) -> None:
 
 
 @router.get("/remote", dependencies=[Depends(_require_token)])
-async def remote_list():
+async def remote_list(request: Request):
+    # The workstation polls this every 20 s: its address is ours, not a site visitor's
+    try:
+        await site_visits_service.mark_own(client_ip(request))
+    except Exception:
+        logger.warning("Own address not marked", exc_info=True)
     return {"instances": await universal_service.server_list()}
 
 

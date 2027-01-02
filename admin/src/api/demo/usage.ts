@@ -31,6 +31,7 @@ export function initUsageData() {
 }
 
 export const usageRoutes: DemoRoute[] = [
+  { method: 'GET', pattern: /^\/admin\/site-visits/, handler: () => ({ enabled: false }) },
   {
     method: 'GET',
     pattern: /^\/admin\/usage\/logs/,

@@ -128,6 +128,22 @@ if (!window.ym && /(^|\.)ai-sekretar24\.ru$/.test(location.hostname)) {
 }
 };
 try{if(localStorage.getItem('cookie_ok')==='1')window.__ymStart()}catch(e){}
+/* own visit counter: no cookies, nothing stored in the visitor's browser, sent only to this site.
+   A person = someone who moved the mouse, touched, scrolled the wheel or pressed a key (modules/monitoring/site_visits.py).
+   s24_own is set by the admin panel in the owner's browser, so that the owner is not counted. */
+if(location.protocol!=='file:'&&navigator.sendBeacon)(function(){
+var d=document,v=(Math.random().toString(36).slice(2)+Date.now().toString(36)).slice(0,40),acted=0,ms=0,since=0,started=0,moves=0,lx,ly,own=0;
+try{own=localStorage.getItem('s24_own')?1:0}catch(e){}
+function send(){var t=ms+(since?Date.now()-since:0);
+navigator.sendBeacon('/widget/seen',JSON.stringify({v:v,p:location.pathname,r:d.referrer.slice(0,300),u:(new URLSearchParams(location.search).get('utm_source')||'').slice(0,100),a:acted,s:Math.round(t/1000),o:own,w:navigator.webdriver?1:0}))}
+function act(e){if(acted||!e.isTrusted)return;
+if(e.type==='pointermove'){if(e.clientX===lx&&e.clientY===ly)return;lx=e.clientX;ly=e.clientY;if(++moves<4)return}
+acted=1;send()}
+function vis(){if(d.visibilityState==='visible'){since=Date.now();if(!started){started=1;send()}}
+else if(since){ms+=Date.now()-since;since=0;send()}}
+['pointermove','pointerdown','touchstart','wheel','keydown'].forEach(function(n){addEventListener(n,act,{passive:true,capture:true})});
+d.addEventListener('visibilitychange',vis);vis();
+})();
 </script>
 <!-- /Analytics -->
 <style>
@@ -472,7 +488,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
   <a href="/kk/docs/">Құжаттама</a>
   <div class="cta"><a class="btn" href="/admin/#/login">Кіру</a><a class="btn p" href="/admin/#/demo">Әкімші демосы</a></div>
 </div></nav>
-<main class="docs pg" lang="kk"><article class="doc"><div class="crumbs"><a href="/kk/">Секретарь24</a> › <span>Шешімдер</span></div><h1>Бизнеске жасанды интеллектті (ЖИ) кілтпен енгізу</h1><div class="prose"><p class="lead">Секретарь24 — компанияға арналған жасанды интеллект: ашық кодты тегін ЖИ-ассистент. Оны <a href="/kk/docs/installation/"">нұсқаулық</a> бойынша өзіңіз орната аласыз немесе бізге тапсыра аласыз: орнатамыз, баптаймыз және арналарды қосамыз. Абоненттік төлем жоқ — жүйе сізде қалады.</p>
+<main class="docs pg" lang="kk"><article class="doc"><div class="crumbs"><a href="/kk/">Секретарь24</a> › <span>Шешімдер</span></div><h1>Бизнеске жасанды интеллектті (ЖИ) кілтпен енгізу</h1><div class="prose"><p class="lead">Секретарь24 — компанияға арналған жасанды интеллект: ашық кодты тегін ЖИ-ассистент. Оны <a href="/docs/installation/">нұсқаулық</a> бойынша өзіңіз орната аласыз немесе бізге тапсыра аласыз: орнатамыз, баптаймыз және арналарды қосамыз. Абоненттік төлем жоқ — жүйе сізде қалады.</p>
 <h2 id="не-кіреді">Не кіреді</h2>
 <div class="tw"><table>
 <thead>
