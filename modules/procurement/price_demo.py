@@ -30,6 +30,7 @@ from db.retry import retry_on_busy
 from modules.procurement import catalog_import as ci
 from modules.procurement.catalogs import DEMO_AUTHOR, CatalogError, catalog_service, source_of
 from modules.procurement.models import PriceDemo, ProductCatalog, ProductOffer
+from modules.procurement.price_match import CODE_RE
 from modules.procurement.service import offer_service
 
 
@@ -301,7 +302,9 @@ def parse_request(text: str) -> list[dict[str, Any]]:
             if m and int(m.group(1)) > 0:
                 qty, part = int(m.group(1)), (part[: m.start()] + part[m.end() :]).strip(" .,:—–-")
                 break
-        if len(part) >= 2 and not is_kp_request(part):
+        code = CODE_RE.match(part)
+        part = code[1] if code else part
+        if (code or len(part) >= 2) and not is_kp_request(part):
             items.append({"query": part[:200], "qty": qty})
     return items[:20]
 
@@ -338,14 +341,18 @@ _model_calls: set[asyncio.Task] = set()
 
 
 async def _ask_model(text: str, offers: list[dict[str, Any]]) -> Optional[list[dict[str, Any]]]:
-    """None when the model is silent, slow or already busy with other visitors.
+    """None when the model is silent, slow or busy with other visitors all this time.
 
     A call cannot be interrupted: after the timeout its thread still waits for the
     model. So calls are counted until they really end, or a handful of visitors
     would take the threads that answer clients in the other channels.
     """
-    if len(_model_calls) >= MAX_MODEL_CALLS:
-        return None
+    deadline = time.monotonic() + LLM_TIMEOUT
+    while len(_model_calls) >= MAX_MODEL_CALLS:
+        if time.monotonic() >= deadline:
+            logger.warning("price demo: the model is busy, the request is read by rules")
+            return None
+        await asyncio.sleep(min(0.2, LLM_TIMEOUT))
     from modules.procurement.price_match import match_request
 
     async def call() -> Optional[list[dict[str, Any]]]:
@@ -355,7 +362,7 @@ async def _ask_model(text: str, offers: list[dict[str, Any]]) -> Optional[list[d
     task = asyncio.create_task(call())
     _model_calls.add(task)
     task.add_done_callback(_model_calls.discard)
-    done, _ = await asyncio.wait({task}, timeout=LLM_TIMEOUT)
+    done, _ = await asyncio.wait({task}, timeout=max(deadline - time.monotonic(), 0))
     if not done:
         logger.warning("price demo: the model is slow, the request is read by rules")
         return None
@@ -532,6 +539,8 @@ class PriceDemoService:
                 document_currency=catalog["currency"],
             )
             items += found
+            if found and req.get("note"):
+                notes = [*notes, req["note"]]
             # A note beside a priced position («в остатке 3») is not a refusal.
             flags += [{"query": req["query"], "text": n, "quoted": bool(found)} for n in notes]
         return {

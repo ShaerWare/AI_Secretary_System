@@ -4,7 +4,7 @@ import asyncio
 import io
 import json
 from datetime import datetime, timedelta
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, MagicMock
 
 import openpyxl
 import pytest
@@ -347,16 +347,20 @@ LINES = [
 
 async def test_model_answers_with_line_numbers_only():
     model = Model(
-        {"query": "поменять розетку", "qty": 6, "lines": ["L3"]},
-        {"query": "цемент М500", "qty": 7, "lines": ["L1", "L2"]},
-        {"query": "цемент М400", "qty": 2, "lines": ["L1"]},
-        {"query": "вертолёт", "qty": 1, "lines": ["L99", "2", 1, True, "L0"]},
+        {"query": "поменять розетку", "qty": 6, "lines": ["L3 Замена розетки"]},
+        {
+            "query": "цемент М500",
+            "qty": 7,
+            "lines": ["L1 Цемент М500 25 кг", "L2 Цемент М500 50 кг"],
+        },
+        {"query": "цемент М400", "qty": 2, "lines": ["L1 Цемент М500 25 кг"]},
+        {"query": "вертолёт", "qty": 1, "lines": ["L99 Вертолёт", "2", 1, True, "L0", "L1"]},
     )
     socket, cement, other, none = await match_request(model, "…", LINES)
     assert socket["offer"]["price"] == 450 and socket["qty"] == 6
     assert [o["price"] for o in cement["options"]] == [520, 940]
     assert "offer" not in other  # «М400» is not in the line, whatever the model says
-    assert none["options"] == []
+    assert set(none) == {"query", "qty"}
     assert "520" not in model.prompt and "450" not in model.prompt
 
 
@@ -364,8 +368,8 @@ async def test_ask_uses_the_lines_and_names_the_variants(client, monkeypatch):
     text = "Цемент М500 25 кг\t520\nЦемент М500 50 кг\t940\nЗамена розетки\t450"
     demo = (await client.post("/widget/price-demo", data={"text": text})).json()
     model = Model(
-        {"query": "поменять розетку", "qty": 6, "lines": ["L3"]},
-        {"query": "цемент", "qty": 1, "lines": ["L1", "L2"]},
+        {"query": "поменять розетку", "qty": 6, "lines": ["L3 Замена розетки"]},
+        {"query": "цемент", "qty": 1, "lines": ["L1 Цемент М500 25 кг", "L2 Цемент М500 50 кг"]},
     )
     monkeypatch.setattr(price_demo, "_llm", AsyncMock(return_value=model))
     kp = (await client.post(f"/widget/price-demo/{demo['token']}/ask", json={"text": "…"})).json()
@@ -432,7 +436,7 @@ def test_other_columns_reach_the_model_but_purchase_prices_do_not():
 
 async def test_number_from_another_column_counts_as_named():
     offers = [{"name": "Michelin Primacy 4", "price": 9, "details": "Размер: 205/55 R16"}]
-    model = Model({"query": "мишлен 205 55 16", "qty": 2, "lines": ["L1"]})
+    model = Model({"query": "мишлен 205 55 16", "qty": 2, "lines": ["L1 Michelin Primacy 4"]})
     assert (await match_request(model, "…", offers))[0]["offer"]["price"] == 9
     assert "Размер: 205/55 R16" in model.prompt
 
@@ -441,8 +445,157 @@ async def test_file_with_an_edition_column_end_to_end(client, monkeypatch):
     rows = [["Услуга", "Тираж", "Стоимость, руб"], ["Визитки", "100 шт", 690]]
     r = await client.post("/widget/price-demo", files={"file": ("p.xlsx", xlsx(rows))})
     assert r.status_code == 200 and r.json()["positions"] == 1
-    model = Model({"query": "визитки", "qty": 3, "lines": ["L1"]})
+    model = Model({"query": "визитки", "qty": 300, "pack": 100, "lines": ["L1 Визитки"]})
     monkeypatch.setattr(price_demo, "_llm", AsyncMock(return_value=model))
     url = f"/widget/price-demo/{r.json()['token']}/ask"
     kp = (await client.post(url, json={"text": "300 визиток"})).json()
     assert "Тираж: 100 шт" in model.prompt and kp["total"] == 2070
+
+
+@pytest.mark.parametrize(
+    ("line", "said", "unit", "pack", "units", "noted"),
+    [
+        ("Визитки, 100 шт", 300, "визиток", 100, 3, False),
+        ("Визитки, 100 шт", 500, "визиток", 1, 5, True),  # the model forgot the pack
+        ("Визитки, 100 шт", 250, "шт", 100, 3, False),
+        ("Визитки, 100 шт", 200, "упаковок", 100, 200, False),
+        ("Визитки, 100 шт", 2, "комплекта", 1, 2, False),
+        ("Скоба, 1000 шт", 5, "штук", 1000, 5, True),  # nobody buys five staples
+        ("Саморез, 200 шт", 50, "шт", 200, 1, True),
+        ("Ролл 8 шт", 20, "роллов", 1, 20, False),
+        ("Яйцо 10 шт", 30, "яиц", 10, 3, False),
+        ("Молоток", 5, "шт", 777, 5, False),  # the line says nothing of 777
+    ],
+)
+async def test_pieces_are_counted_in_packs_by_the_code(line, said, unit, pack, units, noted):
+    model = Model({"query": "x", "qty": said, "unit": unit, "pack": pack, "lines": [f"L1 {line}"]})
+    (got,) = await match_request(model, "…", [{"name": line}])
+    assert (got["qty"], "note" in got) == (units, noted)
+
+
+async def test_shortened_name_is_accepted_only_for_the_closest_line():
+    offers = [{"name": "Яйцо куриное С1 10 шт"}, {"name": "Яйцо куриное С0 10 шт"}]
+    model = Model(
+        {"query": "яйца С1", "qty": 1, "lines": ["L1 Яйцо куриное С1"]},
+        {"query": "яйца С0", "qty": 1, "lines": ["L1 Яйцо куриное С0"]},
+    )
+    first, slipped = await match_request(model, "…", offers)
+    assert first["offer"] is offers[0]
+    assert "offer" not in slipped
+
+
+async def test_answer_that_is_not_json_is_asked_for_once_more(monkeypatch):
+    good = '{"items": [{"query": "яйца", "qty": 1, "lines": ["L1 Яйцо"]}]}'
+    llm = MagicMock()
+    llm.generate_response_from_messages.side_effect = ["Вот ваш подбор:", good]
+    (got,) = await match_request(llm, "яйца", [{"name": "Яйцо"}])
+    assert got["offer"]["name"] == "Яйцо"
+
+    llm.generate_response_from_messages.side_effect = ["нет", "нет", good]
+    assert await match_request(llm, "яйца", [{"name": "Яйцо"}]) is None
+
+    monkeypatch.setattr("modules.procurement.price_match.RETRY_WITHIN", -1)
+    llm.generate_response_from_messages.side_effect = [good]
+    assert await match_request(llm, "яйца", [{"name": "Яйцо"}]) is None
+
+
+async def test_line_the_model_overlooked_becomes_a_question():
+    offers = [{"name": "Шёлк искусственный красный"}, {"name": "Кофемашина красная"}]
+    model = Model(
+        {"query": "красного шелка", "qty": 3, "lines": []},
+        {"query": "синего шелка", "qty": 3, "lines": []},
+        {"query": "красный кофе", "qty": 1, "lines": []},
+    )
+    silk, blue, coffee = await match_request(model, "…", offers)
+    assert silk["options"] == [offers[0]]
+    assert blue["options"] == coffee["options"] == []
+
+
+@pytest.mark.parametrize(
+    "qty, line, noted",
+    [(1, "Шина R16", True), (4, "Шина R16", False), (1, "Комплект шин R16", False)],
+)
+async def test_a_set_counted_as_one_is_noted(qty, line, noted):
+    model = Model({"query": "шина", "unit": "комплект", "qty": qty, "lines": [f"L1 {line}"]})
+    (got,) = await match_request(model, "комплект шин", [{"name": line}])
+    assert ("note" in got, got["qty"]) == (noted, qty)
+
+
+@pytest.mark.parametrize("text, noted", [("все четыре колеса", True), ("4 комплекта", False)])
+async def test_pieces_of_a_line_sold_by_set_are_noted(text, noted):
+    line = "Шиномонтаж R18, комплект"
+    model = Model({"query": "переобуть", "qty": 4, "lines": [f"L1 {line}"]})
+    (got,) = await match_request(model, text, [{"name": line}])
+    assert ("note" in got) is noted
+
+
+async def test_missing_position_is_looked_for_again():
+    def answer(*items):
+        return json.dumps({"items": list(items)}, ensure_ascii=False)
+
+    offers = [{"name": "Almond milk"}, {"name": "Caramel syrup"}]
+    milk = {"query": "миндальное молоко", "qty": 6, "lines": ["L1 Almond milk"]}
+    syrup = {"query": "карамельный сироп", "qty": 2, "lines": []}
+    found = {**syrup, "lines": ["L2 Caramel syrup"]}
+    llm = MagicMock()
+    llm.generate_response_from_messages.side_effect = [answer(milk, syrup), answer(found)]
+    got = await match_request(llm, "…", offers)
+    assert [(r["offer"]["name"], r["qty"]) for r in got] == [
+        ("Almond milk", 6),
+        ("Caramel syrup", 2),
+    ]
+    asked = llm.generate_response_from_messages.call_args[0][0][-1]["content"]
+    assert "карамельный сироп — 2" in asked and "миндальное" not in asked
+
+    # the second look failed: the first answer stands
+    llm.generate_response_from_messages.side_effect = [answer(milk, syrup), RuntimeError()]
+    first, second = await match_request(llm, "…", offers)
+    assert first["offer"] is offers[0] and second["options"] == []
+
+
+async def test_code_is_found_whatever_the_model_says():
+    offers = [{"name": "Молоток", "article": "9"}, {"name": "Саморез", "article": "1"}]
+    model = Model({"query": "код 9", "qty": 5, "lines": []})
+    (got,) = await match_request(model, "код 9 - 5 штук", offers)
+    assert (got["offer"], got["qty"]) == (offers[0], 5)
+
+
+async def test_request_waits_for_a_busy_model(monkeypatch):
+    async def answer(*_a, **_k):
+        await asyncio.sleep(0.05)
+        return [{"query": "стол", "qty": 1, "options": []}]
+
+    monkeypatch.setattr(price_demo, "_llm", AsyncMock(return_value=object()))
+    monkeypatch.setattr("modules.procurement.price_match.match_request", answer)
+    got = await asyncio.gather(*(price_demo.read_request("стол", []) for _ in range(5)))
+    assert all("options" in items[0] for items in got)
+
+
+async def test_code_is_found_without_a_model(client):
+    rows = [["Код", "Товар", "Цена"], [3, "Скоба 8 мм, 1000 шт", 75], [1, "Молоток", 540]]
+    demo = (await client.post("/widget/price-demo", files={"file": ("p.xlsx", xlsx(rows))})).json()
+    url = f"/widget/price-demo/{demo['token']}/ask"
+    kp = (await client.post(url, json={"text": "код 3 — 5 штук"})).json()
+    assert [(i["name"], i["count"]) for i in kp["items"]] == [("Скоба 8 мм, 1000 шт", 5)]
+
+
+async def test_slip_to_the_neighbour_line_is_caught():
+    offers = [{"name": f"Автомат {b} 1P {c}"} for b in ("IEK", "EKF") for c in ("C10", "C16")]
+    model = Model(
+        {"query": "иэк С10", "qty": 4, "lines": ["L3 Автомат IEK 1P C10 [раздел Автоматы]"]},
+        {"query": "иэк С16", "qty": 1, "lines": ["L3 Автомат IEK С16"]},
+    )
+    right, unknown = await match_request(model, "…", offers)
+    assert right["offer"]["name"] == "Автомат IEK 1P C10"
+    assert set(unknown) == {"query", "qty"}  # left to the search by words
+
+
+async def test_look_alike_letters_are_the_same_name():
+    offers = [{"name": "Яйцо куриное С1 10 шт"}, {"name": "Костюм «Тёплый»"}]
+    model = Model(
+        {"query": "яйца", "qty": 30, "pack": 10, "lines": ["L1 Яйцо куриное C1 10 шт"]},
+        {"query": "костюм", "qty": 1, "lines": ['L2 Костюм "Теплый"']},
+    )
+    eggs, suit = await match_request(model, "…", offers)
+    assert eggs["offer"] is offers[0] and eggs["qty"] == 3
+    assert suit["offer"] is offers[1]
