@@ -4,7 +4,7 @@ import asyncio
 import io
 import json
 from datetime import datetime, timedelta
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, MagicMock
 
 import openpyxl
 import pytest
@@ -482,6 +482,21 @@ async def test_shortened_name_is_accepted_only_for_the_closest_line():
     first, slipped = await match_request(model, "…", offers)
     assert first["offer"] is offers[0]
     assert "offer" not in slipped
+
+
+async def test_answer_that_is_not_json_is_asked_for_once_more(monkeypatch):
+    good = '{"items": [{"query": "яйца", "qty": 1, "lines": ["L1 Яйцо"]}]}'
+    llm = MagicMock()
+    llm.generate_response_from_messages.side_effect = ["Вот ваш подбор:", good]
+    (got,) = await match_request(llm, "яйца", [{"name": "Яйцо"}])
+    assert got["offer"]["name"] == "Яйцо"
+
+    llm.generate_response_from_messages.side_effect = ["нет", "нет", good]
+    assert await match_request(llm, "яйца", [{"name": "Яйцо"}]) is None
+
+    monkeypatch.setattr("modules.procurement.price_match.RETRY_WITHIN", -1)
+    llm.generate_response_from_messages.side_effect = [good]
+    assert await match_request(llm, "яйца", [{"name": "Яйцо"}]) is None
 
 
 async def test_request_waits_for_a_busy_model(monkeypatch):
