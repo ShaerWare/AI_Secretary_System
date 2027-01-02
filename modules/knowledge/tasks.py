@@ -15,16 +15,28 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
-async def build_wiki_embeddings(wiki_rag) -> None:
-    """Build embedding vectors for Wiki RAG sections."""
-    # Run sync build_embeddings in a thread to avoid blocking the event loop
-    result = await asyncio.to_thread(wiki_rag.build_embeddings)
-    if result.get("status") == "ok":
-        total = result.get("total", result.get("cached", 0))
-        new = result.get("new", 0)
-        logger.info(f"✅ Wiki RAG embeddings: {total} секций ({new} новых)")
-    elif result.get("status") == "error":
-        logger.warning(f"⚠️ Wiki RAG embeddings error: {result.get('error')}")
+# Sections embedded per step: one step is what a shutdown may have to wait for.
+_EMBED_STEP = 64
+_SAVE_EVERY = 2048
+
+
+async def build_wiki_embeddings(wiki_rag: WikiRAGService) -> None:
+    """Embed collection sections that have no vector yet. Runs periodically.
+
+    Picking up what is missing covers every way a collection changes (upload, RSS, site
+    feeds, Drive, CRM sync) without a hook in each of them.
+    """
+    await asyncio.to_thread(wiki_rag.prepare_embeddings)
+    pending = await asyncio.to_thread(wiki_rag.sections_without_vectors)
+    if not pending:
+        return
+    logger.info("Knowledge embeddings: %d sections to embed", len(pending))
+    for start in range(0, len(pending), _EMBED_STEP):
+        await asyncio.to_thread(wiki_rag.embed_sections, pending[start : start + _EMBED_STEP])
+        if start and start % _SAVE_EVERY == 0:
+            await asyncio.to_thread(wiki_rag.save_embeddings)
+    await asyncio.to_thread(wiki_rag.save_embeddings)
+    logger.info("✅ Knowledge embeddings: %d sections added", len(pending))
 
 
 async def load_collection_indexes(wiki_rag) -> None:
@@ -47,6 +59,7 @@ async def load_collection_indexes(wiki_rag) -> None:
                 loaded += 1
             except Exception:
                 logger.exception("Wiki RAG: collection %s (%s) failed to load", col["id"], slug)
+    wiki_rag.collections_loaded = True
     if loaded:
         logger.info(f"📚 Wiki RAG: загружено {loaded} коллекционных индексов")
 

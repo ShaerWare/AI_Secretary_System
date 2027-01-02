@@ -34,6 +34,8 @@ bcrypt>=4.0.0
 python-dotenv==1.0.0
 pydantic>=2.7.0
 numpy==1.24.3
+onnxruntime>=1.19.0  # Knowledge base embeddings on the CPU
+tokenizers>=0.15.0
 scipy>=1.11.0  # Audio resampling for telephony (24kHz → 8kHz)
 
 # PyTorch (installed separately in Dockerfile for CUDA support)

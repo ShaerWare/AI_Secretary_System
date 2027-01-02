@@ -1,11 +1,8 @@
-"""Tests for the Vector Search embedding guard in init_wiki_rag.
+"""Which semantic search init_wiki_rag wires up.
 
-Covers the fix in #681: when VECTOR_SEARCH_URL is configured, init_wiki_rag
-must skip the inline embedding_provider path entirely and must NOT register
-the `wiki-embeddings` task. Context: this project runs on claude_bridge /
-OpenRouter, neither of which exposes /v1/embeddings — without the guard,
-reload_collection would hang retrying 404s. The dedicated Vector Search
-microservice owns embeddings in this setup.
+The in-process model never depends on the active LLM: claude_bridge and the local Qwen have no
+/v1/embeddings, and taking the address from them gave a 404 at every start (prod, 2026-12).
+With VECTOR_SEARCH_URL the microservice owns embeddings and nothing runs in the process (#681).
 """
 
 from types import SimpleNamespace
@@ -13,6 +10,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
+from app.services.embedding_provider import E5EmbeddingProvider
 from modules.core.tasks import TaskRegistry
 from modules.knowledge import startup as knowledge_startup
 
@@ -42,37 +40,34 @@ def fake_wiki_rag():
         yield rag, cls
 
 
-async def test_vector_search_configured_skips_embedding_providers(monkeypatch, fake_wiki_rag):
-    """With VECTOR_SEARCH_URL set, no embedding provider is wired up."""
-    rag, _ = fake_wiki_rag
-    monkeypatch.setenv("VECTOR_SEARCH_URL", "http://localhost:8003")
-
-    container = _make_container()
+async def _init(monkeypatch, env: dict[str, str], installed: bool = True) -> set[str]:
+    for name in ("VECTOR_SEARCH_URL", "KB_EMBEDDINGS"):
+        monkeypatch.delenv(name, raising=False)
+    for name, value in env.items():
+        monkeypatch.setenv(name, value)
+    monkeypatch.setattr(E5EmbeddingProvider, "installed", staticmethod(lambda: installed))
     registry = TaskRegistry()
-
-    await knowledge_startup.init_wiki_rag(container, "full", registry)
-
-    rag.set_embedding_provider.assert_not_called()
-    task_names = {t.name for t in registry.list_tasks()}
-    assert "wiki-embeddings" not in task_names
-    # The collection-index loader is unrelated and must still be registered.
-    assert "wiki-collection-indexes" in task_names
+    await knowledge_startup.init_wiki_rag(_make_container(), "cloud", registry)
+    return {t.name for t in registry.list_tasks()}
 
 
-async def test_without_guard_legacy_path_wires_broken_provider(monkeypatch, fake_wiki_rag):
-    """Regression witness: without VECTOR_SEARCH_URL, init_wiki_rag happily
-    builds an OpenAIEmbeddingProvider against claude_bridge — which has no
-    /v1/embeddings endpoint and will 404 at runtime. This is exactly the
-    failure mode #681 prevents; keeping a test for it makes it obvious why
-    the guard matters and locks the behavioral contract in place."""
+async def test_local_model_whatever_the_llm_is(monkeypatch, fake_wiki_rag):
     rag, _ = fake_wiki_rag
-    monkeypatch.delenv("VECTOR_SEARCH_URL", raising=False)
+    assert {"wiki-embeddings", "wiki-collection-indexes"} <= await _init(monkeypatch, {})
+    assert isinstance(rag.set_embedder.call_args.args[0], E5EmbeddingProvider)
 
-    container = _make_container()
-    registry = TaskRegistry()
 
-    await knowledge_startup.init_wiki_rag(container, "cloud", registry)
-
-    rag.set_embedding_provider.assert_called_once()
-    task_names = {t.name for t in registry.list_tasks()}
-    assert "wiki-embeddings" in task_names
+@pytest.mark.parametrize(
+    ("env", "installed"),
+    [
+        ({"VECTOR_SEARCH_URL": "http://localhost:8003"}, True),
+        ({"KB_EMBEDDINGS": "0"}, True),
+        ({}, False),
+    ],
+)
+async def test_no_inline_embeddings(monkeypatch, fake_wiki_rag, env, installed):
+    rag, _ = fake_wiki_rag
+    tasks = await _init(monkeypatch, env, installed)
+    rag.set_embedder.assert_not_called()
+    assert "wiki-embeddings" not in tasks
+    assert "wiki-collection-indexes" in tasks
