@@ -49,7 +49,7 @@ _SYSTEM = """Ты подбираешь позиции прайса под зап
 - В прайсе этого нет — запись всё равно нужна, с "lines": []: клиент должен узнать,
   чего нет. Никогда не подставляй замену.
 - qty — число, которое назвал клиент: «дюжина» 12, «полсотни» 50, «каждому из шести»
-  6. Сам на упаковки не дели. Вес, длина и объём всего заказа переведи в единицы
+  6. «Комплект шин» (резины, колёс) — 4. Сам на упаковки не дели. Вес, длина и объём всего заказа переведи в единицы
   строки: «гвозди 4 кг» при строке «Гвозди, 1 кг» — 4, «кабель 20 м» — 20. Размер и
   фасовка самого товара («канистра 4 л», «мешок 25 кг») — не количество. Не сказано — 1.
 - pack — сколько штук в одной единице строки, если клиент считает ШТУКИ, а продаются они
@@ -67,6 +67,7 @@ _PACK_WORDS = (
     r"уп\b|упак|пач|комплект|короб|набор|ящик|лот|блок|рулон|тираж|бухт|pack|box|set|қорап|бума"
 )
 _PACK_WORD_RE = re.compile(rf"(?:{_PACK_WORDS})", re.IGNORECASE)
+_SET_RE = re.compile(r"комплект|\bset\b|жинақ|жиынтық", re.IGNORECASE)
 _NUMBER_RE = re.compile(r"\d+(?:[.,]\d+)?")
 
 
@@ -92,6 +93,28 @@ def _fits(query: str, qty: int, offer: dict[str, Any]) -> bool:
     return not (
         _numbers(_fold(query.lower())) - _numbers(_fold(_label(offer).lower())) - {str(qty)}
     )
+
+
+def _named(query: str, offers: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Lines holding every word of the query: once the model said there was no «красного
+    шелка» with «Шёлк искусственный красный» in the list. Only a question to the client."""
+
+    def words(text: str) -> list[str]:
+        found = re.findall(r"[^\W_]+", _fold(text.lower().replace("ё", "е")))
+        return [w for w in found if len(w) > 2 or w.isdigit()]
+
+    def alike(a: str, b: str) -> bool:
+        if a == b:
+            return True
+        short = min(len(a), len(b))
+        if short < 4 or abs(len(a) - len(b)) > 3 or any(c.isdigit() for c in a + b):
+            return False
+        return a[: max(4, short - 2)] == b[: max(4, short - 2)]
+
+    asked = words(query)
+    if len(asked) < 2:
+        return []
+    return [o for o in offers if all(any(alike(a, b) for b in words(_label(o))) for a in asked)]
 
 
 def _closest(n: int, names: set[str], lines: list[str]) -> bool:
@@ -217,8 +240,14 @@ async def match_request(
                         f"«{fitting[0]['name']}»: продаётся по {pack} шт, клиент назвал {qty} — "
                         f"посчитано упаковок: {request['qty']}, уточнить"
                     )
+            said = f"{item.get('unit') or ''} {query} {text if len(data['items']) == 1 else ''}"
+            if qty == 1 and _SET_RE.search(said) and not _SET_RE.search(_label(fitting[0])):
+                request["note"] = (
+                    f"«{fitting[0]['name']}»: клиент просит комплект, посчитано 1 — "
+                    "уточнить, сколько штук в комплекте"
+                )
         elif found or not numbers:
-            request["options"] = (fitting or found)[:MAX_OPTIONS]
+            request["options"] = (fitting or found or _named(query, offers))[:MAX_OPTIONS]
         # else the answer points nowhere: the position is left to the search by words
         out.append(request)
     return out

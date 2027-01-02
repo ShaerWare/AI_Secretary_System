@@ -499,6 +499,28 @@ async def test_answer_that_is_not_json_is_asked_for_once_more(monkeypatch):
     assert await match_request(llm, "яйца", [{"name": "Яйцо"}]) is None
 
 
+async def test_line_the_model_overlooked_becomes_a_question():
+    offers = [{"name": "Шёлк искусственный красный"}, {"name": "Кофемашина красная"}]
+    model = Model(
+        {"query": "красного шелка", "qty": 3, "lines": []},
+        {"query": "синего шелка", "qty": 3, "lines": []},
+        {"query": "красный кофе", "qty": 1, "lines": []},
+    )
+    silk, blue, coffee = await match_request(model, "…", offers)
+    assert silk["options"] == [offers[0]]
+    assert blue["options"] == coffee["options"] == []
+
+
+@pytest.mark.parametrize(
+    "qty, line, noted",
+    [(1, "Шина R16", True), (4, "Шина R16", False), (1, "Комплект шин R16", False)],
+)
+async def test_a_set_counted_as_one_is_noted(qty, line, noted):
+    model = Model({"query": "шина", "unit": "комплект", "qty": qty, "lines": [f"L1 {line}"]})
+    (got,) = await match_request(model, "комплект шин", [{"name": line}])
+    assert ("note" in got, got["qty"]) == (noted, qty)
+
+
 async def test_request_waits_for_a_busy_model(monkeypatch):
     async def answer(*_a, **_k):
         await asyncio.sleep(0.05)
