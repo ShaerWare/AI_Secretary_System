@@ -1,5 +1,5 @@
 <!--
-source: 291a87e41960
+source: 392662a6ff9a
 name: GSM Telephony
 title: AI Secretary on the Phone: Calls and SMS via a GSM Modem — Sekretar24
 description: Telephony for the AI secretary via the SIM7600E-H GSM module: answering calls, an AI answering machine and SMS. Connecting and configuring the module.
@@ -78,7 +78,7 @@ The call card has a recording player.
 - **Every conversation is recorded** — incoming and outgoing, with or without the assistant. The file is a stereo WAV in `data/gsm_recordings/`: the client's voice on the left, ours on the right, so the transcript shows who said what.
 - **Transcription starts as soon as the call is hung up**: calls are processed one at a time, recognition is Whisper on the CPU (the GPU is not used), with Vosk as a fallback. Transcription runs at roughly the speed of the conversation itself.
 - **Summary and quote check** — the default LLM. A quote is considered needed when the client explicitly asks for a quote/invoice/estimate or hints at one: asks for the price of specific items and quantities, asks to "work out the cost" or "send the prices".
-- **Quote**: items are taken only from the catalog with a price; the rest goes to the "pick by hand" list. If the PIM is connected (`ARGS_PIM_API_KEY`) and auto-drafting is on, a **draft** is created right away — managers get a card in Telegram/WhatsApp, as for a quote from WhatsApp. Nothing reaches the client without a human's confirmation. Without the PIM the call card shows the matched items and the draft button is disabled.
+- **Quote**: items are taken only from the catalog with a price; the rest goes to the "pick by hand" list. If the company name is set in «Offer settings» or a PIM is connected (`ARGS_PIM_API_KEY`), and auto-drafting is on, a **draft** is created right away — managers get a card in Telegram/WhatsApp, as for a quote from WhatsApp. Nothing reaches the client without a human's confirmation. With neither set up, the call card shows the matched items and the draft button is disabled.
 - **Headset:** while recording, the modem's audio is switched to USB. If you talk through a headset plugged into the modem board, turn off «Записывать все разговоры» (record all conversations).
 
 ### SMS
@@ -123,7 +123,7 @@ A separate **«Запись и разбор разговоров»** (recording 
 |----------|--------------|----------|
 | **Record all conversations** | on | Incoming and outgoing, with or without the assistant |
 | **Transcribe and summarize** | on | Right after the call ends |
-| **Prepare a quote draft** | on | If the client hinted at a quote (requires a connected PIM) |
+| **Prepare a quote draft** | on | If the client hinted at a quote (requires the company name in «Offer settings» or a PIM) |
 
 The other module parameters are not shown in the interface — they are set via the API (`GET/PUT /admin/gsm/config`).
 
@@ -290,7 +290,7 @@ The ttyUSB number can shift (the AT port may end up on ttyUSB3, for example) —
 | POST | `/admin/gsm/calls/{id}/transcribe` | Transcribe again (queued) |
 | POST | `/admin/gsm/calls/{id}/summary` | Regenerate the summary |
 | POST | `/admin/gsm/calls/{id}/kp/prepare` | Match quote items from the conversation |
-| POST | `/admin/gsm/calls/{id}/kp` | Create a quote draft in the PIM (`sales: edit` permission) |
+| POST | `/admin/gsm/calls/{id}/kp` | Create a quote draft (`sales: edit` permission) |
 | POST | `/admin/gsm/calls/answer` | Answer |
 | POST | `/admin/gsm/calls/hangup` | Hang up |
 | POST | `/admin/gsm/calls/dial` | Dial |

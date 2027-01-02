@@ -1,5 +1,5 @@
 <!--
-source: d68856138bfe
+source: df26be75f731
 name: CRM and amoCRM
 title: AI secretary integration with amoCRM — Sekretar24
 description: amoCRM v4 integration via OAuth2: syncing contacts, leads and tasks, automatic deal creation, an approval queue for replies and quotes from chats.
@@ -27,7 +27,7 @@ Integration with the **amoCRM v4 API** via OAuth2 with automatic token refresh. 
 
 ## The CRM page
 
-The integration is managed through `CrmView.vue` with 8 tabs: **Approval** (the assistant's reply queue, opens first), **Offers** (commercial quotes in PIM), **Clients** (what the assistant remembers about clients), **Monitoring** (channel health), **Settings**, **Kanban** (the deal board), **Deals** (the deal table), **Inbox** (messages). «Approval», «Offers», «Clients», «Monitoring» and «Settings» are available even without a connected amoCRM; «Kanban», «Deals» and «Inbox» appear once it is connected.
+The integration is managed through `CrmView.vue` with 8 tabs: **Approval** (the assistant's reply queue, opens first), **Offers** (commercial quotes), **Clients** (what the assistant remembers about clients), **Monitoring** (channel health), **Settings**, **Kanban** (the deal board), **Deals** (the deal table), **Inbox** (messages). «Approval», «Offers», «Clients», «Monitoring» and «Settings» are available even without a connected amoCRM; «Kanban», «Deals» and «Inbox» appear once it is connected.
 
 ---
 
@@ -59,11 +59,11 @@ For now only WhatsApp goes through the queue; Telegram and the widget are monito
 
 ### Tab: Offers (commercial quotes)
 
-The quotes themselves live in the client's PIM ([ar-gs.ru](https://ar-gs.ru)): the number, the PDF and the link for the client are there. The secretary handles what PIM does not: who approved the quote, how it reached the client and what to do while the client is silent or the validity period runs out. The connection is set by the `ARGS_PIM_API_KEY` key in `.env` (the key is issued in PIM: Settings → API).
+The secretary can make quotes itself: enter the company name in «Offer settings» and it creates the number, the PDF and the client link ([details](KP)). If the company has a PIM ([ar-gs.ru](https://ar-gs.ru)), quotes live there: the number, the PDF and the link for the client are there. The secretary handles what PIM does not: who approved the quote, how it reached the client and what to do while the client is silent or the validity period runs out. The connection is set by the `ARGS_PIM_API_KEY` key in `.env` (the key is issued in PIM: Settings → API).
 
-**Draft.** When a client asks for a quote in WhatsApp, Telegram, the website chat or by email ("send me a quote", "issue an invoice"), the assistant reads the conversation, finds the items in the catalog with prices and creates a **draft** in PIM. Items without an exact match or without a price do not go into the quote: the manager sees them in a separate «Not included in the quote» list. A quote can also be created by hand: the **New offer** button; items are entered manually or built from a dialogue by session ID.
+**Draft.** When a client asks for a quote in WhatsApp, Telegram, the website chat or by email ("send me a quote", "issue an invoice"), the assistant reads the conversation, finds the items in the catalog with prices and creates a **draft**. Items without an exact match or without a price do not go into the quote: the manager sees them in a separate «Not included in the quote» list. A quote can also be created by hand: the **New offer** button; items are entered manually or built from a dialogue by session ID.
 
-**Approval.** Nothing goes to the client without a human. A quote from a dialogue appears both here and on the «Approval» tab, marked «Offer 00XX». Approving it in either place is the same action. The link from PIM is inserted at the moment of sending, and an expired quote cannot be sent. Ways to send: back where the client asked for it (WhatsApp, Telegram, website chat, a reply to the letter; via the queue), an email from PIM (PDF attached) or a link the manager sends on their own.
+**Approval.** Nothing goes to the client without a human. A quote from a dialogue appears both here and on the «Approval» tab, marked «Offer 00XX». Approving it in either place is the same action. The quote link is inserted at the moment of sending, and an expired quote cannot be sent. Ways to send: back where the client asked for it (WhatsApp, Telegram, website chat, a reply to the letter; via the queue), an email (PDF attached) or a link the manager sends on their own.
 
 **Actions:** edit the text and the sending method, change the validity period, reject, mark as «accepted by client» or «lost», **reissue** with a new validity period and prices recalculated from the catalog, open the PDF or the quote in PIM, view the history. Filters: awaiting approval / with the client / expired / failed / accepted / closed.
 

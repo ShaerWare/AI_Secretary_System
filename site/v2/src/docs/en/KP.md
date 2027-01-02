@@ -1,5 +1,5 @@
 <!--
-source: a3cb8cf06b0d
+source: 1189b616b07f
 name: Quotes from client chats
 title: Quotes from WhatsApp, Telegram and email chats — Sekretar24
 description: A client asks for a quote in WhatsApp, Telegram, website chat or email; the assistant drafts it from your live catalog, a manager approves it.
@@ -81,9 +81,9 @@ All the same is in **CRM → Offers** and **CRM → Approval**: a list with filt
 
 1. The client writes "send me a quote", "issue an invoice" and the like, and the assistant recognizes the request on its own (no more than one draft per dialogue every 30 minutes). This works in the channels listed below when a catalog collection is attached to them.
 2. A single LLM call extracts items and quantities from the conversation, and each one is looked up in the catalog. Only confident matches with a price go into the document.
-3. A quote **draft** is created in PIM, a message to the client enters the approval queue, and the manager gets a card.
+3. A quote **draft** is created (in PIM if one is connected, otherwise by the secretary itself), a message to the client enters the approval queue, and the manager gets a card.
 4. After «Send» the quote is published, the client gets the link, and the assistant sees in the dialogue history that the quote was sent.
-5. Every 10 minutes the `kp-timers` task syncs with PIM and runs the timer rules.
+5. Every 10 minutes the `kp-timers` task syncs with PIM (if connected) and runs the timer rules.
 
 ### Where an approved quote goes
 
@@ -110,9 +110,18 @@ Configured on the **Offers → Offer timers** tab.
 
 Actions: **notify the manager** (panel + Telegram + WhatsApp), **message the client** (always via the approval queue, at most once every 6 h), **close as lost**. An expired quote is never silently extended: it is reissued as a new draft.
 
+## Without PIM
+
+PIM is optional. Open **CRM → Offers → Offer settings** and enter the company name: from then on the secretary creates drafts itself. The same place holds the company details, currency, VAT, terms, the address for links and the mailbox for sending.
+
+- The client gets a link to a page with the quote items and a PDF. The page opens only after a manager's approval.
+- If the secretary has no address on the internet, the client gets the quote items as text.
+- The currency must match the catalog currency: prices are not converted.
+- If a PIM key is set, new quotes are created in PIM.
+
 ## Setup
 
-1. In `.env`: `ARGS_PIM_URL`, `ARGS_PIM_API_KEY` (a key from PIM: Settings → API, with the send permission). Without a key the module stays idle.
+1. In `.env`: `ARGS_PIM_URL`, `ARGS_PIM_API_KEY` (a key from PIM: Settings → API, with the send permission). Without a PIM, see «Without PIM» above.
 2. Telegram notifications: `KP_TELEGRAM_BOT_TOKEN` / `KP_TELEGRAM_CHAT_ID` (if empty, `LEAD_TELEGRAM_*` is used) or the «Telegram chat_id for notifications» field in the quote settings.
 3. In **CRM → Offers → Offer settings**:
    - «The assistant drafts an offer when a client asks for one: WhatsApp, Telegram, website chat, email»: turn it on;
