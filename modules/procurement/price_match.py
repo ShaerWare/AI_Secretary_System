@@ -51,7 +51,8 @@ _SYSTEM = """Ты подбираешь позиции прайса под зап
   чего нет. Никогда не подставляй замену.
 - qty — число, которое назвал клиент: «дюжина» 12, «полсотни» 50, «каждому из шести»
   6. Шины продаются поштучно: «комплект шин» — 4; комплект
-  любого другого товара — 1. Сам на упаковки не дели. Вес, длина и объём всего заказа переведи в единицы
+  любого другого товара — 1. В самой строке «комплект» («Шиномонтаж, комплект») — это
+  уже всё вместе: «все четыре колеса» — 1. Сам на упаковки не дели. Вес, длина и объём всего заказа переведи в единицы
   строки: «гвозди 4 кг» при строке «Гвозди, 1 кг» — 4, «кабель 20 м» — 20. Размер и
   фасовка самого товара («канистра 4 л», «мешок 25 кг») — не количество. Не сказано — 1.
 - pack — сколько штук в одной единице строки, если клиент считает ШТУКИ, а продаются они
@@ -276,11 +277,17 @@ async def match_request(
                         f"«{fitting[0]['name']}»: продаётся по {pack} шт, клиент назвал {qty} — "
                         f"посчитано упаковок: {request['qty']}, уточнить"
                     )
-            said = f"{item.get('unit') or ''} {query} {text if len(items) == 1 else ''}"
-            if qty == 1 and _SET_RE.search(said) and not _SET_RE.search(_label(fitting[0])):
+            unit = str(item.get("unit") or "")
+            said = f"{unit} {query} {text if len(items) == 1 else ''}"
+            by_set = bool(_SET_RE.search(_label(fitting[0])))
+            if qty == 1 and not by_set and _SET_RE.search(said):
                 request["note"] = (
                     f"«{fitting[0]['name']}»: клиент просит комплект, посчитано 1 — "
                     "уточнить, сколько штук в комплекте"
+                )
+            elif qty > 1 and by_set and pack == 1 and not _names_packs(text, qty, unit):
+                request["note"] = (
+                    f"«{fitting[0]['name']}»: продаётся комплектом, посчитано {qty} — уточнить"
                 )
         elif found or not numbers:
             request["options"] = (fitting or found or _named(query, offers))[:MAX_OPTIONS]

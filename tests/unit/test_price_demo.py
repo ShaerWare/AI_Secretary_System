@@ -521,6 +521,14 @@ async def test_a_set_counted_as_one_is_noted(qty, line, noted):
     assert ("note" in got, got["qty"]) == (noted, qty)
 
 
+@pytest.mark.parametrize("text, noted", [("все четыре колеса", True), ("4 комплекта", False)])
+async def test_pieces_of_a_line_sold_by_set_are_noted(text, noted):
+    line = "Шиномонтаж R18, комплект"
+    model = Model({"query": "переобуть", "qty": 4, "lines": [f"L1 {line}"]})
+    (got,) = await match_request(model, text, [{"name": line}])
+    assert ("note" in got) is noted
+
+
 async def test_missing_position_is_looked_for_again():
     def answer(*items):
         return json.dumps({"items": list(items)}, ensure_ascii=False)
