@@ -156,6 +156,7 @@ SOLUTION_PAGES = (
     "local-llm",
     "cloud-vs-local",
     "ai-kp",
+    "ai-sales-manager",
     "whatsapp-bot",
     "ai-kazakh",
     "ai-implementation",

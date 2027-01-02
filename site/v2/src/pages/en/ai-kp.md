@@ -32,6 +32,10 @@ Your catalog, price lists, markups and negotiation history are trade secrets. Se
 
 An electrical equipment distributor: customers write on WhatsApp, the secretary builds a quote from the catalog and the stock feed, and a manager approves it with a button in Telegram. For buyers — supplier price list comparison and amoCRM integration.
 
+## Try it on your price list
+
+Send us 20 items from your price list [on WhatsApp, Telegram or through the form](/en/#lead), and we'll show you what a quote with your products looks like. How the assistant handles the whole request, from the first message to reminders, is on the ["AI sales assistant"](/ai-sales-manager/) page.
+
 ## Frequently asked questions
 
 ### Can I make a quote with ChatGPT?
@@ -40,7 +44,7 @@ You can get the text of a quote, but the model will take prices and availability
 
 ### What catalog format do you need?
 
-A YML feed (like the one for Yandex Market) and uploaded price lists. Stock and lead times are updated automatically from the feed.
+A YML feed (like the one for Yandex Market) and uploaded price lists. Stock and lead times are updated automatically from the feed. If your catalog is in 1C, an export will do; direct exchange with the database is built to order, usually in a couple of days.
 
 ### How much does it cost?
 

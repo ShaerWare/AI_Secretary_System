@@ -162,7 +162,7 @@ nav .wrap{display:flex;align-items:center;gap:16px;height:64px}
 .logo{display:flex;align-items:center;gap:10px;font:800 19px Manrope,Manrope-fb,sans-serif;color:var(--ink);text-decoration:none;margin-right:auto;white-space:nowrap}
 .logo svg{width:30px;height:30px;fill:var(--pri)}
 nav .links{display:flex;gap:20px}
-nav .links a{color:var(--mut);text-decoration:none;font-size:15px}
+nav .links a{white-space:nowrap;color:var(--mut);text-decoration:none;font-size:15px}
 nav .links a:hover{color:var(--ink)}
 nav .btn{min-height:40px;padding:0 14px;font-size:15px}
 .seg{display:flex;border:1px solid var(--line2);border-radius:9px;overflow:hidden}
@@ -304,7 +304,7 @@ ul.ch li::before{content:"";position:absolute;left:0;top:5px;width:18px;height:1
 .pr{font:800 40px Manrope,Manrope-fb,sans-serif;line-height:1}
 .pr small{font-size:16px;color:var(--mut);font-weight:600}
 .pl p{color:var(--mut);font-size:15px}
-.pl ul.ch{margin:4px 0 8px;flex:1}
+.pl ul.ch{margin:4px 0 8px;flex:1;align-content:start}
 .pl ul.ch li{font-size:15px}
 
 /* form */
@@ -338,6 +338,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 @media(max-width:620px){.cases{grid-template-columns:minmax(0,1fr)}}
 .case{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:10px}
 .case p{color:var(--mut);font-size:15px}
+.case .ck{align-self:flex-start;font-size:12px;font-weight:600;color:var(--pri2)}
 .case .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
 .case .tags span{font-size:12px;padding:2px 9px;border-radius:99px;border:1px solid var(--line2);color:var(--mut)}
 
@@ -354,13 +355,13 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 /* consent + cookies */
 .chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--soft);cursor:pointer}
 .chk input{width:20px;height:20px;min-height:0;flex:none;margin:2px 0 0;padding:0;accent-color:var(--pri)}
-.cookie{position:fixed;left:16px;right:16px;bottom:16px;z-index:9;max-width:720px;margin:0 auto;display:none;gap:14px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line2);border-radius:14px;padding:14px 18px;box-shadow:0 20px 60px rgba(0,0,0,.35);font-size:14px;color:var(--soft)}
-.cookie.on{display:flex}.cookie p{flex:1 1 300px}.cookie .btn{min-height:40px;padding:0 16px;font-size:14px}
+.cookie{position:fixed;left:16px;right:16px;bottom:16px;z-index:9;max-width:620px;margin:0 auto;display:none;gap:12px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line2);border-radius:12px;padding:8px 8px 8px 16px;box-shadow:0 12px 40px rgba(0,0,0,.25);font-size:13px;color:var(--soft)}
+.cookie.on{display:flex}.cookie p{flex:1 1 300px}.cookie .btn{min-height:36px;padding:0 14px;font-size:13px}
 @media(max-width:880px){.has-w .cookie{bottom:92px}}
 /* мобильная панель действий: после первого экрана, прячется у формы заявки и под cookie-баннером; справа место под кнопку чат-виджета */
 .mcta{display:none}
 @media(max-width:760px){.mcta{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:8;display:flex;gap:8px;padding:8px;background:var(--card);border:1px solid var(--line2);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.35);transform:translateY(140%);transition:transform .25s}.has-w .mcta{right:84px}.mcta.on{transform:none}.cookie.on~.mcta{display:none}.mcta .btn{min-height:44px;padding:0 12px;font-size:15px;white-space:nowrap}.mcta .btn.p{flex:1}.mcta .btn:not(.p){width:44px;padding:0}body:has(.mcta) footer{padding-bottom:84px}}
-@media(max-width:620px){.cookie{left:8px;right:8px;bottom:8px;padding:12px 14px;gap:10px;font-size:13px}.cookie p{flex-basis:100%}.cookie .btn{flex:1}}
+@media(max-width:620px){.cookie,.has-w .cookie{left:8px;right:8px;bottom:8px;padding:8px 10px;gap:6px 8px;font-size:12px;line-height:1.35}.has-w .cookie{right:84px}.cookie p{flex-basis:100%}.cookie .btn{flex:1;min-height:34px}}
 </style>
 <style>
 .docs{display:grid;grid-template-columns:250px minmax(0,1fr) 220px;gap:40px;padding:36px 20px 72px;max-width:1240px;margin:0 auto}
@@ -422,12 +423,12 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <nav aria-label="Главное меню"><div class="wrap">
   <a class="logo" href="/kk/" aria-label="Секретарь24"><svg viewBox="0 0 512 512" aria-hidden="true"><path fill-rule="evenodd" d="M431.8 217.4 484.1 226.3V285.7L431.8 294.6 407.6 353 438.3 396.3 396.3 438.3 353 407.6 294.6 431.8 285.7 484.1H226.3L217.4 431.8 159 407.6 115.7 438.3 73.7 396.3 104.4 353 80.2 294.6 27.9 285.7V226.3L80.2 217.4 104.4 159 73.7 115.7 115.7 73.7 159 104.4 217.4 80.2 226.3 27.9H285.7L294.6 80.2 353 104.4 396.3 73.7 438.3 115.7 407.6 159ZM341 256A85 85 0 1 0 171 256 85 85 0 1 0 341 256Z"></path></svg><span>Секретарь24</span></a>
   <div class="links">
-    <a href="/kk/#how">Қалай жұмыс істейді</a>
+    <a href="/kk/#how">Жұмыс барысы</a>
     <a href="/kk/#features">Мүмкіндіктер</a>
+    <a href="/kk/#who">Шешімдер</a>
     <a href="/kk/#cases">Кейстер</a>
     <a href="/kk/#assistants">Ассистенттер</a>
     <a href="/kk/#price">Бағалар</a>
-    <a href="/kk/#faq">Сұрақтар</a>
     <a href="/kk/docs/" aria-current="page">Құжаттама</a>
   </div>
   <button class="tbtn" id="skin" type="button" aria-label="Сменить тему" title="Светлая"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></button>
@@ -436,8 +437,9 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
   <button class="tbtn burger" id="burger" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Меню"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
 </div>
 <div class="mnav" id="mnav">
-  <a href="/kk/#how">Қалай жұмыс істейді</a>
+  <a href="/kk/#how">Жұмыс барысы</a>
   <a href="/kk/#features">Мүмкіндіктер</a>
+  <a href="/kk/#who">Шешімдер</a>
   <a href="/kk/#cases">Кейстер</a>
   <a href="/kk/#assistants">Ассистенттер</a>
   <a href="/kk/#price">Бағалар</a>
@@ -585,15 +587,15 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
   <div class="cols">
     <div><b>Секретарь24</b><p>Бизнеске арналған ашық кодты ЖИ-хатшы. Қоңыраулар, чаттар және КҰ — 24/7.</p></div>
     <div><b>Өнім</b><a href="/kk/#features">Мүмкіндіктер</a><a href="/kk/#assistants">Ассистенттер</a><a href="/kk/#price">Бағалар</a><a href="https://github.com/ShaerWare/AI_Secretary_System/releases/latest">Android APK</a></div>
-    <div><b>Шешімдер</b><a href="/kk/private-ai/">Өз серверіңіздегі приватты ЖИ</a><a href="/kk/private-ai-guide/">Приватты ЖИ қалай жұмыс істейді</a><a href="/kk/openclaw-alternative/">OpenClaw баламасы</a><a href="/kk/offline-ai/">Интернетсіз ЖИ</a><a href="/kk/ai-lawyers/">Заңгерлерге</a><a href="/kk/ai-accounting/">Бухгалтерияға</a><a href="/kk/ai-medicine/">Клиникаларға</a><a href="/kk/local-llm/">Сервер және видеокарта</a><a href="/kk/personal-data/">ЖИ және дербес деректер</a><a href="/kk/cloud-vs-local/">Бұлт па, өз модель ме</a><a href="/kk/ai-kp/">Нейрожелімен КҰ</a><a href="/kk/whatsapp-bot/">WhatsApp-қа ЖИ-бот</a><a href="/kk/ai-kazakh/">Қазақша жасанды интеллект</a><a href="/kk/ai-implementation/">Кілтпен енгізу</a></div>
+    <div><b>Шешімдер</b><a href="/kk/private-ai/">Өз серверіңіздегі приватты ЖИ</a><a href="/kk/private-ai-guide/">Приватты ЖИ қалай жұмыс істейді</a><a href="/kk/openclaw-alternative/">OpenClaw баламасы</a><a href="/kk/offline-ai/">Интернетсіз ЖИ</a><a href="/kk/ai-lawyers/">Заңгерлерге</a><a href="/kk/ai-accounting/">Бухгалтерияға</a><a href="/kk/ai-medicine/">Клиникаларға</a><a href="/kk/local-llm/">Сервер және видеокарта</a><a href="/kk/personal-data/">ЖИ және дербес деректер</a><a href="/kk/cloud-vs-local/">Бұлт па, өз модель ме</a><a href="/kk/ai-kp/">Нейрожелімен КҰ</a><a href="/kk/ai-sales-manager/">ЖИ сату менеджері</a><a href="/kk/whatsapp-bot/">WhatsApp-қа ЖИ-бот</a><a href="/kk/ai-kazakh/">Қазақша жасанды интеллект</a><a href="/kk/ai-implementation/">Кілтпен енгізу</a></div>
     <div><b>Ресурстар</b><a href="https://github.com/ShaerWare/AI_Secretary_System">GitHub</a><a href="/kk/docs/">Құжаттама</a><a href="/admin/#/login">Кабинетке кіру</a><a href="https://t.me/shaerware">Telegram @shaerware</a><a href="tel:+79045460346">+7 904 546-03-46</a><a href="https://wa.me/79045460346" target="_blank" rel="noopener">WhatsApp</a><a href="https://shaerware.ru">shaerware.ru</a></div>
     <div><b>Құқықтық</b><a href="/privacy-policy?lang=kk">Құпиялылық саясаты</a><a href="/consent?lang=kk">Деректерді өңдеуге келісім</a><a href="/terms?lang=kk">Жария оферта</a><a href="https://github.com/ShaerWare/AI_Secretary_System/blob/main/LICENSE">MIT лицензиясы</a></div>
   </div>
-  <div class="cp">© 2026 Секретарь24 · <span>Әзірлеуші —</span> <a style="display:inline" href="https://shaerware.ru">ShaerWare</a><br><span>ИНН 6685218052 · КПП 668501001 · ОГРН 1246600014770</span></div>
+  <div class="cp">© 2026–2027 Секретарь24 · <span>Әзірлеуші —</span> <a style="display:inline" href="https://shaerware.ru">ShaerWare</a><br><span>ИНН 6685218052 · КПП 668501001 · ОГРН 1246600014770</span></div>
 </div></footer>
 
 <div class="cookie" id="cookie" role="dialog" aria-live="polite" aria-label="Cookie">
-  <p><span>Сайтта тек Яндекс.Метрика жұмыс істейді: Google де, жарнама да жоқ. Не жақсарту керегін көру үшін ол cookie қолданады.</span> <a href="/privacy-policy?lang=kk">Толығырақ</a></p>
+  <p><span>Cookie тек Яндекс.Метрика үшін, жарнамасыз.</span> <a href="/privacy-policy?lang=kk">Толығырақ</a></p>
   <button class="btn" type="button" id="ck_no">Бас тарту</button>
   <button class="btn p" type="button" id="ck_ok">Қабылдау</button>
 </div>

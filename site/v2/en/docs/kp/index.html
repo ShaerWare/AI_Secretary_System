@@ -162,7 +162,7 @@ nav .wrap{display:flex;align-items:center;gap:16px;height:64px}
 .logo{display:flex;align-items:center;gap:10px;font:800 19px Manrope,Manrope-fb,sans-serif;color:var(--ink);text-decoration:none;margin-right:auto;white-space:nowrap}
 .logo svg{width:30px;height:30px;fill:var(--pri)}
 nav .links{display:flex;gap:20px}
-nav .links a{color:var(--mut);text-decoration:none;font-size:15px}
+nav .links a{white-space:nowrap;color:var(--mut);text-decoration:none;font-size:15px}
 nav .links a:hover{color:var(--ink)}
 nav .btn{min-height:40px;padding:0 14px;font-size:15px}
 .seg{display:flex;border:1px solid var(--line2);border-radius:9px;overflow:hidden}
@@ -304,7 +304,7 @@ ul.ch li::before{content:"";position:absolute;left:0;top:5px;width:18px;height:1
 .pr{font:800 40px Manrope,Manrope-fb,sans-serif;line-height:1}
 .pr small{font-size:16px;color:var(--mut);font-weight:600}
 .pl p{color:var(--mut);font-size:15px}
-.pl ul.ch{margin:4px 0 8px;flex:1}
+.pl ul.ch{margin:4px 0 8px;flex:1;align-content:start}
 .pl ul.ch li{font-size:15px}
 
 /* form */
@@ -338,6 +338,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 @media(max-width:620px){.cases{grid-template-columns:minmax(0,1fr)}}
 .case{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:10px}
 .case p{color:var(--mut);font-size:15px}
+.case .ck{align-self:flex-start;font-size:12px;font-weight:600;color:var(--pri2)}
 .case .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
 .case .tags span{font-size:12px;padding:2px 9px;border-radius:99px;border:1px solid var(--line2);color:var(--mut)}
 
@@ -354,13 +355,13 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 /* consent + cookies */
 .chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--soft);cursor:pointer}
 .chk input{width:20px;height:20px;min-height:0;flex:none;margin:2px 0 0;padding:0;accent-color:var(--pri)}
-.cookie{position:fixed;left:16px;right:16px;bottom:16px;z-index:9;max-width:720px;margin:0 auto;display:none;gap:14px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line2);border-radius:14px;padding:14px 18px;box-shadow:0 20px 60px rgba(0,0,0,.35);font-size:14px;color:var(--soft)}
-.cookie.on{display:flex}.cookie p{flex:1 1 300px}.cookie .btn{min-height:40px;padding:0 16px;font-size:14px}
+.cookie{position:fixed;left:16px;right:16px;bottom:16px;z-index:9;max-width:620px;margin:0 auto;display:none;gap:12px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line2);border-radius:12px;padding:8px 8px 8px 16px;box-shadow:0 12px 40px rgba(0,0,0,.25);font-size:13px;color:var(--soft)}
+.cookie.on{display:flex}.cookie p{flex:1 1 300px}.cookie .btn{min-height:36px;padding:0 14px;font-size:13px}
 @media(max-width:880px){.has-w .cookie{bottom:92px}}
 /* мобильная панель действий: после первого экрана, прячется у формы заявки и под cookie-баннером; справа место под кнопку чат-виджета */
 .mcta{display:none}
 @media(max-width:760px){.mcta{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:8;display:flex;gap:8px;padding:8px;background:var(--card);border:1px solid var(--line2);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.35);transform:translateY(140%);transition:transform .25s}.has-w .mcta{right:84px}.mcta.on{transform:none}.cookie.on~.mcta{display:none}.mcta .btn{min-height:44px;padding:0 12px;font-size:15px;white-space:nowrap}.mcta .btn.p{flex:1}.mcta .btn:not(.p){width:44px;padding:0}body:has(.mcta) footer{padding-bottom:84px}}
-@media(max-width:620px){.cookie{left:8px;right:8px;bottom:8px;padding:12px 14px;gap:10px;font-size:13px}.cookie p{flex-basis:100%}.cookie .btn{flex:1}}
+@media(max-width:620px){.cookie,.has-w .cookie{left:8px;right:8px;bottom:8px;padding:8px 10px;gap:6px 8px;font-size:12px;line-height:1.35}.has-w .cookie{right:84px}.cookie p{flex-basis:100%}.cookie .btn{flex:1;min-height:34px}}
 </style>
 <style>
 .docs{display:grid;grid-template-columns:250px minmax(0,1fr) 220px;gap:40px;padding:36px 20px 72px;max-width:1240px;margin:0 auto}
@@ -424,10 +425,10 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
   <div class="links">
     <a href="/en/#how">How it works</a>
     <a href="/en/#features">Features</a>
+    <a href="/en/#who">Solutions</a>
     <a href="/en/#cases">Cases</a>
     <a href="/en/#assistants">Assistants</a>
     <a href="/en/#price">Pricing</a>
-    <a href="/en/#faq">FAQ</a>
     <a href="/en/docs/" aria-current="page">Docs</a>
   </div>
   <button class="tbtn" id="skin" type="button" aria-label="Сменить тему" title="Светлая"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></button>
@@ -438,6 +439,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <div class="mnav" id="mnav">
   <a href="/en/#how">How it works</a>
   <a href="/en/#features">Features</a>
+  <a href="/en/#who">Solutions</a>
   <a href="/en/#cases">Cases</a>
   <a href="/en/#assistants">Assistants</a>
   <a href="/en/#price">Pricing</a>
@@ -651,15 +653,15 @@ Hello! We have prepared a quote for your request: [quote link]
   <div class="cols">
     <div><b>Секретарь24</b><p>An open-source AI secretary for business. Calls, chats and quotes — 24/7.</p></div>
     <div><b>Product</b><a href="/en/#features">Features</a><a href="/en/#assistants">Assistants</a><a href="/en/#price">Pricing</a><a href="https://github.com/ShaerWare/AI_Secretary_System/releases/latest">Android APK</a></div>
-    <div><b>Solutions</b><a href="/en/private-ai/">Private AI on your server</a><a href="/en/private-ai-guide/">How private AI works</a><a href="/en/openclaw-alternative/">OpenClaw alternative</a><a href="/en/offline-ai/">AI without internet</a><a href="/en/ai-lawyers/">For lawyers</a><a href="/en/ai-accounting/">For accountants</a><a href="/en/ai-medicine/">For clinics</a><a href="/en/local-llm/">Server and GPU</a><a href="/en/personal-data/">AI and personal data</a><a href="/en/cloud-vs-local/">Cloud or own model</a><a href="/en/ai-kp/">AI quotes</a><a href="/en/whatsapp-bot/">WhatsApp AI bot</a><a href="/en/ai-kazakh/">Kazakh-language AI</a><a href="/en/ai-implementation/">Turnkey setup</a></div>
+    <div><b>Solutions</b><a href="/en/private-ai/">Private AI on your server</a><a href="/en/private-ai-guide/">How private AI works</a><a href="/en/openclaw-alternative/">OpenClaw alternative</a><a href="/en/offline-ai/">AI without internet</a><a href="/en/ai-lawyers/">For lawyers</a><a href="/en/ai-accounting/">For accountants</a><a href="/en/ai-medicine/">For clinics</a><a href="/en/local-llm/">Server and GPU</a><a href="/en/personal-data/">AI and personal data</a><a href="/en/cloud-vs-local/">Cloud or own model</a><a href="/en/ai-kp/">AI quotes</a><a href="/en/ai-sales-manager/">AI sales manager</a><a href="/en/whatsapp-bot/">WhatsApp AI bot</a><a href="/en/ai-kazakh/">Kazakh-language AI</a><a href="/en/ai-implementation/">Turnkey setup</a></div>
     <div><b>Resources</b><a href="https://github.com/ShaerWare/AI_Secretary_System">GitHub</a><a href="/en/docs/">Docs</a><a href="/admin/#/login">Account login</a><a href="https://t.me/shaerware">Telegram @shaerware</a><a href="tel:+79045460346">+7 904 546-03-46</a><a href="https://wa.me/79045460346" target="_blank" rel="noopener">WhatsApp</a><a href="https://shaerware.ru">shaerware.ru</a></div>
     <div><b>Legal</b><a href="/privacy-policy?lang=en">Privacy policy</a><a href="/consent?lang=en">Consent to data processing</a><a href="/terms?lang=en">Public offer</a><a href="https://github.com/ShaerWare/AI_Secretary_System/blob/main/LICENSE">MIT license</a></div>
   </div>
-  <div class="cp">© 2026 Секретарь24 · <span>Developed by</span> <a style="display:inline" href="https://shaerware.ru">ShaerWare</a><br><span>Tax ID (INN) 6685218052 · KPP 668501001 · OGRN 1246600014770</span></div>
+  <div class="cp">© 2026–2027 Секретарь24 · <span>Developed by</span> <a style="display:inline" href="https://shaerware.ru">ShaerWare</a><br><span>Tax ID (INN) 6685218052 · KPP 668501001 · OGRN 1246600014770</span></div>
 </div></footer>
 
 <div class="cookie" id="cookie" role="dialog" aria-live="polite" aria-label="Cookie">
-  <p><span>This site runs only Yandex.Metrica — no Google, no ads. It uses cookies so we can see what to improve.</span> <a href="/privacy-policy?lang=en">Details</a></p>
+  <p><span>Cookies are only for Yandex.Metrica, no ads.</span> <a href="/privacy-policy?lang=en">Details</a></p>
   <button class="btn" type="button" id="ck_no">Decline</button>
   <button class="btn p" type="button" id="ck_ok">Accept</button>
 </div>

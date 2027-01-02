@@ -13,7 +13,8 @@ Sekretar24 is a free, open-source AI assistant. You can install it yourself by f
 |---|---|---|
 | Self-installation | Code on GitHub, guide, Docker | 0 ₽ |
 | Turnkey installation | We install it on your server in one business day, connect the model and check that everything works | 5,000 ₽ |
-| Customization | Assistants for your roles, knowledge base, catalog and quotes, integrations (amoCRM and others), channels, staff training | from 50,000 ₽ |
+| Customization | Assistants for your roles, knowledge base, catalog and quotes, integrations (amoCRM; 1C exchange built to order, usually in a couple of days), channels, staff training | from 50,000 ₽ |
+| Support after launch, optional | Assistant tweaks, updates, help for your staff | from 7,000 ₽ per month |
 
 ## How the implementation works
 
