@@ -46,7 +46,8 @@ _LABELS: dict[str, tuple[str, ...]] = {
         r"наименование|название",
         r"^номенклатура",
         r"^товар",
-        r"^(product )?name$",
+        r"^(product |item )?name$",
+        r"^(product|item|description)s?$",
         r"^позиция$",
         r"^тауар|^атауы",
     ),
@@ -94,6 +95,8 @@ def _read_xlsx(
 
     try:
         with zipfile.ZipFile(io.BytesIO(data)) as z:
+            if not any(n.startswith("xl/") for n in z.namelist()):
+                raise CatalogFileError("Это не Excel. Сохраните таблицу как XLSX, XLS или CSV")
             if sum(i.file_size for i in z.infolist()) > max_unpacked:
                 raise CatalogFileError("Файл слишком большой в распакованном виде")
         wb = openpyxl.load_workbook(io.BytesIO(data), read_only=True, data_only=True)
@@ -350,6 +353,50 @@ def clean_mapping(mapping: dict[str, Any]) -> dict[str, Any]:
 # ─── Rows → offers ────────────────────────────────────────
 
 
+def _variants(rows: list[list[Any]], columns: dict[str, int], header_row: int) -> dict[int, str]:
+    """Row index → what tells it from its namesakes at another price: «Стол 120»
+    white and oak. The colour stands in a column of its own that no field takes, and
+    without it the second row would replace the first."""
+    groups: dict[tuple[str, str], list[int]] = {}
+    for i in range(header_row + 1, len(rows)):
+        row = rows[i]
+        name, article = (
+            _text(row[c]).casefold() if c is not None and c < len(row) else ""
+            for c in (columns.get("name"), columns.get("article"))
+        )
+        if name:
+            groups.setdefault((article, name), []).append(i)
+    spare = [
+        c
+        for c in range(max((len(r) for r in rows), default=0))
+        if c not in columns.values()
+        and not (
+            header_row >= 0 and c < len(rows[header_row]) and _is_price_title(rows[header_row][c])
+        )
+    ]
+    out: dict[int, str] = {}
+    for group in groups.values():
+        prices = {
+            parse_price(rows[i][columns["price"]])
+            if "price" in columns and columns["price"] < len(rows[i])
+            else None
+            for i in group
+        }
+        if len(group) < 2 or len(prices) < 2:
+            continue
+        for c in spare:
+            values = [_text(rows[i][c]) if c < len(rows[i]) else "" for i in group]
+            if len(set(values)) == len(group) and all(re.search(r"[^\W\d_]", v) for v in values):
+                out.update(zip(group, values, strict=True))
+                break
+    return out
+
+
+def _is_price_title(value: Any) -> bool:
+    title = _text(value).casefold()
+    return bool(_PURCHASE_RE.search(title) or any(re.search(p, title) for p in _LABELS["price"]))
+
+
 def build_offers(
     rows: list[list[Any]],
     mapping: dict[str, Any],
@@ -380,6 +427,7 @@ def build_offers(
 
     category: Optional[str] = None
     header = [_text(v) for v in rows[header_row]] if 0 <= header_row < len(rows) else None
+    variants = _variants(rows, columns, header_row)
     for i, row in enumerate(rows[header_row + 1 :], header_row + 2):
 
         def cell(field: str, row: list[Any] = row) -> Any:
@@ -398,6 +446,8 @@ def build_offers(
             note("no_name", i, " | ".join(filled[:4]))
             continue
 
+        if i - 1 in variants:
+            name = f"{name}, {variants[i - 1]}"
         price = parse_price(cell("price"))
         if price is None:
             raw = _text(cell("price"))

@@ -1,5 +1,5 @@
 <!--
-source: a7b431d18fbe
+source: 0e7d49b0f007
 name: Quotes from client chats
 title: Quotes from WhatsApp, Telegram and email chats — Sekretar24
 description: A client asks for a quote in WhatsApp, Telegram, website chat or email; the assistant drafts it from your live catalog, a manager approves it.
@@ -123,7 +123,7 @@ PIM is optional. Open **CRM → Offers → Offer settings** and enter the compan
 
 The website [ai-sekretar24.ru](https://ai-sekretar24.ru/en/#price-demo) has a panel, «Quote from my price list»: a visitor uploads a price list (XLSX, XLS, CSV or lines of text) and sees a draft quote with their own goods in a few seconds. After that they can write requests as a client would and download a PDF.
 
-- **Who reads the requests.** By default, the local **Qwen4** model on the computer with the GPU. While that computer is off, Claude answers from the cloud, just as in widgets and bots with «Automatic switch to the cloud» ([[LLM]]). The price list itself is not sent to the model.
+- **Who reads the requests.** By default, the local **Qwen4** model on the computer with the GPU. While that computer is off, Claude answers from the cloud, just as in widgets and bots with «Automatic switch to the cloud» ([[LLM]]). The model gets the request and the product names with article codes, but not the prices: it points at a line of the price list, and the secretary takes the price from the file.
 - **Where the price list is.** In **CRM → Catalog**, marked «Демо с сайта» (demo from the website); only administrators see it. It is deleted within 7 days, and the visitor can delete it right away.
 - **Limits.** Up to 5 MB and 300 items, 15 uploads a day from one address. The panel does not read photos or PDFs.
 - **Another model.** `PRICE_DEMO_LLM_BACKEND=cloud:<provider id>` in `.env`; `off` reads requests by rules, without a model.
