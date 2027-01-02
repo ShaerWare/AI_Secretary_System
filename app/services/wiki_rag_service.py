@@ -1,20 +1,21 @@
 """
 Wiki RAG service — retrieves relevant wiki sections for user queries.
 
-Tiered search:
-1. Semantic embeddings (if provider available) — best for "сколько стоит" → "тарифы"
-2. BM25 Okapi with Russian/English stemming — always available as fallback
+Two searches, fused into one order:
+1. BM25 Okapi with Russian/English stemming — always available
+2. Embeddings of collection sections (app/services/embedding_provider.py) — finds
+   «сколько стоит» → «тарифы»; joins in once the background task has built the vectors
 
-Parses wiki-pages/*.md on startup, builds inverted index and optional
-embedding vectors. Returns top-k relevant sections for LLM system prompt injection.
+Parses wiki-pages/*.md on startup. Returns top-k relevant sections for LLM system
+prompt injection.
 """
 
 from __future__ import annotations
 
 import hashlib
-import json
 import logging
 import math
+import os
 import re
 import threading
 from collections import Counter
@@ -27,8 +28,11 @@ import snowballstemmer
 
 
 if TYPE_CHECKING:
-    from app.services.embedding_provider import BaseEmbeddingProvider
+    import numpy as np
+
+    from app.services.embedding_provider import E5EmbeddingProvider
     from app.services.vector_search_client import VectorSearchClient
+    from app.services.vector_store import VectorStore
 
 
 logger = logging.getLogger(__name__)
@@ -53,6 +57,17 @@ def _stemmer(lang: str):
 # BM25 Okapi parameters
 BM25_K1 = 1.5  # term frequency saturation
 BM25_B = 0.75  # document length normalization
+EMBEDDINGS_PATH = Path("data/kb_embeddings.npz")
+# Bigger collections stay on word search: an exported shop catalogue (90 000+ sections) would
+# take hours of a small server's CPU, and goods are found by the live catalogue search anyway.
+EMBEDDINGS_MAX_SECTIONS = int(os.environ.get("KB_EMBEDDINGS_MAX_SECTIONS") or 20000)
+SEMANTIC_TOP = 30
+# Chosen on 36 questions with known answers (codes, product wiki, stock list), right section in
+# the top 5: words 18, meaning 29, fused 29 — and fusion keeps exact names and article numbers.
+# e5 cosines are crowded near the top: «рецепт борща» against the Labour Code is 0.82.
+SEMANTIC_MIN = 0.83
+SEMANTIC_WEIGHT = 3
+RRF_K = 10
 MIN_SCORE = 0.3  # ignore garbage matches (lowered from 0.5 for better recall)
 # Collection sections longer than this are indexed in paragraph chunks: a text
 # pasted under someone else's heading (a 6 000-char original under «Key principles»)
@@ -231,11 +246,23 @@ class WikiSection:
     # H1 of the document the section came from (collections only). Indexed with
     # every section, so the steps of «Фейерверк впечатлений (курс «Деньги»)» match «деньги».
     doc_title: str = ""
+    _vector_key: str = ""
+
+    @property
+    def vector_text(self) -> str:
+        """What the embedding model reads for this section."""
+        return f"{self.doc_title}. {self.title}\n{self.body}"
+
+    @property
+    def vector_key(self) -> str:
+        if not self._vector_key:
+            self._vector_key = hashlib.md5(self.vector_text.encode()).hexdigest()
+        return self._vector_key
 
 
 @dataclass
 class CollectionIndex:
-    """BM25 index for a single knowledge collection."""
+    """Search index of one knowledge collection (or of the whole wiki folder)."""
 
     collection_id: int
     sections: list[WikiSection]
@@ -249,10 +276,12 @@ class CollectionIndex:
     # Whole documents of the collection: title (first H1, else file stem) → file.
     # Lets the agent open a full algorithm instead of reading it in search snippets.
     documents: dict[str, Path] = field(default_factory=dict)
+    # (vector store version, matrix row of each section or -1)
+    vector_rows: Optional[tuple[int, "np.ndarray"]] = None
 
 
 class WikiRAGService:
-    """Retrieves relevant wiki sections via embeddings (primary) or BM25 (fallback)."""
+    """Retrieves relevant wiki sections: BM25 by words, joined by embeddings by meaning."""
 
     def __init__(self, wiki_dir: Optional[Path] = None):
         self.sections: list[WikiSection] = []
@@ -261,13 +290,16 @@ class WikiRAGService:
         self.total_docs: int = 0
         self._files_indexed: int = 0
 
+        self._wiki_index: Optional[CollectionIndex] = None
         # Per-collection indexes (collection_id → CollectionIndex)
         self._collection_indexes: dict[int, CollectionIndex] = {}
 
         # Embedding search state
-        self._embedding_provider: Optional[BaseEmbeddingProvider] = None
-        self._embeddings: dict[str, list[float]] = {}  # section_id → vector
-        self._embedding_cache_path = Path("data/wiki_embeddings.json")
+        self._embedder: Optional[E5EmbeddingProvider] = None
+        self._vectors: Optional[VectorStore] = None
+        # Set once every collection had its chance to load: before that, «no section
+        # uses this vector» means nothing.
+        self.collections_loaded = False
 
         # Vector Search microservice client
         self._vector_search_client: Optional[VectorSearchClient] = None
@@ -339,6 +371,8 @@ class WikiRAGService:
 
             raw_sections = self._split_md_by_headers(content)
             files_processed += 1
+            h1 = re.search(r"^#\s+(.+)$", content, re.MULTILINE)
+            doc_title = h1.group(1).strip() if h1 else md_file.stem
 
             for title, body in raw_sections:
                 body_stripped = body.strip()
@@ -354,6 +388,7 @@ class WikiRAGService:
                     body=body_stripped,
                     source_file=md_file.stem,
                     tokens=tokens,
+                    doc_title=doc_title,
                 )
                 self.sections.append(section)
 
@@ -374,22 +409,6 @@ class WikiRAGService:
             f"{len(self.doc_freqs)} уникальных стемов, "
             f"avg_dl={self.avg_dl:.1f}"
         )
-
-    def _bm25_score(self, query_tokens: list[str], section: WikiSection) -> float:
-        """Compute BM25 Okapi score for a section against query tokens."""
-        score = 0.0
-        doc_len = sum(section.tokens.values())
-        for token in query_tokens:
-            if token not in section.tokens:
-                continue
-            tf = section.tokens[token]
-            df = self.doc_freqs.get(token, 0)
-            idf = math.log((self.total_docs - df + 0.5) / (df + 0.5) + 1.0)
-            tf_norm = (tf * (BM25_K1 + 1)) / (
-                tf + BM25_K1 * (1 - BM25_B + BM25_B * doc_len / self.avg_dl)
-            )
-            score += idf * tf_norm
-        return score
 
     # ---- Collection index methods ----
 
@@ -527,157 +546,162 @@ class WikiRAGService:
 
     # ---- Embedding methods ----
 
-    def set_embedding_provider(self, provider: BaseEmbeddingProvider) -> None:
-        """Set the embedding provider and try to load cached embeddings."""
-        self._embedding_provider = provider
-        self._load_embedding_cache()
+    def set_embedder(self, embedder: E5EmbeddingProvider, path: Path = EMBEDDINGS_PATH) -> None:
+        """Turn semantic search on. Nothing is loaded until ``prepare_embeddings``."""
+        from app.services.vector_store import VectorStore
+
+        self._embedder = embedder
+        self._vectors = VectorStore(path, embedder.model_name, embedder.dimension)
+
+    def prepare_embeddings(self) -> None:
+        """Load the model and the saved vectors. Blocking (may download the model)."""
+        if self._embedder is None or self._vectors is None or self._embedder.ready:
+            return
+        self._vectors.load()
+        self._embedder.prepare()
 
     def _section_id(self, section: WikiSection) -> str:
         """Stable ID for a section (used as cache key)."""
         raw = f"{section.source_file}::{section.title}"
         return hashlib.md5(raw.encode()).hexdigest()
 
-    def _cosine_similarity(self, a: list[float], b: list[float]) -> float:
-        """Pure Python cosine similarity — fine for ~600 vectors."""
-        dot = sum(x * y for x, y in zip(a, b, strict=False))
-        norm_a = math.sqrt(sum(x * x for x in a))
-        norm_b = math.sqrt(sum(x * x for x in b))
-        if norm_a == 0 or norm_b == 0:
-            return 0.0
-        return dot / (norm_a * norm_b)
+    def _embeddable(self, idx: CollectionIndex) -> bool:
+        return len(idx.sections) <= EMBEDDINGS_MAX_SECTIONS
 
-    def _load_embedding_cache(self) -> None:
-        """Load cached embeddings from JSON if provider matches."""
-        if not self._embedding_cache_path.exists():
-            return
-        try:
-            data = json.loads(self._embedding_cache_path.read_text(encoding="utf-8"))
-            cached_provider = data.get("provider", "")
-            cached_model = data.get("model", "")
-            if (
-                self._embedding_provider
-                and cached_provider == self._embedding_provider.provider_name()
-                and cached_model == self._embedding_provider.model_name
-            ):
-                self._embeddings = data.get("embeddings", {})
+    def sections_without_vectors(self) -> list[WikiSection]:
+        """Sections of loaded collections still to be embedded, one per distinct text."""
+        if self._vectors is None:
+            return []
+        missing: dict[str, WikiSection] = {}
+        for idx in list(self._collection_indexes.values()):
+            if not self._embeddable(idx):
                 logger.info(
-                    f"📦 Wiki RAG: загружено {len(self._embeddings)} эмбеддингов из кэша "
-                    f"({cached_provider}/{cached_model})"
+                    "Knowledge embeddings: collection %s skipped, %d sections (limit %d)",
+                    idx.slug or idx.collection_id,
+                    len(idx.sections),
+                    EMBEDDINGS_MAX_SECTIONS,
                 )
-            else:
-                logger.info(
-                    "📦 Wiki RAG: кэш эмбеддингов устарел "
-                    f"(cached={cached_provider}/{cached_model}), будет перестроен"
-                )
-                self._embeddings = {}
-        except Exception as e:
-            logger.warning(f"Wiki RAG: ошибка загрузки кэша эмбеддингов: {e}")
-            self._embeddings = {}
+                continue
+            for section in idx.sections:
+                if section.vector_key not in self._vectors:
+                    missing[section.vector_key] = section
+        return list(missing.values())
 
-    def _save_embedding_cache(self) -> None:
-        """Save embeddings to JSON cache."""
-        if not self._embedding_provider or not self._embeddings:
+    def embed_sections(self, sections: list[WikiSection]) -> None:
+        """Compute and keep vectors for ``sections``. Blocking."""
+        if self._embedder is None or self._vectors is None or not sections:
             return
-        try:
-            self._embedding_cache_path.parent.mkdir(parents=True, exist_ok=True)
-            data = {
-                "provider": self._embedding_provider.provider_name(),
-                "model": self._embedding_provider.model_name,
-                "sections_count": len(self._embeddings),
-                "embeddings": self._embeddings,
+        vectors = self._embedder.embed_texts([s.vector_text for s in sections])
+        self._vectors.add([s.vector_key for s in sections], vectors)
+
+    def save_embeddings(self) -> None:
+        """Write the vectors to disk, without the ones of texts that are gone."""
+        if self._vectors is None:
+            return
+        if self.collections_loaded:
+            used = {
+                s.vector_key
+                for idx in list(self._collection_indexes.values())
+                if self._embeddable(idx)
+                for s in idx.sections
             }
-            self._embedding_cache_path.write_text(
-                json.dumps(data, ensure_ascii=False), encoding="utf-8"
-            )
-            logger.info(f"💾 Wiki RAG: сохранено {len(self._embeddings)} эмбеддингов в кэш")
-        except Exception as e:
-            logger.warning(f"Wiki RAG: ошибка сохранения кэша эмбеддингов: {e}")
-
-    def build_embeddings(self) -> dict:
-        """Batch embed all indexed sections. Returns stats."""
-        if not self._embedding_provider:
-            return {"status": "no_provider"}
-        if not self.sections:
-            return {"status": "no_sections"}
-
-        # Identify sections that need embedding
-        section_ids = [self._section_id(s) for s in self.sections]
-        missing_ids = [sid for sid in section_ids if sid not in self._embeddings]
-
-        if not missing_ids:
-            return {
-                "status": "ok",
-                "cached": len(self._embeddings),
-                "new": 0,
-                "provider": self._embedding_provider.provider_name(),
-            }
-
-        # Prepare texts for missing sections
-        missing_indices = [i for i, sid in enumerate(section_ids) if sid in missing_ids]
-        texts = [
-            f"{self.sections[i].title}\n{self.sections[i].body[:1000]}" for i in missing_indices
-        ]
-
-        try:
-            vectors = self._embedding_provider.embed_texts(texts)
-        except Exception as e:
-            logger.error(f"Wiki RAG: ошибка эмбеддинга: {e}")
-            return {"status": "error", "error": str(e)}
-
-        # Store new embeddings
-        for idx, vec in zip(missing_indices, vectors, strict=True):
-            sid = section_ids[idx]
-            self._embeddings[sid] = vec
-
-        # Remove stale embeddings (sections no longer in index)
-        current_ids = set(section_ids)
-        stale = [k for k in self._embeddings if k not in current_ids]
-        for k in stale:
-            del self._embeddings[k]
-
-        self._save_embedding_cache()
-
-        return {
-            "status": "ok",
-            "cached": len(self._embeddings) - len(vectors),
-            "new": len(vectors),
-            "stale_removed": len(stale),
-            "total": len(self._embeddings),
-            "provider": self._embedding_provider.provider_name(),
-        }
+            # Only when it pays off: a collection being reloaded right now looks unused.
+            if len(self._vectors) > 2 * len(used):
+                self._vectors.keep_only(used)
+        self._vectors.save()
 
     def reindex_embeddings(self) -> dict:
-        """Force rebuild all embeddings from scratch."""
-        self._embeddings = {}
-        return self.build_embeddings()
-
-    def _embedding_search(self, query: str, top_k: int) -> list[tuple[float, WikiSection]]:
-        """Semantic search via embeddings. Returns scored sections."""
-        if not self._embedding_provider or not self._embeddings:
-            return []
-
-        try:
-            query_vec = self._embedding_provider.embed_query(query)
-        except Exception as e:
-            logger.warning(f"Wiki RAG: ошибка эмбеддинга запроса: {e}")
-            return []
-
-        scored: list[tuple[float, WikiSection]] = []
-        for section in self.sections:
-            sid = self._section_id(section)
-            if sid not in self._embeddings:
-                continue
-            sim = self._cosine_similarity(query_vec, self._embeddings[sid])
-            if sim > 0.3:  # minimum similarity threshold
-                scored.append((sim, section))
-
-        scored.sort(key=lambda x: x[0], reverse=True)
-        return scored[:top_k]
+        """Forget all vectors; the ``wiki-embeddings`` task computes them anew."""
+        if self._vectors is None:
+            return {"status": "no_provider"}
+        self._vectors.clear()
+        return {"status": "scheduled"}
 
     @property
     def embeddings_available(self) -> bool:
-        """True if we have both a provider and cached embeddings."""
-        return bool(self._embedding_provider and self._embeddings)
+        """True if semantic search takes part in answers."""
+        return bool(self._embedder and self._embedder.ready and self._vectors)
+
+    def _index(self, collection_id: Optional[int]) -> CollectionIndex:
+        """Index of a loaded collection, else of the whole wiki folder."""
+        if collection_id is not None and collection_id in self._collection_indexes:
+            return self._collection_indexes[collection_id]
+        if self._wiki_index is None or self._wiki_index.sections is not self.sections:
+            self._wiki_index = CollectionIndex(
+                collection_id=0,
+                sections=self.sections,
+                doc_freqs=self.doc_freqs,
+                avg_dl=self.avg_dl,
+                total_docs=self.total_docs,
+                files_indexed=self._files_indexed,
+            )
+        return self._wiki_index
+
+    def _semantic_hits(
+        self, query: str, indexes: list[CollectionIndex]
+    ) -> list[tuple[float, WikiSection, int]]:
+        """Sections closest in meaning, best first: (cosine, section, collection id)."""
+        if not self.embeddings_available:
+            return []
+        import numpy as np
+
+        version, row_of, matrix = self._vectors.snapshot()
+        try:
+            query_vector = self._embedder.embed_query(query)
+        except Exception as e:
+            logger.warning("Knowledge embeddings: query failed, words only: %s", e)
+            return []
+
+        hits: list[tuple[float, WikiSection, int]] = []
+        for idx in indexes:
+            if not idx.sections or not self._embeddable(idx):
+                continue
+            cached = idx.vector_rows
+            if cached is None or cached[0] != version:
+                cached = (version, np.array([row_of.get(s.vector_key, -1) for s in idx.sections]))
+                idx.vector_rows = cached
+            have = np.flatnonzero(cached[1] >= 0)
+            if not len(have):
+                continue
+            similarity = matrix[cached[1][have]] @ query_vector
+            best = np.argsort(-similarity)[:SEMANTIC_TOP]
+            hits += [
+                (float(similarity[i]), idx.sections[have[i]], idx.collection_id)
+                for i in best
+                if similarity[i] >= SEMANTIC_MIN
+            ]
+        hits.sort(key=lambda h: h[0], reverse=True)
+        return hits[:SEMANTIC_TOP]
+
+    def _rank(
+        self, query: str, indexes: list[CollectionIndex]
+    ) -> list[tuple[float, WikiSection, int]]:
+        """Matching sections of ``indexes``, best first: (score, section, collection id).
+
+        By words alone the score is BM25. When meaning has something to add, the two
+        orders are fused by reciprocal rank — their scores are on different scales.
+        """
+        words: list[tuple[float, WikiSection, int]] = []
+        query_tokens = self._tokenize(query)
+        if query_tokens:
+            for idx in indexes:
+                for section in idx.sections:
+                    score = self._bm25_score_with_index(
+                        query_tokens, section, idx.doc_freqs, idx.total_docs, idx.avg_dl
+                    )
+                    if score >= MIN_SCORE:
+                        words.append((score, section, idx.collection_id))
+        words.sort(key=lambda h: h[0], reverse=True)
+
+        meaning = self._semantic_hits(query, indexes)
+        if not meaning:
+            return words
+        fused: dict[int, list] = {}
+        for weight, ranked in ((1, words), (SEMANTIC_WEIGHT, meaning)):
+            for rank, (_score, section, cid) in enumerate(ranked):
+                entry = fused.setdefault(id(section), [0.0, section, cid])
+                entry[0] += weight / (RRF_K + rank)
+        return sorted(((s, sec, cid) for s, sec, cid in fused.values()), key=lambda h: -h[0])
 
     @staticmethod
     def _title_words(text: str) -> set[str]:
@@ -749,51 +773,19 @@ class WikiRAGService:
         When collection_id is given and loaded, searches that collection's index.
         Otherwise searches the global index (backward compatible).
 
-        Tries embedding search first, falls back to BM25.
         Returns formatted markdown context string, or empty string if no match.
         """
-        # Determine which sections/index to search
-        if collection_id is not None and collection_id in self._collection_indexes:
-            cidx = self._collection_indexes[collection_id]
-            sections = cidx.sections
-            doc_freqs = cidx.doc_freqs
-            total_docs = cidx.total_docs
-            avg_dl = cidx.avg_dl
-        else:
-            sections = self.sections
-            doc_freqs = self.doc_freqs
-            total_docs = self.total_docs
-            avg_dl = self.avg_dl
-
-        if not sections or not query.strip():
+        if not query.strip():
             return ""
-
-        # Try embedding search first (global index only — collection embeddings not implemented)
-        top_sections: list[tuple[float, WikiSection]] = []
-        if collection_id is None and self.embeddings_available:
-            top_sections = self._embedding_search(query, top_k)
-
-        # Fallback to BM25
-        if not top_sections:
-            query_tokens = self._tokenize(query)
-            if not query_tokens:
-                return ""
-
-            scored: list[tuple[float, WikiSection]] = []
-            for section in sections:
-                score = self._bm25_score_with_index(
-                    query_tokens, section, doc_freqs, total_docs, avg_dl
-                )
-                if score >= MIN_SCORE:
-                    scored.append((score, section))
-
-            if not scored:
-                return ""
-
-            if collection_id is not None and collection_id in self._collection_indexes:
-                return self._format_hits(scored, top_k, max_chars)
-            scored.sort(key=lambda x: x[0], reverse=True)
-            top_sections = scored[:top_k]
+        ranked = [
+            (score, section)
+            for score, section, _ in self._rank(query, [self._index(collection_id)])
+        ]
+        if not ranked:
+            return ""
+        if collection_id is not None and collection_id in self._collection_indexes:
+            return self._format_hits(ranked, top_k, max_chars)
+        top_sections = ranked[:top_k]
 
         # Format context, respect max_chars
         parts: list[str] = ["[Документация по теме:]"]
@@ -832,29 +824,13 @@ class WikiRAGService:
         if not collection_ids or not query.strip():
             return ""
 
-        # Gather scored sections from each collection
-        all_scored: list[tuple[float, WikiSection]] = []
-        query_tokens = self._tokenize(query)
-        if not query_tokens:
-            return ""
-
-        for cid in collection_ids:
-            if cid not in self._collection_indexes:
-                continue
-            cidx = self._collection_indexes[cid]
-            if not cidx.sections:
-                continue
-            for section in cidx.sections:
-                score = self._bm25_score_with_index(
-                    query_tokens, section, cidx.doc_freqs, cidx.total_docs, cidx.avg_dl
-                )
-                if score >= MIN_SCORE:
-                    all_scored.append((score, section))
-
-        if not all_scored:
-            return ""
-
-        return self._format_hits(all_scored, top_k, max_chars)
+        indexes = [
+            self._collection_indexes[cid]
+            for cid in collection_ids
+            if cid in self._collection_indexes
+        ]
+        ranked = [(score, section) for score, section, _ in self._rank(query, indexes)]
+        return self._format_hits(ranked, top_k, max_chars)
 
     # Sections one search may take from a single document: past that, the next
     # document gets the slot, so a long summary cannot crowd out the algorithm.
@@ -916,7 +892,7 @@ class WikiRAGService:
         return "".join(parts)
 
     def reload(self, wiki_dir: Path) -> dict:
-        """Re-index wiki from disk. Also rebuilds embeddings if provider is set."""
+        """Re-index wiki from disk."""
         old_count = len(self.sections)
         self._load_and_index(wiki_dir)
         result = {
@@ -924,70 +900,27 @@ class WikiRAGService:
             "current_sections": len(self.sections),
             "files_indexed": self._files_indexed,
         }
-        # Rebuild embeddings for new/changed sections
-        if self._embedding_provider:
-            emb_result = self.build_embeddings()
-            result["embeddings"] = emb_result
         return result
 
     def search(self, query: str, top_k: int = 3, collection_id: Optional[int] = None) -> list[dict]:
         """Structured search results with scores (for API/UI).
 
         When collection_id is given and loaded, searches that collection's index.
-        Tries embedding search first, falls back to BM25.
+        By words (BM25) and, when the vectors are built, by meaning.
         """
-        # Determine which sections/index to search
-        if collection_id is not None and collection_id in self._collection_indexes:
-            cidx = self._collection_indexes[collection_id]
-            sections = cidx.sections
-            doc_freqs = cidx.doc_freqs
-            total_docs = cidx.total_docs
-            avg_dl = cidx.avg_dl
-        else:
-            sections = self.sections
-            doc_freqs = self.doc_freqs
-            total_docs = self.total_docs
-            avg_dl = self.avg_dl
-
-        if not sections or not query.strip():
+        if not query.strip():
             return []
-
-        # Try embedding search first (global index only)
-        scored: list[tuple[float, WikiSection]] = []
-        if collection_id is None and self.embeddings_available:
-            scored = self._embedding_search(query, top_k)
-        search_engine = "embeddings" if scored else "bm25"
-
-        # Fallback to BM25
-        if not scored:
-            query_tokens = self._tokenize(query)
-            if not query_tokens:
-                return []
-
-            for section in sections:
-                score = self._bm25_score_with_index(
-                    query_tokens, section, doc_freqs, total_docs, avg_dl
-                )
-                if score >= MIN_SCORE:
-                    scored.append((score, section))
-
-            if not scored:
-                return []
-
-            scored.sort(key=lambda x: x[0], reverse=True)
-
-        results = []
-        for score, section in scored[:top_k]:
-            results.append(
-                {
-                    "title": section.title,
-                    "body": section.body[:500],
-                    "source_file": section.source_file,
-                    "score": round(score, 3),
-                    "engine": search_engine,
-                }
-            )
-        return results
+        engine = "hybrid" if self.embeddings_available else "bm25"
+        return [
+            {
+                "title": section.title,
+                "body": section.body[:500],
+                "source_file": section.source_file,
+                "score": round(score, 4),
+                "engine": engine,
+            }
+            for score, section, _cid in self._rank(query, [self._index(collection_id)])[:top_k]
+        ]
 
     # ---- Vector Search integration ----
 
@@ -1163,41 +1096,25 @@ class WikiRAGService:
     def _retrieve_multi_search(
         self, query: str, collection_ids: list[int], top_k: int
     ) -> list[dict]:
-        """BM25 search across multiple collections. Returns structured results."""
-        query_tokens = self._tokenize(query)
-        if not query_tokens:
-            return []
-
-        all_scored: list[tuple[float, WikiSection, int]] = []
-        for cid in collection_ids:
-            if cid not in self._collection_indexes:
-                continue
-            cidx = self._collection_indexes[cid]
-            for section in cidx.sections:
-                score = self._bm25_score_with_index(
-                    query_tokens, section, cidx.doc_freqs, cidx.total_docs, cidx.avg_dl
-                )
-                if score >= MIN_SCORE:
-                    all_scored.append((score, section, cid))
-
-        if not all_scored:
-            return []
-
-        all_scored.sort(key=lambda x: x[0], reverse=True)
-        results = []
-        for score, section, cid in all_scored[:top_k]:
-            results.append(
-                {
-                    "title": section.title,
-                    "body": section.body[:500],
-                    "source_file": section.source_file,
-                    "score": round(score, 3),
-                    "engine": "bm25",
-                    "collection_id": cid,
-                    "group": self._vs_group_for(cid),
-                }
-            )
-        return results
+        """In-process search across multiple collections. Returns structured results."""
+        indexes = [
+            self._collection_indexes[cid]
+            for cid in collection_ids
+            if cid in self._collection_indexes
+        ]
+        engine = "hybrid" if self.embeddings_available else "bm25"
+        return [
+            {
+                "title": section.title,
+                "body": section.body[:500],
+                "source_file": section.source_file,
+                "score": round(score, 4),
+                "engine": engine,
+                "collection_id": cid,
+                "group": self._vs_group_for(cid),
+            }
+            for score, section, cid in self._rank(query, indexes)[:top_k]
+        ]
 
     @staticmethod
     def _merge_results(local_results: list[dict], vs_results: list[dict], top_k: int) -> list[dict]:
@@ -1327,9 +1244,7 @@ class WikiRAGService:
     @property
     def stats(self) -> dict:
         """Index statistics."""
-        embedding_engine = None
-        if self._embedding_provider:
-            embedding_engine = self._embedding_provider.provider_name()
+        embedding_engine = self._embedder.model_name if self._embedder else None
 
         collection_stats = {}
         for cid, cidx in self._collection_indexes.items():
@@ -1340,7 +1255,7 @@ class WikiRAGService:
             }
 
         engine_parts = []
-        if self._embeddings:
+        if self.embeddings_available:
             engine_parts.append("embeddings")
         engine_parts.append("bm25")
         if self._vector_search_client:
@@ -1349,7 +1264,7 @@ class WikiRAGService:
         return {
             "engine": "+".join(engine_parts),
             "embedding_engine": embedding_engine,
-            "embedding_sections": len(self._embeddings),
+            "embedding_sections": len(self._vectors) if self._vectors is not None else 0,
             "vector_search_available": self._vector_search_client is not None,
             "vector_search_url": (
                 self._vector_search_client.base_url if self._vector_search_client else None

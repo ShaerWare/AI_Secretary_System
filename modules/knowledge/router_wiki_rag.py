@@ -452,7 +452,7 @@ async def wiki_rag_reload(user: User = Depends(require_permission("wiki", "manag
 
 @router.post("/reindex-embeddings")
 async def wiki_rag_reindex_embeddings(user: User = Depends(require_permission("wiki", "manage"))):
-    """Force rebuild all embedding vectors from scratch."""
+    """Forget all embedding vectors; the background task rebuilds them (starts within 10 min)."""
     wiki_rag = _get_wiki_rag()
     if not wiki_rag:
         raise HTTPException(status_code=503, detail="Wiki RAG сервис не инициализирован")

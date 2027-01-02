@@ -147,7 +147,7 @@ async def reload_llm_faq(container) -> None:
 
 
 async def init_wiki_rag(container, deployment_mode: str, task_registry) -> None:
-    """Initialize Wiki RAG service with tiered embedding provider."""
+    """Initialize Wiki RAG: word search, semantic search, collection indexes."""
     from pathlib import Path
 
     from modules.knowledge import facade as _facade_module
@@ -163,118 +163,31 @@ async def init_wiki_rag(container, deployment_mode: str, task_registry) -> None:
         wiki_rag = WikiRAGService(Path("wiki-pages"))
         container.wiki_rag_service = wiki_rag
 
-        # Initialize embedding provider (tiered: local > cloud > none)
-        # Skip entirely when Vector Search microservice is configured — it owns
-        # embeddings via its own sentence-transformers model, and the legacy
-        # wiki_rag embedding path would just duplicate work (or fail loudly when
-        # the active LLM provider has no /v1/embeddings endpoint, e.g. claude_bridge).
-        embedding_provider = None
-        vector_search_configured = bool(os.environ.get("VECTOR_SEARCH_URL", "").strip())
-
-        # Local embeddings (best quality, DEPLOYMENT_MODE=full only)
-        if not vector_search_configured and deployment_mode != "cloud":
-            try:
-                from app.services.embedding_provider import (
-                    LOCAL_EMBEDDINGS_AVAILABLE,
-                    LocalEmbeddingProvider,
-                )
-
-                if LOCAL_EMBEDDINGS_AVAILABLE:
-                    embedding_provider = LocalEmbeddingProvider()
-                    logger.info("✅ Wiki RAG: local embeddings (sentence-transformers)")
-            except Exception as local_err:
-                logger.debug(f"Wiki RAG: local embeddings not available: {local_err}")
-
-        # Cloud embeddings from active LLM provider
-        llm_service = container.llm_service
-        if (
-            not vector_search_configured
-            and not embedding_provider
-            and llm_service
-            and hasattr(llm_service, "config")
-        ):
-            try:
-                cloud_config = llm_service.config
-                provider_type = cloud_config.get("provider_type", "")
-                api_key = cloud_config.get("api_key", "")
-
-                if provider_type == "gemini" and api_key:
-                    from app.services.embedding_provider import GeminiEmbeddingProvider
-
-                    embedding_provider = GeminiEmbeddingProvider(api_key=api_key)
-                    logger.info("✅ Wiki RAG: cloud embeddings (Gemini, active LLM)")
-                elif api_key and (cloud_config.get("base_url") or provider_type == "openai"):
-                    from app.services.embedding_provider import OpenAIEmbeddingProvider
-
-                    embedding_provider = OpenAIEmbeddingProvider(
-                        api_key=api_key,
-                        base_url=cloud_config.get("base_url") or "https://api.openai.com",
-                    )
-                    logger.info("✅ Wiki RAG: cloud embeddings (OpenAI-compatible, active LLM)")
-            except Exception as cloud_err:
-                logger.debug(f"Wiki RAG: cloud embeddings not available: {cloud_err}")
-
-        # Embeddings-capable provider from DB (decoupled from active LLM).
-        # Lets chat use providers without /v1/embeddings (e.g. claude_bridge) while
-        # still getting semantic search via any enabled gemini/openai provider.
-        if not vector_search_configured and not embedding_provider:
-            try:
-                from modules.llm.service import cloud_provider_service
-
-                gemini_providers = await cloud_provider_service.get_by_type("gemini")
-                if gemini_providers:
-                    full = await cloud_provider_service.get_provider_with_key(
-                        gemini_providers[0]["id"]
-                    )
-                    if full and full.get("api_key"):
-                        from app.services.embedding_provider import GeminiEmbeddingProvider
-
-                        embedding_provider = GeminiEmbeddingProvider(api_key=full["api_key"])
-                        logger.info(
-                            "✅ Wiki RAG: cloud embeddings (Gemini from DB: %s)",
-                            gemini_providers[0]["id"],
-                        )
-
-                if not embedding_provider:
-                    for ptype in ("openai", "openrouter"):
-                        candidates = await cloud_provider_service.get_by_type(ptype)
-                        if not candidates:
-                            continue
-                        full = await cloud_provider_service.get_provider_with_key(
-                            candidates[0]["id"]
-                        )
-                        if full and full.get("api_key"):
-                            from app.services.embedding_provider import OpenAIEmbeddingProvider
-
-                            embedding_provider = OpenAIEmbeddingProvider(
-                                api_key=full["api_key"],
-                                base_url=full.get("base_url") or "https://api.openai.com",
-                            )
-                            logger.info(
-                                "✅ Wiki RAG: cloud embeddings (%s from DB: %s)",
-                                ptype,
-                                candidates[0]["id"],
-                            )
-                            break
-            except Exception as db_err:
-                logger.debug(f"Wiki RAG: DB-provider embeddings lookup failed: {db_err}")
-
-        if embedding_provider:
-            wiki_rag.set_embedding_provider(embedding_provider)
-            from modules.knowledge.tasks import build_wiki_embeddings
-
-            task_registry.register("wiki-embeddings", partial(build_wiki_embeddings, wiki_rag))
-        elif vector_search_configured:
-            logger.info("📚 Wiki RAG: Vector Search microservice (no inline embeddings)")
-        else:
-            logger.info("📚 Wiki RAG: BM25 only (no embedding provider)")
-
         # Load per-collection indexes in background
         from modules.knowledge.tasks import load_collection_indexes
 
         task_registry.register(
             "wiki-collection-indexes", partial(load_collection_indexes, wiki_rag)
         )
+
+        # Semantic search: a small model inside the process, the same on every install.
+        # Not tied to the active LLM — most of them (claude_bridge, local Qwen) have no
+        # /v1/embeddings. The Vector Search microservice, when configured, does this job itself.
+        from app.services.embedding_provider import E5EmbeddingProvider
+
+        if os.environ.get("VECTOR_SEARCH_URL", "").strip():
+            logger.info("📚 Wiki RAG: Vector Search microservice (no inline embeddings)")
+        elif os.environ.get("KB_EMBEDDINGS", "1").strip() == "0":
+            logger.info("📚 Wiki RAG: BM25 only (KB_EMBEDDINGS=0)")
+        elif not E5EmbeddingProvider.installed():
+            logger.warning("📚 Wiki RAG: BM25 only (onnxruntime/tokenizers not installed)")
+        else:
+            from modules.knowledge.tasks import build_wiki_embeddings
+
+            wiki_rag.set_embedder(E5EmbeddingProvider())
+            task_registry.register(
+                "wiki-embeddings", partial(build_wiki_embeddings, wiki_rag), interval=600
+            )
 
         # Initialize Vector Search client if configured
         vector_url = os.environ.get("VECTOR_SEARCH_URL", "")

@@ -1,242 +1,148 @@
-"""
-Embedding providers for Wiki RAG semantic search.
+"""Local embedding model for the knowledge base: multilingual-e5-small, int8, ONNX Runtime.
 
-Tiered architecture:
-1. LocalEmbeddingProvider — sentence-transformers (DEPLOYMENT_MODE=full only)
-2. GeminiEmbeddingProvider — Google Generative AI SDK (free tier)
-3. OpenAIEmbeddingProvider — any OpenAI-compatible API (httpx)
-
-BM25 remains as fallback when no embedding provider is available.
+Runs inside the process on the CPU: no GPU, no torch, no API key, and customers' documents
+never leave the machine. ~120 MB on disk. The files live in ``models/embeddings/`` and are
+downloaded once, in the background task that builds the vectors (never on the request path).
 """
 
+from __future__ import annotations
+
+import hashlib
 import logging
-from abc import ABC, abstractmethod
+import os
+import threading
+from pathlib import Path
+from typing import TYPE_CHECKING
 
+
+if TYPE_CHECKING:
+    import numpy as np
 
 logger = logging.getLogger(__name__)
 
-
-class BaseEmbeddingProvider(ABC):
-    """Abstract base for embedding providers."""
-
-    dimension: int = 0
-    model_name: str = ""
-
-    @abstractmethod
-    def embed_texts(self, texts: list[str]) -> list[list[float]]:
-        """Embed a batch of texts. Returns list of vectors."""
-        ...
-
-    @abstractmethod
-    def embed_query(self, text: str) -> list[float]:
-        """Embed a single query string. Returns one vector."""
-        ...
-
-    @abstractmethod
-    def provider_name(self) -> str:
-        """Human-readable provider name for stats/logging."""
-        ...
+_REPO = Path(__file__).resolve().parents[2]
+_HF = "https://huggingface.co/Xenova/multilingual-e5-small/resolve/main"
 
 
-class GeminiEmbeddingProvider(BaseEmbeddingProvider):
-    """
-    Google Gemini embedding via REST API (httpx).
+class E5EmbeddingProvider:
+    """Sentence vectors (L2-normalised float32), so a dot product is the cosine similarity."""
 
-    Uses httpx instead of genai SDK to avoid gRPC proxy caching issues.
-    Reuses VLESS proxy from HTTP_PROXY env var if set (for regions where
-    Google APIs are blocked).
+    model_name = "multilingual-e5-small-int8"
+    dimension = 384
+    MAX_TOKENS = 512
+    BATCH = 16
 
-    Model: gemini-embedding-001, cut to 768 dims (outputDimensionality). Google retired
-    text-embedding-004 (404 since 2026); the wiki cache is keyed by model and rebuilds itself.
-    Batch: up to 100 texts per call.
-    """
+    # name → (url, sha256). The checksum pins the model: vectors computed on one machine
+    # are only valid on another if both run the same file.
+    FILES = {
+        "model_quantized.onnx": (
+            f"{_HF}/onnx/model_quantized.onnx",
+            "f80102d3f2a1229f387d3c81909990d8945513e347b0eab049f7de3c6f98c193",
+        ),
+        "tokenizer.json": (
+            f"{_HF}/tokenizer.json",
+            "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39",
+        ),
+    }
 
-    API_URL = "https://generativelanguage.googleapis.com/v1beta/models"
-
-    def __init__(self, api_key: str):
-        import os
-
-        import httpx
-
-        # Reuse VLESS proxy from LLM GeminiProvider if available
-        proxy_url = os.environ.get("HTTP_PROXY") or os.environ.get("http_proxy")
-        self._client = httpx.Client(timeout=120.0, proxy=proxy_url)
-        self._api_key = api_key
-        self.model_name = "gemini-embedding-001"
-        self.dimension = 768
-        proxy_info = f", proxy={proxy_url}" if proxy_url else ""
-        logger.info(
-            f"GeminiEmbeddingProvider initialized: {self.model_name} (REST API{proxy_info})"
+    def __init__(self, model_dir: Path | None = None):
+        self.model_dir = model_dir or Path(
+            os.environ.get("KB_EMBEDDINGS_DIR")
+            or _REPO / "models" / "embeddings" / "multilingual-e5-small"
         )
+        self._session = None
+        self._tokenizer = None
+        self._lock = threading.Lock()
 
-    def _call_api(self, texts: list[str], task_type: str) -> list[list[float]]:
-        import time
-
-        url = f"{self.API_URL}/{self.model_name}:batchEmbedContents"
-        requests_body = [
-            {
-                "model": f"models/{self.model_name}",
-                "content": {"parts": [{"text": t}]},
-                "taskType": task_type,
-                "outputDimensionality": self.dimension,
-            }
-            for t in texts
-        ]
-        payload = {"requests": requests_body}
-
-        # Retry with backoff (VLESS proxy can be flaky). 429 = per-minute quota of the free
-        # tier: honour Retry-After, otherwise wait long enough for the minute to roll over.
-        attempts = 5
-        last_err = None
-        for attempt in range(attempts):
-            try:
-                # Key in a header, not "?key=": the URL ends up in httpx errors and our logs
-                response = self._client.post(
-                    url, json=payload, headers={"x-goog-api-key": self._api_key}
-                )
-                response.raise_for_status()
-                data = response.json()
-                return [item["values"] for item in data["embeddings"]]
-            except Exception as e:
-                last_err = e
-                if attempt < attempts - 1:
-                    wait = 2 ** (attempt + 1)
-                    resp = getattr(e, "response", None)
-                    if resp is not None and resp.status_code == 429:
-                        retry_after = resp.headers.get("retry-after", "")
-                        wait = int(retry_after) if retry_after.isdigit() else 30 * (attempt + 1)
-                    logger.warning(
-                        f"Gemini embedding attempt {attempt + 1} failed: {e}, retrying in {wait}s"
-                    )
-                    time.sleep(wait)
-        raise last_err  # type: ignore[misc]
-
-    def embed_texts(self, texts: list[str]) -> list[list[float]]:
-        results: list[list[float]] = []
-        # Smaller batches for reliability through VLESS proxy
-        batch_size = 20
-        for i in range(0, len(texts), batch_size):
-            batch = texts[i : i + batch_size]
-            results.extend(self._call_api(batch, "RETRIEVAL_DOCUMENT"))
-        return results
-
-    def embed_query(self, text: str) -> list[float]:
-        vectors = self._call_api([text], "RETRIEVAL_QUERY")
-        return vectors[0]
-
-    def provider_name(self) -> str:
-        return "gemini"
-
-
-class OpenAIEmbeddingProvider(BaseEmbeddingProvider):
-    """
-    OpenAI-compatible embedding API via httpx.
-
-    Works with: OpenAI, DeepSeek, OpenRouter, any /v1/embeddings endpoint.
-    """
-
-    def __init__(self, api_key: str, base_url: str, model: str = "text-embedding-3-small"):
-        import httpx
-
-        self._client = httpx.Client(timeout=60.0)
-        self._api_key = api_key
-        # Ensure base_url doesn't end with /v1 (we add it ourselves)
-        self._base_url = base_url.rstrip("/").removesuffix("/v1")
-        self.model_name = model
-        self.dimension = 0  # determined from first response
-        logger.info(
-            f"OpenAIEmbeddingProvider initialized: {self._base_url} model={self.model_name}"
-        )
-
-    def _call_api(self, input_texts: list[str]) -> list[list[float]]:
-        url = f"{self._base_url}/v1/embeddings"
-        headers = {
-            "Content-Type": "application/json",
-            "Authorization": f"Bearer {self._api_key}",
-        }
-        payload = {"input": input_texts, "model": self.model_name}
-
-        response = self._client.post(url, json=payload, headers=headers)
-        response.raise_for_status()
-        data = response.json()
-
-        # Sort by index to maintain order
-        embeddings = sorted(data["data"], key=lambda x: x["index"])
-        vectors = [e["embedding"] for e in embeddings]
-
-        if vectors and self.dimension == 0:
-            self.dimension = len(vectors[0])
-
-        return vectors
-
-    def embed_texts(self, texts: list[str]) -> list[list[float]]:
-        results: list[list[float]] = []
-        batch_size = 100
-        for i in range(0, len(texts), batch_size):
-            batch = texts[i : i + batch_size]
-            results.extend(self._call_api(batch))
-        return results
-
-    def embed_query(self, text: str) -> list[float]:
-        vectors = self._call_api([text])
-        return vectors[0]
-
-    def provider_name(self) -> str:
-        return "openai"
-
-
-# Optional local embeddings — requires sentence-transformers
-LOCAL_EMBEDDINGS_AVAILABLE = False
-try:
-    from sentence_transformers import SentenceTransformer
-
-    LOCAL_EMBEDDINGS_AVAILABLE = True
-except ImportError:
-    pass
-
-
-class LocalEmbeddingProvider(BaseEmbeddingProvider):
-    """
-    Local embedding via sentence-transformers.
-
-    Model: paraphrase-multilingual-MiniLM-L12-v2 (~420MB, 384 dims).
-    Best quality for Russian/English. Only loads when package is installed.
-    """
-
-    DEFAULT_MODEL = "paraphrase-multilingual-MiniLM-L12-v2"
-
-    def __init__(self, model_name: str | None = None):
-        if not LOCAL_EMBEDDINGS_AVAILABLE:
-            raise ImportError(
-                "sentence-transformers not installed. "
-                "Install with: pip install sentence-transformers"
-            )
-
-        self.model_name = model_name or self.DEFAULT_MODEL
-        # Determine device
-        device = "cpu"
+    @staticmethod
+    def installed() -> bool:
+        """True if the runtime packages are importable."""
         try:
-            import torch
-
-            if torch.cuda.is_available():
-                device = "cuda"
+            import numpy  # noqa: F401
+            import onnxruntime  # noqa: F401
+            import tokenizers  # noqa: F401
         except ImportError:
-            pass
+            return False
+        return True
 
-        self._model = SentenceTransformer(self.model_name, device=device)
-        self.dimension = self._model.get_sentence_embedding_dimension()
-        logger.info(
-            f"LocalEmbeddingProvider initialized: {self.model_name} "
-            f"(dim={self.dimension}, device={device})"
-        )
+    @property
+    def ready(self) -> bool:
+        return self._session is not None
 
-    def embed_texts(self, texts: list[str]) -> list[list[float]]:
-        embeddings = self._model.encode(texts, show_progress_bar=False, convert_to_numpy=True)
-        return [vec.tolist() for vec in embeddings]
+    def prepare(self) -> None:
+        """Download missing files and load the model. Blocking: call from a thread."""
+        with self._lock:
+            if self._session is not None:
+                return
+            for name, (url, sha256) in self.FILES.items():
+                if not (self.model_dir / name).exists():
+                    self._download(url, self.model_dir / name, sha256)
 
-    def embed_query(self, text: str) -> list[float]:
-        embedding = self._model.encode(text, show_progress_bar=False, convert_to_numpy=True)
-        return embedding.tolist()
+            import onnxruntime as ort
+            from tokenizers import Tokenizer
 
-    def provider_name(self) -> str:
-        return "local"
+            tokenizer = Tokenizer.from_file(str(self.model_dir / "tokenizer.json"))
+            tokenizer.enable_truncation(self.MAX_TOKENS)
+            tokenizer.enable_padding(pad_id=1, pad_token="<pad>")
+            options = ort.SessionOptions()
+            # Half the cores: the rest keep answering while the knowledge base is being indexed.
+            options.intra_op_num_threads = max(1, min(8, (os.cpu_count() or 2) // 2))
+            # The arena keeps the peak of the largest batch forever; the server has 4 GB in all.
+            options.enable_cpu_mem_arena = False
+            session = ort.InferenceSession(
+                str(self.model_dir / "model_quantized.onnx"),
+                options,
+                providers=["CPUExecutionProvider"],
+            )
+            self._tokenizer, self._session = tokenizer, session
+            logger.info("✅ Knowledge embeddings: %s loaded", self.model_name)
+
+    @staticmethod
+    def _download(url: str, target: Path, sha256: str) -> None:
+        import httpx
+
+        logger.info("Knowledge embeddings: downloading %s", target.name)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        tmp = target.with_suffix(target.suffix + ".part")
+        digest = hashlib.sha256()
+        with httpx.stream("GET", url, follow_redirects=True, timeout=60.0) as response:
+            response.raise_for_status()
+            with tmp.open("wb") as f:
+                for chunk in response.iter_bytes(1 << 20):
+                    digest.update(chunk)
+                    f.write(chunk)
+        if digest.hexdigest() != sha256:
+            tmp.unlink()
+            raise ValueError(f"{target.name}: checksum mismatch")
+        tmp.replace(target)
+
+    def _encode(self, texts: list[str]) -> np.ndarray:
+        import numpy as np
+
+        if self._session is None or self._tokenizer is None:
+            raise RuntimeError("embedding model is not loaded")
+        out = np.zeros((len(texts), self.dimension), np.float32)
+        # Similar lengths together: a batch is padded to its longest text.
+        order = sorted(range(len(texts)), key=lambda i: len(texts[i]))
+        for start in range(0, len(order), self.BATCH):
+            rows = order[start : start + self.BATCH]
+            encoded = self._tokenizer.encode_batch([texts[i] for i in rows])
+            ids = np.array([e.ids for e in encoded], np.int64)
+            mask = np.array([e.attention_mask for e in encoded], np.int64)
+            hidden = self._session.run(
+                None,
+                {
+                    "input_ids": ids,
+                    "attention_mask": mask,
+                    "token_type_ids": np.zeros_like(ids),
+                },
+            )[0]
+            mean = (hidden * mask[..., None]).sum(1) / mask.sum(1, keepdims=True)
+            out[rows] = mean / np.linalg.norm(mean, axis=1, keepdims=True)
+        return out
+
+    def embed_texts(self, texts: list[str]) -> np.ndarray:
+        return self._encode([f"passage: {t}" for t in texts])
+
+    def embed_query(self, text: str) -> np.ndarray:
+        return self._encode([f"query: {text}"])[0]
