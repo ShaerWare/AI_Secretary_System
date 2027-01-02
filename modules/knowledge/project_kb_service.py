@@ -5,6 +5,7 @@ process runs from, so it always describes the code that is actually deployed:
 
 - ``wiki--*.md``  — the user wiki (``wiki-pages/*.md``),
 - ``docs--*.md``  — CLAUDE.md, docs/arch, Code-Patterns, README and other docs,
+- ``site--*.md``  — Russian texts of ai-sekretar24.ru: the main page and the solution pages,
 - ``code--*.md``  — source files, one section per function/class with line numbers,
 - ``project-state.md`` — commit, date, recent changes.
 
@@ -80,6 +81,10 @@ EXCLUDE_PREFIXES = (
     "PROJECT_SUMMARY.md",
 )
 EXCLUDE_NAMES = {"i18n.ts", "package-lock.json"}
+SITE_URL = "https://ai-sekretar24.ru"
+# Russian only: /en/ and /kk/ are translations; /docs/ is the wiki, already collected.
+SITE_MAIN = "site/v2/index.html"  # the built page: in the template the text sits in JS
+SITE_PAGES = "site/v2/src/pages/ru/"
 CODE_PATTERNS = "wiki-pages/dev-architecture/Code-Patterns.md"
 
 
@@ -110,10 +115,12 @@ def tracked_files(root: Path) -> list[str]:
 
 
 def classify(path: str) -> Optional[str]:
-    """``wiki`` | ``docs`` | ``code`` | None (not part of the collection)."""
+    """``wiki`` | ``docs`` | ``site`` | ``code`` | None (not part of the collection)."""
     if path == CODE_PATTERNS:
         return "docs"
     p = Path(path)
+    if path == SITE_MAIN or (path.startswith(SITE_PAGES) and p.suffix == ".md"):
+        return "site"
     if path.startswith("wiki-pages/"):
         is_page = len(p.parts) == 2 and p.suffix == ".md" and not p.name.startswith("_")
         return "wiki" if is_page else None
@@ -246,6 +253,63 @@ def render_markdown(path: str, text: str) -> tuple[str, str]:
     return title, text
 
 
+_FRONT = re.compile(r"\A\s*<!--\n(?P<meta>.*?)-->\s*", re.DOTALL)
+
+
+def _site_document(path: str, url: str, name: str, title: str, desc: str, body: str) -> str:
+    return (
+        f"# Страница сайта: {name}\n\n## Страница сайта {url} — {name}\n\n"
+        f"Адрес: {SITE_URL}{url}\nИсходник: {path}\nTitle: {title}\nDescription: {desc}\n\n"
+        f"{body.strip()}\n"
+    )
+
+
+def render_site_page(path: str, text: str) -> tuple[str, str]:
+    """A solution page: its front-matter comment becomes the first section with the URL."""
+    front = _FRONT.match(text)
+    meta = {}
+    for line in front["meta"].splitlines() if front else []:
+        key, sep, value = line.partition(":")
+        if sep:
+            meta[key.strip()] = value.strip()
+    slug = Path(path).stem
+    name = meta.get("name") or slug
+    body = text[front.end() :] if front else text
+    return f"Страница сайта: {name}", _site_document(
+        path, f"/{slug}/", name, meta.get("title", ""), meta.get("description", ""), body
+    )
+
+
+def render_site_main(raw: str) -> tuple[str, str]:
+    """The prerendered main page as markdown: headings, list items, table rows, FAQ."""
+    import lxml.html
+
+    doc = lxml.html.fromstring(raw)
+    title = " ".join(doc.xpath("//title/text()")).strip()
+    desc = " ".join(doc.xpath('//meta[@name="description"]/@content')).strip()
+    root = (doc.xpath("//main") or [doc])[0]
+    for el in root.xpath(".//script|.//style|.//svg|.//template|.//noscript|.//form"):
+        el.drop_tree()
+    marks = {"h1": "", "h2": "## ", "h3": "### ", "summary": "### ", "li": "- "}
+    blocks = {*marks, "p", "div", "tr", "section", "article", "details", "figure", "pre", "br"}
+    for el in list(root.iter()):
+        if el.tag in blocks:
+            el.text = f"\n{marks.get(el.tag, '')}{(el.text or '').lstrip()}"
+            # into the last child's tail, or after the text when there are no children
+            if len(el):
+                el[-1].tail = (el[-1].tail or "") + "\n"
+            else:
+                el.text += "\n"
+        elif el.tag in ("td", "th"):
+            el.tail = " | " + (el.tail or "").strip()
+        elif el.tag in ("a", "span", "small", "b") and not (el.tail or "").strip():
+            el.tail = " " + (el.tail or "")
+    lines = (re.sub(r"\s+", " ", ln).strip(" |") for ln in root.text_content().splitlines())
+    body = "\n".join(f"\n{ln}\n" if ln.startswith("#") else ln for ln in lines if ln)
+    name = "Главная страница"
+    return f"Страница сайта: {name}", _site_document(SITE_MAIN, "/", name, title, desc, body)
+
+
 def _state_document(root: Path, counts: dict[str, int]) -> KbDocument:
     head = _git(root, "log", "-1", "--date=short", "--format=%h от %cd").strip()
     recent = _git(root, "log", "-60", "--no-merges", "--date=short", "--format=- %cd %h %s").strip()
@@ -254,7 +318,7 @@ def _state_document(root: Path, counts: dict[str, int]) -> KbDocument:
         f"# {title}\n\n"
         "## Версия кода, по которой собрана коллекция\n\n"
         f"Коммит {head}. Документов: вики — {counts['wiki']}, документация — {counts['docs']}, "
-        f"файлов кода — {counts['code']}.\n\n"
+        f"страницы сайта — {counts['site']}, файлов кода — {counts['code']}.\n\n"
         "## Как и как часто обновляется коллекция «Секретарь24» и вики\n\n"
         "Автоматически из репозитория: фоновая задача project-kb-sync, каждые "
         f"{SYNC_INTERVAL // 60} минут (modules/knowledge/project_kb_service.py). Сразу — кнопка "
@@ -266,7 +330,7 @@ def _state_document(root: Path, counts: dict[str, int]) -> KbDocument:
 
 def build_documents(root: Path = REPO_ROOT) -> list[KbDocument]:
     documents: list[KbDocument] = []
-    counts = {"wiki": 0, "docs": 0, "code": 0}
+    counts = {"wiki": 0, "docs": 0, "site": 0, "code": 0}
     for path in tracked_files(root):
         kind = classify(path)
         source = root / path
@@ -277,9 +341,15 @@ def build_documents(root: Path = REPO_ROOT) -> list[KbDocument]:
             continue
         if kind == "code":
             title, text = path, render_code(path, raw)
+        elif path == SITE_MAIN:
+            title, text = render_site_main(raw)
+        elif kind == "site":
+            title, text = render_site_page(path, raw)
         else:
             title, text = render_markdown(path, raw)
         short = path.removeprefix("wiki-pages/").replace("/", "--").removesuffix(".md")
+        if kind == "site":
+            short = "main" if path == SITE_MAIN else Path(path).stem
         documents.append(KbDocument(f"{kind}--{short}.md", title, text))
         counts[kind] += 1
     if documents:
