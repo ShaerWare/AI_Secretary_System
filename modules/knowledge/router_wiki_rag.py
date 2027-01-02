@@ -3,6 +3,7 @@
 import logging
 import re
 import unicodedata
+from itertools import zip_longest
 from pathlib import Path
 from typing import Optional
 
@@ -11,7 +12,12 @@ from pydantic import BaseModel
 
 from app.dependencies import get_container
 from auth_manager import User, require_permission, workspace_context
-from modules.knowledge.access import CollectionScope, scope_for, visible_collection_ids
+from modules.knowledge.access import (
+    CollectionScope,
+    scope_for,
+    visible_collection_ids,
+    visible_collections,
+)
 from modules.knowledge.service import knowledge_collection_service, knowledge_doc_service
 from modules.monitoring.service import audit_service
 
@@ -457,6 +463,38 @@ async def wiki_rag_reindex_embeddings(user: User = Depends(require_permission("w
     return {"status": "ok", **result}
 
 
+async def _search_own_first(wiki_rag, query: str, top_k: int, scope: CollectionScope) -> list[dict]:
+    """Search what ``scope`` sees: the user's own collections first, then the shared ones.
+
+    There are dozens of shared collections (codes, news), so on equal terms they push the
+    user's own materials out of a short list. Up to 2/5 of the list still goes to shared hits:
+    own collections nearly always match something weakly, and a legal question must reach the
+    codes. Slots one side can't fill go to the other. Every hit names its collection, so the
+    caller can repeat the search inside it with ``collection_id``.
+    """
+    collections = await visible_collections(scope)
+    own_ids = [c["id"] for c in collections if c.get("owner_id") is not None]
+    shared_ids = [c["id"] for c in collections if c.get("owner_id") is None]
+    # Own collections take turns, or the largest one (the catalog) would fill every slot.
+    per_own = [await wiki_rag.search_multi_async(query, [cid], top_k) for cid in own_ids]
+    per_own = sorted(filter(None, per_own), key=lambda hits: hits[0]["score"], reverse=True)
+    own = [hit for turn in zip_longest(*per_own) for hit in turn if hit][:top_k]
+    shared = await wiki_rag.search_multi_async(query, shared_ids, top_k)
+
+    shared_slots = min(len(shared), max(top_k * 2 // 5, top_k - len(own)))
+    hits = own[: top_k - shared_slots] + shared[:shared_slots]
+
+    by_group = {c.get("slug") or str(c["id"]): c for c in collections}
+    results = []
+    for hit in hits:
+        result = {k: v for k, v in hit.items() if k not in ("_score_norm", "group")}
+        if collection := by_group.get(hit.get("group")):
+            result["collection_id"] = collection["id"]
+            result["collection_name"] = collection.get("name")
+        results.append(result)
+    return results
+
+
 @router.post("/search")
 async def wiki_rag_search(
     request: WikiSearchRequest,
@@ -465,7 +503,7 @@ async def wiki_rag_search(
     """Test search: query → scored results. Uses all available engines including vector search.
 
     Without ``collection_id`` a wiki manager searches the global index; anyone else searches
-    each collection they can see, results interleaved (scores aren't comparable across them).
+    the collections they can see, their own ones first (``_search_own_first``).
     """
     wiki_rag = _get_wiki_rag()
     if not wiki_rag:
@@ -486,13 +524,10 @@ async def wiki_rag_search(
     if scope.all:
         return {"results": await _search(None), "query": request.query}
 
-    per_collection = [await _search(cid) for cid in await visible_collection_ids(scope)]
-    results: list[dict] = []
-    for rank in range(request.top_k):
-        for hits in per_collection:
-            if rank < len(hits) and len(results) < request.top_k:
-                results.append(hits[rank])
-    return {"results": results, "query": request.query}
+    return {
+        "results": await _search_own_first(wiki_rag, request.query, request.top_k, scope),
+        "query": request.query,
+    }
 
 
 @router.get("/documents")

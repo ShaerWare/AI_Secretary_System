@@ -70,15 +70,19 @@ def owner_scope(owner_id: Optional[int]) -> CollectionScope:
     return CollectionScope(user_id=owner_id)
 
 
-async def visible_collection_ids(scope: CollectionScope, enabled_only: bool = True) -> list[int]:
+async def visible_collections(scope: CollectionScope, enabled_only: bool = True) -> list[dict]:
     from modules.knowledge.service import knowledge_collection_service
 
     collections = await knowledge_collection_service.get_all(enabled_only=enabled_only)
     return [
-        c["id"]
+        c
         for c in collections
         if scope.sees(c.get("owner_id")) and not (scope.bot and c.get("slug") == PROJECT_KB_SLUG)
     ]
+
+
+async def visible_collection_ids(scope: CollectionScope, enabled_only: bool = True) -> list[int]:
+    return [c["id"] for c in await visible_collections(scope, enabled_only=enabled_only)]
 
 
 async def filter_visible_ids(ids: Iterable[int], scope: CollectionScope) -> list[int]:
