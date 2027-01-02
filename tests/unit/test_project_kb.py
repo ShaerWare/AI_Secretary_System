@@ -41,6 +41,14 @@ def repo(tmp_path):
         "wiki-pages/ru-uk-rf/1.md": "закон",
         "tests/test_a.py": "x = 1",
         "CLAUDE.md": "# Map\n\n## Commands\n\nrun it",
+        "site/v2/src/pages/ru/ai-kp.md": "<!--\nname: КП нейросетью\ntitle: КП: по каталогу\n"
+        "description: Описание\n-->\n\nПервый абзац страницы.\n\n## Частые вопросы\n\nответ",
+        "site/v2/src/pages/en/ai-kp.md": "<!--\nname: Quotes\n-->\n\ntext",
+        "site/v2/ai-kp/index.html": "<main>built</main>",
+        "site/v2/index.html": "<html><head><title>Секретарь24</title></head><body><nav>меню</nav>"
+        "<main><h1>Локальный <em>ИИ</em></h1><section><h2>Цены</h2><table><tr><td>Установка</td>"
+        "<td>5 000 ₽</td></tr></table><details><summary>Бесплатно?</summary><p>Да, MIT.</p>"
+        "</details></section><script>const D={}</script></main></body></html>",
     }
     for name, text in files.items():
         (root / name).parent.mkdir(parents=True, exist_ok=True)
@@ -59,8 +67,22 @@ def test_build_takes_tracked_project_files_only(repo):
         "code--modules--a.py.md",
         "wiki--Chat.md",
         "docs--CLAUDE.md",
+        "site--ai-kp.md",
+        "site--main.md",
         "project-state.md",
     }
+
+
+def test_site_pages_carry_their_address_and_text(repo):
+    docs = {d.filename: d for d in kb.build_documents(repo)}
+    page = docs["site--ai-kp.md"]
+    assert page.title == "Страница сайта: КП нейросетью"
+    assert "https://ai-sekretar24.ru/ai-kp/" in page.text and "Title: КП: по каталогу" in page.text
+    assert "Первый абзац" in page.text and "## Частые вопросы" in page.text
+    main = docs["site--main.md"].text
+    assert "Локальный ИИ" in main and "\n## Цены\n" in main and "### Бесплатно?" in main
+    assert "Установка | 5 000 ₽" in main and "Да, MIT." in main
+    assert "const D" not in main and "меню" not in main
 
 
 def test_python_blocks_cover_every_line_once():
