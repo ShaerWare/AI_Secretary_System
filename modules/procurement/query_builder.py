@@ -68,6 +68,18 @@ _SYSTEM = """Ты — нормализатор поисковых запросо
 Клиент: мне нужен из наличия
 Ответ: {"query": "АВР 630А", "exclude": []}"""
 
+# An uploaded catalog may hold anything; the rules stay, the trade does not.
+_SYSTEM_ANY_GOODS = (
+    _SYSTEM.replace("для каталога электротехники", "для каталога товаров и услуг")
+    .replace(
+        "номинал тока,\n  напряжение, число и тип контактов, сечение, длина, серия, бренд",
+        "размер,\n  материал, цвет, мощность, объём, серия, бренд",
+    )
+    .replace(
+        "Пример 1:", "Примеры из электротехники, правила те же для любых товаров.\n\nПример 1:"
+    )
+)
+
 _FENCE_RE = re.compile(r"^```(?:json)?\s*|\s*```$", re.MULTILINE)
 
 
@@ -86,7 +98,7 @@ def _extract_json(raw: str) -> Optional[dict]:
     return data if isinstance(data, dict) else None
 
 
-def _build_messages(history: list[dict], content: str) -> list[dict]:
+def _build_messages(history: list[dict], content: str, any_goods: bool = False) -> list[dict]:
     turns = [
         m
         for m in (history or [])
@@ -103,7 +115,7 @@ def _build_messages(history: list[dict], content: str) -> list[dict]:
     ]
     lines.append(f"Клиент: {content[:MAX_CHARS_PER_TURN]}")
     return [
-        {"role": "system", "content": _SYSTEM},
+        {"role": "system", "content": _SYSTEM_ANY_GOODS if any_goods else _SYSTEM},
         {"role": "user", "content": "\n".join(lines)},
     ]
 
@@ -173,8 +185,12 @@ def _drop_words_only_the_assistant_used(query: str, history: list[dict], content
     return " ".join(kept)
 
 
-async def build_search_query(llm, history: list[dict], content: str) -> tuple[str, list[str]]:
+async def build_search_query(
+    llm, history: list[dict], content: str, any_goods: bool = False
+) -> tuple[str, list[str]]:
     """Return (query, exclude) for the offer search.
+
+    ``any_goods`` — the catalog is the customer's own, not electrical goods.
 
     Falls back to ``(content, [])`` — the previous behaviour — whenever there is
     no history to reason about, the LLM is unavailable, or the answer is not
@@ -192,7 +208,7 @@ async def build_search_query(llm, history: list[dict], content: str) -> tuple[st
         return content, []
 
     try:
-        messages = _build_messages(history, content)
+        messages = _build_messages(history, content, any_goods)
         raw = await asyncio.to_thread(
             llm.generate_response_from_messages,
             messages,

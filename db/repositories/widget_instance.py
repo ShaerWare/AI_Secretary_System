@@ -166,6 +166,9 @@ class WidgetInstanceRepository(BaseRepository[WidgetInstance]):
             # RAG / tools
             rag_mode=kwargs.get("rag_mode", DEFAULT_WIDGET_CONFIG.get("rag_mode", "all")),
             knowledge_collection_id=kwargs.get("knowledge_collection_id"),
+            knowledge_collection_ids=json.dumps(kwargs["knowledge_collection_ids"])
+            if kwargs.get("knowledge_collection_ids")
+            else None,
             web_search_enabled=kwargs.get("web_search_enabled", False),
             # Timestamps
             created=datetime.utcnow(),

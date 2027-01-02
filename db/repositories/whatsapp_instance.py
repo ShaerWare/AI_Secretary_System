@@ -182,6 +182,10 @@ class WhatsAppInstanceRepository(BaseRepository[WhatsAppInstance]):
             instance.set_blocked_phones(kwargs["blocked_phones"])
         if "llm_params" in kwargs:
             instance.set_llm_params(kwargs["llm_params"])
+        if kwargs.get("rag_mode"):
+            instance.rag_mode = kwargs["rag_mode"]
+        if kwargs.get("knowledge_collection_ids"):
+            instance.knowledge_collection_ids = json.dumps(kwargs["knowledge_collection_ids"])
 
         self.session.add(instance)
         await self.session.flush()

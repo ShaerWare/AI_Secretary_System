@@ -47,6 +47,7 @@ Service classes extracted from the former monolithic `db/integration.py` into pe
 | `modules/crm/` | `service.py` | `AmoCRMService` |
 | `modules/ecommerce/` | `service.py` | `WooCommerceService` |
 | `modules/procurement/` | `service.py` | `OfferService` (unified product-offer search) |
+| `modules/procurement/` | `catalogs.py` | `CatalogService` (uploaded price lists, which catalog a dialogue sells from) |
 | `modules/telephony/` | `service.py` | `GSMService` |
 | `modules/google/` | `service.py`, `models.py` | `GoogleOAuthService` |
 | `modules/search/` | `service.py`, `fetch.py` | `WebSearchService` (DuckDuckGo via `ddgs`/`duckduckgo_search`, optional import); `fetch_url()` — opens a page and returns its text (lxml; JS-only pages like kwork.ru are rendered in headless Chromium via optional Playwright). Public addresses only: every redirect hop and every browser request is checked against private/loopback/link-local ranges |
@@ -63,6 +64,7 @@ All 28 routers live in domain modules. Files under `app/routers/` are 1–3 line
 |--------|------------|--------|
 | `modules/ecommerce/` | `router.py` | `app/routers/woocommerce.py` |
 | `modules/procurement/` | `router.py` | `/admin/procurement/*` (direct include) |
+| `modules/procurement/` | `router_catalogs.py` | `/admin/procurement/catalogs/*` (direct include) |
 | `modules/stalker_os/` | `router.py` | `/internal/stalker-os/*` (direct include): read-only feed for STALKER OS — catalog pages and the current amoCRM access token; 404 without `STALKER_OS_SYNC_TOKEN`, refused through nginx; see [procurement](procurement.md) |
 | `modules/crm/` | `router.py` | `app/routers/amocrm.py` (exports `router` + `webhook_router`) |
 | `modules/telephony/` | `router.py` | `app/routers/gsm.py` |

@@ -329,10 +329,16 @@ async def delete_collection(
     user: User = Depends(require_permission("wiki", "edit")),
 ):
     """Delete a knowledge collection. Cannot delete 'default'."""
+    from modules.procurement.catalogs import is_catalog_collection
+
     collection, _scope = await _collection_for(collection_id, user, modify=True)
 
     if collection["slug"] == "default":
         raise HTTPException(status_code=400, detail="Нельзя удалить коллекцию по умолчанию")
+    if is_catalog_collection(collection_id):
+        raise HTTPException(
+            status_code=409, detail="Это загруженный каталог: удалите его в «CRM → Каталог»"
+        )
 
     # Unload collection index
     wiki_rag = _get_wiki_rag()

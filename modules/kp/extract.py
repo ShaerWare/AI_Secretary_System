@@ -162,18 +162,27 @@ async def _quotes_in_tenge() -> bool:
     return await kp_service.own_currency() in (None, "KZT")
 
 
-async def resolve_items(requests: list[dict]) -> tuple[list[dict], list[str]]:
-    """[{query, qty}] → priced PIM items + flags for what could not be quoted."""
+async def resolve_items(
+    requests: list[dict], sources: Optional[list[str]] = None
+) -> tuple[list[dict], list[str]]:
+    """[{query, qty}] → priced PIM items + flags for what could not be quoted.
+
+    ``sources`` — the dialogue's catalog, see ``modules/procurement/catalogs.py``.
+    """
+    from modules.kp.service import kp_service
+    from modules.procurement.models import is_upload_source
     from modules.procurement.pricing import price_offer
     from modules.procurement.rate_service import get_usd_kzt
     from modules.procurement.service import pick_exact
 
-    rate_info = await get_usd_kzt()
+    # The rate belongs to supplier prices; an uploaded catalog has none.
+    rate_info = None if sources else await get_usd_kzt()
     items: list[dict] = []
     flags: list[str] = []
+    scope = {"sources": sources} if sources else {}
     for req in requests:
         query, qty = req["query"], req["qty"]
-        offer, missing = await pick_exact(query, with_supply=False)
+        offer, missing = await pick_exact(query, with_supply=False, **scope)
         if offer is None or not offer.get("confident"):
             flags.append(
                 f"«{query}» × {qty}: точного совпадения в каталоге нет — подобрать вручную"
@@ -193,6 +202,7 @@ async def resolve_items(requests: list[dict]) -> tuple[list[dict], list[str]]:
                     "внести вручную"
                 )
                 continue
+            rate_info = rate_info or await get_usd_kzt()
             pricing = await price_offer(offer, rate_info=rate_info)
             if not pricing.get("ok"):
                 flags.append(f"«{offer['name']}»: нет расчёта цены — уточнить у поставщика")
@@ -203,16 +213,32 @@ async def resolve_items(requests: list[dict]) -> tuple[list[dict], list[str]]:
             price = pricing["client_price"]
         else:
             price = offer.get("price") or 0
+        if is_upload_source(offer["source"]):
+            doc_currency = (
+                "KZT" if await kp_service.provider() == "pim" else await kp_service.own_currency()
+            )
+            # None: КП is not set up yet, so there is no document to disagree with.
+            if doc_currency and offer.get("currency") != doc_currency:
+                flags.append(
+                    f"«{offer['name']}»: цена в каталоге в {offer.get('currency')}, "
+                    f"а КП в {doc_currency} — внести вручную"
+                )
+                continue
         if not price or price <= 0:
             flags.append(f"«{offer['name']}»: в каталоге нет цены — уточнить")
             continue
+        delivery = delivery_label(offer)
+        left = offer.get("stock_qty")
+        if is_upload_source(offer["source"]) and offer.get("in_stock") and left and qty > left:
+            delivery = "Срок уточняется"
+            flags.append(f"«{offer['name']}»: нужно {qty}, в остатке {left:g} — уточнить срок")
         items.append(
             {
                 "sku": offer.get("article") or "",
                 "name": offer.get("name") or query,
                 "price": round(float(price), 2),
                 "count": qty,
-                "delivery": delivery_label(offer),
+                "delivery": delivery,
                 "query": query,
             }
         )

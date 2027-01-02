@@ -24,6 +24,7 @@ import {
   Trash2,
   ShieldCheck,
   FileText,
+  FileSpreadsheet,
   Activity,
 } from 'lucide-vue-next'
 import { amocrmApi } from '@/api/amocrm'
@@ -35,6 +36,7 @@ import CrmInbox from '@/components/CrmInbox.vue'
 import CrmOutbound from '@/components/CrmOutbound.vue'
 import CrmKp from '@/components/CrmKp.vue'
 import CrmClients from '@/components/CrmClients.vue'
+import CrmCatalog from '@/components/CrmCatalog.vue'
 import CrmMonitor from '@/components/CrmMonitor.vue'
 
 const { t } = useI18n()
@@ -49,6 +51,7 @@ const tabs = computed(() => {
   const list = [
     { id: 'outbound', label: t('crm.tabs.outbound'), icon: ShieldCheck },
     { id: 'kp', label: t('crm.tabs.kp'), icon: FileText },
+    { id: 'catalog', label: t('crm.tabs.catalog'), icon: FileSpreadsheet },
     { id: 'clients', label: t('crm.tabs.clients'), icon: Brain },
     { id: 'monitor', label: t('crm.tabs.monitor'), icon: Activity },
     { id: 'settings', label: t('crm.tabs.settings'), icon: Settings2 },
@@ -731,6 +734,9 @@ onMounted(async () => {
 
     <!-- Tab Content: client cards (assistant memory) -->
     <CrmClients v-if="activeTab === 'clients'" />
+
+    <!-- Catalog Tab -->
+    <CrmCatalog v-if="activeTab === 'catalog'" />
 
     <!-- Tab Content: Monitoring -->
     <CrmMonitor v-if="activeTab === 'monitor'" @open-queue="activeTab = 'outbound'" />

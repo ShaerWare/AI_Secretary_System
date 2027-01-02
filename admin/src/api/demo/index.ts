@@ -23,6 +23,7 @@ import { amocrmRoutes } from './amocrm'
 import { outboundRoutes } from './outbound'
 import { kpRoutes } from './kp'
 import { clientsRoutes } from './clients'
+import { catalogsRoutes } from './catalogs'
 import { emailRoutes } from './email'
 import { whatsappRoutes, initWhatsAppData } from './whatsapp'
 import { claudeCodeRoutes } from './claudeCode'
@@ -41,6 +42,7 @@ const allRoutes: DemoRoute[] = [
   ...outboundRoutes,
   ...kpRoutes,
   ...clientsRoutes,
+  ...catalogsRoutes,
   ...emailRoutes,
   ...botSalesRoutes,  // Must be before telegramRoutes (more specific patterns)
   ...telegramRoutes,

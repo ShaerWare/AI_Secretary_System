@@ -19,7 +19,13 @@ from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
 from db.database import AsyncSessionLocal
 from db.retry import retry_on_busy
-from modules.procurement.models import SOURCE_SITE, SOURCE_SUPPLIER, ProductOffer
+from modules.procurement.models import (
+    SOURCE_SITE,
+    SOURCE_SUPPLIER,
+    UPLOAD_PREFIX,
+    ProductOffer,
+    is_upload_source,
+)
 
 
 logger = logging.getLogger(__name__)
@@ -319,20 +325,59 @@ def missing_model_codes(query: str, offer: dict) -> List[str]:
     return [c for c in dict.fromkeys(codes) if not _code_re(c).search(text)]
 
 
-async def pick_exact(query: str, *, with_supply: bool = True) -> tuple[Optional[dict], List[str]]:
+_NUMBER_RE = re.compile(r"\d+(?:[.,]\d+)?")
+
+
+def missing_details(query: str, offer: dict) -> List[str]:
+    """Words and numbers of the request the position does not have.
+
+    For uploaded catalogs: what they sell is unknown, so there are no amperes or
+    series to compare. «Труба полипропиленовая 32» must not be quoted as the
+    20 mm one, nor a grey sofa as a blue one. An extra word in the request sends
+    the position to the manager, which is the safe side.
+    """
+    text = _fold(
+        " ".join(str(offer.get(k) or "") for k in ("article", "name", "brand", "category")).lower()
+    )
+    have = {n.replace(",", ".") for n in _NUMBER_RE.findall(text)}
+    lost = [n for n in _NUMBER_RE.findall(_fold(query.lower())) if n.replace(",", ".") not in have]
+    lost += [
+        t
+        for t in _tokens(query)
+        if len(t) >= 4
+        and t not in _STOPWORDS
+        and not any(c.isdigit() for c in t)
+        and not _token_in(_fold(t), text)
+    ]
+    return list(dict.fromkeys(lost))
+
+
+async def pick_exact(
+    query: str, *, with_supply: bool = True, sources: Optional[List[str]] = None
+) -> tuple[Optional[dict], List[str]]:
     """Позиция для КП: первая из выдачи, где есть все коды модели из запроса.
 
     Возвращает ``(offer, [])`` или, если такой нет, ``(лучший кандидат,
     недостающие коды)`` — кандидат тогда аналог, и решает человек.
     ``(None, [])`` — ничего не найдено.
     """
-    matches = await offer_service.search(query, limit=5, with_supply=with_supply)
+
+    def missing(offer: dict) -> List[str]:
+        codes = missing_model_codes(query, offer)
+        if is_upload_source(offer.get("source")) and offer.get("match") != "article_exact":
+            codes += [d for d in missing_details(query, offer) if d not in codes]
+        return codes
+
+    scope = {"sources": sources} if sources else {}
+    matches = await offer_service.search(
+        query, limit=20 if sources else 5, with_supply=with_supply, **scope
+    )
     for m in matches:
-        if not missing_model_codes(query, m):
+        if not missing(m):
             return m, []
     if not matches:
         return None, []
-    return matches[0], missing_model_codes(query, matches[0])
+    return matches[0], missing(matches[0])
 
 
 class OfferService:
@@ -590,6 +635,7 @@ class OfferService:
         workspace_id: int = 1,
         exclude: Optional[List[str]] = None,
         with_supply: bool = True,
+        sources: Optional[List[str]] = None,
     ) -> List[dict]:
         """Rank real offers against a free-text position query.
 
@@ -605,6 +651,10 @@ class OfferService:
 
         ``exclude`` drops rows carrying terminology the client has ruled out
         («модульный не подходит») — see ``query_builder.build_search_query``.
+
+        ``sources`` — которые источники читать (``catalogs.offer_sources``). Без
+        него загруженные через админку каталоги в выдачу не попадают: это
+        чужой ассортимент для того, кто торгует из встроенного каталога.
 
         ``with_supply=False`` отключает догрузку остатков из прайсов поставщиков
         (`_attach_supply`) — нужно там, где прайс не к месту (КП считается по
@@ -648,7 +698,14 @@ class OfferService:
                 ProductOffer.category,
                 ProductOffer.price,
                 ProductOffer.in_stock,
-            ).where(ProductOffer.workspace_id == workspace_id)
+            )
+            if sources:
+                stmt = stmt.where(ProductOffer.source.in_(sources))
+            else:
+                stmt = stmt.where(
+                    ProductOffer.workspace_id == workspace_id,
+                    ProductOffer.source.not_like(f"{UPLOAD_PREFIX}%"),
+                )
             if in_stock_only:
                 stmt = stmt.where(ProductOffer.in_stock.is_(True))
             rows = (await session.execute(stmt)).all()
@@ -756,7 +813,10 @@ class OfferService:
             d["matched_tokens"] = (len(q_tokens) - misses) if primary == 2 else len(q_tokens)
             # confident = exact/partial article OR ≥2 significant name tokens —
             # spam subjects with a couple of incidental short hits aren't "ready".
-            d["confident"] = primary in (0, 1) or sig_matched >= 2
+            # A product called by its full one-word name is a match too.
+            d["confident"] = (
+                primary in (0, 1) or sig_matched >= 2 or _fold(_norm(r.name)) == _fold(q_norm)
+            )
             out.append(d)
         if with_supply:
             await self._attach_supply(out, workspace_id=workspace_id)

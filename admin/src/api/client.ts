@@ -129,10 +129,15 @@ export const api = {
 
   delete: <T>(endpoint: string) => request<T>(endpoint, { method: "DELETE" }),
 
-  upload: async <T>(endpoint: string, file: File): Promise<T> => {
+  upload: async <T>(
+    endpoint: string,
+    file: File,
+    fields: Record<string, string> = {}
+  ): Promise<T> => {
     if (demoReady) await demoReady;
     const formData = new FormData();
     formData.append("file", file);
+    for (const [key, value] of Object.entries(fields)) formData.append(key, value);
 
     const response = await fetch(`${BASE_URL}${endpoint}`, {
       method: "POST",

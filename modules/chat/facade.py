@@ -55,9 +55,21 @@ def _is_procurement_session(collection_ids: list[int], rag_mode: str | None = No
     """
     if rag_mode == "all":
         return False
-    return bool(collection_ids) and bool(
-        _PROCUREMENT_CATALOG_COLLECTIONS.intersection(collection_ids)
+    return bool(collection_ids) and (
+        bool(_PROCUREMENT_CATALOG_COLLECTIONS.intersection(collection_ids))
+        or _has_uploaded_catalog(collection_ids, rag_mode)
     )
+
+
+def _has_uploaded_catalog(collection_ids: list[int], rag_mode: str | None = None) -> bool:
+    """A price list uploaded in the panel is attached to this session.
+
+    Its collection holds no documents, so a model with tools would search it and
+    find nothing: positions are put into the prompt whatever the model can do.
+    """
+    from modules.procurement.catalogs import uploaded_sources
+
+    return rag_mode != "all" and bool(uploaded_sources(collection_ids))
 
 
 _NO_TOOLS_SUFFIX = (
@@ -695,19 +707,28 @@ async def _inject_offer_context(
     """
     if not content or not collection_ids:
         return prompt
-    if not _PROCUREMENT_CATALOG_COLLECTIONS.intersection(collection_ids):
+    if not _is_procurement_session(collection_ids):
         return prompt
     try:
+        from modules.procurement.catalogs import offer_sources
+        from modules.procurement.models import is_upload_source
         from modules.procurement.service import offer_service
 
-        manager_ctx = session.get("source") == "admin"
+        sources = offer_sources(collection_ids)
+        scope = {"sources": sources} if sources else {}
+        own_catalog = bool(sources) and all(is_upload_source(s) for s in sources)
+        # Purchase prices, supplier routing and the КП table are about the
+        # built-in catalog; an uploaded one holds only what clients may see.
+        manager_ctx = session.get("source") == "admin" and not own_catalog
         # A follow-up («модульный не подходит, нужен промышленный») is a
         # refinement, not a request: searching its raw text returned exactly the
         # positions the client had just rejected. Build the query from the
         # dialogue instead; falls back to `content` when there is no history.
         from modules.procurement.query_builder import build_search_query
 
-        search_query, exclude = await build_search_query(llm, history or [], content)
+        search_query, exclude = await build_search_query(
+            llm, history or [], content, any_goods=own_catalog
+        )
         # Exact keyword search for offers (prices/stock/articles — КП-exact rule).
         # Остатки из прайсов идут и клиенту: директор подтвердил (03.10.2026),
         # что файлы актуальны, а «есть у поставщика, срок уточняется» — ровно
@@ -716,7 +737,7 @@ async def _inject_offer_context(
         # отвечал «их же нет в наличии». Поэтому склад и поставщик теперь
         # разведены словами (см. `_supply_label` и правила ниже), а имя
         # поставщика и закупочная цена по-прежнему только менеджеру.
-        offers = await offer_service.search(search_query, limit=8, exclude=exclude)
+        offers = await offer_service.search(search_query, limit=8, exclude=exclude, **scope)
 
         # Supplementary meaning-based context — helps vague/functional queries
         # («чем питать насос»). Prices/stock/articles still come ONLY from the
@@ -746,10 +767,19 @@ async def _inject_offer_context(
             # Клиенту — только собственный ассортимент: каталог сайта и позиции
             # фида наличия (там розничная цена и наш же остаток). Строки
             # поставщиков с дилерскими ценами клиентским каналам не показываем.
-            offers = [o for o in offers if o.get("source") in ("site", "feed")]
+            offers = [
+                o
+                for o in offers
+                if o.get("source") in ("site", "feed") or is_upload_source(o.get("source"))
+            ]
         if not offers:
             block = (
-                "\n\n--- ПОИСК ПО БАЗЕ ---\n"
+                "\n\n--- ПОИСК ПО КАТАЛОГУ ---\n"
+                "По этому запросу в каталоге компании ничего не найдено. НЕ выдумывай товар, "
+                "цену и артикул. Если клиент спрашивал о товаре — уточни, что именно нужно, "
+                "и предложи передать запрос менеджеру."
+                if own_catalog
+                else "\n\n--- ПОИСК ПО БАЗЕ ---\n"
                 "По этому запросу точных позиций в базе (каталог сайта"
                 + (" + прайсы поставщиков" if manager_ctx else "")
                 + ") не найдено. НЕ выдумывай цену/артикул. Уточни параметры "
@@ -1158,7 +1188,7 @@ class ChatServiceImpl:
         prompt = _build_prompt(system_prompt, session, persona, llm)
         params = merge_params(gen_params, persona)
 
-        if not use_agentic:
+        if not use_agentic or _has_uploaded_catalog(coll_ids, rag_mode):
             if _is_procurement_session(coll_ids, rag_mode):
                 # Procurement sessions use structured offer search (real prices/
                 # stock across site + suppliers) instead of wiki-RAG injection.
@@ -1307,7 +1337,7 @@ class ChatServiceImpl:
         prompt = _build_prompt(system_prompt, session, persona, llm)
         params = merge_params(gen_params, persona)
 
-        if not use_agentic:
+        if not use_agentic or _has_uploaded_catalog(coll_ids, rag_mode):
             if _is_procurement_session(coll_ids, rag_mode):
                 # Procurement sessions use structured offer search (real prices/
                 # stock across site + suppliers) instead of wiki-RAG injection.
