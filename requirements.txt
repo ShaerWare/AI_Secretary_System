@@ -53,7 +53,7 @@ alembic==1.18.1
 redis>=5.0.0
 
 # Wiki RAG
-snowballstemmer>=2.2.0  # Russian/English stemming for BM25 search
+snowballstemmer>=3.2.1  # Russian/English stemming for BM25 search
 
 # RSS knowledge ingestion
 feedparser>=6.0.10
