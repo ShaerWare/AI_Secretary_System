@@ -36,7 +36,7 @@ ru: {
   hi: 'Здравствуйте! Нужны:', bye: 'Пришлите КП, пожалуйста.', client: 'Клиент', bot: 'Секретарь', made: 'Запрос составлен из ваших товаров',
   kp: 'Коммерческое предложение', total: 'Итого', pcs: '×', pdf: 'Скачать PDF',
   none: 'Ничего не подобрал с уверенностью, поэтому КП пустое: чужих товаров и цен секретарь не подставляет.',
-  miss: 'Не вошло — решит менеджер:', note: 'В работе черновик сначала видит менеджер: отправить, изменить или отменить.',
+  miss: 'Не вошло — решит менеджер:', check: 'Уточнить количество или срок:', note: 'В работе черновик сначала видит менеджер: отправить, изменить или отменить.',
   ask: 'Напишите как ваш клиент', ask_ph: 'Например: кресло офисное — 4 шт', send: 'Отправить',
   chip: 'Спросить то, чего нет в прайсе', chip_q: 'Нужен вертолёт — 1 шт', think: 'Ищу в вашем прайсе…',
   cta: 'Хочу так же в WhatsApp и Telegram', cta_p: 'Ставим за один рабочий день — 5 000 ₽. Прайс уже загружен, повторно присылать не нужно.',
@@ -63,7 +63,7 @@ en: {
   hi: 'Hello! I need:', bye: 'Please send a quote.', client: 'Client', bot: 'Secretary', made: 'This request is made of your goods',
   kp: 'Quote', total: 'Total', pcs: '×', pdf: 'Download PDF (in Russian)',
   none: 'Nothing matched with certainty, so the quote is empty: the secretary never makes up goods or prices.',
-  miss: 'Left out, a manager decides:', note: 'In real work a manager sees the draft first: send, edit or cancel.',
+  miss: 'Left out, a manager decides:', check: 'Confirm the quantity or delivery time:', note: 'In real work a manager sees the draft first: send, edit or cancel.',
   ask: 'Write as your client would', ask_ph: 'For example: office chair — 4 pcs', send: 'Send',
   chip: 'Ask for something you don’t sell', chip_q: 'I need a helicopter — 1 pcs', think: 'Searching your price list…',
   cta: 'I want this in WhatsApp and Telegram', cta_p: 'Installed in one working day for 5,000 ₽. Your price list is already here, no need to send it again.',
@@ -91,7 +91,7 @@ kk: {
   hi: 'Сәлеметсіз бе! Керегі:', bye: 'КҰ жіберіңізші.', client: 'Клиент', bot: 'Хатшы', made: 'Сұрау өз тауарларыңыздан құралды',
   kp: 'Коммерциялық ұсыныс', total: 'Барлығы', pcs: '×', pdf: 'PDF жүктеу (орысша)',
   none: 'Нақты сәйкестік табылмады, сондықтан КҰ бос: хатшы тауар мен бағаны ойдан шығармайды.',
-  miss: 'Кірмеді — менеджер шешеді:', note: 'Жұмыста жобаны алдымен менеджер көреді: жіберу, өзгерту немесе бас тарту.',
+  miss: 'Кірмеді — менеджер шешеді:', check: 'Санын немесе мерзімін нақтылау керек:', note: 'Жұмыста жобаны алдымен менеджер көреді: жіберу, өзгерту немесе бас тарту.',
   ask: 'Клиентіңіз сияқты жазыңыз', ask_ph: 'Мысалы: кеңсе креслосы — 4 дана', send: 'Жіберу',
   chip: 'Сізде жоқ нәрсені сұрау', chip_q: 'Тікұшақ — 1 дана', think: 'Прайсыңыздан іздеп жатырмын…',
   cta: 'WhatsApp пен Telegram-да осылай болсын', cta_p: 'Бір жұмыс күнінде орнатамыз — 5 000 ₽. Прайс жүктелген, қайта жіберудің қажеті жоқ.',
@@ -362,12 +362,13 @@ function delivery(s) {
   return days ? t.stock.days(days[1]) : s === 'В наличии' ? t.stock.yes : s ? t.stock.ask : '';
 }
 function card(kp) {
-  const missed = kp.flags.filter(f => !f.quoted);
+  const missed = kp.flags.filter(f => !f.quoted), check = kp.flags.filter(f => f.quoted);
   return h('div', {}, h('div', { class: 'who' }, t.bot), h('div', { class: 'kp' },
     kp.items.length ? [h('b', { class: 't' }, t.kp),
       kp.items.map(i => h('div', { class: 'it' }, h('span', {}, i.name), h('span', { class: 'n' }, `${fmt(i.price * i.count)} ${kp.currency}`),
         h('span', { class: 'mut' }, [i.sku, delivery(i.delivery)].filter(Boolean).join(' · ')), h('span', { class: 'mut', style: 'text-align:right' }, `${i.count} ${t.pcs} ${fmt(i.price)}`))),
       h('div', { class: 'sum' }, h('span', {}, t.total), h('span', {}, `${fmt(kp.total)} ${kp.currency}`))] : h('p', {}, t.none),
+    check.length ? h('p', { class: 'mut' }, t.check + ' ' + check.map(f => LANG === 'ru' ? f.text : f.query).join('; ')) : null,
     missed.length ? h('div', { class: 'miss' }, t.miss, h('ul', {}, missed.map(f => h('li', {}, LANG === 'ru' ? f.text : f.query)))) : null,
     kp.items.length ? h('a', { class: 'btn', style: 'margin-top:12px', href: `${API}price-demo/${token}/pdf`, target: '_blank', rel: 'noopener', onclick: () => tell('pdf') }, t.pdf) : null));
 }

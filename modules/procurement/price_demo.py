@@ -281,6 +281,9 @@ _UNIT = r"(?:шт\w*|штук\w*|м|метр\w*|кг|уп\w*|компл\w*|ру�
 _QTY_END_RE = re.compile(rf"[\s,]*[—–\-x×х*]?\s*(\d{{1,6}})\s*{_UNIT}\.?$", re.IGNORECASE)
 _QTY_DASH_RE = re.compile(r"\s*(?:[—–×*]|\s-)\s*(\d{1,6})$")
 _QTY_START_RE = re.compile(rf"^(\d{{1,6}})\s*{_UNIT}\.?\s+", re.IGNORECASE)
+_CODE_RE = re.compile(
+    r"^(?:код(?:\s+товара)?|артикул|арт\.?|sku|code)\s*[:№#]?\s*(\S*\d\S*)$", re.IGNORECASE
+)
 _LEAD_RE = re.compile(
     r"^(?:(?:здравствуйте|добрый \w+|привет|hello|hi|сәлеметсіз бе)[\s,.!]*"
     r"|(?:мне |нам )?(?:нуж\w+|надо|need|керек|просчитайте|пришлите кп на)[\s:]+)+",
@@ -301,7 +304,9 @@ def parse_request(text: str) -> list[dict[str, Any]]:
             if m and int(m.group(1)) > 0:
                 qty, part = int(m.group(1)), (part[: m.start()] + part[m.end() :]).strip(" .,:—–-")
                 break
-        if len(part) >= 2 and not is_kp_request(part):
+        code = _CODE_RE.match(part)
+        part = code[1] if code else part
+        if (code or len(part) >= 2) and not is_kp_request(part):
             items.append({"query": part[:200], "qty": qty})
     return items[:20]
 
@@ -338,14 +343,18 @@ _model_calls: set[asyncio.Task] = set()
 
 
 async def _ask_model(text: str, offers: list[dict[str, Any]]) -> Optional[list[dict[str, Any]]]:
-    """None when the model is silent, slow or already busy with other visitors.
+    """None when the model is silent, slow or busy with other visitors all this time.
 
     A call cannot be interrupted: after the timeout its thread still waits for the
     model. So calls are counted until they really end, or a handful of visitors
     would take the threads that answer clients in the other channels.
     """
-    if len(_model_calls) >= MAX_MODEL_CALLS:
-        return None
+    deadline = time.monotonic() + LLM_TIMEOUT
+    while len(_model_calls) >= MAX_MODEL_CALLS:
+        if time.monotonic() >= deadline:
+            logger.warning("price demo: the model is busy, the request is read by rules")
+            return None
+        await asyncio.sleep(min(0.2, LLM_TIMEOUT))
     from modules.procurement.price_match import match_request
 
     async def call() -> Optional[list[dict[str, Any]]]:
@@ -355,7 +364,7 @@ async def _ask_model(text: str, offers: list[dict[str, Any]]) -> Optional[list[d
     task = asyncio.create_task(call())
     _model_calls.add(task)
     task.add_done_callback(_model_calls.discard)
-    done, _ = await asyncio.wait({task}, timeout=LLM_TIMEOUT)
+    done, _ = await asyncio.wait({task}, timeout=max(deadline - time.monotonic(), 0))
     if not done:
         logger.warning("price demo: the model is slow, the request is read by rules")
         return None
@@ -532,6 +541,8 @@ class PriceDemoService:
                 document_currency=catalog["currency"],
             )
             items += found
+            if found and req.get("note"):
+                notes = [*notes, req["note"]]
             # A note beside a priced position («в остатке 3») is not a refusal.
             flags += [{"query": req["query"], "text": n, "quoted": bool(found)} for n in notes]
         return {

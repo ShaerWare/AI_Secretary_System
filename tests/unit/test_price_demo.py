@@ -347,16 +347,20 @@ LINES = [
 
 async def test_model_answers_with_line_numbers_only():
     model = Model(
-        {"query": "поменять розетку", "qty": 6, "lines": ["L3"]},
-        {"query": "цемент М500", "qty": 7, "lines": ["L1", "L2"]},
-        {"query": "цемент М400", "qty": 2, "lines": ["L1"]},
-        {"query": "вертолёт", "qty": 1, "lines": ["L99", "2", 1, True, "L0"]},
+        {"query": "поменять розетку", "qty": 6, "lines": ["L3 Замена розетки"]},
+        {
+            "query": "цемент М500",
+            "qty": 7,
+            "lines": ["L1 Цемент М500 25 кг", "L2 Цемент М500 50 кг"],
+        },
+        {"query": "цемент М400", "qty": 2, "lines": ["L1 Цемент М500 25 кг"]},
+        {"query": "вертолёт", "qty": 1, "lines": ["L99 Вертолёт", "2", 1, True, "L0", "L1"]},
     )
     socket, cement, other, none = await match_request(model, "…", LINES)
     assert socket["offer"]["price"] == 450 and socket["qty"] == 6
     assert [o["price"] for o in cement["options"]] == [520, 940]
     assert "offer" not in other  # «М400» is not in the line, whatever the model says
-    assert none["options"] == []
+    assert set(none) == {"query", "qty"}
     assert "520" not in model.prompt and "450" not in model.prompt
 
 
@@ -364,8 +368,8 @@ async def test_ask_uses_the_lines_and_names_the_variants(client, monkeypatch):
     text = "Цемент М500 25 кг\t520\nЦемент М500 50 кг\t940\nЗамена розетки\t450"
     demo = (await client.post("/widget/price-demo", data={"text": text})).json()
     model = Model(
-        {"query": "поменять розетку", "qty": 6, "lines": ["L3"]},
-        {"query": "цемент", "qty": 1, "lines": ["L1", "L2"]},
+        {"query": "поменять розетку", "qty": 6, "lines": ["L3 Замена розетки"]},
+        {"query": "цемент", "qty": 1, "lines": ["L1 Цемент М500 25 кг", "L2 Цемент М500 50 кг"]},
     )
     monkeypatch.setattr(price_demo, "_llm", AsyncMock(return_value=model))
     kp = (await client.post(f"/widget/price-demo/{demo['token']}/ask", json={"text": "…"})).json()
@@ -432,7 +436,7 @@ def test_other_columns_reach_the_model_but_purchase_prices_do_not():
 
 async def test_number_from_another_column_counts_as_named():
     offers = [{"name": "Michelin Primacy 4", "price": 9, "details": "Размер: 205/55 R16"}]
-    model = Model({"query": "мишлен 205 55 16", "qty": 2, "lines": ["L1"]})
+    model = Model({"query": "мишлен 205 55 16", "qty": 2, "lines": ["L1 Michelin Primacy 4"]})
     assert (await match_request(model, "…", offers))[0]["offer"]["price"] == 9
     assert "Размер: 205/55 R16" in model.prompt
 
@@ -441,8 +445,70 @@ async def test_file_with_an_edition_column_end_to_end(client, monkeypatch):
     rows = [["Услуга", "Тираж", "Стоимость, руб"], ["Визитки", "100 шт", 690]]
     r = await client.post("/widget/price-demo", files={"file": ("p.xlsx", xlsx(rows))})
     assert r.status_code == 200 and r.json()["positions"] == 1
-    model = Model({"query": "визитки", "qty": 3, "lines": ["L1"]})
+    model = Model({"query": "визитки", "qty": 300, "pack": 100, "lines": ["L1 Визитки"]})
     monkeypatch.setattr(price_demo, "_llm", AsyncMock(return_value=model))
     url = f"/widget/price-demo/{r.json()['token']}/ask"
     kp = (await client.post(url, json={"text": "300 визиток"})).json()
     assert "Тираж: 100 шт" in model.prompt and kp["total"] == 2070
+
+
+@pytest.mark.parametrize(
+    ("said", "pack", "units", "noted"),
+    [
+        (5, 1, 5, False),
+        (300, 100, 3, False),
+        (250, 100, 3, False),
+        (1000, 1000, 1, False),
+        (5, 1000, 5, True),  # «код 3 — 5 штук»: nobody buys five staples
+        (50, 1000, 50, True),
+        (400, 1000, 1, True),
+        (5, 777, 5, False),  # the line says nothing of 777
+    ],
+)
+async def test_pieces_are_counted_in_packs_by_the_code(said, pack, units, noted):
+    offers = [{"name": "Скоба 8 мм, 100 шт" if pack == 100 else "Скоба 8 мм, 1000 шт"}]
+    line = f"L1 {offers[0]['name']}"
+    model = Model({"query": "скоба", "qty": said, "pack": pack, "lines": [line]})
+    (got,) = await match_request(model, "…", offers)
+    assert (got["qty"], "note" in got) == (units, noted)
+
+
+async def test_request_waits_for_a_busy_model(monkeypatch):
+    async def answer(*_a, **_k):
+        await asyncio.sleep(0.05)
+        return [{"query": "стол", "qty": 1, "options": []}]
+
+    monkeypatch.setattr(price_demo, "_llm", AsyncMock(return_value=object()))
+    monkeypatch.setattr("modules.procurement.price_match.match_request", answer)
+    got = await asyncio.gather(*(price_demo.read_request("стол", []) for _ in range(5)))
+    assert all("options" in items[0] for items in got)
+
+
+async def test_code_is_found_without_a_model(client):
+    rows = [["Код", "Товар", "Цена"], [3, "Скоба 8 мм, 1000 шт", 75], [1, "Молоток", 540]]
+    demo = (await client.post("/widget/price-demo", files={"file": ("p.xlsx", xlsx(rows))})).json()
+    url = f"/widget/price-demo/{demo['token']}/ask"
+    kp = (await client.post(url, json={"text": "код 3 — 5 штук"})).json()
+    assert [(i["name"], i["count"]) for i in kp["items"]] == [("Скоба 8 мм, 1000 шт", 5)]
+
+
+async def test_slip_to_the_neighbour_line_is_caught():
+    offers = [{"name": f"Автомат {b} 1P {c}"} for b in ("IEK", "EKF") for c in ("C10", "C16")]
+    model = Model(
+        {"query": "иэк С10", "qty": 4, "lines": ["L3 Автомат IEK 1P C10 [раздел Автоматы]"]},
+        {"query": "иэк С16", "qty": 1, "lines": ["L3 Автомат IEK С16"]},
+    )
+    right, unknown = await match_request(model, "…", offers)
+    assert right["offer"]["name"] == "Автомат IEK 1P C10"
+    assert set(unknown) == {"query", "qty"}  # left to the search by words
+
+
+async def test_look_alike_letters_are_the_same_name():
+    offers = [{"name": "Яйцо куриное С1 10 шт"}, {"name": "Костюм «Тёплый»"}]
+    model = Model(
+        {"query": "яйца", "qty": 30, "pack": 10, "lines": ["L1 Яйцо куриное C1 10 шт"]},
+        {"query": "костюм", "qty": 1, "lines": ['L2 Костюм "Теплый"']},
+    )
+    eggs, suit = await match_request(model, "…", offers)
+    assert eggs["offer"] is offers[0] and eggs["qty"] == 3
+    assert suit["offer"] is offers[1]
