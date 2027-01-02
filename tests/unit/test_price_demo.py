@@ -453,24 +453,35 @@ async def test_file_with_an_edition_column_end_to_end(client, monkeypatch):
 
 
 @pytest.mark.parametrize(
-    ("said", "pack", "units", "noted"),
+    ("line", "said", "unit", "pack", "units", "noted"),
     [
-        (5, 1, 5, False),
-        (300, 100, 3, False),
-        (250, 100, 3, False),
-        (1000, 1000, 1, False),
-        (5, 1000, 5, True),  # «код 3 — 5 штук»: nobody buys five staples
-        (50, 1000, 50, True),
-        (400, 1000, 1, True),
-        (5, 777, 5, False),  # the line says nothing of 777
+        ("Визитки, 100 шт", 300, "визиток", 100, 3, False),
+        ("Визитки, 100 шт", 500, "визиток", 1, 5, True),  # the model forgot the pack
+        ("Визитки, 100 шт", 250, "шт", 100, 3, False),
+        ("Визитки, 100 шт", 200, "упаковок", 100, 200, False),
+        ("Визитки, 100 шт", 2, "комплекта", 1, 2, False),
+        ("Скоба, 1000 шт", 5, "штук", 1000, 5, True),  # nobody buys five staples
+        ("Саморез, 200 шт", 50, "шт", 200, 1, True),
+        ("Ролл 8 шт", 20, "роллов", 1, 20, False),
+        ("Яйцо 10 шт", 30, "яиц", 10, 3, False),
+        ("Молоток", 5, "шт", 777, 5, False),  # the line says nothing of 777
     ],
 )
-async def test_pieces_are_counted_in_packs_by_the_code(said, pack, units, noted):
-    offers = [{"name": "Скоба 8 мм, 100 шт" if pack == 100 else "Скоба 8 мм, 1000 шт"}]
-    line = f"L1 {offers[0]['name']}"
-    model = Model({"query": "скоба", "qty": said, "pack": pack, "lines": [line]})
-    (got,) = await match_request(model, "…", offers)
+async def test_pieces_are_counted_in_packs_by_the_code(line, said, unit, pack, units, noted):
+    model = Model({"query": "x", "qty": said, "unit": unit, "pack": pack, "lines": [f"L1 {line}"]})
+    (got,) = await match_request(model, "…", [{"name": line}])
     assert (got["qty"], "note" in got) == (units, noted)
+
+
+async def test_shortened_name_is_accepted_only_for_the_closest_line():
+    offers = [{"name": "Яйцо куриное С1 10 шт"}, {"name": "Яйцо куриное С0 10 шт"}]
+    model = Model(
+        {"query": "яйца С1", "qty": 1, "lines": ["L1 Яйцо куриное С1"]},
+        {"query": "яйца С0", "qty": 1, "lines": ["L1 Яйцо куриное С0"]},
+    )
+    first, slipped = await match_request(model, "…", offers)
+    assert first["offer"] is offers[0]
+    assert "offer" not in slipped
 
 
 async def test_request_waits_for_a_busy_model(monkeypatch):
