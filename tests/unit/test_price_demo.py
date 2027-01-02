@@ -529,6 +529,19 @@ async def test_pieces_of_a_line_sold_by_set_are_noted(text, noted):
     assert ("note" in got) is noted
 
 
+async def test_model_corrects_itself_below_the_first_answer():
+    first = '{"items": [{"query": "дюбели", "qty": 250, "lines": []}]}'
+    second = '{"items": [{"query": "дюбели", "qty": 250, "lines": ["L1 Дюбель 6х40"]}]}'
+    llm = MagicMock()
+    for raw in (
+        f"{first}\n\nWait — it fits {{any}}.\n\n{second}",
+        f"```json\n{second}\n```\nГотово",
+    ):
+        llm.generate_response_from_messages.side_effect = [raw]
+        (got,) = await match_request(llm, "дюбели 250 штук", [{"name": "Дюбель 6х40"}])
+        assert got["offer"]["name"] == "Дюбель 6х40"
+
+
 async def test_missing_position_is_looked_for_again():
     def answer(*items):
         return json.dumps({"items": list(items)}, ensure_ascii=False)

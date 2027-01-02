@@ -11,6 +11,7 @@ can neither invent a product nor change a price, and a number the client named
 """
 
 import asyncio
+import json
 import logging
 import math
 import re
@@ -18,7 +19,7 @@ import time
 from difflib import SequenceMatcher
 from typing import Any, Optional
 
-from modules.kp.extract import _parse_json, _qty
+from modules.kp.extract import _qty
 from modules.procurement.service import _fold
 
 
@@ -208,6 +209,22 @@ def _units(said: int, pack: int, by_model: bool) -> tuple[int, bool]:
     return (1 if said * 10 >= pack else said), False
 
 
+def _last_answer(raw: str) -> Optional[list[Any]]:
+    """The last ``{"items": […]}`` of the text. The model may notice its own slip and write
+    «Wait — …» with a corrected JSON below the first one: the correction is the answer."""
+    found, at = None, raw.find("{")
+    while at >= 0:
+        try:
+            data, end = json.JSONDecoder().raw_decode(raw, at)
+        except ValueError:
+            end = at + 1
+        else:
+            if isinstance(data.get("items"), list):
+                found = data["items"]
+        at = raw.find("{", end)
+    return found
+
+
 async def _ask(llm: Any, lines: str, text: str) -> Optional[list[dict[str, Any]]]:
     prompt = [
         {"role": "system", "content": _SYSTEM},
@@ -216,11 +233,11 @@ async def _ask(llm: Any, lines: str, text: str) -> Optional[list[dict[str, Any]]
     raw = await asyncio.to_thread(llm.generate_response_from_messages, prompt, stream=False)
     if isinstance(raw, dict):
         raw = raw.get("content", "")
-    data = _parse_json(raw if isinstance(raw, str) else "")
-    if data is None or not isinstance(data.get("items"), list):
+    answer = _last_answer(raw if isinstance(raw, str) else "")
+    if answer is None:
         logger.warning("price match: unusable LLM answer")
         return None
-    items = [i for i in data["items"] if isinstance(i, dict) and str(i.get("query") or "").strip()]
+    items = [i for i in answer if isinstance(i, dict) and str(i.get("query") or "").strip()]
     return items[:MAX_ITEMS]
 
 
