@@ -1,5 +1,5 @@
 <!--
-source: f03cda7379bb
+source: adfaf9ee7f2c
 name: Жүйе архитектурасы
 description: Секретарь24 техникалық архитектурасы: ағымдағы күйі, modules/ модульдік инфрақұрылымы (EventBus, TaskRegistry, HealthRegistry) және көшу жоспары.
 -->
@@ -646,7 +646,7 @@ core/admin-нің 6 роутері домендік модульдерге кө�
 | Файл | Тапсырмалар | Түрі |
 |------|--------|-----|
 | `modules/core/maintenance.py` | `cleanup_expired_sessions` (1сағ), `periodic_vacuum` (7к, initial_delay=24сағ) | periodic |
-| `modules/knowledge/tasks.py` | `build_wiki_embeddings`, `load_collection_indexes` | one-shot |
+| `modules/knowledge/tasks.py` | `build_wiki_embeddings`, `load_collection_indexes` | 10 минут сайын / one-shot |
 | `modules/kanban/tasks.py` | `sync_kanban_issues` (15мин, initial_delay=60с) | periodic |
 | `modules/ecommerce/tasks.py` | `woocommerce_daily_sync` (күн сайын 23:00 UTC) | ішкі cron-ы бар one-shot |
 

@@ -509,50 +509,13 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
   ├─ Heading repeated 4x to boost relevance
   └─ Build the BM25 index (doc_freqs, avg_dl)
 </code></pre>
-<h3 id="embedding-providers-tiered-system">Embedding providers (tiered system)</h3>
-<p>Chosen automatically at startup, from best to worst:</p>
-<div class="tw"><table>
-<thead>
-<tr>
-<th>Priority</th>
-<th>Provider</th>
-<th>Condition</th>
-<th>Dimensions</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1</td>
-<td><code>LocalEmbeddingProvider</code></td>
-<td><code>DEPLOYMENT_MODE=full</code> + <code>sentence-transformers</code> installed</td>
-<td>384</td>
-</tr>
-<tr>
-<td>2</td>
-<td><code>GeminiEmbeddingProvider</code></td>
-<td>a Gemini API key is available</td>
-<td>768</td>
-</tr>
-<tr>
-<td>2</td>
-<td><code>OpenAIEmbeddingProvider</code></td>
-<td>an OpenAI-compatible API key is available</td>
-<td>depends on the model</td>
-</tr>
-<tr>
-<td>3</td>
-<td>none (BM25 only)</td>
-<td>none of the above</td>
-<td>—</td>
-</tr>
-</tbody>
-</table></div>
-<p>Embeddings are cached in <code>data/wiki_embeddings.json</code> with a provider/model fingerprint.</p>
+<h3 id="embeddings">Embeddings</h3>
+<p>Section vectors are computed by the <code>multilingual-e5-small</code> model inside the process, on the CPU, regardless of the selected LLM (<code>E5EmbeddingProvider</code>, 384 dimensions). The <code>wiki-embeddings</code> background task adds whatever is missing every 10 minutes. Vectors are stored in <code>data/kb_embeddings.npz</code>. See <a href="/en/docs/wiki-rag/">Knowledge Base (RAG)</a> for details.</p>
 <h3 id="search-wikiragserviceretrieve">Search: <code>WikiRAGService.retrieve()</code></h3>
 <pre><code>retrieve(query, top_k=3, max_chars=2500)          # default values; the chat calls it with top_k=7, max_chars=4000
   │
-  ├─ 1. Embedding search (cosine similarity &gt; 0.3) — if a provider is available
-  ├─ 2. Fallback to BM25 Okapi (k1=1.5, b=0.75, min_score=0.3)
+  ├─ 1. Word search: BM25 Okapi (k1=1.5, b=0.75, min_score=0.3)
+  ├─ 2. Meaning search (cosine similarity ≥ 0.83), lists merged by position
   │    (+ Vector Search if VECTOR_SEARCH_URL is set — see [Vector Search](/en/docs/vector-search/))
   └─ 3. Format the result:
        &quot;[Документация по теме:]\n\n## Title (source_file)\nbody...&quot;

@@ -645,7 +645,7 @@ RAG ищет в вашей базе товаров
 <h3 id="для-максимальной-конфиденциальности">Для максимальной конфиденциальности</h3>
 <ol>
 <li><strong>Используйте только локальные LLM</strong> (<code>LLM_BACKEND=vllm</code> или локальный провайдер llama.cpp / Strata) — данные не покидают сервер</li>
-<li><strong>Используйте локальные embeddings</strong> (<code>DEPLOYMENT_MODE=full</code> + <code>sentence-transformers</code>) — даже семантический поиск RAG не уходит в облако</li>
+<li><strong>Семантический поиск по базе знаний уже локальный</strong> — модель эмбеддингов работает внутри Секретаря, тексты документов для поиска не уходят в облако</li>
 <li><strong>Используйте локальный TTS</strong> (XTTS v2, Piper) — голосовые данные остаются у вас</li>
 <li><strong>Отключите облачных провайдеров</strong> — удалите или деактивируйте Cloud LLM providers</li>
 <li><strong>Не используйте Claude Code bridge</strong> как основной backend для чувствительных данных</li>

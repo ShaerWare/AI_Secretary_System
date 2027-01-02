@@ -1,5 +1,5 @@
 <!--
-source: f03cda7379bb
+source: adfaf9ee7f2c
 name: System architecture
 description: Sekretar24 technical architecture: the orchestrator, the modular infrastructure (EventBus, TaskRegistry, HealthRegistry) and the migration plan.
 -->
@@ -646,7 +646,7 @@ ALL remaining inline endpoints were extracted from `orchestrator.py`. After this
 | File | Tasks | Type |
 |------|--------|-----|
 | `modules/core/maintenance.py` | `cleanup_expired_sessions` (1h), `periodic_vacuum` (7d, initial_delay=24h) | periodic |
-| `modules/knowledge/tasks.py` | `build_wiki_embeddings`, `load_collection_indexes` | one-shot |
+| `modules/knowledge/tasks.py` | `build_wiki_embeddings`, `load_collection_indexes` | every 10 min / one-shot |
 | `modules/kanban/tasks.py` | `sync_kanban_issues` (15min, initial_delay=60s) | periodic |
 | `modules/ecommerce/tasks.py` | `woocommerce_daily_sync` (daily at 23:00 UTC) | one-shot with an internal cron |
 

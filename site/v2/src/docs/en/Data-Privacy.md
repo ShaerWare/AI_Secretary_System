@@ -1,5 +1,5 @@
 <!--
-source: b9ef4a545e96
+source: 5b78766abab4
 name: Data privacy
 title: Data Privacy with Cloud LLMs in an AI Secretary — Sekretar24
 description: What data leaves your infrastructure when Sekretar24 uses cloud LLMs, how RAG gradually exposes your knowledge base, and how to keep data private.
@@ -113,7 +113,7 @@ A special case: the bridge uses the Claude Code CLI, which **sends data to Anthr
 ### For maximum privacy
 
 1. **Use only local LLMs** (`LLM_BACKEND=vllm` or a local llama.cpp / Strata provider) — data does not leave the server
-2. **Use local embeddings** (`DEPLOYMENT_MODE=full` + `sentence-transformers`) — even RAG semantic search does not go to the cloud
+2. **Semantic search over the knowledge base is already local** — the embedding model runs inside Sekretar24, document texts do not go to the cloud for search
 3. **Use local TTS** (XTTS v2, Piper) — voice data stays with you
 4. **Disable cloud providers** — delete or deactivate the Cloud LLM providers
 5. **Do not use the Claude Code bridge** as the main backend for sensitive data

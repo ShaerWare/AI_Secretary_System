@@ -1,5 +1,5 @@
 <!--
-source: 193418625697
+source: 59f06a59f6b9
 name: Vector Search
 description: A local semantic search microservice for text documents: chunking, multilingual embeddings and ChromaDB storage, with no external APIs.
 -->
@@ -237,7 +237,7 @@ Starting with PR #637, Vector Search is **automatically integrated** into WikiRA
 WikiRAGService.search_async() / retrieve_async()
       │
       ├── BM25 (always, sync → asyncio.to_thread)
-      ├── Embeddings (Local/Gemini/OpenAI, sync → asyncio.to_thread; not built if VECTOR_SEARCH_URL is set)
+      ├── Embeddings (built-in model, sync → asyncio.to_thread; not built if VECTOR_SEARCH_URL is set)
       └── Vector Search (async HTTP → microservice)
       │
       └── asyncio.gather → Merge + Deduplicate → Top-K results

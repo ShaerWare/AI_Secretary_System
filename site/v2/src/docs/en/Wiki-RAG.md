@@ -1,5 +1,5 @@
 <!--
-source: 2e36fd9e289a
+source: a8d3e3e1ad08
 name: Knowledge Base (RAG)
 title: Knowledge Base for an AI Assistant from Your Documents — Sekretar24
 description: Wiki RAG in Sekretar24: search over your documents with BM25 and embeddings, knowledge collections, RSS feeds, and automatic injection into the LLM prompt.
@@ -18,7 +18,7 @@ A contextual search system over documentation with automatic injection into the 
 ## Concept
 
 Wiki RAG is a two-tier search system over markdown documents built into the AI secretary:
-- **Semantic Embeddings** (if a provider is available) — understands meaning: "how much does it cost" → finds "plans and prices"
+- **Semantic Embeddings** — understands meaning: "how much does it cost" → finds "plans and prices". The model runs inside Sekretar24, on the CPU, with no cloud
 - **BM25 Okapi** (always available) — morphological search with Russian/English stemming
 - Automatically indexes all `.md` files from the `wiki-pages/` directory
 - Splits documents into sections by `##` and `###` headings
@@ -51,13 +51,10 @@ Wiki RAG is a two-tier search system over markdown documents built into the AI s
 
 ```
 1. The user sends a request to the LLM
-2. If embeddings are available:
-   a. Embed the query via the provider
-   b. Cosine similarity across all sections
-   c. Top-k sections (similarity > 0.3)
-3. If there are no embeddings or nothing was found — BM25 fallback:
-   a. Tokenize + stem the query
-   b. BM25 Okapi ranking → top-k (score ≥ 0.3)
+2. Word search (BM25): tokenization + stemming → sections with score ≥ 0.3
+3. Meaning search: query vector → closest collection sections (similarity ≥ 0.83);
+   the two lists are merged by position (reciprocal rank fusion), meaning weighs more
+   While vectors are not computed yet, only word search works
 4. Format into markdown context (up to max_chars characters)
 5. Inject into the system prompt (after the main prompt)
 6. If the context is empty — an anti-hallucination instruction is added
@@ -73,19 +70,20 @@ BM25 is a ranking algorithm that improves on TF-IDF through:
 
 ### Semantic Embeddings
 
-Semantic search based on embedding vectors runs on top of BM25:
+Meaning search works together with BM25. It finds the answer even when the document has none of the words in the question: "extra pay for night work" → "Remuneration at night time".
 
-| Provider | Model | Dimensions | When it is used |
-|-----------|--------|-------------|-------------------|
-| **Local** (sentence-transformers) | paraphrase-multilingual-MiniLM-L12-v2 | 384 | `DEPLOYMENT_MODE=full` + package installed |
-| **Gemini** | gemini-embedding-001 | 768 | Cloud LLM = Gemini, or a Gemini provider exists in the system |
-| **OpenAI-compatible** | text-embedding-3-small | varies | A cloud LLM with an OpenAI-compatible API, or an OpenAI/OpenRouter provider exists |
+| Parameter | Value |
+|----------|----------|
+| **Model** | `multilingual-e5-small` (int8), 384 dimensions, Russian / Kazakh / English and other languages |
+| **Where it runs** | Inside Sekretar24, on the CPU (ONNX Runtime). No GPU or API key needed, texts are not sent anywhere |
+| **Model files** | ~135 MB, downloaded once to `models/embeddings/` |
+| **What is indexed** | Sections of all enabled collections. New and changed documents are processed every 10 minutes; until then word search finds them |
+| **Large collections** | Over 20,000 sections — word search only (`KB_EMBEDDINGS_MAX_SECTIONS`) |
+| **Turn off** | `KB_EMBEDDINGS=0` in `.env` |
 
-**Priority:** Local → Cloud → BM25 fallback
+The model does not depend on the selected LLM. If [[Vector-Search]] is connected (`VECTOR_SEARCH_URL`), the built-in embeddings are not used — vector search is performed by the microservice.
 
-If [[Vector-Search]] is connected (`VECTOR_SEARCH_URL`), this embeddings layer is not used — vector search is performed by the microservice.
-
-Embeddings are cached in `data/wiki_embeddings.json` (~1.7MB for 573 sections). On restart they are loaded from the cache without recomputation.
+Vectors are stored in `data/kb_embeddings.npz` and are not recomputed after a restart. The first fill of a large knowledge base takes hours on a weak server; it can be computed on another machine with `scripts/kb_embeddings.py`.
 
 ## Knowledge collections
 
@@ -347,11 +345,11 @@ API: `GET /admin/wiki-rag/stats`
 ```json
 {
   "stats": {
-    "engine": "embeddings+bm25+vector_search",
-    "embedding_engine": "gemini",
+    "engine": "embeddings+bm25",
+    "embedding_engine": "multilingual-e5-small-int8",
     "embedding_sections": 573,
-    "vector_search_available": true,
-    "vector_search_url": "http://localhost:8003",
+    "vector_search_available": false,
+    "vector_search_url": null,
     "sections_indexed": 573,
     "files_indexed": 32,
     "unique_tokens": 2784,
@@ -361,7 +359,7 @@ API: `GET /admin/wiki-rag/stats`
 }
 ```
 
-If embeddings are not available: `"engine": "bm25"`, `"embedding_engine": null`, `"embedding_sections": 0`.
+While vectors are not computed yet or embeddings are turned off: `"engine": "bm25"`.
 
 If Vector Search is connected, `+vector_search` is added to `engine`, and the `vector_search_available` and `vector_search_url` fields appear. See [[Vector-Search]] for details.
 
@@ -378,9 +376,9 @@ Rescans all files in `wiki-pages/` and rebuilds the index.
 | Method | Endpoint | Description |
 |-------|----------|----------|
 | GET | `/admin/wiki-rag/stats` | Index statistics |
-| POST | `/admin/wiki-rag/reload` | Rebuild the BM25 index + embeddings |
-| POST | `/admin/wiki-rag/search` | Search by query (embeddings → BM25) |
-| POST | `/admin/wiki-rag/reindex-embeddings` | Recreate all embeddings from scratch |
+| POST | `/admin/wiki-rag/reload` | Rebuild the BM25 index |
+| POST | `/admin/wiki-rag/search` | Search by query (by words and by meaning) |
+| POST | `/admin/wiki-rag/reindex-embeddings` | Recompute all embeddings from scratch (in the background, starts within 10 minutes) |
 | GET | `/admin/wiki-rag/vector-search/status` | Vector Search status |
 | POST | `/admin/wiki-rag/vector-search/sync` | Sync sections to Vector Search |
 

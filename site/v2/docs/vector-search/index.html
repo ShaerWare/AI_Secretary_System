@@ -806,7 +806,7 @@ curl -X POST $URL/delete/document \
 <pre><code>WikiRAGService.search_async() / retrieve_async()
       │
       ├── BM25 (всегда, sync → asyncio.to_thread)
-      ├── Embeddings (Local/Gemini/OpenAI, sync → asyncio.to_thread; не строятся, если задан VECTOR_SEARCH_URL)
+      ├── Embeddings (встроенная модель, sync → asyncio.to_thread; не строятся, если задан VECTOR_SEARCH_URL)
       └── Vector Search (async HTTP → микросервис)
       │
       └── asyncio.gather → Merge + Deduplicate → Top-K results

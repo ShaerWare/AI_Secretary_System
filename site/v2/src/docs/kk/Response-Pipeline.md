@@ -1,5 +1,5 @@
 <!--
-source: d84c688da3cd
+source: c5aef4d044d0
 name: Ассистент жауапты қалай құрады
 description: Хабарларды өңдеу пайплайны: білім базасын индекстеуден (RAG) және FAQ тексеруден бастап чаттағы, виджеттегі және Telegram-дағы ассистенттің соңғы жауабына дейін.
 -->
@@ -34,26 +34,17 @@ WikiRAGService(Path("wiki-pages"))
   └─ BM25 индексін құру (doc_freqs, avg_dl)
 ```
 
-### Эмбеддинг провайдерлері (деңгейлік жүйе)
+### Эмбеддингтер
 
-Іске қосылғанда автоматты түрде, ең жақсыдан нашарға қарай таңдалады:
-
-| Басымдық | Провайдер | Шарт | Өлшемділік |
-|-----------|-----------|---------|-------------|
-| 1 | `LocalEmbeddingProvider` | `DEPLOYMENT_MODE=full` + `sentence-transformers` орнатылған | 384 |
-| 2 | `GeminiEmbeddingProvider` | Gemini API-кілті қолжетімді | 768 |
-| 2 | `OpenAIEmbeddingProvider` | OpenAI-compatible API-кілті қолжетімді | модельге байланысты |
-| 3 | жоқ (тек BM25) | жоғарыдағылардың ешқайсысы жоқ | — |
-
-Эмбеддингтер провайдер/модель фингерпринтімен бірге `data/wiki_embeddings.json` ішінде кэштеледі.
+Секция векторларын `multilingual-e5-small` моделі процесс ішінде, процессорда есептейді, таңдалған LLM-ге тәуелсіз (`E5EmbeddingProvider`, 384 өлшем). `wiki-embeddings` фондық тапсырмасы жетіспейтінін 10 минут сайын толықтырады. Векторлар `data/kb_embeddings.npz` ішінде сақталады. Толығырақ — [[Wiki-RAG]].
 
 ### Іздеу: `WikiRAGService.retrieve()`
 
 ```
 retrieve(query, top_k=3, max_chars=2500)          # әдепкі мәндер; чат top_k=7, max_chars=4000 мәндерімен шақырады
   │
-  ├─ 1. Embedding search (cosine similarity > 0.3) — провайдер қолжетімді болса
-  ├─ 2. BM25 Okapi-ге фолбэк (k1=1.5, b=0.75, min_score=0.3)
+  ├─ 1. Сөздер бойынша іздеу: BM25 Okapi (k1=1.5, b=0.75, min_score=0.3)
+  ├─ 2. Мағына бойынша іздеу (cosine similarity ≥ 0.83), тізімдерді орындары бойынша біріктіру
   │    (+ VECTOR_SEARCH_URL берілсе, Vector Search — [[Vector-Search]] қараңыз)
   └─ 3. Нәтижені пішімдеу:
        "[Документация по теме:]\n\n## Title (source_file)\nbody..."

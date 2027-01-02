@@ -1,5 +1,5 @@
 <!--
-source: 193418625697
+source: 59f06a59f6b9
 name: Векторлық іздеу
 description: Мәтіндік құжаттар бойынша семантикалық іздеу микросервисі: ChromaDB, көптілді embeddings, сыртқы API-сыз толығымен жергілікті жұмыс.
 -->
@@ -238,7 +238,7 @@ PR #637-ден бастап Vector Search WikiRAGService-ке параллель
 WikiRAGService.search_async() / retrieve_async()
       │
       ├── BM25 (әрқашан, sync → asyncio.to_thread)
-      ├── Embeddings (Local/Gemini/OpenAI, sync → asyncio.to_thread; VECTOR_SEARCH_URL берілсе, құрылмайды)
+      ├── Embeddings (кірістірілген модель, sync → asyncio.to_thread; VECTOR_SEARCH_URL берілсе, құрылмайды)
       └── Vector Search (async HTTP → микросервис)
       │
       └── asyncio.gather → Merge + Deduplicate → Top-K results

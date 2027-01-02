@@ -29,26 +29,17 @@ WikiRAGService(Path("wiki-pages"))
   └─ Построение BM25 индекса (doc_freqs, avg_dl)
 ```
 
-### Провайдеры эмбеддингов (тиерная система)
+### Эмбеддинги
 
-Выбирается автоматически при старте, от лучшего к худшему:
-
-| Приоритет | Провайдер | Условие | Размерность |
-|-----------|-----------|---------|-------------|
-| 1 | `LocalEmbeddingProvider` | `DEPLOYMENT_MODE=full` + `sentence-transformers` установлен | 384 |
-| 2 | `GeminiEmbeddingProvider` | API-ключ Gemini доступен | 768 |
-| 2 | `OpenAIEmbeddingProvider` | API-ключ OpenAI-compatible доступен | зависит от модели |
-| 3 | нет (только BM25) | ничего из вышеуказанного | — |
-
-Эмбеддинги кешируются в `data/wiki_embeddings.json` с фингерпринтом провайдера/модели.
+Векторы секций считает модель `multilingual-e5-small` внутри процесса, на процессоре, независимо от выбранной LLM (`E5EmbeddingProvider`, 384 измерения). Фоновая задача `wiki-embeddings` раз в 10 минут досчитывает то, чего ещё нет. Векторы лежат в `data/kb_embeddings.npz`. Подробнее — [[Wiki-RAG]].
 
 ### Поиск: `WikiRAGService.retrieve()`
 
 ```
 retrieve(query, top_k=3, max_chars=2500)          # значения по умолчанию; чат вызывает с top_k=7, max_chars=4000
   │
-  ├─ 1. Embedding search (cosine similarity > 0.3) — если провайдер доступен
-  ├─ 2. Фолбэк на BM25 Okapi (k1=1.5, b=0.75, min_score=0.3)
+  ├─ 1. Поиск по словам: BM25 Okapi (k1=1.5, b=0.75, min_score=0.3)
+  ├─ 2. Поиск по смыслу (cosine similarity ≥ 0.83), объединение списков по местам
   │    (+ Vector Search, если задан VECTOR_SEARCH_URL — см. [[Vector-Search]])
   └─ 3. Форматирование результата:
        "[Документация по теме:]\n\n## Title (source_file)\nbody..."

@@ -458,7 +458,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <h2 id="concept">Concept</h2>
 <p>Wiki RAG is a two-tier search system over markdown documents built into the AI secretary:</p>
 <ul>
-<li><strong>Semantic Embeddings</strong> (if a provider is available) — understands meaning: "how much does it cost" → finds "plans and prices"</li>
+<li><strong>Semantic Embeddings</strong> — understands meaning: "how much does it cost" → finds "plans and prices". The model runs inside Sekretar24, on the CPU, with no cloud</li>
 <li><strong>BM25 Okapi</strong> (always available) — morphological search with Russian/English stemming</li>
 <li>Automatically indexes all <code>.md</code> files from the <code>wiki-pages/</code> directory</li>
 <li>Splits documents into sections by <code>##</code> and <code>###</code> headings</li>
@@ -503,13 +503,10 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </table></div>
 <h3 id="search-two-tier">Search (two-tier)</h3>
 <pre><code>1. The user sends a request to the LLM
-2. If embeddings are available:
-   a. Embed the query via the provider
-   b. Cosine similarity across all sections
-   c. Top-k sections (similarity &gt; 0.3)
-3. If there are no embeddings or nothing was found — BM25 fallback:
-   a. Tokenize + stem the query
-   b. BM25 Okapi ranking → top-k (score ≥ 0.3)
+2. Word search (BM25): tokenization + stemming → sections with score ≥ 0.3
+3. Meaning search: query vector → closest collection sections (similarity ≥ 0.83);
+   the two lists are merged by position (reciprocal rank fusion), meaning weighs more
+   While vectors are not computed yet, only word search works
 4. Format into markdown context (up to max_chars characters)
 5. Inject into the system prompt (after the main prompt)
 6. If the context is empty — an anti-hallucination instruction is added
@@ -523,40 +520,43 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <li><strong>Stemming</strong> — "настройки", "настройка", "настроить" → one stem "настройк"</li>
 </ul>
 <h3 id="semantic-embeddings">Semantic Embeddings</h3>
-<p>Semantic search based on embedding vectors runs on top of BM25:</p>
+<p>Meaning search works together with BM25. It finds the answer even when the document has none of the words in the question: "extra pay for night work" → "Remuneration at night time".</p>
 <div class="tw"><table>
 <thead>
 <tr>
-<th>Provider</th>
-<th>Model</th>
-<th>Dimensions</th>
-<th>When it is used</th>
+<th>Parameter</th>
+<th>Value</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Local</strong> (sentence-transformers)</td>
-<td>paraphrase-multilingual-MiniLM-L12-v2</td>
-<td>384</td>
-<td><code>DEPLOYMENT_MODE=full</code> + package installed</td>
+<td><strong>Model</strong></td>
+<td><code>multilingual-e5-small</code> (int8), 384 dimensions, Russian / Kazakh / English and other languages</td>
 </tr>
 <tr>
-<td><strong>Gemini</strong></td>
-<td>gemini-embedding-001</td>
-<td>768</td>
-<td>Cloud LLM = Gemini, or a Gemini provider exists in the system</td>
+<td><strong>Where it runs</strong></td>
+<td>Inside Sekretar24, on the CPU (ONNX Runtime). No GPU or API key needed, texts are not sent anywhere</td>
 </tr>
 <tr>
-<td><strong>OpenAI-compatible</strong></td>
-<td>text-embedding-3-small</td>
-<td>varies</td>
-<td>A cloud LLM with an OpenAI-compatible API, or an OpenAI/OpenRouter provider exists</td>
+<td><strong>Model files</strong></td>
+<td>~135 MB, downloaded once to <code>models/embeddings/</code></td>
+</tr>
+<tr>
+<td><strong>What is indexed</strong></td>
+<td>Sections of all enabled collections. New and changed documents are processed every 10 minutes; until then word search finds them</td>
+</tr>
+<tr>
+<td><strong>Large collections</strong></td>
+<td>Over 20,000 sections — word search only (<code>KB_EMBEDDINGS_MAX_SECTIONS</code>)</td>
+</tr>
+<tr>
+<td><strong>Turn off</strong></td>
+<td><code>KB_EMBEDDINGS=0</code> in <code>.env</code></td>
 </tr>
 </tbody>
 </table></div>
-<p><strong>Priority:</strong> Local → Cloud → BM25 fallback</p>
-<p>If <a href="/en/docs/vector-search/">Vector Search</a> is connected (<code>VECTOR_SEARCH_URL</code>), this embeddings layer is not used — vector search is performed by the microservice.</p>
-<p>Embeddings are cached in <code>data/wiki_embeddings.json</code> (~1.7MB for 573 sections). On restart they are loaded from the cache without recomputation.</p>
+<p>The model does not depend on the selected LLM. If <a href="/en/docs/vector-search/">Vector Search</a> is connected (<code>VECTOR_SEARCH_URL</code>), the built-in embeddings are not used — vector search is performed by the microservice.</p>
+<p>Vectors are stored in <code>data/kb_embeddings.npz</code> and are not recomputed after a restart. The first fill of a large knowledge base takes hours on a weak server; it can be computed on another machine with <code>scripts/kb_embeddings.py</code>.</p>
 <h2 id="knowledge-collections">Knowledge collections</h2>
 <p>Documents are grouped into <strong>collections</strong> — containers for logically separating the knowledge base.</p>
 <h3 id="concept_1">Concept</h3>
@@ -920,11 +920,11 @@ The YooMoney webhook accepts POST /webhooks/yoomoney...
 <p>API: <code>GET /admin/wiki-rag/stats</code></p>
 <pre><code class="language-json">{
   &quot;stats&quot;: {
-    &quot;engine&quot;: &quot;embeddings+bm25+vector_search&quot;,
-    &quot;embedding_engine&quot;: &quot;gemini&quot;,
+    &quot;engine&quot;: &quot;embeddings+bm25&quot;,
+    &quot;embedding_engine&quot;: &quot;multilingual-e5-small-int8&quot;,
     &quot;embedding_sections&quot;: 573,
-    &quot;vector_search_available&quot;: true,
-    &quot;vector_search_url&quot;: &quot;http://localhost:8003&quot;,
+    &quot;vector_search_available&quot;: false,
+    &quot;vector_search_url&quot;: null,
     &quot;sections_indexed&quot;: 573,
     &quot;files_indexed&quot;: 32,
     &quot;unique_tokens&quot;: 2784,
@@ -933,7 +933,7 @@ The YooMoney webhook accepts POST /webhooks/yoomoney...
   }
 }
 </code></pre>
-<p>If embeddings are not available: <code>"engine": "bm25"</code>, <code>"embedding_engine": null</code>, <code>"embedding_sections": 0</code>.</p>
+<p>While vectors are not computed yet or embeddings are turned off: <code>"engine": "bm25"</code>.</p>
 <p>If Vector Search is connected, <code>+vector_search</code> is added to <code>engine</code>, and the <code>vector_search_available</code> and <code>vector_search_url</code> fields appear. See <a href="/en/docs/vector-search/">Vector Search</a> for details.</p>
 <h3 id="reloading-the-index">Reloading the index</h3>
 <p>API: <code>POST /admin/wiki-rag/reload</code></p>
@@ -957,17 +957,17 @@ The YooMoney webhook accepts POST /webhooks/yoomoney...
 <tr>
 <td>POST</td>
 <td><code>/admin/wiki-rag/reload</code></td>
-<td>Rebuild the BM25 index + embeddings</td>
+<td>Rebuild the BM25 index</td>
 </tr>
 <tr>
 <td>POST</td>
 <td><code>/admin/wiki-rag/search</code></td>
-<td>Search by query (embeddings → BM25)</td>
+<td>Search by query (by words and by meaning)</td>
 </tr>
 <tr>
 <td>POST</td>
 <td><code>/admin/wiki-rag/reindex-embeddings</code></td>
-<td>Recreate all embeddings from scratch</td>
+<td>Recompute all embeddings from scratch (in the background, starts within 10 minutes)</td>
 </tr>
 <tr>
 <td>GET</td>
