@@ -392,6 +392,18 @@ def _variants(rows: list[list[Any]], columns: dict[str, int], header_row: int) -
     return out
 
 
+def _details(row: list[Any], header: Optional[list[str]], columns: dict[str, int]) -> str:
+    """What the other columns say of the product: «Тираж: 100 шт; Размер: 205/55 R16».
+    Without it a price for a hundred cards reads as a price for one. Columns with
+    prices, a purchase one above all, are left out."""
+    parts = []
+    for c, title in enumerate(header or []):
+        value = _text(row[c]) if c < len(row) else ""
+        if title and value and c not in columns.values() and not _is_price_title(title):
+            parts.append(f"{title[:40]}: {value[:60]}")
+    return "; ".join(parts)[:200]
+
+
 def _is_price_title(value: Any) -> bool:
     title = _text(value).casefold()
     return bool(_PURCHASE_RE.search(title) or any(re.search(p, title) for p in _LABELS["price"]))
@@ -460,7 +472,7 @@ def build_offers(
         ).hexdigest()
         if key in offers:
             note("duplicates", i, name)
-        unit = _text(cell("unit"))
+        unit, details = _text(cell("unit")), _details(row, header, columns)
         offers[key] = {
             "source_key": key,
             "article": article[:200] or None,
@@ -472,7 +484,7 @@ def build_offers(
             "in_stock": in_stock,
             "stock_qty": qty if in_stock else None,
             "lead_time_days": _lead_days(cell("lead_time")),
-            "extra": {"unit": unit} if unit else None,
+            "extra": {k: v for k, v in (("unit", unit), ("details", details)) if v} or None,
         }
     report["imported"] = len(offers)
     report["without_price"] = sum(1 for o in offers.values() if not o["price"])

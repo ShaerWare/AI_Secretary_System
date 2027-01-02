@@ -414,3 +414,35 @@ def test_name_column_with_a_title_of_its_own():
     rows = [["Ткань", "Цена за м, руб", "Остаток, м"], ["Хлопок белый", 380, 120]]
     offers = read_price(xlsx(rows), "p.xlsx", "", "KZT")["offers"]
     assert [(o["name"], o["price"]) for o in offers] == [("Хлопок белый", 380)]
+
+
+def test_other_columns_reach_the_model_but_purchase_prices_do_not():
+    rows = [
+        ["Услуга", "Тираж", "Себестоимость", "Дилерская цена", "Стоимость, руб"],
+        ["Визитки двусторонние", "100 шт", 222, 333, 690],
+        ["Листовки А6", "1000 шт", 444, 555, 2600],
+    ]
+    r = read_price(xlsx(rows), "p.xlsx", "", "KZT")
+    assert [(o["name"], o["price"]) for o in r["offers"]] == [
+        ("Визитки двусторонние", 690),
+        ("Листовки А6", 2600),
+    ]
+    assert r["offers"][0]["extra"] == {"details": "Тираж: 100 шт"}
+
+
+async def test_number_from_another_column_counts_as_named():
+    offers = [{"name": "Michelin Primacy 4", "price": 9, "details": "Размер: 205/55 R16"}]
+    model = Model({"query": "мишлен 205 55 16", "qty": 2, "lines": ["L1"]})
+    assert (await match_request(model, "…", offers))[0]["offer"]["price"] == 9
+    assert "Размер: 205/55 R16" in model.prompt
+
+
+async def test_file_with_an_edition_column_end_to_end(client, monkeypatch):
+    rows = [["Услуга", "Тираж", "Стоимость, руб"], ["Визитки", "100 шт", 690]]
+    r = await client.post("/widget/price-demo", files={"file": ("p.xlsx", xlsx(rows))})
+    assert r.status_code == 200 and r.json()["positions"] == 1
+    model = Model({"query": "визитки", "qty": 3, "lines": ["L1"]})
+    monkeypatch.setattr(price_demo, "_llm", AsyncMock(return_value=model))
+    url = f"/widget/price-demo/{r.json()['token']}/ask"
+    kp = (await client.post(url, json={"text": "300 визиток"})).json()
+    assert "Тираж: 100 шт" in model.prompt and kp["total"] == 2070

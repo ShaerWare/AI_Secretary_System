@@ -30,6 +30,7 @@ from db.retry import retry_on_busy
 from modules.procurement import catalog_import as ci
 from modules.procurement.catalogs import DEMO_AUTHOR, CatalogError, catalog_service, source_of
 from modules.procurement.models import PriceDemo, ProductCatalog, ProductOffer
+from modules.procurement.service import offer_service
 
 
 logger = logging.getLogger(__name__)
@@ -234,8 +235,16 @@ def read_price(
             k: c for k, c in mapping["columns"].items() if k in ("name", "price") or c not in picked
         }
     elif mapping["header_row"] < 0:
-        mapping["columns"] = guess_columns(rows)
-    elif "price" in mapping["columns"] and "name" not in mapping["columns"]:
+        # «Модель | Размер | Цена за шт»: one known title is enough when it is the price.
+        for i, row in enumerate(rows[: ci.HEADER_SCAN_ROWS]):
+            price = ci._match_header(row)[0].get("price")
+            below = [r[price] for r in rows[i + 1 : i + 6] if price is not None and price < len(r)]
+            if any(ci.parse_price(v) for v in below):
+                mapping["header_row"], mapping["columns"] = i, {"price": price}
+                break
+        else:
+            mapping["columns"] = guess_columns(rows)
+    if not chosen and "price" in mapping["columns"] and "name" not in mapping["columns"]:
         # «Ткань», «Услуга», «Модель»: the title is the trade's own word.
         guess = guess_columns(rows[mapping["header_row"] + 1 :]).get("name")
         if guess is not None and guess not in mapping["columns"].values():
@@ -540,7 +549,7 @@ class PriceDemoService:
                 .where(ProductOffer.source == source_of(catalog["id"]))
                 .order_by(ProductOffer.id)
             )
-            return [o.to_dict() for o in rows.scalars()]
+            return [{**offer_service._load_extra(o.extra), **o.to_dict()} for o in rows.scalars()]
 
     async def _sample(self, catalog: dict[str, Any], offers: list[dict]) -> dict[str, Any]:
         """A client's request made of the visitor's own goods, priced by the real search."""
