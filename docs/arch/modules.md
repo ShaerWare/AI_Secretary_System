@@ -47,6 +47,7 @@ Service classes extracted from the former monolithic `db/integration.py` into pe
 | `modules/crm/` | `service.py` | `AmoCRMService` |
 | `modules/ecommerce/` | `service.py` | `WooCommerceService` |
 | `modules/procurement/` | `service.py` | `OfferService` (unified product-offer search) |
+| `modules/procurement/` | `price_match.py` | `match_request` (model points at lines of a small price list, never sees prices) |
 | `modules/procurement/` | `price_demo.py` | `PriceDemoService` (website visitor's price list → КП, deleted within 7 days) |
 | `modules/procurement/` | `catalogs.py` | `CatalogService` (uploaded price lists, which catalog a dialogue sells from) |
 | `modules/telephony/` | `service.py` | `GSMService` |

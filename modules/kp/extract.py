@@ -169,7 +169,7 @@ async def resolve_items(
     sources: Optional[list[str]] = None,
     document_currency: Optional[str] = None,
 ) -> tuple[list[dict], list[str]]:
-    """[{query, qty}] → priced PIM items + flags for what could not be quoted.
+    """[{query, qty, offer?}] → priced PIM items + flags for what could not be quoted.
 
     ``sources`` — the dialogue's catalog, see ``modules/procurement/catalogs.py``.
     ``document_currency`` — when the document is not one of this install's own КП.
@@ -187,7 +187,10 @@ async def resolve_items(
     scope = {"sources": sources} if sources else {}
     for req in requests:
         query, qty = req["query"], req["qty"]
-        offer, missing = await pick_exact(query, with_supply=False, **scope)
+        if req.get("offer"):  # the caller has already found the position
+            offer, missing = {**req["offer"], "confident": True}, []
+        else:
+            offer, missing = await pick_exact(query, with_supply=False, **scope)
         if offer is None or not offer.get("confident"):
             flags.append(
                 f"«{query}» × {qty}: точного совпадения в каталоге нет — подобрать вручную"

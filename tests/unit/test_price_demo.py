@@ -28,6 +28,7 @@ from modules.procurement.price_demo import (
     read_price,
     table_from_text,
 )
+from modules.procurement.price_match import match_request
 from modules.procurement.router_price_demo import router
 
 
@@ -313,13 +314,103 @@ async def test_slow_model_gives_way_to_rules_and_keeps_its_place(monkeypatch):
         await release.wait()
 
     monkeypatch.setattr(price_demo, "_llm", AsyncMock(return_value=object()))
-    monkeypatch.setattr("modules.kp.extract.extract_request", slow)
+    monkeypatch.setattr("modules.procurement.price_match.match_request", slow)
     monkeypatch.setattr(price_demo, "LLM_TIMEOUT", 0.05)
     for _ in range(4):
-        items = await price_demo.read_request("стол письменный — 3 шт")
+        items = await price_demo.read_request("стол письменный — 3 шт", [])
         assert items == [{"query": "стол письменный", "qty": 3}]
     assert len(calls) == price_demo.MAX_MODEL_CALLS
     release.set()
     await asyncio.gather(*price_demo._model_calls)
     await asyncio.sleep(0)
     assert not price_demo._model_calls
+
+
+# ─── The model points at lines ────────────────────────────
+
+
+class Model:
+    def __init__(self, *items):
+        self.items, self.prompt = list(items), ""
+
+    def generate_response_from_messages(self, messages, stream=False):
+        self.prompt = messages[-1]["content"]
+        return json.dumps({"items": self.items}, ensure_ascii=False)
+
+
+LINES = [
+    {"name": "Цемент М500 25 кг", "price": 520},
+    {"name": "Цемент М500 50 кг", "price": 940},
+    {"name": "Замена розетки", "price": 450},
+]
+
+
+async def test_model_answers_with_line_numbers_only():
+    model = Model(
+        {"query": "поменять розетку", "qty": 6, "lines": ["L3"]},
+        {"query": "цемент М500", "qty": 7, "lines": ["L1", "L2"]},
+        {"query": "цемент М400", "qty": 2, "lines": ["L1"]},
+        {"query": "вертолёт", "qty": 1, "lines": ["L99", "2", 1, True, "L0"]},
+    )
+    socket, cement, other, none = await match_request(model, "…", LINES)
+    assert socket["offer"]["price"] == 450 and socket["qty"] == 6
+    assert [o["price"] for o in cement["options"]] == [520, 940]
+    assert "offer" not in other  # «М400» is not in the line, whatever the model says
+    assert none["options"] == []
+    assert "520" not in model.prompt and "450" not in model.prompt
+
+
+async def test_ask_uses_the_lines_and_names_the_variants(client, monkeypatch):
+    text = "Цемент М500 25 кг\t520\nЦемент М500 50 кг\t940\nЗамена розетки\t450"
+    demo = (await client.post("/widget/price-demo", data={"text": text})).json()
+    model = Model(
+        {"query": "поменять розетку", "qty": 6, "lines": ["L3"]},
+        {"query": "цемент", "qty": 1, "lines": ["L1", "L2"]},
+    )
+    monkeypatch.setattr(price_demo, "_llm", AsyncMock(return_value=model))
+    kp = (await client.post(f"/widget/price-demo/{demo['token']}/ask", json={"text": "…"})).json()
+    assert [(i["name"], i["price"], i["count"]) for i in kp["items"]] == [
+        ("Замена розетки", 450, 6)
+    ]
+    assert "Цемент М500 50 кг — уточнить у клиента" in kp["flags"][0]["text"]
+    model.items = []  # «вы работаете в субботу?»
+    r = await client.post(f"/widget/price-demo/{demo['token']}/ask", json={"text": "…"})
+    assert r.json()["detail"]["code"] == "no_items"
+
+
+async def test_one_word_is_enough_when_only_one_position_fits(client):
+    text = "Творог 9% 200 г\t98\nМолоко 2,5% 1 л\t84\nМолоко 3,2% 1 л\t89"
+    demo = (await client.post("/widget/price-demo", data={"text": text})).json()
+    kp = (
+        await client.post(
+            f"/widget/price-demo/{demo['token']}/ask", json={"text": "творог 20 шт, молоко 2 шт"}
+        )
+    ).json()
+    assert [(i["name"], i["count"]) for i in kp["items"]] == [("Творог 9% 200 г", 20)]
+
+
+def test_namesakes_at_different_prices_keep_what_tells_them_apart():
+    rows = [
+        ["Наименование", "Цвет", "Закупка", "Цена"],
+        ["Стол 120", "белый", 30, 45],
+        ["Стол 120", "дуб", 31, 47],
+        ["Шкаф", "белый", 50, 88],
+    ]
+    offers = read_price(xlsx(rows), "p.xlsx", "", "KZT")["offers"]
+    assert [(o["name"], o["price"]) for o in offers] == [
+        ("Стол 120, белый", 45),
+        ("Стол 120, дуб", 47),
+        ("Шкаф", 88),
+    ]
+
+
+def test_english_titles():
+    rows = [["SKU", "Product", "Unit price (USD)"], ["A1", "Oat milk", 2.4]]
+    r = read_price(xlsx(rows), "p.xlsx", "", "RUB")
+    assert r["offers"][0]["price"] == 2.4 and r["fields"]["currency"] == "USD"
+
+
+def test_name_column_with_a_title_of_its_own():
+    rows = [["Ткань", "Цена за м, руб", "Остаток, м"], ["Хлопок белый", 380, 120]]
+    offers = read_price(xlsx(rows), "p.xlsx", "", "KZT")["offers"]
+    assert [(o["name"], o["price"]) for o in offers] == [("Хлопок белый", 380)]

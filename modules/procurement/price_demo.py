@@ -29,7 +29,7 @@ from db.database import AsyncSessionLocal
 from db.retry import retry_on_busy
 from modules.procurement import catalog_import as ci
 from modules.procurement.catalogs import DEMO_AUTHOR, CatalogError, catalog_service, source_of
-from modules.procurement.models import PriceDemo, ProductCatalog
+from modules.procurement.models import PriceDemo, ProductCatalog, ProductOffer
 
 
 logger = logging.getLogger(__name__)
@@ -235,6 +235,11 @@ def read_price(
         }
     elif mapping["header_row"] < 0:
         mapping["columns"] = guess_columns(rows)
+    elif "price" in mapping["columns"] and "name" not in mapping["columns"]:
+        # «Ткань», «Услуга», «Модель»: the title is the trade's own word.
+        guess = guess_columns(rows[mapping["header_row"] + 1 :]).get("name")
+        if guess is not None and guess not in mapping["columns"].values():
+            mapping["columns"]["name"] = guess
     if "name" not in mapping["columns"] or "price" not in mapping["columns"]:
         purchase = any("закупочн" in w for w in warnings)
         return _column_choice(rows, mapping, "purchase" if purchase else "unknown")
@@ -323,7 +328,7 @@ async def _llm() -> Any:
 _model_calls: set[asyncio.Task] = set()
 
 
-async def _ask_model(text: str) -> Optional[dict[str, Any]]:
+async def _ask_model(text: str, offers: list[dict[str, Any]]) -> Optional[list[dict[str, Any]]]:
     """None when the model is silent, slow or already busy with other visitors.
 
     A call cannot be interrupted: after the timeout its thread still waits for the
@@ -332,13 +337,11 @@ async def _ask_model(text: str) -> Optional[dict[str, Any]]:
     """
     if len(_model_calls) >= MAX_MODEL_CALLS:
         return None
-    from modules.kp.extract import extract_request
+    from modules.procurement.price_match import match_request
 
-    async def call() -> Optional[dict[str, Any]]:
+    async def call() -> Optional[list[dict[str, Any]]]:
         llm = await _llm()
-        if not llm:
-            return None
-        return await extract_request(llm, [{"role": "user", "content": text}], any_trade=True)
+        return await match_request(llm, text, offers) if llm else None
 
     task = asyncio.create_task(call())
     _model_calls.add(task)
@@ -353,11 +356,11 @@ async def _ask_model(text: str) -> Optional[dict[str, Any]]:
     return task.result()
 
 
-async def read_request(text: str) -> list[dict[str, Any]]:
-    parsed = await _ask_model(text)
-    if parsed and parsed["items"]:
-        return parsed["items"]
-    return parse_request(text)
+async def read_request(text: str, offers: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """What the client wants: ``{"query", "qty"}`` with the position itself
+    (``offer``) or the variants to choose from (``options``) where the model saw them."""
+    parsed = await _ask_model(text, offers)
+    return parse_request(text) if parsed is None else parsed
 
 
 # ─── Service ──────────────────────────────────────────────
@@ -403,7 +406,7 @@ class PriceDemoService:
             workspace_id=1,
             created_by=DEMO_AUTHOR,
         )
-        last = await self._sample(catalog, parsed["offers"])
+        last = await self._sample(catalog, await self._offers(catalog))
         await self._insert(token, catalog["id"], last)
 
     async def state(self, token: str) -> dict[str, Any]:
@@ -422,7 +425,7 @@ class PriceDemoService:
 
     async def ask(self, token: str, text: str) -> dict[str, Any]:
         _demo, catalog = await self._get(token)
-        requests = await read_request(text)
+        requests = await read_request(text, await self._offers(catalog))
         if not requests:
             raise DemoError("no_items", "Напишите, что нужно и сколько: «Стол письменный — 3 шт»")
         last = await self._price(catalog, requests, text)
@@ -508,6 +511,12 @@ class PriceDemoService:
         items: list[dict] = []
         flags: list[dict] = []
         for req in requests:
+            if "options" in req:  # the model has looked through the whole list
+                note = f"«{req['query']}» × {req['qty']}: "
+                names = "; ".join(o["name"] for o in req["options"])
+                note += f"в прайсе есть {names} — уточнить у клиента" if names else "в прайсе нет"
+                flags.append({"query": req["query"], "text": note, "quoted": False})
+                continue
             found, notes = await resolve_items(
                 [req],
                 sources=[source_of(catalog["id"])],
@@ -523,6 +532,16 @@ class PriceDemoService:
             "total": round(sum(i["price"] * i["count"] for i in items), 2),
         }
 
+    @staticmethod
+    async def _offers(catalog: dict[str, Any]) -> list[dict[str, Any]]:
+        async with AsyncSessionLocal() as session:
+            rows = await session.execute(
+                select(ProductOffer)
+                .where(ProductOffer.source == source_of(catalog["id"]))
+                .order_by(ProductOffer.id)
+            )
+            return [o.to_dict() for o in rows.scalars()]
+
     async def _sample(self, catalog: dict[str, Any], offers: list[dict]) -> dict[str, Any]:
         """A client's request made of the visitor's own goods, priced by the real search."""
         priced = [o for o in offers if o["price"] and o["in_stock"] is not False]
@@ -535,7 +554,7 @@ class PriceDemoService:
             qty = SAMPLE_QTY[len(picked)]
             if offer["stock_qty"]:
                 qty = max(1, min(qty, int(offer["stock_qty"])))
-            request = {"query": offer["name"], "qty": qty}
+            request = {"query": offer["name"], "qty": qty, "offer": offer}
             result = await self._price(catalog, [request], "")
             if result["items"] and not result["flags"]:
                 picked.append(request)

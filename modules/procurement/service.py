@@ -372,9 +372,12 @@ async def pick_exact(
     matches = await offer_service.search(
         query, limit=20 if sources else 5, with_supply=with_supply, **scope
     )
-    for m in matches:
-        if not missing(m):
-            return m, []
+    fitting = [m for m in matches if not missing(m)]
+    if fitting:
+        if len(fitting) == 1 and is_upload_source(fitting[0].get("source")):
+            # «Творог»: one word, and the only such position in the customer's list.
+            fitting[0]["confident"] = True
+        return fitting[0], []
     if not matches:
         return None, []
     return matches[0], missing(matches[0])
