@@ -30,6 +30,7 @@ from db.retry import retry_on_busy
 from modules.procurement import catalog_import as ci
 from modules.procurement.catalogs import DEMO_AUTHOR, CatalogError, catalog_service, source_of
 from modules.procurement.models import PriceDemo, ProductCatalog, ProductOffer
+from modules.procurement.price_match import CODE_RE
 from modules.procurement.service import offer_service
 
 
@@ -281,9 +282,6 @@ _UNIT = r"(?:шт\w*|штук\w*|м|метр\w*|кг|уп\w*|компл\w*|ру�
 _QTY_END_RE = re.compile(rf"[\s,]*[—–\-x×х*]?\s*(\d{{1,6}})\s*{_UNIT}\.?$", re.IGNORECASE)
 _QTY_DASH_RE = re.compile(r"\s*(?:[—–×*]|\s-)\s*(\d{1,6})$")
 _QTY_START_RE = re.compile(rf"^(\d{{1,6}})\s*{_UNIT}\.?\s+", re.IGNORECASE)
-_CODE_RE = re.compile(
-    r"^(?:код(?:\s+товара)?|артикул|арт\.?|sku|code)\s*[:№#]?\s*(\S*\d\S*)$", re.IGNORECASE
-)
 _LEAD_RE = re.compile(
     r"^(?:(?:здравствуйте|добрый \w+|привет|hello|hi|сәлеметсіз бе)[\s,.!]*"
     r"|(?:мне |нам )?(?:нуж\w+|надо|need|керек|просчитайте|пришлите кп на)[\s:]+)+",
@@ -304,7 +302,7 @@ def parse_request(text: str) -> list[dict[str, Any]]:
             if m and int(m.group(1)) > 0:
                 qty, part = int(m.group(1)), (part[: m.start()] + part[m.end() :]).strip(" .,:—–-")
                 break
-        code = _CODE_RE.match(part)
+        code = CODE_RE.match(part)
         part = code[1] if code else part
         if (code or len(part) >= 2) and not is_kp_request(part):
             items.append({"query": part[:200], "qty": qty})

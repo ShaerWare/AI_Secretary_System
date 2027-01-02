@@ -521,6 +521,37 @@ async def test_a_set_counted_as_one_is_noted(qty, line, noted):
     assert ("note" in got, got["qty"]) == (noted, qty)
 
 
+async def test_missing_position_is_looked_for_again():
+    def answer(*items):
+        return json.dumps({"items": list(items)}, ensure_ascii=False)
+
+    offers = [{"name": "Almond milk"}, {"name": "Caramel syrup"}]
+    milk = {"query": "миндальное молоко", "qty": 6, "lines": ["L1 Almond milk"]}
+    syrup = {"query": "карамельный сироп", "qty": 2, "lines": []}
+    found = {**syrup, "lines": ["L2 Caramel syrup"]}
+    llm = MagicMock()
+    llm.generate_response_from_messages.side_effect = [answer(milk, syrup), answer(found)]
+    got = await match_request(llm, "…", offers)
+    assert [(r["offer"]["name"], r["qty"]) for r in got] == [
+        ("Almond milk", 6),
+        ("Caramel syrup", 2),
+    ]
+    asked = llm.generate_response_from_messages.call_args[0][0][-1]["content"]
+    assert "карамельный сироп — 2" in asked and "миндальное" not in asked
+
+    # the second look failed: the first answer stands
+    llm.generate_response_from_messages.side_effect = [answer(milk, syrup), RuntimeError()]
+    first, second = await match_request(llm, "…", offers)
+    assert first["offer"] is offers[0] and second["options"] == []
+
+
+async def test_code_is_found_whatever_the_model_says():
+    offers = [{"name": "Молоток", "article": "9"}, {"name": "Саморез", "article": "1"}]
+    model = Model({"query": "код 9", "qty": 5, "lines": []})
+    (got,) = await match_request(model, "код 9 - 5 штук", offers)
+    assert (got["offer"], got["qty"]) == (offers[0], 5)
+
+
 async def test_request_waits_for_a_busy_model(monkeypatch):
     async def answer(*_a, **_k):
         await asyncio.sleep(0.05)
