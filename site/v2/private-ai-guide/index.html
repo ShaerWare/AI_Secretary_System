@@ -667,6 +667,8 @@ if(location.protocol!=='file:'){
  const w=document.createElement('script');w.defer=true;
  w.src=/(^|\.)ai-sekretar24\.ru$/.test(location.hostname)?'/local/widget.js?instance=ai-sekretar24':'/widget.js?instance=ai-sekretar24&api=self';
  document.head.append(w);document.documentElement.classList.add('has-w');
+ /* «КП по моему прайсу»: выезжающая слева панель (modules/procurement/assets/price-demo.js) */
+ const pd=document.createElement('script');pd.defer=true;pd.src='/widget/price-demo.js';document.head.append(pd);
 }
 /* Цели Метрики (тип «JavaScript-событие», id — как в коде):
    demo, signup, login, download (GitHub), apk, telegram, whatsapp, phone, lead,
@@ -690,6 +692,9 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&!e.shiftKey&&e.target.matches?.('.ai-chat-input')&&e.target.value.trim()){goal('chat_msg',true);goal('contact',true)}
 },true);
+
+/* панель «КП по моему прайсу»: price_open, price_file, price_ask, price_pdf; заявка из неё — обычный lead */
+addEventListener('price-demo',e=>{if(e.detail==='lead')contactGoal('lead');else goal('price_'+e.detail,true)});
 
 /* Откуда пришёл посетитель — уходит вместе с заявкой (POST /widget/lead → Telegram), чтобы
    сопоставить заявку с кампанией и загрузить офлайн-конверсии в Метрику по ClientID.

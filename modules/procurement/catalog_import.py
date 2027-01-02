@@ -87,12 +87,14 @@ class CatalogFileError(ValueError):
 # ─── Reading ──────────────────────────────────────────────
 
 
-def _read_xlsx(data: bytes, sheet: Optional[str]) -> tuple[list[str], str, list[list[Any]]]:
+def _read_xlsx(
+    data: bytes, sheet: Optional[str], max_unpacked: int, stop_after: Optional[int]
+) -> tuple[list[str], str, list[list[Any]]]:
     import openpyxl
 
     try:
         with zipfile.ZipFile(io.BytesIO(data)) as z:
-            if sum(i.file_size for i in z.infolist()) > MAX_UNPACKED_BYTES:
+            if sum(i.file_size for i in z.infolist()) > max_unpacked:
                 raise CatalogFileError("Файл слишком большой в распакованном виде")
         wb = openpyxl.load_workbook(io.BytesIO(data), read_only=True, data_only=True)
     except CatalogFileError:
@@ -110,6 +112,8 @@ def _read_xlsx(data: bytes, sheet: Optional[str]) -> tuple[list[str], str, list[
         rows = []
         for row in ws.iter_rows(values_only=True):
             rows.append(list(row[:MAX_COLUMNS]))
+            if stop_after and len(rows) >= stop_after:
+                break
             if len(rows) > MAX_ROWS:
                 raise CatalogFileError(f"Больше {MAX_ROWS} строк: разделите файл на части")
         return names, current, rows
@@ -160,8 +164,17 @@ def _read_csv(data: bytes) -> list[list[Any]]:
     return rows
 
 
-def read_table(data: bytes, filename: str, sheet: Optional[str] = None) -> dict[str, Any]:
-    """File → ``{"sheets", "sheet", "rows"}``. Blocking: call it in a thread."""
+def read_table(
+    data: bytes,
+    filename: str,
+    sheet: Optional[str] = None,
+    max_unpacked: int = MAX_UNPACKED_BYTES,
+    stop_after: Optional[int] = None,
+) -> dict[str, Any]:
+    """File → ``{"sheets", "sheet", "rows"}``. Blocking: call it in a thread.
+
+    ``stop_after`` — read only the first rows (the public demo on the website).
+    """
     if not data:
         raise CatalogFileError("Файл пустой")
     if len(data) > MAX_FILE_BYTES:
@@ -169,7 +182,7 @@ def read_table(data: bytes, filename: str, sheet: Optional[str] = None) -> dict[
     ext = (filename or "").rsplit(".", 1)[-1].lower()
     # By content first: accounting systems happily save XLSX under the name .xls.
     if data[:4] == b"PK\x03\x04":
-        sheets, current, rows = _read_xlsx(data, sheet)
+        sheets, current, rows = _read_xlsx(data, sheet, max_unpacked, stop_after)
     elif data[:8] == b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1":
         sheets, current, rows = _read_xls(data, sheet)
     elif ext in ("csv", "txt"):
@@ -178,7 +191,7 @@ def read_table(data: bytes, filename: str, sheet: Optional[str] = None) -> dict[
         raise CatalogFileError("Подходят файлы XLSX, XLS и CSV")
     if not any(_text(v) for row in rows for v in row):
         raise CatalogFileError("На листе нет данных")
-    return {"sheets": sheets, "sheet": current, "rows": rows}
+    return {"sheets": sheets, "sheet": current, "rows": rows[:stop_after]}
 
 
 # ─── Cells ────────────────────────────────────────────────

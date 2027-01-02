@@ -603,7 +603,7 @@ cd AI_Secretary_System &amp;&amp; cp .env.docker.example .env
 docker compose -f docker-compose.yml -f docker-compose.full.yml up -d
 # admin panel: http://localhost:8002/admin
 </code></pre>
-<p>See the detailed <a href="/docs/installation/">installation guide</a>. Don't want to do it yourself? We offer <a href="/en/ai-implementation/"">turnkey setup</a> in one business day.</p>
+<p>See the detailed <a href="/en/docs/installation/"">installation guide</a>. Don't want to do it yourself? We offer <a href="/en/ai-implementation/"">turnkey setup</a> in one business day.</p>
 <h2 id="frequently-asked-questions">Frequently asked questions</h2>
 <h3 id="can-i-build-a-private-ai-assistant-myself">Can I build a private AI assistant myself?</h3>
 <p>Yes. Sekretar24 is free and open source: you can install it with Docker by following the guide. A local model needs a GPU with at least 8 GB and 32 GB of RAM.</p>
@@ -667,6 +667,8 @@ if(location.protocol!=='file:'){
  const w=document.createElement('script');w.defer=true;
  w.src=/(^|\.)ai-sekretar24\.ru$/.test(location.hostname)?'/local/widget.js?instance=ai-sekretar24':'/widget.js?instance=ai-sekretar24&api=self';
  document.head.append(w);document.documentElement.classList.add('has-w');
+ /* «КП по моему прайсу»: выезжающая слева панель (modules/procurement/assets/price-demo.js) */
+ const pd=document.createElement('script');pd.defer=true;pd.src='/widget/price-demo.js';document.head.append(pd);
 }
 /* Цели Метрики (тип «JavaScript-событие», id — как в коде):
    demo, signup, login, download (GitHub), apk, telegram, whatsapp, phone, lead,
@@ -690,6 +692,9 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&!e.shiftKey&&e.target.matches?.('.ai-chat-input')&&e.target.value.trim()){goal('chat_msg',true);goal('contact',true)}
 },true);
+
+/* панель «КП по моему прайсу»: price_open, price_file, price_ask, price_pdf; заявка из неё — обычный lead */
+addEventListener('price-demo',e=>{if(e.detail==='lead')contactGoal('lead');else goal('price_'+e.detail,true)});
 
 /* Откуда пришёл посетитель — уходит вместе с заявкой (POST /widget/lead → Telegram), чтобы
    сопоставить заявку с кампанией и загрузить офлайн-конверсии в Метрику по ClientID.

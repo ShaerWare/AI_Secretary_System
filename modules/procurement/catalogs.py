@@ -32,7 +32,11 @@ logger = logging.getLogger(__name__)
 
 BUILTIN_SOURCES = [SOURCE_SITE, SOURCE_FEED, SOURCE_EKF, SOURCE_SUPPLIER]
 
+# ``created_by`` of the catalogs visitors make on the website (price_demo.py).
+DEMO_AUTHOR = "price-demo"
+
 _by_collection: dict[int, str] = {}
+_demo_collections: set[int] = set()
 
 
 class CatalogError(Exception):
@@ -83,13 +87,15 @@ async def sources_for_dialogue(chat: Optional[dict]) -> Optional[list[str]]:
             sources = offer_sources(ids)
             if sources:
                 return sources
-    if len(_by_collection) != 1:
+    # A price list some visitor tried on the website is not what this company sells.
+    own = [s for c, s in _by_collection.items() if c not in _demo_collections]
+    if len(own) != 1:
         return None
     async with AsyncSessionLocal() as session:
         builtin = await session.scalar(
             select(ProductOffer.id).where(ProductOffer.source.in_(BUILTIN_SOURCES)).limit(1)
         )
-    return None if builtin else list(_by_collection.values())
+    return None if builtin else own
 
 
 class CatalogService:
@@ -97,9 +103,15 @@ class CatalogService:
         """Fill the in-memory map. Called at startup and after every change."""
         async with AsyncSessionLocal() as session:
             rows = (
-                await session.execute(select(ProductCatalog.collection_id, ProductCatalog.id))
+                await session.execute(
+                    select(
+                        ProductCatalog.collection_id, ProductCatalog.id, ProductCatalog.created_by
+                    )
+                )
             ).all()
-        fresh = {c: source_of(i) for c, i in rows}
+        fresh = {c: source_of(i) for c, i, _author in rows}
+        _demo_collections.clear()
+        _demo_collections.update(c for c, _i, author in rows if author == DEMO_AUTHOR)
         _by_collection.clear()
         _by_collection.update(fresh)
         return len(fresh)

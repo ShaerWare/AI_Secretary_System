@@ -556,7 +556,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </tr>
 </tbody>
 </table></div>
-<p>QR арқылы қосатын көпірдің коды ашық, ол секретарьмен бірге серверіңізге орнатылады. Ол ақылы делдал сервистерді алмастырады, хат-хабар олар арқылы өтпейді. Қадамдық баптау — <a href="/docs/whatsapp/">құжаттамада</a>.</p>
+<p>QR арқылы қосатын көпірдің коды ашық, ол секретарьмен бірге серверіңізге орнатылады. Ол ақылы делдал сервистерді алмастырады, хат-хабар олар арқылы өтпейді. Қадамдық баптау — <a href="/kk/docs/whatsapp/"">құжаттамада</a>.</p>
 <h2 id="бот-не-істемейді">Бот не істемейді</h2>
 <ul>
 <li><strong>Жаппай хабарлама таратпайды.</strong> Кәдімгі нөмірден жаппай тарату — бұғаттаудың жиі себебі, сондықтан мұндай функция жоқ. Бот өздері жазған адамдарға жауап береді.</li>
@@ -568,7 +568,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <p>WhatsApp Business қосымшасындағы автожауап бір ғана дайын мәтін жібереді: «Рақмет, жақын арада жауап береміз». ЖИ-бот сұрақты оқып, жауапты прайстан немесе регламенттен табады және диалогты жалғастырады: санын нақтылайды, позиция ұсынады, КҰ дайындайды.</p>
 <h2 id="қалай-іске-қосу-керек">Қалай іске қосу керек</h2>
 <ol>
-<li><strong>Секретарь24-ті серверге орнатыңыз</strong> — <a href="/docs/installation/">нұсқаулық</a> бойынша өзіңіз немесе <a href="/kk/ai-implementation/"">5 000 ₽-ден кілтпен</a>.</li>
+<li><strong>Секретарь24-ті серверге орнатыңыз</strong> — <a href="/kk/docs/installation/"">нұсқаулық</a> бойынша өзіңіз немесе <a href="/kk/ai-implementation/"">5 000 ₽-ден кілтпен</a>.</li>
 <li><strong>Білімді жүктеңіз:</strong> прайс немесе YML-фид, жеткізу мен төлем шарттары, жиі қойылатын сұрақтар.</li>
 <li><strong>Нөмірді қосыңыз</strong> — QR-код немесе Cloud API арқылы.</li>
 <li><strong>Өзіңіз тексеріңіз:</strong> басқа телефоннан ботқа жазып, жауаптарын түзетіңіз.</li>
@@ -639,6 +639,8 @@ if(location.protocol!=='file:'){
  const w=document.createElement('script');w.defer=true;
  w.src=/(^|\.)ai-sekretar24\.ru$/.test(location.hostname)?'/local/widget.js?instance=ai-sekretar24':'/widget.js?instance=ai-sekretar24&api=self';
  document.head.append(w);document.documentElement.classList.add('has-w');
+ /* «КП по моему прайсу»: выезжающая слева панель (modules/procurement/assets/price-demo.js) */
+ const pd=document.createElement('script');pd.defer=true;pd.src='/widget/price-demo.js';document.head.append(pd);
 }
 /* Цели Метрики (тип «JavaScript-событие», id — как в коде):
    demo, signup, login, download (GitHub), apk, telegram, whatsapp, phone, lead,
@@ -662,6 +664,9 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&!e.shiftKey&&e.target.matches?.('.ai-chat-input')&&e.target.value.trim()){goal('chat_msg',true);goal('contact',true)}
 },true);
+
+/* панель «КП по моему прайсу»: price_open, price_file, price_ask, price_pdf; заявка из неё — обычный lead */
+addEventListener('price-demo',e=>{if(e.detail==='lead')contactGoal('lead');else goal('price_'+e.detail,true)});
 
 /* Откуда пришёл посетитель — уходит вместе с заявкой (POST /widget/lead → Telegram), чтобы
    сопоставить заявку с кампанией и загрузить офлайн-конверсии в Метрику по ClientID.

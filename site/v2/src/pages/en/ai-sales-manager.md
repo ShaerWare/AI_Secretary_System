@@ -54,7 +54,7 @@ There is no subscription fee for the software. If you choose a cloud model, you 
 
 ## Where to start
 
-Send us 20 items from your price list [on WhatsApp, Telegram or through the form](/en/#lead), and we'll show you what a quote with your products looks like. Then decide whether you want it installed.
+[Upload 20 items from your price list](/en/#price-demo) and see a quote with your own products in a few seconds, no sign-up. By default requests are read by the local Qwen4 model; when our computer running it is off, by Claude in the cloud. If you only have a photo or a PDF, send it [on WhatsApp or Telegram](/en/#lead). Then decide whether you want it installed.
 
 ## Frequently asked questions
 

@@ -530,7 +530,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <h2 id="где-это-уже-работает">Где это уже работает</h2>
 <p>Дистрибьютор электротехники: клиенты пишут в WhatsApp, секретарь собирает КП по каталогу и складскому фиду, а менеджер одобряет его кнопкой в Telegram. Закупщикам — сравнение прайсов поставщиков, интеграция с amoCRM.</p>
 <h2 id="проверьте-на-своём-прайсе">Проверьте на своём прайсе</h2>
-<p>Пришлите 20 позиций вашего прайса <a href="/#lead">в WhatsApp, Telegram или через форму</a> — покажем, как будет выглядеть КП на ваших товарах. Как ассистент ведёт заявку целиком, от первого сообщения до напоминаний, — на странице <a href="/ai-sales-manager/">«ИИ-менеджер по продажам»</a>.</p>
+<p><a href="/#price-demo">Загрузите 20 позиций вашего прайса</a> — через несколько секунд увидите КП на своих товарах, без регистрации. По умолчанию запросы читает локальная модель Qwen4, а когда наш компьютер с ней выключен — облачный Claude. Прайс на фото или в PDF пришлите <a href="/#lead">в WhatsApp или Telegram</a>. Как ассистент ведёт заявку целиком, от первого сообщения до напоминаний, — на странице <a href="/ai-sales-manager/">«ИИ-менеджер по продажам»</a>.</p>
 <h2 id="частые-вопросы">Частые вопросы</h2>
 <h3 id="можно-ли-составить-кп-через-chatgpt">Можно ли составить КП через ChatGPT?</h3>
 <p>Можно получить текст КП, но цены и наличие модель возьмёт «из головы» — проверять придётся каждую строку. Секретарь24 берёт позиции и цены только из вашего каталога и помечает, чего в нём нет.</p>
@@ -592,6 +592,8 @@ if(location.protocol!=='file:'){
  const w=document.createElement('script');w.defer=true;
  w.src=/(^|\.)ai-sekretar24\.ru$/.test(location.hostname)?'/local/widget.js?instance=ai-sekretar24':'/widget.js?instance=ai-sekretar24&api=self';
  document.head.append(w);document.documentElement.classList.add('has-w');
+ /* «КП по моему прайсу»: выезжающая слева панель (modules/procurement/assets/price-demo.js) */
+ const pd=document.createElement('script');pd.defer=true;pd.src='/widget/price-demo.js';document.head.append(pd);
 }
 /* Цели Метрики (тип «JavaScript-событие», id — как в коде):
    demo, signup, login, download (GitHub), apk, telegram, whatsapp, phone, lead,
@@ -615,6 +617,9 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&!e.shiftKey&&e.target.matches?.('.ai-chat-input')&&e.target.value.trim()){goal('chat_msg',true);goal('contact',true)}
 },true);
+
+/* панель «КП по моему прайсу»: price_open, price_file, price_ask, price_pdf; заявка из неё — обычный lead */
+addEventListener('price-demo',e=>{if(e.detail==='lead')contactGoal('lead');else goal('price_'+e.detail,true)});
 
 /* Откуда пришёл посетитель — уходит вместе с заявкой (POST /widget/lead → Telegram), чтобы
    сопоставить заявку с кампанией и загрузить офлайн-конверсии в Метрику по ClientID.

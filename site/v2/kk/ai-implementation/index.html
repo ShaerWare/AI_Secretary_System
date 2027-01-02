@@ -488,7 +488,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
   <a href="/kk/docs/">Құжаттама</a>
   <div class="cta"><a class="btn" href="/admin/#/login">Кіру</a><a class="btn p" href="/admin/#/demo">Әкімші демосы</a></div>
 </div></nav>
-<main class="docs pg" lang="kk"><article class="doc"><div class="crumbs"><a href="/kk/">Секретарь24</a> › <span>Шешімдер</span></div><h1>Бизнеске жасанды интеллектті (ЖИ) кілтпен енгізу</h1><div class="prose"><p class="lead">Секретарь24 — компанияға арналған жасанды интеллект: ашық кодты тегін ЖИ-ассистент. Оны <a href="/docs/installation/">нұсқаулық</a> бойынша өзіңіз орната аласыз немесе бізге тапсыра аласыз: орнатамыз, баптаймыз және арналарды қосамыз. Абоненттік төлем жоқ — жүйе сізде қалады.</p>
+<main class="docs pg" lang="kk"><article class="doc"><div class="crumbs"><a href="/kk/">Секретарь24</a> › <span>Шешімдер</span></div><h1>Бизнеске жасанды интеллектті (ЖИ) кілтпен енгізу</h1><div class="prose"><p class="lead">Секретарь24 — компанияға арналған жасанды интеллект: ашық кодты тегін ЖИ-ассистент. Оны <a href="/kk/docs/installation/"">нұсқаулық</a> бойынша өзіңіз орната аласыз немесе бізге тапсыра аласыз: орнатамыз, баптаймыз және арналарды қосамыз. Абоненттік төлем жоқ — жүйе сізде қалады.</p>
 <h2 id="не-кіреді">Не кіреді</h2>
 <div class="tw"><table>
 <thead>
@@ -598,6 +598,8 @@ if(location.protocol!=='file:'){
  const w=document.createElement('script');w.defer=true;
  w.src=/(^|\.)ai-sekretar24\.ru$/.test(location.hostname)?'/local/widget.js?instance=ai-sekretar24':'/widget.js?instance=ai-sekretar24&api=self';
  document.head.append(w);document.documentElement.classList.add('has-w');
+ /* «КП по моему прайсу»: выезжающая слева панель (modules/procurement/assets/price-demo.js) */
+ const pd=document.createElement('script');pd.defer=true;pd.src='/widget/price-demo.js';document.head.append(pd);
 }
 /* Цели Метрики (тип «JavaScript-событие», id — как в коде):
    demo, signup, login, download (GitHub), apk, telegram, whatsapp, phone, lead,
@@ -621,6 +623,9 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&!e.shiftKey&&e.target.matches?.('.ai-chat-input')&&e.target.value.trim()){goal('chat_msg',true);goal('contact',true)}
 },true);
+
+/* панель «КП по моему прайсу»: price_open, price_file, price_ask, price_pdf; заявка из неё — обычный lead */
+addEventListener('price-demo',e=>{if(e.detail==='lead')contactGoal('lead');else goal('price_'+e.detail,true)});
 
 /* Откуда пришёл посетитель — уходит вместе с заявкой (POST /widget/lead → Telegram), чтобы
    сопоставить заявку с кампанией и загрузить офлайн-конверсии в Метрику по ClientID.

@@ -259,6 +259,7 @@ WHATSAPP_BRIDGE_URL=                # Bridge location (default http://127.0.0.1:
 WHATSAPP_BRIDGE_CALLBACK_HOST=      # Host the bridge calls back on to reach the bot (default 127.0.0.1)
 WHATSAPP_PROXY_URL=                 # In the bridge's env file: HTTP proxy for the WhatsApp socket and media (blocked networks)
 TIKTOKEN_CACHE_DIR=                 # Override tiktoken BPE cache dir (default: <repo>/models/tiktoken)
+PRICE_DEMO_LLM_BACKEND=             # public «КП по моему прайсу» panel: empty — local Qwen4, cloud stand-in when it is down (failover); cloud:<id> — another provider; off — rules, no model
 PROCUREMENT_FEED_URL=               # YML-фид наличия StalkerElectric (остатки+сроки поверх каталога); пусто — задача спит
 ARGS_PIM_URL=https://ar-gs.ru/api/v1  # PIM, где живут КП (modules/kp)
 ARGS_PIM_API_KEY=                   # apk_… из PIM: Настройки → API; пусто — КП делает сам секретарь, если в настройках КП указано название компании

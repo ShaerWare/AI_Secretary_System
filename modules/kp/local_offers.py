@@ -43,7 +43,10 @@ def _date(value: Optional[date]) -> str:
 
 def vat_line(offer: KpLocalOffer) -> str:
     """Catalog prices are what the client pays, so VAT is shown as included."""
-    rate = (offer.issuer or {}).get("vat_percent")
+    issuer = offer.issuer or {}
+    if issuer.get("vat_note"):  # the website demo: we don't know the visitor's taxes
+        return issuer["vat_note"]
+    rate = issuer.get("vat_percent")
     if not rate:
         return "НДС не облагается"
     vat = round(offer.total * rate / (100 + rate), 2)

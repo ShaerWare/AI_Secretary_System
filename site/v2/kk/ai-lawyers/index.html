@@ -585,7 +585,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <ol>
 <li><a href="/admin/#/demo">Әкімші панелінің демосын</a> көріңіз: онда «РФ заңгері» мен «ҚР заңгері» ассистенттері бар.</li>
 <li>Жабдықты таңдаңыз: жергілікті модельге 8 ГБ-тан бастап видеокарта жеткілікті — толығырақ <a href="/kk/local-llm/"">«Жергілікті нейрожеліге арналған сервер»</a> бөлімінде.</li>
-<li><a href="/docs/installation/">Нұсқаулық</a> бойынша өзіңіз орнатыңыз немесе <a href="/kk/ai-implementation/"">5 000 ₽-ден кілтпен орнатуға</a> тапсырыс беріңіз.</li>
+<li><a href="/kk/docs/installation/"">Нұсқаулық</a> бойынша өзіңіз орнатыңыз немесе <a href="/kk/ai-implementation/"">5 000 ₽-ден кілтпен орнатуға</a> тапсырыс беріңіз.</li>
 </ol>
 <h2 id="жиі-қойылатын-сұрақтар">Жиі қойылатын сұрақтар</h2>
 <h3 id="заңгерлерге-қай-нейрожелі-жақсы">Заңгерлерге қай нейрожелі жақсы?</h3>
@@ -650,6 +650,8 @@ if(location.protocol!=='file:'){
  const w=document.createElement('script');w.defer=true;
  w.src=/(^|\.)ai-sekretar24\.ru$/.test(location.hostname)?'/local/widget.js?instance=ai-sekretar24':'/widget.js?instance=ai-sekretar24&api=self';
  document.head.append(w);document.documentElement.classList.add('has-w');
+ /* «КП по моему прайсу»: выезжающая слева панель (modules/procurement/assets/price-demo.js) */
+ const pd=document.createElement('script');pd.defer=true;pd.src='/widget/price-demo.js';document.head.append(pd);
 }
 /* Цели Метрики (тип «JavaScript-событие», id — как в коде):
    demo, signup, login, download (GitHub), apk, telegram, whatsapp, phone, lead,
@@ -673,6 +675,9 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&!e.shiftKey&&e.target.matches?.('.ai-chat-input')&&e.target.value.trim()){goal('chat_msg',true);goal('contact',true)}
 },true);
+
+/* панель «КП по моему прайсу»: price_open, price_file, price_ask, price_pdf; заявка из неё — обычный lead */
+addEventListener('price-demo',e=>{if(e.detail==='lead')contactGoal('lead');else goal('price_'+e.detail,true)});
 
 /* Откуда пришёл посетитель — уходит вместе с заявкой (POST /widget/lead → Telegram), чтобы
    сопоставить заявку с кампанией и загрузить офлайн-конверсии в Метрику по ClientID.

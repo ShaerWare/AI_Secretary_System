@@ -641,6 +641,14 @@ Hello! We have prepared a quote for your request: [quote link]
 <li>The currency must match the catalog currency: prices are not converted.</li>
 <li>If a PIM key is set, new quotes are created in PIM.</li>
 </ul>
+<h2 id="try-it-on-your-own-price-list">Try it on your own price list</h2>
+<p>The website <a href="https://ai-sekretar24.ru/en/#price-demo">ai-sekretar24.ru</a> has a panel, «Quote from my price list»: a visitor uploads a price list (XLSX, XLS, CSV or lines of text) and sees a draft quote with their own goods in a few seconds. After that they can write requests as a client would and download a PDF.</p>
+<ul>
+<li><strong>Who reads the requests.</strong> By default, the local <strong>Qwen4</strong> model on the computer with the GPU. While that computer is off, Claude answers from the cloud, just as in widgets and bots with «Automatic switch to the cloud» (<a href="/en/docs/llm/">Language Models</a>). The price list itself is not sent to the model.</li>
+<li><strong>Where the price list is.</strong> In <strong>CRM → Catalog</strong>, marked «Демо с сайта» (demo from the website); only administrators see it. It is deleted within 7 days, and the visitor can delete it right away.</li>
+<li><strong>Limits.</strong> Up to 5 MB and 300 items, 15 uploads a day from one address. The panel does not read photos or PDFs.</li>
+<li><strong>Another model.</strong> <code>PRICE_DEMO_LLM_BACKEND=cloud:&lt;provider id&gt;</code> in <code>.env</code>; <code>off</code> reads requests by rules, without a model.</li>
+</ul>
 <h2 id="setup">Setup</h2>
 <ol>
 <li>In <code>.env</code>: <code>ARGS_PIM_URL</code>, <code>ARGS_PIM_API_KEY</code> (a key from PIM: Settings → API, with the send permission). Without a PIM, see «Without PIM» above.</li>
@@ -664,7 +672,7 @@ Hello! We have prepared a quote for your request: [quote link]
   <h2>Try Sekretar24</h2>
   <p>Open a working admin panel with sample data, no sign-up needed, or order installation on your server within one working day.</p>
   <div class="cta"><a class="btn p" href="/admin/#/demo">Admin demo</a><a class="btn" href="/en/#lead">Setup for 5,000 ₽</a></div>
-</aside></article><aside class="toc"><b>On this page</b><a href="#why-you-need-it">Why you need it</a><a href="#what-the-manager-sees">What the manager sees</a><a href="#how-it-works">How it works</a><a href="#timers">Timers</a><a href="#without-pim">Without PIM</a><a href="#setup">Setup</a><a href="#see-also">See also</a></aside></main>
+</aside></article><aside class="toc"><b>On this page</b><a href="#why-you-need-it">Why you need it</a><a href="#what-the-manager-sees">What the manager sees</a><a href="#how-it-works">How it works</a><a href="#timers">Timers</a><a href="#without-pim">Without PIM</a><a href="#try-it-on-your-own-price-list">Try it on your own price list</a><a href="#setup">Setup</a><a href="#see-also">See also</a></aside></main>
 <footer><div class="wrap">
   <div class="cols">
     <div><b>Секретарь24</b><p>An open-source AI secretary for business. Calls, chats and quotes — 24/7.</p></div>
@@ -713,6 +721,8 @@ if(location.protocol!=='file:'){
  const w=document.createElement('script');w.defer=true;
  w.src=/(^|\.)ai-sekretar24\.ru$/.test(location.hostname)?'/local/widget.js?instance=ai-sekretar24':'/widget.js?instance=ai-sekretar24&api=self';
  document.head.append(w);document.documentElement.classList.add('has-w');
+ /* «КП по моему прайсу»: выезжающая слева панель (modules/procurement/assets/price-demo.js) */
+ const pd=document.createElement('script');pd.defer=true;pd.src='/widget/price-demo.js';document.head.append(pd);
 }
 /* Цели Метрики (тип «JavaScript-событие», id — как в коде):
    demo, signup, login, download (GitHub), apk, telegram, whatsapp, phone, lead,
@@ -736,6 +746,9 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&!e.shiftKey&&e.target.matches?.('.ai-chat-input')&&e.target.value.trim()){goal('chat_msg',true);goal('contact',true)}
 },true);
+
+/* панель «КП по моему прайсу»: price_open, price_file, price_ask, price_pdf; заявка из неё — обычный lead */
+addEventListener('price-demo',e=>{if(e.detail==='lead')contactGoal('lead');else goal('price_'+e.detail,true)});
 
 /* Откуда пришёл посетитель — уходит вместе с заявкой (POST /widget/lead → Telegram), чтобы
    сопоставить заявку с кампанией и загрузить офлайн-конверсии в Метрику по ClientID.

@@ -22,7 +22,7 @@ FAILOVER_SERVER_URL=https://ai-sekretar24.ru
 
 ## LLM failover
 
-Works for every `CloudLLMService` built on a `llamacpp`/`strata` provider: web chat, widgets, bots, email, WhatsApp, client cards, KP. **Not** for the legacy `vllm` backend.
+Works for every `CloudLLMService` built on a `llamacpp`/`strata` provider: web chat, widgets, bots, email, WhatsApp, client cards, KP, the public «КП по моему прайсу» panel. **Not** for the legacy `vllm` backend.
 
 - **Default**: on if `FAILOVER_TOKEN` is set, otherwise off. A local model is often chosen so that dialogues stay on the machine, so an unpaired install must opt in. Switch and choice of stand-in: LLM page, «Автопереключение на облако» (`GET/PUT /admin/llm/failover`, `system_config.llm_failover`).
 - **Health**: task `local-llm-probe` (every 3 s) asks each local engine for `/models`. A refused connection means down at once; silence means down after 3 probes of 2 s in a row (a powered-off PC leaves the SSH tunnel's port open and silent); two good probes mean up again. A verdict older than 60 s is ignored.
