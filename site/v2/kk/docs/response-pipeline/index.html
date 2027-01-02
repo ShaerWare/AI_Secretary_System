@@ -509,50 +509,13 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
   ├─ Релеванттылықты күшейту үшін тақырып 4x қайталанады
   └─ BM25 индексін құру (doc_freqs, avg_dl)
 </code></pre>
-<h3 id="эмбеддинг-провайдерлері-деңгейлік-жүйе">Эмбеддинг провайдерлері (деңгейлік жүйе)</h3>
-<p>Іске қосылғанда автоматты түрде, ең жақсыдан нашарға қарай таңдалады:</p>
-<div class="tw"><table>
-<thead>
-<tr>
-<th>Басымдық</th>
-<th>Провайдер</th>
-<th>Шарт</th>
-<th>Өлшемділік</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1</td>
-<td><code>LocalEmbeddingProvider</code></td>
-<td><code>DEPLOYMENT_MODE=full</code> + <code>sentence-transformers</code> орнатылған</td>
-<td>384</td>
-</tr>
-<tr>
-<td>2</td>
-<td><code>GeminiEmbeddingProvider</code></td>
-<td>Gemini API-кілті қолжетімді</td>
-<td>768</td>
-</tr>
-<tr>
-<td>2</td>
-<td><code>OpenAIEmbeddingProvider</code></td>
-<td>OpenAI-compatible API-кілті қолжетімді</td>
-<td>модельге байланысты</td>
-</tr>
-<tr>
-<td>3</td>
-<td>жоқ (тек BM25)</td>
-<td>жоғарыдағылардың ешқайсысы жоқ</td>
-<td>—</td>
-</tr>
-</tbody>
-</table></div>
-<p>Эмбеддингтер провайдер/модель фингерпринтімен бірге <code>data/wiki_embeddings.json</code> ішінде кэштеледі.</p>
+<h3 id="эмбеддингтер">Эмбеддингтер</h3>
+<p>Секция векторларын <code>multilingual-e5-small</code> моделі процесс ішінде, процессорда есептейді, таңдалған LLM-ге тәуелсіз (<code>E5EmbeddingProvider</code>, 384 өлшем). <code>wiki-embeddings</code> фондық тапсырмасы жетіспейтінін 10 минут сайын толықтырады. Векторлар <code>data/kb_embeddings.npz</code> ішінде сақталады. Толығырақ — <a href="/kk/docs/wiki-rag/">Білім базасы (RAG)</a>.</p>
 <h3 id="іздеу-wikiragserviceretrieve">Іздеу: <code>WikiRAGService.retrieve()</code></h3>
 <pre><code>retrieve(query, top_k=3, max_chars=2500)          # әдепкі мәндер; чат top_k=7, max_chars=4000 мәндерімен шақырады
   │
-  ├─ 1. Embedding search (cosine similarity &gt; 0.3) — провайдер қолжетімді болса
-  ├─ 2. BM25 Okapi-ге фолбэк (k1=1.5, b=0.75, min_score=0.3)
+  ├─ 1. Сөздер бойынша іздеу: BM25 Okapi (k1=1.5, b=0.75, min_score=0.3)
+  ├─ 2. Мағына бойынша іздеу (cosine similarity ≥ 0.83), тізімдерді орындары бойынша біріктіру
   │    (+ VECTOR_SEARCH_URL берілсе, Vector Search — [Векторлық іздеу](/kk/docs/vector-search/) қараңыз)
   └─ 3. Нәтижені пішімдеу:
        &quot;[Документация по теме:]\n\n## Title (source_file)\nbody...&quot;

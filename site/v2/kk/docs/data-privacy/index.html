@@ -645,7 +645,7 @@ RAG сіздің тауарлар базаңыздан іздейді
 <h3 id="барынша-құпиялылық-үшін">Барынша құпиялылық үшін</h3>
 <ol>
 <li><strong>Тек жергілікті LLM пайдаланыңыз</strong> (<code>LLM_BACKEND=vllm</code> немесе жергілікті llama.cpp / Strata провайдері) — деректер серверден шықпайды</li>
-<li><strong>Жергілікті embeddings пайдаланыңыз</strong> (<code>DEPLOYMENT_MODE=full</code> + <code>sentence-transformers</code>) — тіпті RAG семантикалық іздеуі де бұлтқа кетпейді</li>
+<li><strong>Білім базасы бойынша семантикалық іздеу қазірдің өзінде жергілікті</strong> — эмбеддинг моделі Секретарьдың ішінде жұмыс істейді, құжат мәтіндері іздеу үшін бұлтқа кетпейді</li>
 <li><strong>Жергілікті TTS пайдаланыңыз</strong> (XTTS v2, Piper) — дауыстық деректер өзіңізде қалады</li>
 <li><strong>Бұлттық провайдерлерді өшіріңіз</strong> — Cloud LLM providers жойыңыз немесе ажыратыңыз</li>
 <li><strong>Claude Code bridge-ді</strong> құпия деректер үшін негізгі backend ретінде <strong>пайдаланбаңыз</strong></li>

@@ -645,7 +645,7 @@ The provider sees: your prompt, prices, stock, warehouse address
 <h3 id="for-maximum-privacy">For maximum privacy</h3>
 <ol>
 <li><strong>Use only local LLMs</strong> (<code>LLM_BACKEND=vllm</code> or a local llama.cpp / Strata provider) — data does not leave the server</li>
-<li><strong>Use local embeddings</strong> (<code>DEPLOYMENT_MODE=full</code> + <code>sentence-transformers</code>) — even RAG semantic search does not go to the cloud</li>
+<li><strong>Semantic search over the knowledge base is already local</strong> — the embedding model runs inside Sekretar24, document texts do not go to the cloud for search</li>
 <li><strong>Use local TTS</strong> (XTTS v2, Piper) — voice data stays with you</li>
 <li><strong>Disable cloud providers</strong> — delete or deactivate the Cloud LLM providers</li>
 <li><strong>Do not use the Claude Code bridge</strong> as the main backend for sensitive data</li>

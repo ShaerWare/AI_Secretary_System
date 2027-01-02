@@ -641,7 +641,7 @@ from modules.kanban.service import kanban_service as async_kanban_manager
 | Файл | Задачи | Тип |
 |------|--------|-----|
 | `modules/core/maintenance.py` | `cleanup_expired_sessions` (1ч), `periodic_vacuum` (7д, initial_delay=24ч) | periodic |
-| `modules/knowledge/tasks.py` | `build_wiki_embeddings`, `load_collection_indexes` | one-shot |
+| `modules/knowledge/tasks.py` | `build_wiki_embeddings`, `load_collection_indexes` | раз в 10 мин / one-shot |
 | `modules/kanban/tasks.py` | `sync_kanban_issues` (15мин, initial_delay=60с) | periodic |
 | `modules/ecommerce/tasks.py` | `woocommerce_daily_sync` (ежедневно 23:00 UTC) | one-shot с внутренним cron |
 

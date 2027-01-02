@@ -1,5 +1,5 @@
 <!--
-source: d84c688da3cd
+source: c5aef4d044d0
 name: How the assistant builds an answer
 description: The full message pipeline in Sekretar24: knowledge base indexing (RAG), FAQ check, prompt assembly and the LLM call in the chat, widget and Telegram.
 -->
@@ -34,26 +34,17 @@ WikiRAGService(Path("wiki-pages"))
   └─ Build the BM25 index (doc_freqs, avg_dl)
 ```
 
-### Embedding providers (tiered system)
+### Embeddings
 
-Chosen automatically at startup, from best to worst:
-
-| Priority | Provider | Condition | Dimensions |
-|-----------|-----------|---------|-------------|
-| 1 | `LocalEmbeddingProvider` | `DEPLOYMENT_MODE=full` + `sentence-transformers` installed | 384 |
-| 2 | `GeminiEmbeddingProvider` | a Gemini API key is available | 768 |
-| 2 | `OpenAIEmbeddingProvider` | an OpenAI-compatible API key is available | depends on the model |
-| 3 | none (BM25 only) | none of the above | — |
-
-Embeddings are cached in `data/wiki_embeddings.json` with a provider/model fingerprint.
+Section vectors are computed by the `multilingual-e5-small` model inside the process, on the CPU, regardless of the selected LLM (`E5EmbeddingProvider`, 384 dimensions). The `wiki-embeddings` background task adds whatever is missing every 10 minutes. Vectors are stored in `data/kb_embeddings.npz`. See [[Wiki-RAG]] for details.
 
 ### Search: `WikiRAGService.retrieve()`
 
 ```
 retrieve(query, top_k=3, max_chars=2500)          # default values; the chat calls it with top_k=7, max_chars=4000
   │
-  ├─ 1. Embedding search (cosine similarity > 0.3) — if a provider is available
-  ├─ 2. Fallback to BM25 Okapi (k1=1.5, b=0.75, min_score=0.3)
+  ├─ 1. Word search: BM25 Okapi (k1=1.5, b=0.75, min_score=0.3)
+  ├─ 2. Meaning search (cosine similarity ≥ 0.83), lists merged by position
   │    (+ Vector Search if VECTOR_SEARCH_URL is set — see [[Vector-Search]])
   └─ 3. Format the result:
        "[Документация по теме:]\n\n## Title (source_file)\nbody..."

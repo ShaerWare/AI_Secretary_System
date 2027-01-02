@@ -458,7 +458,7 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <h2 id="тұжырымдама">Тұжырымдама</h2>
 <p>Wiki RAG — ЖИ-хатшыға кірістірілген markdown-құжаттар бойынша екі деңгейлі іздеу жүйесі:</p>
 <ul>
-<li><strong>Semantic Embeddings</strong> (провайдер қолжетімді болса) — мағынасын түсінеді: «қанша тұрады» → «тарифтер мен бағаларды» табады</li>
+<li><strong>Semantic Embeddings</strong> — мағынасын түсінеді: «қанша тұрады» → «тарифтер мен бағаларды» табады. Модель Секретарьдың өз ішінде, процессорда, бұлтсыз жұмыс істейді</li>
 <li><strong>BM25 Okapi</strong> (әрқашан қолжетімді) — орыс/ағылшын стеммингі бар морфологиялық іздеу</li>
 <li><code>wiki-pages/</code> каталогындағы барлық <code>.md</code> файлдарын автоматты түрде индекстейді</li>
 <li>Құжаттарды <code>##</code> және <code>###</code> тақырыптары бойынша секцияларға бөледі</li>
@@ -503,13 +503,10 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 </table></div>
 <h3 id="іздеу-екі-деңгейлі">Іздеу (екі деңгейлі)</h3>
 <pre><code>1. Пайдаланушы LLM-ге сұрау жібереді
-2. Embeddings қолжетімді болса:
-   a. Провайдер арқылы сұрау эмбеддингі
-   b. Барлық секциялар бойынша cosine similarity
-   c. Топ-k секция (similarity &gt; 0.3)
-3. Embeddings жоқ болса немесе табылмаса — BM25 fallback:
-   a. Сұрауды токендеу + стемминг
-   b. BM25 Okapi ранжирлеу → топ-k (score ≥ 0.3)
+2. Сөздер бойынша іздеу (BM25): токенизация + стемминг → score ≥ 0.3 секциялар
+3. Мағына бойынша іздеу: сұрау векторы → жинақтардың ең жақын секциялары (similarity ≥ 0.83);
+   екі тізім орындары бойынша біріктіріледі (reciprocal rank fusion), мағынаның салмағы көбірек
+   Векторлар әлі есептелмесе, тек сөздер бойынша іздеу жұмыс істейді
 4. Markdown-контекстке пішімдеу (max_chars таңбаға дейін)
 5. Жүйелік промптқа енгізу (негізгі промпттан кейін)
 6. Контекст бос болса — anti-hallucination нұсқаулығы қосылады
@@ -523,40 +520,43 @@ footer .cp{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
 <li><strong>Стемминг</strong> — "настройки", "настройка", "настроить" → бір "настройк" түбірі</li>
 </ul>
 <h3 id="semantic-embeddings">Semantic Embeddings</h3>
-<p>BM25-тің үстінен embedding-векторларға негізделген семантикалық іздеу жұмыс істейді:</p>
+<p>BM25-пен бірге мағына бойынша іздеу жұмыс істейді. Құжатта сұрақтағы сөздер болмаса да, ол жауапты табады: «түнгі жұмысқа қосымша ақы» → «Түнгі уақыттағы еңбекке ақы төлеу».</p>
 <div class="tw"><table>
 <thead>
 <tr>
-<th>Провайдер</th>
-<th>Модель</th>
-<th>Өлшемділік</th>
-<th>Қашан қолданылады</th>
+<th>Параметр</th>
+<th>Мәні</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Local</strong> (sentence-transformers)</td>
-<td>paraphrase-multilingual-MiniLM-L12-v2</td>
-<td>384</td>
-<td><code>DEPLOYMENT_MODE=full</code> + пакет орнатылған</td>
+<td><strong>Модель</strong></td>
+<td><code>multilingual-e5-small</code> (int8), 384 өлшем, орыс / қазақ / ағылшын және басқа тілдер</td>
 </tr>
 <tr>
-<td><strong>Gemini</strong></td>
-<td>gemini-embedding-001</td>
-<td>768</td>
-<td>Бұлттық LLM = Gemini немесе жүйеде Gemini провайдері бар</td>
+<td><strong>Қайда жұмыс істейді</strong></td>
+<td>Секретарьдың ішінде, процессорда (ONNX Runtime). Видеокарта мен API-кілт қажет емес, мәтіндер ешқайда жіберілмейді</td>
 </tr>
 <tr>
-<td><strong>OpenAI-compatible</strong></td>
-<td>text-embedding-3-small</td>
-<td>varies</td>
-<td>OpenAI-үйлесімді API бар бұлттық LLM немесе OpenAI/OpenRouter провайдері бар</td>
+<td><strong>Модель файлдары</strong></td>
+<td>~135 МБ, <code>models/embeddings/</code> ішіне бір рет жүктеледі</td>
+</tr>
+<tr>
+<td><strong>Не индекстеледі</strong></td>
+<td>Барлық қосулы жинақтардың секциялары. Жаңа және өзгерген құжаттар 10 минут сайын өңделеді, оған дейін оларды сөздер бойынша іздеу табады</td>
+</tr>
+<tr>
+<td><strong>Үлкен жинақтар</strong></td>
+<td>20 000 секциядан көп болса — тек сөздер бойынша іздеу (<code>KB_EMBEDDINGS_MAX_SECTIONS</code>)</td>
+</tr>
+<tr>
+<td><strong>Өшіру</strong></td>
+<td><code>.env</code> ішінде <code>KB_EMBEDDINGS=0</code></td>
 </tr>
 </tbody>
 </table></div>
-<p><strong>Басымдық:</strong> Local → Cloud → BM25 fallback</p>
-<p>Егер <a href="/kk/docs/vector-search/">Векторлық іздеу</a> қосылған болса (<code>VECTOR_SEARCH_URL</code>), бұл эмбеддинг деңгейі пайдаланылмайды — векторлық іздеуді микросервис орындайды.</p>
-<p>Эмбеддингтер <code>data/wiki_embeddings.json</code> ішінде кэштеледі (573 секция үшін ~1.7MB). Қайта іске қосқанда қайта есептелмей, кэштен жүктеледі.</p>
+<p>Модель таңдалған LLM-ге тәуелді емес. Егер <a href="/kk/docs/vector-search/">Векторлық іздеу</a> қосылған болса (<code>VECTOR_SEARCH_URL</code>), кірістірілген эмбеддингтер пайдаланылмайды — векторлық іздеуді микросервис орындайды.</p>
+<p>Векторлар <code>data/kb_embeddings.npz</code> ішінде сақталады және қайта іске қосқаннан кейін қайта есептелмейді. Үлкен базаны әлсіз серверде алғаш толтыру бірнеше сағат алады; оны <code>scripts/kb_embeddings.py</code> скриптімен басқа машинада есептеуге болады.</p>
 <h2 id="білім-жинақтары">Білім жинақтары</h2>
 <p>Құжаттар <strong>жинақтарға</strong> топтастырылады — білім базасын логикалық бөлуге арналған контейнерлер.</p>
 <h3 id="тұжырымдама_1">Тұжырымдама</h3>
@@ -920,11 +920,11 @@ YooMoney webhook POST /webhooks/yoomoney қабылдайды...
 <p>API: <code>GET /admin/wiki-rag/stats</code></p>
 <pre><code class="language-json">{
   &quot;stats&quot;: {
-    &quot;engine&quot;: &quot;embeddings+bm25+vector_search&quot;,
-    &quot;embedding_engine&quot;: &quot;gemini&quot;,
+    &quot;engine&quot;: &quot;embeddings+bm25&quot;,
+    &quot;embedding_engine&quot;: &quot;multilingual-e5-small-int8&quot;,
     &quot;embedding_sections&quot;: 573,
-    &quot;vector_search_available&quot;: true,
-    &quot;vector_search_url&quot;: &quot;http://localhost:8003&quot;,
+    &quot;vector_search_available&quot;: false,
+    &quot;vector_search_url&quot;: null,
     &quot;sections_indexed&quot;: 573,
     &quot;files_indexed&quot;: 32,
     &quot;unique_tokens&quot;: 2784,
@@ -933,7 +933,7 @@ YooMoney webhook POST /webhooks/yoomoney қабылдайды...
   }
 }
 </code></pre>
-<p>Егер эмбеддингтер қолжетімсіз болса, <code>"engine": "bm25"</code>, <code>"embedding_engine": null</code>, <code>"embedding_sections": 0</code>.</p>
+<p>Векторлар әлі есептелмесе немесе эмбеддингтер өшірілсе, <code>"engine": "bm25"</code>.</p>
 <p>Егер Vector Search қосылған болса, <code>engine</code> мәніне <code>+vector_search</code> қосылады және <code>vector_search_available</code> пен <code>vector_search_url</code> өрістері пайда болады. Толығырақ: <a href="/kk/docs/vector-search/">Векторлық іздеу</a>.</p>
 <h3 id="индексті-қайта-жүктеу">Индексті қайта жүктеу</h3>
 <p>API: <code>POST /admin/wiki-rag/reload</code></p>
@@ -957,17 +957,17 @@ YooMoney webhook POST /webhooks/yoomoney қабылдайды...
 <tr>
 <td>POST</td>
 <td><code>/admin/wiki-rag/reload</code></td>
-<td>BM25 индексі + эмбеддингтерді қайта құру</td>
+<td>BM25 индексін қайта құру</td>
 </tr>
 <tr>
 <td>POST</td>
 <td><code>/admin/wiki-rag/search</code></td>
-<td>Сұрау бойынша іздеу (embeddings → BM25)</td>
+<td>Сұрау бойынша іздеу (сөздер және мағына бойынша)</td>
 </tr>
 <tr>
 <td>POST</td>
 <td><code>/admin/wiki-rag/reindex-embeddings</code></td>
-<td>Барлық эмбеддингтерді нөлден қайта құру</td>
+<td>Барлық эмбеддингтерді нөлден қайта есептеу (фонда, 10 минут ішінде басталады)</td>
 </tr>
 <tr>
 <td>GET</td>
