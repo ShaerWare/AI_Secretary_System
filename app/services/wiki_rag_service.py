@@ -1117,10 +1117,26 @@ class WikiRAGService:
         min_similarity: float = DEFAULT_RETRIEVE_MIN_SIMILARITY,
     ) -> str:
         """Like retrieve_multi() but includes vector search results."""
+        merged = await self.search_multi_async(
+            query, collection_ids, top_k, min_similarity=min_similarity
+        )
+        return self._format_results(merged, max_chars) if merged else ""
+
+    async def search_multi_async(
+        self,
+        query: str,
+        collection_ids: list[int],
+        top_k: int = 3,
+        min_similarity: float = DEFAULT_RETRIEVE_MIN_SIMILARITY,
+    ) -> list[dict]:
+        """Structured hits from several collections, all engines, best first.
+
+        Each hit carries ``group`` — the slug of its collection (str(id) if it has none).
+        """
         import asyncio
 
         if not collection_ids or not query.strip():
-            return ""
+            return []
 
         # BM25 multi-collection (sync)
         local_results_raw = await asyncio.to_thread(
@@ -1142,11 +1158,7 @@ class WikiRAGService:
         vs_all = await asyncio.gather(*vs_tasks)
         vs_results = [r for batch in vs_all for r in batch]
 
-        merged = self._merge_results(local_results_raw, vs_results, top_k)
-        if not merged:
-            return ""
-
-        return self._format_results(merged, max_chars)
+        return self._merge_results(local_results_raw, vs_results, top_k)
 
     def _retrieve_multi_search(
         self, query: str, collection_ids: list[int], top_k: int
